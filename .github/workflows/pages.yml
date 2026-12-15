@@ -36,9 +36,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-science texlive-fonts-recommended fonts-noto-cjk
+      - name: 安装 HTML 转换工具
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc poppler-utils
       - name: 编译改动讲稿并准备网站
         run: python3 scripts/publish.py build
-      - name: 保存最新 PDF 到 gh-pages 分支
+      - name: 保存最新 PDF 与 HTML 到 gh-pages 分支
         run: python3 scripts/publish.py store
       - uses: actions/upload-pages-artifact@v3
         with:

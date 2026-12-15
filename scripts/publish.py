@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from generate_html import build_html
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'build'
@@ -91,6 +92,7 @@ def build():
         shutil.copy2(ROOT/name, PUBLIC/name)
     for name in ('index.html','README.md','CHANGELOG.md','.nojekyll'):
         shutil.copy2(ROOT/name, PUBLIC/name)
+    build_html(ROOT, PUBLIC)
     (PUBLIC/'.source-commit').write_text(plan['source']+'\n')
     print('网站文件已准备完成。')
 
