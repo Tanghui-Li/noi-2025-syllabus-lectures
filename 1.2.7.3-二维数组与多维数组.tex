@@ -1,0 +1,126 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[二维数组与多维数组]{二维数组与多维数组}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{表格表示}
+\begin{frame}{三行四列表格}
+\[A=\begin{pmatrix}1&2&3&4\\5&6&7&8\\9&10&11&12\end{pmatrix}\]
+采用从 0 开始的下标，$A_{1,2}=7$。第一个下标表示行，第二个表示列。
+\end{frame}
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+const int R=3,C=4;
+int a[R][C];
+for(int i=0;i<R;++i)
+  for(int j=0;j<C;++j) cin>>a[i][j];
+\end{lstlisting}
+\end{frame}
+\begin{frame}{矩阵下标与遍历顺序}
+\begin{itemize}
+\item 二维数组 a[2][3] 有 2 行 3 列；a[1][2] 为第二行第三列。
+\item 按行遍历时外层控制行号，内层控制列号；一共访问 6 次。
+\item 转置后的 b 有 3 行 2 列，赋值 b[j][i]=a[i][j]；行列范围随之交换。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{二维数组的行列映射}
+\small
+\begin{itemize}
+\item 二维数组可理解为“数组的数组”；C++ 内置二维数组按行连续存储。
+\item 对 \texttt{int a[R][C]}，元素 \texttt{a[i][j]} 的线性偏移为 $iC+j$，合法范围为 $0\le i<R$、$0\le j<C$。
+\item 遍历矩阵通常外层枚举行、内层枚列；若矩阵很大，按行访问更符合连续内存布局。
+\end{itemize}
+\begin{lstlisting}[style=cpp]
+for (int i=0;i<R;++i)
+  for (int j=0;j<C;++j)
+    cin >> a[i][j];
+\end{lstlisting}
+\end{frame}
+\begin{frame}{从编号恢复坐标}
+$3\times4$ 网格的零基格子 $(r,c)$ 编号 $4r+c$。编号 9 对应 $(2,1)$。
+\par\medskip
+网格 BFS 可用一维数组保存标记，但四邻域仍须分别检查行与列，避免跨行相连。
+\end{frame}
+
+\section{网格应用}
+\begin{frame}[fragile]{访问四邻域}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int dx[] = {1,-1,0,0}, dy[] = {0,0,1,-1};
+for (int k = 0; k < 4; ++k) {
+  int x = i+dx[k], y = j+dy[k];
+  if (0 <= x && x < R && 0 <= y && y < C)
+    std::cout << a[x][y] << ' ';
+}
+\end{lstlisting}
+先验证坐标，再访问数组。此方法将在泛洪算法中使用。
+\end{frame}
+\begin{frame}{多维存储的规模}
+三维数组 \texttt{a[X][Y][Z]} 有 $XYZ$ 个元素，线性位置为 $(iY+j)Z+k$。嵌套 vector 的各行分别分配空间，不保证所有行连续。
+\end{frame}
+\begin{frame}{行为与限制}
+\small
+\begin{block}{分析}
+遍历 R\ensuremath{\times}C 矩阵为 O(RC)；内置数组空间 O(RC)。
+\end{block}
+
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+读入一个 n\ensuremath{\times}m 矩阵，输出每行的和以及每列的和。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5731}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5731}{P5731：蛇形方阵}
+\end{block}
+\begin{itemize}
+\item 题目任务：按蛇形顺序填充方阵。
+\item 知识点应用：二维数组下标与方向变化用于模拟矩阵填充。
+\item 解题切入：维护当前位置和方向，遇到边界或已填位置时转向。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.7.3，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

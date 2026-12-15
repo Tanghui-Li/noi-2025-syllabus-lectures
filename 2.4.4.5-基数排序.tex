@@ -1,0 +1,106 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[基数排序]{基数排序}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{按位排序}
+\begin{frame}{先看个位，再看十位}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {初始};
+\node[b] at (0.0,0.0) {170};
+\node[b] at (0.94,0.0) {45};
+\node[b] at (1.88,0.0) {75};
+\node[b] at (2.82,0.0) {90};
+\node[b] at (3.76,0.0) {802};
+\node[b] at (4.699999999999999,0.0) {24};
+\node[anchor=east] at (-.65,-0.85) {个位};
+\node[b] at (0.0,-0.85) {170};
+\node[b] at (0.94,-0.85) {90};
+\node[b] at (1.88,-0.85) {802};
+\node[b] at (2.82,-0.85) {24};
+\node[b] at (3.76,-0.85) {45};
+\node[b] at (4.699999999999999,-0.85) {75};
+\node[anchor=east] at (-.65,-1.7) {十位};
+\node[b] at (0.0,-1.7) {802};
+\node[b] at (0.94,-1.7) {24};
+\node[b] at (1.88,-1.7) {45};
+\node[b] at (2.82,-1.7) {170};
+\node[b] at (3.76,-1.7) {75};
+\node[b] at (4.699999999999999,-1.7) {90};
+\node[anchor=east] at (-.65,-2.55) {百位};
+\node[b] at (0.0,-2.55) {24};
+\node[b] at (0.94,-2.55) {45};
+\node[b] at (1.88,-2.55) {75};
+\node[b] at (2.82,-2.55) {90};
+\node[b] at (3.76,-2.55) {170};
+\node[b] at (4.699999999999999,-2.55) {802};
+\end{tikzpicture}\end{center}低位优先（LSD）每趟对当前位做稳定排序，缺失高位补 0。
+\end{frame}
+\begin{frame}{为什么必须稳定？}
+归纳：处理前 $d$ 位后，记录按这 $d$ 位构成的数值有序。下一趟按第 $d+1$ 位排序；该位相等时必须保留低位次序，因此得到前 $d+1$ 位的正确顺序。最后覆盖所有位即得到全序。
+\end{frame}
+\begin{frame}{十位相同的记录如何排序}
+数列 [21,12,22,11]。按个位稳定排序后为 [21,11,12,22]；按十位稳定排序后为 [11,12,21,22]。
+\par\medskip
+第二趟必须保留同十位数的个位顺序。如果随意交换相同十位的记录，最终可能无序。
+\end{frame}
+
+\section{实现与代价}
+\begin{frame}[fragile]{32 位无符号整数，按 256 进制}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void radix(vector<uint32_t>& a){
+    vector<uint32_t> b(a.size());
+    for(int shift=0;shift<32;shift+=8){
+        size_t cnt[256]={};
+        for(auto x:a) ++cnt[(x>>shift)&255u];
+        for(int k=1;k<256;++k) cnt[k]+=cnt[k-1];
+        for(size_t i=a.size();i>0;--i){
+            auto x=a[i-1];
+            b[--cnt[(x>>shift)&255u]]=x;
+        }
+        a.swap(b);
+    }
+}
+\end{lstlisting}
+需要 cstdint；每趟是稳定计数排序。
+\end{frame}
+\begin{frame}{有符号整数与复杂度}
+对固定 32 位有符号整数，可用键 $\texttt{uint32\_t}(x)\mathbin{\oplus}2^{31}$ 将负数映射到较小的无符号键；移动原记录。一般 $d$ 趟、基数 $B$ 时，时间 $O(d(n+B))$、空间 $O(n+B)$。与值域大小直接相关的计数排序不同，基数排序只需要每一位的有限值域。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.4.5，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

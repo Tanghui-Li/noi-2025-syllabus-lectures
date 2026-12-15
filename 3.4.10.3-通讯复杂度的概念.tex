@@ -1,0 +1,101 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[通讯复杂度的概念]{通讯复杂度的概念}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{协议模型}
+\begin{frame}{分布式计算中的通信量}
+\small
+\textbf{通信复杂度}研究多个参与方各自持有部分输入时，为计算某个函数最少需要交换多少比特。经典两方模型中，Alice 持有 $x$，Bob 持有 $y$，双方共同计算 $f(x,y)$。协议的通信成本通常是最坏情况下发送的总比特数；也可研究期望通信量、单向通信或多方通信。
+\end{frame}
+\begin{frame}{通信树与 transcript}
+\small
+确定性通信协议可表示为一棵二叉通信树：每个内部结点由某一方发送一位消息，分支对应 $0$ 或 $1$；叶子标记输出。给定输入对 $(x,y)$，协议沿唯一根叶路径运行，路径上的消息序列称为 transcript。协议最大深度就是最坏通信比特数。多比特消息可拆成逐位发送。
+\end{frame}
+\section{下界}
+\begin{frame}{矩形性质的归纳证明}
+根结点对应全集 $\mathcal X\times\mathcal Y$。假设某结点对应 $A\times B$。
+\begin{itemize}\item Alice 发送一位：其选择由 $x$ 和既有记录确定，分支对应 $A_0\times B$、$A_1\times B$；\item Bob 发送一位：分支对应 $A\times B_0$、$A\times B_1$。\end{itemize}
+归纳可知每个结点都对应矩形；若叶子输出固定，则正确协议的每个叶子矩形单色。
+\end{frame}
+\begin{frame}{矩形覆盖与 fooling set}
+\small
+\textbf{fooling set} 是一组输入对，使其中每一对的函数值相同，但任意两个不同输入对不能落在同一个单色通信矩形中。若 fooling set 大小为 $M$，任何确定性协议至少需要 $M$ 个叶子，因此通信复杂度至少为 $\log_2M$。矩形覆盖数、秩方法和 discrepancy 也常用于更强的下界。
+\end{frame}
+\begin{frame}{通信矩形如何给出不等式下界}
+确定性零错误相等性协议中，任意两个不同的对角输入 $(x,x),(y,y)$ 若到达同一输出 1 的叶子，则叶子的矩形性质迫使 $(x,y)$ 也到达它，矛盾。
+\par\medskip
+所以 n 位输入需要至少 $2^n$ 个输出 1 的叶子，二叉协议树深度至少 n。
+\par\medskip
+该下界针对最坏通信量与确定性零错误模型。
+\end{frame}
+
+\begin{frame}{相等性问题的确定性下界}
+对 $EQ_n(x,y)=[x=y]$，考虑 $2^n$ 个对角线输入 $(x,x)$。若 $(x,x),(y,y)$ 落在同一全 1 矩形且 $x\ne y$，矩形也包含 $(x,y)$，矛盾。
+故至少需要 $2^n$ 个叶子，深度至少 $n$。直接发送 $x$ 并由 Bob 判定，通信量为 $n$ 位（若双方都需知道输出，再发送一位）。
+\end{frame}
+\section{随机协议}
+\begin{frame}{错误概率与公共随机性}
+\small
+随机化协议允许使用随机比特，并通常要求对每个输入对以至少 $1-\varepsilon$ 的概率输出正确答案。\textbf{公共随机性}由双方共享，\textbf{私有随机性}由双方分别生成。公共随机性可用于共同选择哈希函数或采样方案。比较通信复杂度时必须注明错误概率、随机性模型和是否允许单向通信。
+\end{frame}
+\begin{frame}{公开随机指纹：相等性}
+双方共享均匀随机向量 $r\in\{0,1\}^n$。Alice 发送 $r\cdot x\bmod2$，Bob 与 $r\cdot y\bmod2$ 比较。
+若 $x=y$，总能判相等；若 $x\ne y$，取 $x\oplus y$ 的某一非零位，翻转对应 $r$ 位使内积奇偶翻转。因此误判概率为 $1/2$。独立重复 $k$ 次，误判至多 $2^{-k}$，通信 $k$ 位。
+\end{frame}
+\begin{frame}{通信与信息复杂度}
+\small
+通信复杂度直接计量 transcript 的比特长度；信息复杂度计量 transcript 关于输入的互信息。信息复杂度通常不超过相应协议的通信量，因此可通过证明信息量下界推出通信量下界。通信复杂度也与电路复杂度、数据结构下界和分布式算法有关：若两个计算单元无法共享全部输入，通信就是计算资源的一部分。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 画出一个计算 AND 函数的确定性通信协议。\item 解释为什么通信树叶子对应输入空间中的矩形。\item 对相等性问题构造一个 fooling set，并推出确定性下界。\item 比较确定性协议、随机化协议、单向协议的模型差异。\end{itemize}通信复杂度的核心是把分布式计算转化为输入空间的矩形划分，并用信息或组合结构证明通信下界。
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.10.3，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Kushilevitz and Nisan, Communication Complexity, 1997.
+\item Roughgarden, Communication Complexity (lecture notes), 2016.
+\end{itemize}
+\end{frame}
+\end{document}

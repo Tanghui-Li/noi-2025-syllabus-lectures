@@ -1,0 +1,74 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[二叉树的定义与基本性质]{二叉树的定义与基本性质}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{二叉树}
+\begin{frame}{左右位置属于结构}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,1){A};\node[v](b)at(-1,0){B};\draw(a)--(b);\node[v](c)at(3,1){A};\node[v](d)at(4,0){B};\draw(c)--(d);\node at(1.5,.5){$\ne$};
+\end{tikzpicture}\end{center}二叉树或者为空，或者由根和有序的左右子树组成。仅有一个孩子时仍须区分左右。
+\end{frame}
+\begin{frame}{层数与结点数}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(2,1){1};\node[v](b)at(.6,0){2};\node[v](c)at(3.4,0){3};\node[v](d)at(0,-1){4};\node[v](e)at(1.2,-1){5};\node[v](f)at(3.4,-1){6};\draw(a)--(b)--(d);\draw(b)--(e);\draw(a)--(c)--(f);
+\end{tikzpicture}\end{center}根深度为 0。第 $d$ 层至多 $2^d$ 个结点（每层至多是上一层的两倍）。高度 $h$ 的树至多 $2^{h+1}-1$ 个结点。
+\end{frame}
+\begin{frame}{叶结点数的恒等式}
+非空二叉树中，令 $n_i$ 为拥有 $i$ 个孩子的结点数。按两种方式统计边：\[n_0+n_1+n_2-1=n_1+2n_2.\]所以 $n_0=n_2+1$。上图有 3 个叶子和 2 个双孩子结点。
+\end{frame}
+\begin{frame}{从叶结点数反推树的规模}
+若二叉树有 7 个叶子和 3 个单孩子结点，由 $n_0=n_2+1$ 得双孩子结点有 6 个，总数为 16。\par\medskip 若只给定总数 16，还不能唯一确定叶子数，因为单孩子结点数可以变化；若额外知道没有单孩子结点，则非空二叉树总结点数必为奇数。
+\end{frame}
+
+\section{形状与计算}
+\begin{frame}{满、完全与普通二叉树}
+满二叉树（国内教材常见定义）每层都达到最大结点数。完全二叉树允许最后一层不满，但必须从左至右连续。普通二叉树可以退化成链。给定 $n\ge1$，高度最小为 $\lfloor\log_2 n\rfloor$，最大为 $n-1$。
+\end{frame}
+\begin{frame}[fragile]{P4913 二叉树深度}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int depth(int u){
+    if(u==0) return 0;
+    return 1+max(depth(lc[u]),depth(rc[u]));
+}
+\end{lstlisting}
+\href{https://www.luogu.com.cn/problem/P4913}{P4913} 按层数计算（空树 0，单点树 1）。非空树的层数比按边计的高度多 1。时间 $O(n)$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.2.3，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

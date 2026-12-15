@@ -1,0 +1,113 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[SG 函数]{SG 函数}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{单个游戏}
+\begin{frame}{减法游戏：每次取 1 或 2 枚}
+设状态 $n$ 为剩余石子数，正常玩法，不能操作即输。递推胜负只能区分两类；若要与其他游戏组合，需要记录后继状态的更多信息。定义 $\mathrm{mex}(S)$ 为不在 $S$ 中的最小非负整数。
+\end{frame}
+\begin{frame}{用 mex 逐项计算 SG}
+\[g(0)=0,\qquad g(n)=\operatorname{mex}\{g(n-d):d\in\{1,2\},d\le n\}.\]
+ \begin{center}\begin{tabular}{c|ccccccc}$n$&0&1&2&3&4&5&6\\\hline $g(n)$&0&1&2&0&1&2&0\end{tabular}\end{center}
+ 例如 $g(3)=\operatorname{mex}\{2,1\}=0$。
+\end{frame}
+\begin{frame}{SG 为零等价于必败}
+有限公平正常玩法游戏的状态图无环，按逆拓扑序定义 $g(s)=\operatorname{mex}\{g(t):s\to t\}$。终止状态值为 0；值为零的状态没有值为零的后继；值非零必有值为零的后继。由归纳得到胜负判定。
+\end{frame}
+\begin{frame}[fragile]{一般减法游戏的递推实现}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> g(N+1);
+for(int n=1;n<=N;++n) {
+  vector<bool> seen(moves.size()+1,false);
+  for(int d:moves) if(d<=n && g[n-d]<(int)seen.size())
+    seen[g[n-d]]=true;
+  while(seen[g[n]]) ++g[n];
+}
+\end{lstlisting}
+moves 为正整数集合。后继至多有 moves.size() 个，mex 不超过该数量。时间 $O(N\cdot |moves|)$。
+\end{frame}
+\section{独立游戏的组合}
+\begin{frame}{把多个游戏放在一起}
+不交和中，每步只能改变一个分量，且不会影响其他分量的合法操作。Sprague--Grundy 定理给出总值 $g=g_1\oplus\cdots\oplus g_k$。Nim 堆的 SG 值等于堆大小，因为其后继值为 $0,1,\ldots,n-1$。
+\end{frame}
+\begin{frame}{为什么组合游戏的 SG 值是异或}
+\small
+对组合状态按无环依赖关系归纳，假设所有后继的 SG 值均满足异或公式。记 $g=\bigoplus_i g_i$。任意一步只改变一个分量，且新 SG 值与旧值不同，因此不能转移到总值 $g$。
+
+任取 $0\le h<g$，令 $b$ 为 $g\oplus h$ 的最高置位。此位在 $g$ 中为 1，故存在某个 $g_i$ 在该位为 1。令
+\[g_i'=g_i\oplus g\oplus h.\]
+有 $g_i'<g_i$。由 mex 定义，子游戏 $i$ 有一步使 SG 值变为 $g_i'$，此时总异或为 $h$。故后继总值包含 $0$ 到 $g-1$，却不含 $g$，其 mex 恰为 $g$。
+\end{frame}
+\begin{frame}{非连续可达值也能定义 mex}
+某状态的后继 SG 值集合为 $\{0,2,3\}$，则其 SG 值为 1，而不是后继数量 3。
+\par\medskip
+若另一个独立子游戏 SG 值为 1，组合异或为 0，是必败态。
+\par\medskip
+mex 取最小未出现的非负整数，只需检查从 0 起的连续部分。
+\end{frame}
+
+\begin{frame}{组合实例}
+两堆减法游戏，每次取 1 或 2 枚。堆大小 4、5 对应 SG 值 1、2，异或为 3，先手胜。把第二堆 5 减至 4，值由 2 变 1，总异或变为 0。若分量操作相互影响，需重新建立整体状态图。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3179}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3179}{P3179：数组游戏}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在数组位置上进行规则给定的翻转操作，判断每个初始局面是否存在必胜策略。
+\item \textbf{知识点应用：}把每个局面视为公平组合游戏状态，递归计算后继状态 SG 值，并用 mex 得到当前状态的 SG 值。
+\item \textbf{解题切入：}分解独立子游戏，计算各子游戏 SG 值，利用异或和判断复合局面的胜负。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.6.2，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Sprague, Über mathematische Kampfspiele, Tohoku Mathematical Journal, 1935.
+\item Grundy, Mathematics and games, Eureka, 1939.
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,146 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[最小生成树：Prim和Krus…]{最小生成树：Prim和Kruskal等算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{生成树与割}
+\begin{frame}{在五个顶点间建设道路}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (a) at (0,1.5) {1};\node[v] (b) at (3,1.5) {2};\node[v] (c) at (0,-.3) {3};\node[v] (d) at (3,-.3) {4};\node[v] (e) at (5.5,.6) {5};\draw (a)--node[above]{1}(b);\draw (a)--node[left]{4}(c);\draw (b)--node[above left]{2}(c);\draw (b)--node[right]{3}(d);\draw (c)--node[below]{1}(d);\draw (b)--node[above]{7}(e);\draw (d)--node[below]{2}(e);
+\end{tikzpicture}\end{center}使所有顶点连通，并使选中道路的总权最小。
+\end{frame}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 生成树是连通无向图的极小连通子图，含 n−1 条边。
+\item MST 是总权值最小的生成树。
+\end{itemize}
+\end{frame}
+\begin{frame}{割性质与 Kruskal}
+\begin{itemize}
+\item 把顶点划成两个非空集合称为割；连接两侧的边称为跨割边。
+\item 最小权跨割边可被纳入某棵最小生成树：若原最优树不含它，加入形成环，再移除环上另一跨割边，权值不会增大。
+\item Kruskal 按权排序并用并查集判断连通；Prim 每次选连接已选点集与未选点集的最小权边。
+\end{itemize}
+\end{frame}
+\section{Kruskal}
+\begin{frame}{按边权扫描}
+\begin{center}\begin{tabular}{ccc}\hline 边&权重&操作\\\hline 1--2&1&合并\\3--4&1&合并\\2--3&2&合并\\4--5&2&合并\\\hline\end{tabular}\end{center}
+已选四条边，形成总权为 6 的生成树。并查集保存已选森林的连通分量。
+\end{frame}
+\begin{frame}{Kruskal 的交换论证}
+设已选边形成森林 $F$，并且存在某棵最小生成树 $T$ 包含 $F$。取下一条连接不同分量的最轻边 $e=(u,v)$。
+\begin{itemize}
+\item 若 $e\in T$，直接保留不变量。
+\item 否则 $T+e$ 出现唯一环；该环上存在一条跨越 $F$ 两个分量、且不属于 $F$ 的边 $f$。
+\item 由于 $e$ 是当前最轻可选边，$w(e)\le w(f)$。用 $e$ 替换 $f$ 仍为生成树，总权不增加。
+\end{itemize}
+归纳至选满 $n-1$ 条边，即得到最小生成树。
+\end{frame}
+\begin{frame}{如何处理不连通图与重权边}
+顶点 1、2 之间有权 1 的边，3、4 之间有权 2 的边，无跨分量边。Kruskal 选择两条边后结束，得到最小生成森林。
+\par\medskip
+连通 n 点图的生成树必须有 n-1 条边；若选边数不足，原图不连通。相同权边的顺序可改变生成树，但最优权和不变。
+\end{frame}
+
+\begin{frame}[fragile]{Kruskal：边排序与合并}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// edges contains (w,u,v), sorted by weight
+sort(edges.begin(),edges.end());
+long long ans=0; int cnt=0;
+for(auto [w,u,v]:edges){
+  int x=find(u),y=find(v);
+  if(x==y) continue;
+  unite(x,y); ans+=w; ++cnt;
+  if(cnt==n-1) break;
+}
+// cnt < n-1 means graph disconnected
+\end{lstlisting}
+
+\end{frame}
+\section{Prim}
+\begin{frame}{从顶点 1 扩展}
+\begin{center}\begin{tabular}{c|c|c}已选集合&最轻跨割边&总权\\\hline $\{1\}$&1--2&1\\$\{1,2\}$&2--3&3\\$\{1,2,3\}$&3--4&4\\$\{1,2,3,4\}$&4--5&6\end{tabular}\end{center}
+每一步维持一棵树。由割性质，选出的边可与已选边一起包含在某棵最小生成树中。
+\end{frame}
+\begin{frame}[fragile]{Prim：邻接矩阵实现}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<long long> d(n,INF);vector<bool> used(n);
+d[0]=0;long long ans=0;
+for(int it=0;it<n;++it){
+  int u=-1;
+  for(int v=0;v<n;++v)
+    if(!used[v]&&(u<0||d[v]<d[u])) u=v;
+  if(d[u]==INF){ /* disconnected */ break; }
+  used[u]=true;ans+=d[u];
+  for(int v=0;v<n;++v) if(!used[v])
+    d[v]=min(d[v],w[u][v]);
+}
+\end{lstlisting}
+矩阵 $w[u][v]$ 对不存在的边取 INF；时间 $O(n^2)$，适于稠密图。
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+Kruskal O(m log m)；堆优化 Prim O(m log n)；矩阵 Prim O(n 的平方)。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item MST 适用于无向图；
+\item 负边权不影响算法；
+\item 相同权值可能产生多棵不同 MST，但总权值相同。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3366}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3366}{P3366：最小生成树}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求连通无向带权图的最小生成树权值。
+\item \textbf{知识点应用：}Kruskal 按边权排序并借助并查集判断是否形成环。
+\item \textbf{解题切入：}依次选取连接不同连通块的边，直到选出 n−1 条。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

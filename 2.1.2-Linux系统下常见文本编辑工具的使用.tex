@@ -1,0 +1,112 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[Linux系统下常见文本编辑工…]{Linux系统下常见文本编辑工具的使用}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{编辑器}
+\begin{frame}{终端编辑器的使用场景}
+\begin{itemize}
+\item 终端编辑器可以在没有图形界面的环境中编辑纯文本源代码。
+\item Vim 以模式为核心；Nano 将主要快捷键列在屏幕底部。
+\item 先用 cp 备份需要保留的源码，再编辑文件。
+\end{itemize}
+\end{frame}
+\section{Nano}
+\begin{frame}[fragile]{打开、编辑、保存}
+\begin{lstlisting}[style=bash]
+nano main.cpp
+# Ctrl+O : write out
+# Enter  : confirm file name
+# Ctrl+X : exit
+# Ctrl+W : search
+\end{lstlisting}
+Nano 底部的 \textasciicircum{} 表示 Ctrl；M 通常表示 Meta/Alt。保存时检查文件名。
+\end{frame}
+\section{Vim}
+\begin{frame}{理解 Vim 的模式}
+\begin{itemize}
+\item 普通模式：移动光标、删除和复制；按 i 进入插入模式。
+\item 插入模式：输入源码；Esc 返回普通模式。
+\item 普通模式下按 : 进入命令行，输入 w 保存、q 退出、wq 保存并退出。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{定位与修改}
+\begin{lstlisting}[style=bash]
+vim main.cpp
+# Normal mode:
+# gg  first line, G  last line
+# /main  search, n  next match
+# dd  delete line, u  undo
+# yy  copy line, p  paste
+# :set number  show line numbers
+\end{lstlisting}
+上面以注释展示 Vim 内的按键，不是在 shell 中逐条输入。
+\end{frame}
+\section{实际任务}
+\begin{frame}{从报错行开始修改}
+\begin{itemize}
+\item 编译器给出 main.cpp 的报错行号后，在 Vim 普通模式用 23G 跳到第 23 行（按实际行号替换）。
+\item 完成修改后 Esc，再输入 :wq；回到终端重新编译。
+\item :q! 会放弃尚未保存的修改；只有明确不需要修改时才使用。
+\end{itemize}
+\end{frame}
+\begin{frame}{一次从报错到修复的编辑流程}
+编译器报告 main.cpp 第 12 行缺少分号。在 Vim 中用 \texttt{:12} 跳转该行，观察前一行及当前行，再进入插入模式修正。
+\par\medskip
+按 Esc 返回普通模式，使用 \texttt{:w} 保存；退出后重新编译同一源文件，确认错误消失。
+\end{frame}
+
+
+\section{专题推演}
+\begin{frame}{编辑器的模式与文件状态}
+\small
+\begin{itemize}
+\item 图形编辑器通常提供文件标签、搜索替换、行号、缩进和语法高亮；终端编辑器可在远程服务器或纯终端环境中使用。
+\item Vim 的普通模式用于移动和操作文本，插入模式用于输入，命令行模式用于保存、退出和搜索；常用操作包括 \texttt{i}、\texttt{Esc}、\texttt{:w}、\texttt{:q}、\texttt{:wq}。
+\item Nano 以屏幕底部快捷键提示为主，\texttt{Ctrl+O} 保存、\texttt{Ctrl+X} 退出；不同工具的快捷键不能混用。
+\end{itemize}
+\begin{block}{可复现操作}
+新建 \texttt{main.cpp}，输入一个 A+B 程序，保存后退出；重新打开文件，确认内容已经写入磁盘，再进行编译。
+\end{block}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.1.2，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item Vim：\url{https://www.vim.org/docs.php}；GNU nano：\url{https://www.nano-editor.org/docs.php}。
+\end{itemize}
+\end{frame}
+
+\end{document}

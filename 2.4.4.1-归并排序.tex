@@ -1,0 +1,98 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[归并排序]{归并排序}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{合并有序段}
+\begin{frame}{两段已经有序}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {左段};
+\node[b,fill=blue!15] at (0.0,0.0) {1};
+\node[b] at (0.94,0.0) {4};
+\node[b] at (1.88,0.0) {7};
+\node[anchor=east] at (-.65,-0.85) {右段};
+\node[b,fill=blue!15] at (0.0,-0.85) {2};
+\node[b] at (0.94,-0.85) {3};
+\node[b] at (1.88,-0.85) {8};
+\node[anchor=east] at (-.65,-1.7) {合并};
+\node[b] at (0.0,-1.7) {1};
+\node[b] at (0.94,-1.7) {2};
+\node[b] at (1.88,-1.7) {3};
+\node[b] at (2.82,-1.7) {4};
+\node[b] at (3.76,-1.7) {7};
+\node[b] at (4.699999999999999,-1.7) {8};
+\end{tikzpicture}\end{center}两个指针始终指向各段未处理的最小元素。比较后把较小者放入结果，并移动该指针。相等时先取左侧保证稳定。
+\end{frame}
+\begin{frame}{分解原数组}
+对于区间 $[l,r)$，若长度大于 1，取 $m=\lfloor(l+r)/2\rfloor$，分别排序 $[l,m)$、$[m,r)$ 后归并。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b](a)at(3,1){4,2,3,1};\node[b](b)at(1.5,0){4,2};\node[b](c)at(4.5,0){3,1};\draw[->](a)--(b) (a)--(c);\node[b](d)at(1.5,-1){2,4};\node[b](e)at(4.5,-1){1,3};\draw[->](b)--(d) (c)--(e);\node[b](f)at(3,-2){1,2,3,4};\draw[->](d)--(f) (e)--(f);
+\end{tikzpicture}\end{center}
+\end{frame}
+\section{实现}
+\begin{frame}[fragile]{归并排序与逆序对（全局 a,tmp）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long msort(int l,int r){
+    if(r-l<=1) return 0;
+    int m=l+(r-l)/2;
+    long long ans=msort(l,m)+msort(m,r);
+    int i=l,j=m,k=l;
+    while(i<m || j<r){
+        if(j==r || (i<m && a[i]<=a[j]))
+            tmp[k++]=a[i++];
+        else {tmp[k++]=a[j++]; ans+=m-i;}
+    }
+    for(int p=l;p<r;++p) a[p]=tmp[p];
+    return ans;
+}
+\end{lstlisting}
+调用 msort(0,n)。tmp 预先分配 n 个元素；仅排序时可以忽略返回值。
+\end{frame}
+\begin{frame}{归并不变量}
+每次写入结果的都是两段尚未处理的最小值，已写部分保持非降序且不大于任一未写元素。归纳可得合并正确；递归归纳得到整个排序正确。左段优先处理相等值，故稳定。每层合并代价 $\Theta(n)$，时间 $\Theta(n\log n)$，缓冲空间 $O(n)$。
+\end{frame}
+\begin{frame}{相等元素与逆序对计数}
+左段 [2,4,4]，右段 [4,5]。归并遇到两个 4 时，先取左段元素可保持稳定性。
+\par\medskip
+只有右段当前值严格小于左段当前值，才增加剩余左段长度的逆序对。相等键不构成严格逆序。
+\end{frame}
+
+\begin{frame}{P1908：成批统计逆序对}
+\href{https://www.luogu.com.cn/problem/P1908}{P1908}：逆序对按左内、右内、跨区间三类划分。取右段元素 $a[j]$ 时，若左段尚余 $m-i$ 个更大的元素，则一次加入 $m-i$。代码返回的就是逆序对总数。答案最多 $n(n-1)/2$，使用 long long。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.4.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

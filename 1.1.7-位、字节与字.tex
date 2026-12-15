@@ -1,0 +1,84 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[位、字节与字]{位、字节与字}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{位与字节}
+\begin{frame}{位与位权}
+\begin{itemize}
+\item 位（bit）是二进制数字，取 0 或 1。
+\item 从右到左第 i 位的权值为 2 的 i 次方（i 从 0 开始）。
+\item 二进制 1010 = 8 + 0 + 2 + 0 = 十进制 10。
+\end{itemize}
+\end{frame}
+\begin{frame}{字节、字与机器字长}
+现代竞赛环境的字节通常为 8 bit，共有 $2^8=256$ 种位模式。C++ 的字节是 \texttt{sizeof(char)} 所使用的单位，位数由 \texttt{CHAR\_BIT} 给出。
+机器字长与体系结构有关；64 位机器上的 \texttt{int} 并不一定是 64 位。
+\end{frame}
+\begin{frame}[fragile]{观察 C++ 类型占用}
+\begin{lstlisting}[style=cpp]
+#include <iostream>
+#include <climits>
+int main() {
+    std::cout << CHAR_BIT << '\n';
+    std::cout << sizeof(int) << '\n';
+    std::cout << sizeof(long long) << '\n';
+}
+\end{lstlisting}
+sizeof 的结果以 C++ 字节为单位；CHAR\_BIT 给出每字节位数。
+\end{frame}
+\section{容量}
+\begin{frame}{十进制与二进制容量}
+\[1\,\mathrm{MB}=10^6\,\mathrm B,\quad 1\,\mathrm{MiB}=2^{20}\,\mathrm B.\]
+\begin{tabular}{r|r|r}元素数（int 为 4 B）& 字节数 & MiB（约）\\\hline
+$10^6$&$4\cdot10^6$&3.81\\
+$10^7$&$4\cdot10^7$&38.15\\
+$5000^2$&$10^8$&95.37
+\end{tabular}
+二维数组的元素数按两维长度的乘积计算。
+\end{frame}
+\begin{frame}{位宽与可表示的状态}
+$b$ 位无符号整数可表示 $0$ 至 $2^b-1$。若用每一位表示一个元素是否选中，$b$ 位可表示 $b$ 个元素的全部 $2^b$ 个子集。\par
+内存估算还须考虑辅助数组、递归栈、容器容量以及实际评测口径。
+\end{frame}
+\begin{frame}{估算数组空间}
+若 int 占 4 字节，$10^6$ 个 int 需 4000000 字节，约 3.815 MiB。
+\par\medskip
+若只存布尔状态，理想位压缩需 $\lceil10^6/8\rceil=125000$ 字节，约 122.1 KiB；实际容器可能有额外开销。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.7，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+\end{document}

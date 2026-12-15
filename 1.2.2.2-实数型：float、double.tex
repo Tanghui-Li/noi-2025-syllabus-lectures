@@ -1,0 +1,173 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[实数型：float、dou…]{实数型：float、double}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{浮点表示}
+
+\begin{frame}{使用场景}
+\small
+\begin{block}{本讲问题}
+实数类型用于表示带小数的量。计算机用有限位二进制近似表示大多数实数，因此需要理解精度和舍入误差。
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item float 是单精度浮点类型；double 是双精度浮点类型。
+\item 浮点数通常采用符号、指数和有效数位表示；有限精度导致部分十进制小数无法精确表示。
+\item 机器 epsilon 是 1 与大于 1 的下一个可表示浮点数之差；round、floor、ceil 分别执行四舍五入、向下取整和向上取整。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{为什么 0.1 无法精确表示？}
+\small
+$0.625=1/2+1/8=(0.101)_2$。约分后的分母为 2 的幂时，二进制小数可以有限表示；而 $0.1=1/10$ 的分母含因子 5。
+\[0.1=(0.0001100110011\ldots)_2.\]
+乘 2 取整数部分、保留小数部分的过程会循环。有限精度的浮点只能保存舍入后的值。
+\begin{block}{练习}将 $0.375$ 与 $0.2$ 分别转换为二进制小数，观察两者是否终止。\end{block}
+\end{frame}
+\begin{frame}[fragile]{浮点数表示与误差}
+\small
+\begin{itemize}
+\item \texttt{float} 和 \texttt{double} 通常采用 IEEE 754 二进制浮点格式；有限位数意味着多数十进制小数不能被精确表示。
+\item 例如十进制 $0.1$ 的二进制展开是无限循环，存储时只能取近似值；多次运算会累积舍入误差。
+\item 比较两个近似值时可根据题目误差要求检查 $|a-b|<\varepsilon$；选择 $\varepsilon$ 需要结合数值尺度和误差传播分析。
+\end{itemize}
+\begin{lstlisting}[style=cpp]
+double x = 0.1 + 0.2;
+if (abs(x - 0.3) < 1e-12) { /* 近似相等 */ }
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{浮点误差从哪里来}
+\begin{itemize}
+\item 二进制浮点以有限位数表示数值，多数十进制小数只能近似存储。
+\item float 常有约 7 位有效十进制数字，double 常有约 15～16 位。
+\item 固定绝对误差适合尺度已知的题目；若数值范围变化很大，应按题目要求结合相对误差。 
+\end{itemize}
+\end{frame}
+
+\begin{frame}{有效位与吸收误差}
+\small
+\begin{itemize}
+\item IEEE 754 binary64 有 53 位二进制有效精度；$2^{53}$ 附近相邻可表示数的间隔为 2。
+\item 默认舍入到最近值（平局取偶）时，$2^{53}+1$ 会舍入为 $2^{53}$。
+\item 计算两个接近的大数之差可能放大相对误差。若输入是整数且结果需精确，应优先使用能容纳结果的整数类型。
+\end{itemize}
+\end{frame}
+\begin{frame}{有理化减少相消误差}
+两个近似量 1.000001 与 1.000000 各有 $10^{-7}$ 量级误差，差的相对误差可能很大。
+\par\medskip
+计算 $\sqrt{x+1}-\sqrt{x}$（$x$ 很大）时可改写为 $1/(\sqrt{x+1}+\sqrt{x})$，减少相消误差。
+\end{frame}
+
+
+\section{程序示例}
+
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+double x = 0.1 + 0.2;
+if (abs(x - 0.3) < 1e-12) cout << "close\n";
+cout << fixed << setprecision(6) << sqrt(2.0) << "\n";
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{读程序与预测结果}
+\small
+\begin{itemize}
+\item 0.1+0.2 在二进制浮点中通常不精确等于 0.3。若题目要求误差不超过 10\textasciicircum{}-6，可检查 abs(ans-expected)\textless{}1e-6。
+\end{itemize}
+
+\end{frame}
+
+\section{使用规则}
+
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 一般竞赛计算优先使用 double。
+\item 不要用 a==b 判断两个经过浮点计算的结果是否“数学上相等”；可根据误差要求比较绝对差。
+\item 输出固定小数位时使用 fixed 与 setprecision。
+\item 计算平方根、距离和几何量时注意中间结果范围及误差累积。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 浮点数不能精确表示所有十进制小数。
+\item 比较误差阈值应结合题目要求和数值尺度。
+\item floor(-1.2)=-2，向下取整与向零截断不同。
+\end{itemize}
+
+\end{frame}
+
+\section{练习}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+计算一个圆的面积并输出 6 位小数；解释为什么使用 double 以及为何需要指定输出精度。
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{洛谷例题：P5708}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5708}{P5708：三角形面积}
+\end{block}
+\begin{itemize}
+\item 题目任务：根据三边长度计算三角形面积。
+\item 知识点应用：实数运算、平方根与输出精度是本题的核心。
+\item 解题切入：使用海伦公式，检查三边能构成三角形后计算面积。
+\end{itemize}
+
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.2.2，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

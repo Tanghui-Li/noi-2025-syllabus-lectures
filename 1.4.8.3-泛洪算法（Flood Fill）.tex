@@ -1,0 +1,87 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[泛洪算法（Flood Fi…]{泛洪算法（Flood Fill）}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{网格作为图}
+\begin{frame}{哪些格子属于同一区域？}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\foreach \x in {0,...,4}{\foreach \y in {0,...,3}{\draw(\x,\y) rectangle +(1,1);}}\foreach \x/\y in {0/0,1/0,1/1,3/2,4/2,4/3}{\fill[blue!25](\x+.04,\y+.04)rectangle +(0.92,0.92);}
+\end{tikzpicture}\end{center}蓝色为可通行格，其他为障碍。规定上下左右四邻域，蓝色分为两块；若改为八邻域，斜角也可能连接。
+\end{frame}
+\begin{frame}{泛洪的过程}
+从一个未访问的目标颜色格开始，加入队列。每次出队检查上下左右，发现合法且未访问的同色格就入队并标记。队列空时，已经覆盖这个连通块。
+\end{frame}
+\begin{frame}[fragile]{通用四邻域 BFS}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int dr[]={1,-1,0,0},dc[]={0,0,1,-1};
+void flood(int r,int c,int old,int mark){
+    queue<pair<int,int>> q;
+    q.push({r,c}); a[r][c]=mark;
+    while(!q.empty()){
+        auto [x,y]=q.front(); q.pop();
+        for(int k=0;k<4;++k){
+            int u=x+dr[k],v=y+dc[k];
+            if(0<=u&&u<n&&0<=v&&v<m&&a[u][v]==old){
+                a[u][v]=mark; q.push({u,v});
+            }
+        }
+    }
+}
+\end{lstlisting}
+约定 mark 与 old 不同，起点属于 old。每格最多入队一次。
+\end{frame}
+\section{两个典型模型}
+\begin{frame}{P1451：细胞数量}
+\href{https://www.luogu.com.cn/problem/P1451}{P1451 求细胞数量}：将所有非零格统一为 1，依次扫描；每遇到 1，计数加一并 flood 为 2。每个连通块只贡献一次。总时间 $O(nm)$。
+\end{frame}
+\begin{frame}{P1162：填涂颜色}
+\href{https://www.luogu.com.cn/problem/P1162}{P1162 填涂颜色}：先给网格四周增加一圈 0，从外部 $(0,0)$ 将能到达的 0 标记为 3。剩余的 0 无法到达外界，应填为 2；最后把 3 还原成 0 并输出原范围。
+\end{frame}
+\begin{frame}{边界与复杂度}
+选择 4 或 8 邻域须服从题意；标记的颜色不能等于待访问颜色。每格最多处理常数个邻居，时间和最坏队列空间均 $O(nm)$。
+\end{frame}
+\begin{frame}{四连通与八连通}
+网格仅在 $(0,0)$ 与 $(1,1)$ 有陆地。四邻域下两格不相邻，分成两个分量；八邻域下它们通过对角线相连，只有一个分量。
+\par\medskip
+泛洪前确定方向集合，这直接决定连通关系与答案。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.8.3，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

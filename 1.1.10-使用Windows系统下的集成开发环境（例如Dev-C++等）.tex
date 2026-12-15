@@ -1,0 +1,116 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[使用Windows系统下的…]{使用Windows系统下的集成开发环境（例如Dev-C++等）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{准备环境}
+\begin{frame}{编辑器、编译器与 IDE}
+\begin{itemize}
+\item Dev-C++ 是集成开发环境（IDE），集成编辑、编译、运行等功能。
+\item 先确认本机已配置 C++ 编译器；新建 C++ 源文件或控制台项目。
+\item 将源文件保存到自己的练习目录，文件名使用 main.cpp。
+\end{itemize}
+\end{frame}
+\section{第一个程序}
+\begin{frame}[fragile]{输入并保存源代码}
+\begin{lstlisting}[style=cpp]
+#include <iostream>
+int main() {
+    int a, b;
+    std::cin >> a >> b;
+    std::cout << a+b << '\n';
+    return 0;
+}
+\end{lstlisting}
+main 是程序入口；cin 读入两个整数，cout 输出和。
+\end{frame}
+\begin{frame}{编译、运行与核对}
+\begin{itemize}
+\item 选择 Compile/Build 编译；成功后选择 Run（或 Build and Run）。
+\item 在控制台输入 2 3 并回车，预期输出 5。
+\item 将加法改为减法后保存、重新编译并运行，预期输出 -1。
+\end{itemize}
+\end{frame}
+\section{排查问题}
+\begin{frame}{读懂编译日志}
+\begin{itemize}
+\item 若删去一条语句末尾分号，重新编译，观察文件名、行号和诊断。
+\item 修复后再次构建；确认运行的是最新生成的程序。
+\item 若 IDE 无法找到编译器，检查工具链配置；界面菜单名称可能随版本而异。
+\end{itemize}
+\end{frame}
+\begin{frame}{保存、构建与运行}
+保存输出 3 的程序并构建，再改为输出 5。如果未保存或未重新构建，旧可执行文件可能仍输出 3。
+\par\medskip
+依次检查编辑器文件名、保存状态、构建日志和运行目标。
+\end{frame}
+
+
+\section{专题推演}
+\begin{frame}[fragile]{IDE 中一次完整的编译运行}
+\small
+\begin{enumerate}
+\item 创建 C++ 控制台项目，确认源文件扩展名为 \texttt{.cpp}，并在编辑区写入最小程序。
+\item 选择正确的编译器和语言标准；执行“构建”后先检查错误列表和构建输出。
+\item 运行程序并输入样例；若窗口立即关闭，使用 IDE 的控制台运行方式或从终端启动。
+\item 修改代码后重新构建，确认运行的是最新生成的可执行文件。
+\end{enumerate}
+\begin{block}{最小验证程序}
+\begin{lstlisting}[style=cpp]
+int main() {
+    int a, b;
+    std::cin >> a >> b;
+    std::cout << a + b << '\n';
+}
+\end{lstlisting}
+输入 \texttt{2 3} 应输出 \texttt{5}。
+\end{block}
+\end{frame}
+
+\begin{frame}{IDE 构建失败时的检查顺序}
+\footnotesize
+\begin{itemize}
+\item 先检查项目类型和源文件是否加入构建目标；文件存在于磁盘上，不代表 IDE 已将它加入当前项目。
+\item 再检查编译器路径、语言标准和构建配置；Debug 与 Release 可能使用不同优化选项和输出目录。
+\item 最后查看第一条编译器错误，而不是只看后续连锁错误；修改后执行重新构建，并确认运行的是当前配置生成的可执行文件。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.10，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+
+\end{document}

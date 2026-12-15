@@ -1,0 +1,93 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[有向无环图]{有向无环图}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{依赖关系}
+\begin{frame}{课程先修关系}
+若课程 B 需要先修 A，则连有向边 $A\to B$。以下依赖关系可以安排一种合法的学习顺序吗？\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,0){A};\node[v](b)at(2,1){B};\node[v](c)at(2,-1){C};\node[v](d)at(4,0){D};\node[v](e)at(6,0){E};\draw[->](a)--(b);\draw[->](a)--(c);\draw[->](b)--(d);\draw[->](c)--(d);\draw[->](d)--(e);
+\end{tikzpicture}\end{center}若再加入 $E\to A$，就形成环形依赖。
+\end{frame}
+\begin{frame}{有向无环图（DAG）的结构}
+DAG 是不包含任何有向环的有向图。每个非空 DAG 至少存在一个入度为零的顶点：若所有入度都大于零，从任意顶点不断沿入边反向寻找前驱，有限个顶点必然有重复，从而形成有向环，矛盾。
+删除入度为零的顶点后仍为 DAG。因此可以反复删除，得到所有边都从前指向后的拓扑序。
+\end{frame}
+\begin{frame}{拓扑序与唯一性}
+上一页的图有两个拓扑序：$A,B,C,D,E$ 和 $A,C,B,D,E$。
+拓扑序存在当且仅当图无有向环。充分性由反复删除入度为零顶点得到；必要性来自有向环不可能在一个线性顺序中全部向后指向。
+Kahn 算法每次处理一个零入度顶点，遍历其出边并减少后继入度，详见拓扑排序（2.4.7.5）。
+\end{frame}
+\section{DAG 上的 DP}
+\begin{frame}{P4017：食物链如何计数？}
+\href{https://www.luogu.com.cn/problem/P4017}{P4017 最大食物链计数}：边从被捕食者指向捕食者，计算从入度为零到出度为零的完整路径数。
+设 $f[v]$ 为所有从源点出发并终止于 $v$ 的路径数。源点初值 1，其余结点初值 0，按拓扑序处理：
+\[ f[v]\gets f[v]+f[u]\quad (u\to v). \]
+上图中 $A,B,C$ 的计数为 1，$D,E$ 的计数为 2。
+\end{frame}
+\begin{frame}[fragile]{拓扑排序与路径计数合并}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+queue<int> q; vector<int> f(n+1,0);
+for(int u=1;u<=n;++u)
+    if(!indeg[u]) {q.push(u); f[u]=1;}
+int ans=0;
+while(!q.empty()){
+    int u=q.front(); q.pop();
+    if(g[u].empty()) ans=(ans+f[u])%MOD;
+    for(int v:g[u]){
+        f[v]=(f[v]+f[u])%MOD;
+        if(--indeg[v]==0) q.push(v);
+    }
+}
+\end{lstlisting}
+按题目取 $MOD=80112002$，初始入度为原图入度。时间 $O(n+m)$。
+\end{frame}
+\begin{frame}{为什么拓扑顺序足够？}
+在处理顶点 $v$ 前，所有前驱都已经被处理，所有以最后一条边 $u\to v$ 结束的路径都已经累加。不同末边对应的路径集合互不相交，因此计数不重不漏。
+\begin{block}{延伸}将加法改为取最大值，可在 DAG 上求最长路；需要设置不可达状态，并在转移中加入边权。\end{block}
+\end{frame}
+\begin{frame}{关键路径是 DAG 上的最长路}
+任务 A、B 耗时 3、5，可同时开始；C 耗时 2，必须在二者完成后开始。
+\par\medskip
+完成时刻 $f(A)=3,f(B)=5,f(C)=\max(3,5)+2=7$。
+\par\medskip
+拓扑序保证前置任务已知，转移取所有前驱完成时刻的最大值。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.4.4，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

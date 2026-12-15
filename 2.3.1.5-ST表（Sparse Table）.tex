@@ -1,0 +1,118 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[ST表（Sparse Tabl…]{ST表（Sparse Table）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{静态查询}
+\begin{frame}{大量区间最小值查询}
+数组 $[7,3,5,2,6,4,8,1]$，不修改元素，反复询问区间最小值。逐区间扫描最坏 $O(nq)$；预计算所有区间需 $O(n^2)$ 空间。能否只存长度为 2 的幂的区间？
+\end{frame}
+\begin{frame}{幂区间递推}
+令 $st[k][i]$ 为 $[i,i+2^k-1]$ 的最小值（下标从 0 开始）。\[st[0][i]=a_i,\quad st[k][i]=\min(st[k-1][i],st[k-1][i+2^{k-1}]).\]两个半区恰好覆盖整个区间。
+\end{frame}
+\begin{frame}{用两个区间覆盖查询}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {数组};
+\node[b] at (0.0,0.0) {7};
+\node[b] at (0.94,0.0) {3};
+\node[b] at (1.88,0.0) {5};
+\node[b] at (2.82,0.0) {2};
+\node[b] at (3.76,0.0) {6};
+\node[b] at (4.699999999999999,0.0) {4};
+\node[b] at (5.64,0.0) {8};
+\node[b] at (6.58,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {左块};
+\node[b] at (0.0,-0.85) {7};
+\node[b,fill=blue!15] at (0.94,-0.85) {3};
+\node[b,fill=blue!15] at (1.88,-0.85) {5};
+\node[b,fill=blue!15] at (2.82,-0.85) {2};
+\node[b,fill=blue!15] at (3.76,-0.85) {6};
+\node[b] at (4.699999999999999,-0.85) {4};
+\node[b] at (5.64,-0.85) {8};
+\node[b] at (6.58,-0.85) {1};
+\node[anchor=east] at (-.65,-1.7) {右块};
+\node[b] at (0.0,-1.7) {7};
+\node[b] at (0.94,-1.7) {3};
+\node[b] at (1.88,-1.7) {5};
+\node[b,fill=blue!15] at (2.82,-1.7) {2};
+\node[b,fill=blue!15] at (3.76,-1.7) {6};
+\node[b,fill=blue!15] at (4.699999999999999,-1.7) {4};
+\node[b,fill=blue!15] at (5.64,-1.7) {8};
+\node[b] at (6.58,-1.7) {1};
+\end{tikzpicture}\end{center}查询 $[1,6]$，长度 6，取 $k=2$；$[1,4]$ 与 $[3,6]$ 覆盖原区间，重叠部分重复取 min 不影响答案，得到 2。
+\end{frame}
+\section{实现}
+\begin{frame}[fragile]{预处理与 O(1) 查询}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct ST {
+    vector<int> lg; vector<vector<int>> st;
+    ST(const vector<int>& a){
+        int n=a.size(); lg.resize(n+1);
+        for(int i=2;i<=n;++i) lg[i]=lg[i/2]+1;
+        st.assign(lg[n]+1,vector<int>(n)); st[0]=a;
+        for(int k=1;k<=lg[n];++k)
+            for(int i=0;i<=n-(1<<k);++i)
+                st[k][i]=min(st[k-1][i],
+                             st[k-1][i+(1<<(k-1))]);
+    }
+    int query(int l,int r) const {
+        int k=lg[r-l+1];
+        return min(st[k][l],st[k][r-(1<<k)+1]);
+    }
+};
+\end{lstlisting}
+构造 ST(a) 后调用 query(l,r)；$n\ge1$、$0\le l\le r<n$，移位范围合法。
+\end{frame}
+\begin{frame}{适用的运算}
+设两块依次覆盖 $A\,B$ 与 $B\,C$，其中 $B$ 是重叠部分。记 $F$ 为按原顺序进行的区间聚合。由结合律与幂等律，
+\[F(A)\circ F(B)\circ F(B)\circ F(C)=F(A)\circ F(B)\circ F(C).\]
+空的前后部分省略。min、max、gcd 满足；此处不要求交换律。若只有结合律，可从左到右用互不相交的幂区间分解查询，耗时 $O(\log n)$。
+\end{frame}
+\begin{frame}{为什么重叠区间不能直接求和}
+数组 [2,3,5]，查询整个区间的 ST 两块长度 2，分别覆盖 [2,3] 与 [3,5]。
+\par\medskip
+最小值可取 $\min(2,3)=2$；和若直接相加为 5+8=13，而真实答案为 10。
+\par\medskip
+重叠查询要求幂等律；对于区间和使用前缀和更自然。
+\end{frame}
+
+\begin{frame}{P3865：区间最大值}
+\href{https://www.luogu.com.cn/problem/P3865}{P3865 ST 表与 RMQ}：将代码中的 min 换为 max，并统一输入输出下标。预处理 $O(n\log n)$，查询 $O(1)$，空间 $O(n\log n)$；需要在线修改时，应转向线段树等结构。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.1.5，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

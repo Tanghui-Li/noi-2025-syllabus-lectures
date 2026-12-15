@@ -1,0 +1,96 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[排序的基本概念]{排序的基本概念}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{排序对象}
+\begin{frame}{给成绩单排序}
+若数据为 （姓名，分数），比较分数而移动整个记录。排序的关键字是分数；输出须包含相同记录集合并满足目标顺序。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {原序列};
+\node[b] at (0.0,0.0) {80A};
+\node[b] at (0.94,0.0) {60B};
+\node[b] at (1.88,0.0) {80C};
+\node[b] at (2.82,0.0) {70D};
+\node[anchor=east] at (-.65,-0.85) {升序};
+\node[b] at (0.0,-0.85) {60B};
+\node[b] at (0.94,-0.85) {70D};
+\node[b,fill=blue!15] at (1.88,-0.85) {80A};
+\node[b,fill=blue!15] at (2.82,-0.85) {80C};
+\end{tikzpicture}\end{center}同分的 A、C 保持原来的相对顺序。
+\end{frame}
+\begin{frame}{稳定性的精确定义}
+若两个元素关键字相同，稳定排序保证它们在排序前后的相对次序不变。上例输出也可能是 $60B,70D,80C,80A$：它满足排序要求，但不稳定。稳定性使多关键字排序可以先按次要关键字、再稳定地按主要关键字排序。
+\end{frame}
+\begin{frame}{稳定排序实现多关键字排序}
+先按学号升序稳定排序，再按分数降序稳定排序。第二次排序保留同分记录原先按学号排列的顺序。
+\par\medskip
+例如 (90,3)、(95,2)、(90,1) 最终为 (95,2)、(90,1)、(90,3)。关键字的处理顺序从次要到主要。
+\end{frame}
+
+\section{算法的代价}
+\begin{frame}{用统一数组比较不同排序}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {初始};
+\node[b] at (0.0,0.0) {4};
+\node[b] at (0.94,0.0) {2};
+\node[b] at (1.88,0.0) {3};
+\node[b] at (2.82,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {升序};
+\node[b,fill=blue!15] at (0.0,-0.85) {1};
+\node[b,fill=blue!15] at (0.94,-0.85) {2};
+\node[b,fill=blue!15] at (1.88,-0.85) {3};
+\node[b,fill=blue!15] at (2.82,-0.85) {4};
+\end{tikzpicture}\end{center}比较次数、交换/搬移次数、额外存储分别衡量不同成本。随后三讲分别观察冒泡的最终后缀、选择的最终前缀和插入的有序前缀。
+\end{frame}
+\begin{frame}{逆序对反映无序程度}
+对 $i<j$ 且 $a_i>a_j$ 的位置对称为逆序对。上例有 5 个：$(4,2),(4,3),(4,1),(2,1),(3,1)$。交换一个逆序的相邻对恰减少一个逆序；排序结束逆序对数为 0。
+\end{frame}
+\begin{frame}[fragile]{标准库排序接口}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Student{int score,id;};
+vector<Student> a;
+stable_sort(a.begin(),a.end(),
+    [](const Student& x,const Student& y){
+        return x.score<y.score;
+    });
+\end{lstlisting}
+比较器表示严格弱序，不应写成 <=。sort 通常用于一般排序，stable\_sort 用于需要稳定性的记录排序。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.6.1，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

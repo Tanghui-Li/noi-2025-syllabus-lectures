@@ -1,0 +1,83 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[三目运算]{三目运算}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{表达式选择}
+\begin{frame}[fragile]{用表达式表示两种可能的值}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int m;
+if(a>b) m=a;
+else m=b;
+int k=(a>b ? a : b);
+\end{lstlisting}
+两段代码都计算两个整数的较大值。条件表达式可以直接作为初始化值。
+\end{frame}
+\begin{frame}[fragile]{只有被选择的分支执行}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int a=0,b=0;
+int x=true ? ++a : ++b;
+cout<<x<<' '<<a<<' '<<b; // 1 1 0
+bool ok=false;
+double y=ok ? 3 : 2.5;
+\end{lstlisting}
+第二个条件表达式的公共算术类型为 double。
+\end{frame}
+\begin{frame}{条件表达式的公共类型}
+令 \texttt{bool p=true;}，表达式 \texttt{p ? 3 : 2.5} 类型为 double，值 3.0。若 p 为 false 则为 2.5。
+\par\medskip
+条件决定求值哪一支，两个分支类型共同决定表达式类型。
+\end{frame}
+
+\section{组合}
+\begin{frame}[fragile]{三个等级的选择}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+string grade=score>=90 ? "A"
+             : (score>=60 ? "B" : "C");
+\end{lstlisting}
+条件运算符按右结合解析。复杂分支使用 if-else 便于加入多条语句。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+用条件运算符表达三个数中的较大值，再改写为 if-else 版本。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.4.5，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

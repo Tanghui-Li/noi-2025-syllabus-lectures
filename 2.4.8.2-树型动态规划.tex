@@ -1,0 +1,97 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[树型动态规划]{树型动态规划}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{状态}
+\begin{frame}{树上选点：相邻顶点不能同时选}
+沿用树论六结点树：边为 $1$--$2$、$1$--$3$、$2$--$4$、$2$--$5$、$3$--$6$。结点权分别为 $3,4,5,1,2,6$。
+\par 若选根 1，结点 2 与 3 必须不选；若不选根 1，两棵儿子子树可以分别选择最优方案。
+\end{frame}
+\begin{frame}{树上最大权独立集}
+\begin{itemize}
+\item 选中的顶点不能有相邻点。f[u][0] 表示不选 u，f[u][1] 表示选 u 时其子树内最大权值。
+\item 选 u 时儿子必须不选：f[u][1]=w[u]+各儿子 f[v][0] 之和；不选 u 时各儿子独立取两个状态较大值。
+\item 后序计算，根处取两种状态最大值。正确性来自不同儿子子树间不存在边，合并选择相互独立。
+\end{itemize}
+\end{frame}
+\begin{frame}{从叶子到根的手算}
+\begin{center}\begin{tabular}{c|rr}结点&$f_0$（不选）&$f_1$（选）\\\hline4&0&1\\5&0&2\\6&0&6\\2&3&4\\3&6&5\\1&10&12\end{tabular}\end{center}
+根处答案 12，选择结点 1、4、5、6。
+\end{frame}
+\section{证明与实现}
+\begin{frame}{子树合并为什么成立}
+对叶子，两种状态分别为 $0,w_u$。归纳假设每个孩子的状态已经最优。固定 $u$ 的选择后，孩子子树之间没有边，各自的合法选择独立，因此最优值可直接相加。由子树大小归纳，两状态递推正确。
+\end{frame}
+\begin{frame}{树形 DP 的重建选择}
+求树上最大权独立集时，若选父结点，孩子只能处于未选状态；若不选父结点，孩子可取两种状态中较优者。
+\par\medskip
+求出最优值后，从根沿相同规则选择状态，即可恢复一组最优点集。平局任选合法最优状态，不需要重新计算 DP。
+\end{frame}
+
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+void dfs(int u,int p){
+ dp[u][1]=w[u]; dp[u][0]=0;
+ for(int v:g[u]) if(v!=p){ dfs(v,u);
+  dp[u][1]+=dp[v][0];
+  dp[u][0]+=max(dp[v][0],dp[v][1]);
+ }}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+简单树形 DP 常为 O(n)；树上背包复杂度取决于子树规模和容量。
+\end{block}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1352}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1352}{P1352：没有上司的舞会}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在树上选择权值最大的一组顶点，父子不能同时选择。
+\item \textbf{知识点应用：}树形 DP 分别记录当前结点选与不选时的最优值。
+\item \textbf{解题切入：}后序处理子树，选 u 时累加儿子不选的状态。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.8.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

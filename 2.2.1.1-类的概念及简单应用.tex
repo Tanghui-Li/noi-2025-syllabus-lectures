@@ -1,0 +1,94 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[类的概念及简单应用]{类的概念及简单应用}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{对象与接口}
+\begin{frame}{一个计数器应如何工作？}
+需要一个只允许递增和清零的计数器。状态为当前计数 $v\ge0$；公开操作为递增、清零、查询。由初始状态 $v=0$ 开始，合法操作应始终保持非负。
+\end{frame}
+\begin{frame}[fragile]{类定义}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+class Counter {
+  long long value=0;
+public:
+  void add() { ++value; }
+  void reset() { value=0; }
+  long long get() const { return value; }
+};
+\end{lstlisting}
+private（class 默认访问级别）限制外部直接修改成员；假定计数不超过类型上界。
+\end{frame}
+\begin{frame}[fragile]{两个对象分别维护状态}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+Counter a,b;
+a.add(); a.add(); b.add();
+cout<<a.get()<<' '<<b.get(); // 2 1
+a.reset();
+cout<<a.get()<<' '<<b.get(); // 0 1
+\end{lstlisting}
+同一个类描述操作，两个实例分别保存自己的状态。
+\end{frame}
+\section{构造与不变量}
+\begin{frame}[fragile]{构造函数初始化容量}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+class Bag {
+  int used=0, cap;
+public:
+  explicit Bag(int c):cap(c) {} // c >= 0
+  bool insert() {
+    if(used==cap) return false;
+    ++used; return true;
+  }
+  int size() const {return used;}
+};
+\end{lstlisting}
+构造后 $0\le used\le cap$，insert 的条件保证不变量成立。
+\end{frame}
+\begin{frame}{让成员函数维持对象不变量}
+有容量为 5 的计数器，合法状态是 $0\le count\le5$。从 4 执行增加得到 5；再增加应报告失败且保持 5。
+\par\medskip
+将 count 设为私有成员，让增减方法统一检查边界。构造函数建立不变量，随后每个公开操作都需保持它。
+\end{frame}
+
+\begin{frame}{类与结构体的联系}
+C++ 的 struct 与 class 均可有构造函数、成员函数、访问控制；主要默认差异是成员与基类访问级别。用类组织并查集、线段树等数据结构时，可将数组和实现细节封装在接口之后。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.2.1.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

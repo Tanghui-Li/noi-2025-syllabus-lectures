@@ -1,0 +1,93 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[自顶向下、逐步求精的模块化…]{自顶向下、逐步求精的模块化程序设计}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{任务分解}
+\begin{frame}{求平面多边形的周长}
+输入 $n\ge3$ 个按边界顺序排列的顶点 $(x_i,y_i)$。输出
+\[P=\sum_{i=0}^{n-1}\operatorname{dist}(p_i,p_{(i+1)\bmod n}).\]
+将任务划分为读入点集、计算距离、累加周长、输出。最后一条边从末顶点回到起点。
+\end{frame}
+\begin{frame}[fragile]{定义数据与距离接口}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Point{double x,y;};
+double dist(Point a,Point b){
+    return hypot(a.x-b.x,a.y-b.y);
+}
+double perimeter(const vector<Point>& p){
+    double ans=0;
+    for(int i=0,n=p.size();i<n;++i)
+        ans+=dist(p[i],p[(i+1)%n]);
+    return ans;
+}
+\end{lstlisting}
+距离函数只依赖两点；周长函数调用它完成一项职责。
+\end{frame}
+\section{逐步实现}
+\begin{frame}[fragile]{主程序组织模块}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int main(){
+    int n; cin>>n;
+    vector<Point> p(n);
+    for(auto& q:p) cin>>q.x>>q.y;
+    cout<<fixed<<setprecision(2)
+        <<perimeter(p)<<'\n';
+}
+\end{lstlisting}
+前两页合并即可编译，需包含 iostream、vector、cmath、iomanip，并使用 std 名字空间。
+\end{frame}
+\begin{frame}{接口契约和局部验证}
+距离函数接收两个有限坐标点，返回欧氏距离。周长函数接收按边界顺序排列的点集。矩形 $(0,0),(3,0),(3,4),(0,4)$ 的四条边分别为 3、4、3、4，周长 14。\par
+可先验证距离函数，再验证周长；模块可以复用于其他几何题。
+\end{frame}
+\begin{frame}{拆分求和与平均值}
+求和函数对空数组返回 0；平均值函数要求数组非空，将总和转换为浮点数再除以长度。
+\par\medskip
+分别测试 $[-2,2]$ 的和 0、$[1,2]$ 的平均值 1.5，再组合模块。
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+将一个统计成绩平均值并输出等级的程序拆分为读入、求平均值和等级判定三个函数。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.6.2，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

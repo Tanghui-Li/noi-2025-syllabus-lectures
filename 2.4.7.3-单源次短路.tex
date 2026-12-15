@@ -1,0 +1,114 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[单源次短路]{单源次短路}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{距离模型}
+\begin{frame}{什么叫严格次短路}
+设从 $s$ 到 $t$ 的三条游走长度分别为 3、3、5。最短距离为 3，严格次短距离为 5。
+
+本讲允许重复经过顶点和边，边权非负。目标是不同长度中的第二小值；若要求简单路径或第二条不同边序列，需要另设模型。
+\end{frame}
+\begin{frame}{两个不同长度的标签}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (s) at (0,0) {$s$};\node[v] (a) at (2,1.2) {$a$};\node[v] (t) at (4,0) {$t$};\draw[->] (s)--node[above]{1}(a);\draw[->] (a)--node[above]{2}(t);\draw[->] (s)--node[below]{5}(t);
+\end{tikzpicture}\end{center}$t$ 的最短距离为 3，次短距离为 5。若先发现直接边，更新最短距离时须将旧值 5 保留为候选。
+\end{frame}
+\begin{frame}{为什么只保留两个标签}
+\small
+\begin{itemize}
+\item 若一条从 $s$ 到 $u$ 的游走长度 $L$ 已大于两个不同的可达长度 $L_1<L_2<L$，则对任意后缀游走长度 $w$，都有 $L_1+w<L_2+w<L+w$。
+\item 所以以该游走为前缀的路径长度，不可能是终点的前两个不同长度。只保留每个顶点两个最小不同标签足够。
+\item 非负边权使按标签长度出队的 Dijkstra 式扩展成立；每个顶点至多两个确定标签，堆实现时间 $O((n+m)\log(n+m))$。
+\end{itemize}
+\end{frame}
+\begin{frame}{相同长度的两条路不一定构成次短}
+路径 s-a-t 与 s-b-t 的权和都为 4，另一路 s-c-t 权和为 7。若定义严格次短距离，则答案为 7。
+\par\medskip
+双标签算法应保持 $d_1<d_2$，遇到等于最短的候选时不替换次短标签。若题目按不同路径而非不同长度定义，需要不同模型。
+\end{frame}
+
+\section{堆扩展}
+\begin{frame}{两个距离标签}
+\begin{itemize}
+\item 对每点维护 d1\textless{}d2，分别为最短与严格次短路长度；用优先队列处理两个标签。
+\item 新候选 nd\textless{}d1 时交换，让旧 d1 继续参与次短比较；若 d1\textless{}nd\textless{}d2，则更新 d2。
+\item 仅适用于该题定义允许的路径模型（常见非负权、允许重复经过顶点）；若要求简单路径或允许同长度第二方案，模型不同。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{双标签松弛}
+\small
+\begin{lstlisting}[style=cpp]
+// Nonnegative weights; walks may repeat vertices.
+// d1,d2 initially INF; pq is a min-heap of (d,u).
+d1[s]=0; pq.push({0,s});
+while(!pq.empty()){
+  auto [du,u]=pq.top();pq.pop();
+  if(du!=d1[u] && du!=d2[u]) continue;
+  for(auto [v,w]:g[u]){
+    long long x=du+w;
+    if(x<d1[v]){swap(x,d1[v]);pq.push({d1[v],v});}
+    if(d1[v]<x && x<d2[v]){
+      d2[v]=x;pq.push({x,v});
+    }
+  }
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 严格次短与第二条路径不一定相同；
+\item 相同长度路径、零权边和题目对路径重复的定义需要特别处理。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P2865}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2865}{P2865：Roadblocks}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求起点到终点的严格次短路径长度。
+\item \textbf{知识点应用：}每个顶点维护最短距离和严格次短距离，分别进行松弛。
+\item \textbf{解题切入：}优先队列扩展候选距离，严格区分相等与大于最短值。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.3，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

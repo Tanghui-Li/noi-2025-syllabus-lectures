@@ -1,0 +1,363 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+
+\title[块状链表]{块状链表}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{问题与结构}
+\begin{frame}{为什么需要块状链表}
+  维护一个会频繁插入、删除和查询的动态序列。
+  \begin{itemize}
+    \item 数组支持 $O(1)$ 随机访问，但在中间插入或删除元素通常需要移动 $O(n)$ 个元素。
+    \item 链表支持已知位置附近的 $O(1)$ 插入和删除，但按下标访问第 $k$ 个元素需要 $O(n)$ 时间。
+  \end{itemize}
+  \begin{block}{块状链表}
+    将序列切分为若干个连续的小数组，称为\textbf{块}；块内顺序存储元素，块与块之间再按顺序连接。
+  \end{block}
+  它用块数和块内长度之间的平衡，兼顾随机定位与局部修改。
+\end{frame}
+
+\begin{frame}{块、块长与块间顺序}
+  设块大小的目标值为 $B$，序列被表示为
+  \[
+    A=B_1\Vert B_2\Vert\cdots\Vert B_m,
+  \]
+  其中 $B_i$ 是一个小数组，$\Vert$ 表示按顺序拼接。
+  \begin{itemize}
+    \item 每个块保存一段连续的原序列元素。
+    \item 块按原序列顺序排列；块内元素也保持原有相对顺序。
+    \item 通常让块长保持在 $\Theta(B)$，块数保持在 $\Theta(n/B)$。
+    \item 可以额外维护每个块的元素和、最大值等摘要信息。
+  \end{itemize}
+  \begin{block}{核心不变量}
+    从第一个块开始依次连接所有块，得到的序列始终等于逻辑上的动态序列。
+  \end{block}
+\end{frame}
+
+\begin{frame}{为什么块大小取平方根量级}
+  设总长度为 $n$，块大小为 $B$。
+  \begin{itemize}
+    \item 定位目标块：顺序扫描约 $n/B$ 个块。
+    \item 在目标块内定位或移动元素：最多处理约 $B$ 个元素。
+  \end{itemize}
+  因而一次基本操作的代价可估计为
+  \[
+    T(B)=O\left(\frac{n}{B}+B\right).
+  \]
+  当两项处于同一量级时，令 $B\approx n/B$，得到
+  \[
+    B=\Theta(\sqrt n),\qquad T(B)=O(\sqrt n).
+  \]
+  这是平衡两类开销的经典选择；实际实现可根据操作比例调整常数。
+\end{frame}
+
+\begin{frame}{按下标定位}
+  采用从 $0$ 开始的下标。若目标位置为 $p$，从第一个块开始累加块长。
+  \begin{enumerate}
+    \item 若剩余位置小于当前块长，目标就在当前块内。
+    \item 否则减去当前块长，继续检查下一个块。
+    \item 对插入操作，位置 $p=n$ 表示在整个序列末尾插入。
+  \end{enumerate}
+  \begin{block}{复杂度}
+    块数约为 $n/B$，块内定位最多扫描 $B$ 个元素，因此定位和局部修改均为 $O(n/B+B)$。
+  \end{block}
+  若维护块长的前缀和并用二分查找定位块，可将块定位降至 $O(\log(n/B))$，但更新前缀信息需要额外设计。
+\end{frame}
+
+\begin{frame}{插入、删除与分裂}
+  \textbf{插入：}定位到块 $B_i$ 的局部位置，在小数组中插入元素，并更新块摘要。
+  \begin{itemize}
+    \item 若块长超过上界，例如 $2B$，将块从中间分成两个块。
+    \item 两个新块的拼接顺序与原块完全一致。
+  \end{itemize}
+  \textbf{删除：}定位元素并从所在块删除，再更新块摘要。
+  \begin{itemize}
+    \item 若块长低于下界，例如 $B/2$，尝试与相邻块合并。
+    \item 若两块总长超过 $2B$，将其元素重新均分为两个块。
+  \end{itemize}
+  分裂与合并使块长维持在合理范围，避免块数随操作历史失控。
+\end{frame}
+\begin{frame}{块分裂后的下标定位}
+块长依次为 3、4、2，查询零基位置 6：跳过第一块 3 项，在第二块局部下标 3。
+\par\medskip
+若第二块分裂为长度 2 和 2，下标 6 则位于新第三块局部下标 1。
+\par\medskip
+逻辑位置由前面所有块长度之和决定；插入删除不能把旧块编号永久作为位置。
+\end{frame}
+
+
+\begin{frame}{区间查询：以区间和为例}
+  每个块维护一个摘要值
+  \[
+    S_i=\sum_{x\in B_i}x.
+  \]
+  查询半开区间 $[l,r)$ 的和时：
+  \begin{itemize}
+    \item 对完全落在查询区间内的块，直接累加 $S_i$。
+    \item 对左右边界所在的块，只扫描块内实际相交的元素。
+  \end{itemize}
+  因为边界块最多两个，边界扫描总计 $O(B)$；中间完整块最多 $O(n/B)$ 个。
+  \[
+    T_{\mathrm{sum}}=O(B+n/B)=O(\sqrt n).
+  \]
+  若元素被修改，必须同步更新其所在块的摘要。
+\end{frame}
+
+\begin{frame}{实现中的维护信息}
+  对于仅支持序列操作的实现，可以维护：
+  \begin{itemize}
+    \item $blocks[i]$：第 $i$ 个块中的元素。
+    \item $sum[i]$：第 $i$ 个块中所有元素的和。
+    \item $n$：整个序列的元素总数。
+    \item $B$：目标块大小。
+  \end{itemize}
+  对于不同问题，还可以维护块内有序数组、最大值、最小值、频数表或懒标记。
+  \begin{block}{设计原则}
+    块摘要必须能够在局部修改后高效更新，并且能够合并完整块的查询结果。
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{C++：结构与按下标定位}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+using ll = long long;
+struct BlockList {
+    int B, n = 0;
+    vector<vector<ll>> a;
+    vector<ll> s;
+    BlockList(int b=450):B(b) {
+        a.push_back({}); s.push_back(0);
+    }
+    pair<int,int> locate(int p,bool ins) const {
+        if(ins && p==n)
+            return {(int)a.size()-1,(int)a.back().size()};
+        for(int i=0;i<(int)a.size();++i) {
+            if(p<(int)a[i].size() ||
+               (ins && p==(int)a[i].size())) return {i,p};
+            p-=a[i].size();
+        }
+        return {(int)a.size()-1,(int)a.back().size()};
+    }
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{C++：访问、修改与分裂}
+\begin{lstlisting}
+    ll at(int p) const {
+        auto [k,t]=locate(p,false); return a[k][t];
+    }
+    void set(int p,ll x) {
+        auto [k,t]=locate(p,false);
+        s[k]+=x-a[k][t]; a[k][t]=x;
+    }
+    void split(int k) {
+        if((int)a[k].size()<=2*B) return;
+        vector<ll> t(a[k].begin()+B,a[k].end());
+        a[k].erase(a[k].begin()+B,a[k].end());
+        s[k]=accumulate(a[k].begin(),a[k].end(),0LL);
+        ll z=accumulate(t.begin(),t.end(),0LL);
+        a.insert(a.begin()+k+1,move(t));
+        s.insert(s.begin()+k+1,z);
+    }
+    void insert(int p,ll x) {
+        auto [k,t]=locate(p,true);
+        a[k].insert(a[k].begin()+t,x);
+        s[k]+=x; ++n; split(k);
+    }
+\end{lstlisting}
+\vspace{-0.2em}
+\end{frame}
+
+\begin{frame}[fragile]{C++：块重平衡}
+\begin{lstlisting}
+    void rebalance(int k) {
+        while(a.size()>1 && a[k].size()<B/2) {
+            int j=(k+1<(int)a.size()?k+1:k-1);
+            int x=min(k,j), y=max(k,j);
+            vector<ll> v=a[x];
+            v.insert(v.end(),a[y].begin(),a[y].end());
+            if(v.size()<=2*B) {
+                a[x]=move(v); s[x]+=s[y];
+                a.erase(a.begin()+y); s.erase(s.begin()+y);
+                k=x;
+            } else {
+                int mid=v.size()/2;
+                a[x].assign(v.begin(),v.begin()+mid);
+                a[y].assign(v.begin()+mid,v.end());
+                s[x]=accumulate(a[x].begin(),a[x].end(),0LL);
+                s[y]=accumulate(a[y].begin(),a[y].end(),0LL);
+                break;
+            }
+        }
+    }
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{C++：删除元素}
+\begin{lstlisting}
+    void erase(int p) {
+        auto [k,t]=locate(p,false);
+        s[k]-=a[k][t];
+        a[k].erase(a[k].begin()+t); --n;
+        if(a[k].empty() && a.size()>1) {
+            a.erase(a.begin()+k); s.erase(s.begin()+k);
+            k=min(k,(int)a.size()-1);
+        }
+        rebalance(k);
+    }
+\end{lstlisting}
+  删除后若块长过小，尝试与相邻块合并；合并后仍过小则继续处理。
+\end{frame}
+\begin{frame}{重平衡与规模变化}
+取整数 $B\ge2$，块长超过 $2B$ 时分裂；多块时，删除使某块长度低于 $\lfloor B/2\rfloor$ 就与邻块合并或均分。
+\begin{itemize}
+\item 从合法状态出发，一次删除至多产生一个过小块，合并或均分后恢复下界。
+\item vector 保存块描述符时，插入或删除一个块还需移动 $O(n/B+1)$ 个描述符。
+\item 固定 $B$ 的操作上界为 $O(B+n/B+1)$。
+\end{itemize}
+当长度变为上次重建时的两倍或一半，重新选取块长并重建（小规模取常数下界）。一次重建为 $O(n)$，相邻两次重建之间有线性数量的长度修改，故额外摊还代价为 $O(1)$。
+\end{frame}
+
+\begin{frame}[fragile]{C++：区间和}
+\begin{lstlisting}
+    ll rangeSum(int l,int r) const { // [l,r)
+        ll ans=0; int pos=0;
+        for(int i=0;i<(int)a.size();++i) {
+            int L=max(l,pos), R=min(r,pos+(int)a[i].size());
+            if(L<R) {
+                if(L==pos && R==pos+(int)a[i].size()) ans+=s[i];
+                else for(int j=L-pos;j<R-pos;++j) ans+=a[i][j];
+            }
+            pos+=a[i].size();
+            if(pos>=r) break;
+        }
+        return ans;
+    }
+};
+\end{lstlisting}
+  $rangeSum(l,r)$ 查询半开区间 $[l,r)$；实际使用时需检查 $0\le l\le r\le n$。
+\end{frame}
+
+\begin{frame}{复杂度与适用范围}
+  在块长维持于约 $[B/2,2B]$、且 $B=\Theta(\sqrt n)$ 的条件下：
+  \begin{itemize}
+    \item 按下标访问、插入、删除：$O(n/B+B)$。
+    \item 区间和：$O(n/B+B)$。
+    \item 空间：$O(n+n/B)$，即 $O(n)$。
+  \end{itemize}
+  块状链表适合：
+  \begin{itemize}
+    \item 序列中间插入、删除较频繁；
+    \item 需要按位置访问，同时又希望降低数组搬移成本；
+    \item 每个块可以维护有用的聚合信息。
+  \end{itemize}
+  若序列长度长期大幅变化，可周期性重建并重新设定 $B$。操作复杂度依赖块大小和块维护策略；当需要严格的对数复杂度时，可考虑平衡树等结构。
+\end{frame}
+
+\begin{frame}{练习}
+  \begin{enumerate}
+    \item 将块摘要从区间和改为区间最大值，需要修改哪些操作？
+    \item 若查询操作远多于插入和删除，如何利用块内有序结构支持区间计数？
+    \item 证明分裂和合并后块长仍满足设定的上下界，必要时调整合并策略。
+    \item 比较块状链表、隐式 Treap 与平衡二叉搜索树在动态序列问题中的适用场景。
+  \end{enumerate}
+\end{frame}
+
+
+
+\section{专题推演}
+\begin{frame}{块状链表的块分裂与合并}
+\small
+\begin{itemize}
+\item 把序列分成若干块，每块保存一段连续元素；块内可用数组或 vector，块之间用链表连接。
+\item 插入使某块长度超过上限 $2B$ 时，把块分成两块；删除后块过小时可与相邻块合并或重新分配元素。
+\item 若块长约为 $B$、块数约为 $n/B$，定位块的线性扫描约为 $O(n/B)$，块内移动约为 $O(B)$；取 $B\approx\sqrt n$ 可使两项平衡。
+\end{itemize}
+\begin{block}{维护检查}
+每次分裂或合并后更新块长度、前驱后继指针和总元素数；边界块可能不足 $B$，不能假设所有块等长。
+\end{block}
+\end{frame}
+
+\section{推导与实例}
+\begin{frame}{块分裂的操作轨迹}
+\begin{itemize}
+\item 设 B=3，初始块为 [1,2,3]、[4,5,6]。在第一块插入 7、8、9、10 后，块长达到 7。
+\item 以第 3 个位置为界分裂成两个块，按原顺序链接，并分别重算块和。
+\item 若删除导致块长低于下界，合并或重新分配相邻块；当总规模变化几个量级时，可重新选择 B 并重建。
+\end{itemize}
+\end{frame}
+
+
+\section{洛谷例题}
+\begin{frame}{洛谷例题：P13981}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P13981}{P13981：数列分块入门 6}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}维护一个序列，支持在指定位置插入元素，以及按位置查询元素。
+\item \textbf{知识点应用：}块状链表把序列分成多个小块，块间用链表连接，块内用数组存储；插入后通过分裂或重构控制块长。
+\item \textbf{解题切入：}先定位目标块，再在块内插入；块长超过阈值时分裂，保持单次操作的均摊复杂度。
+\end{itemize}
+\end{frame}
+
+
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+  \textbf{大纲依据}
+  \begin{itemize}
+    \item《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》
+    \item CCF NOI科学委员会全体审定，日期：2025年4月15日。
+    \item 对应位置：2.3.2 数据结构。 知识点：线性结构；难度系数 8；项目编号 3.2.1.1。
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{说明}
+  \begin{itemize}
+    \item 本讲义围绕对应知识点独立组织教学内容。
+    \item 术语、算法、代码与例题以本讲正文中的定义和约定为准。
+    \item 参考资料及延伸阅读列于本页或正文相应位置。
+  \end{itemize}
+\end{frame}
+\end{document}

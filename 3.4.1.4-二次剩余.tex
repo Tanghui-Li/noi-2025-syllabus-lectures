@@ -1,0 +1,128 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[二次剩余]{二次剩余}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{判定}
+\begin{frame}{平方同余是否有解}
+\small
+设 $p$ 为奇素数，若存在整数 $x$ 使 $x^2\equiv a\pmod p$，则称 $a$ 是模 $p$ 的\textbf{二次剩余}；否则称为二次非剩余。非零平方剩余只占模 $p$ 非零剩余类的一半，因为 $x^2\equiv(-x)^2$，且非零解成对出现。二次剩余理论用于求解平方根同余、分析二次方程和构造数论算法。
+\end{frame}
+\begin{frame}{模 7 的平方剩余}
+\small
+模 $7$ 的非零平方：\[1^2\equiv1,\;2^2\equiv4,\;3^2\equiv2\pmod7.\]因此非零二次剩余为 $1,2,4$，非剩余为 $3,5,6$。例如判断 $3$ 是否为二次剩余：$3^3=27\equiv6\equiv-1\pmod7$，由欧拉判别法可知 $3$ 是二次非剩余。
+\end{frame}
+\begin{frame}{勒让德符号}
+\small
+对奇素数 $p$，定义勒让德符号\[\left(\frac ap\right)=\begin{cases}0,&p\mid a,\\1,&a\text{ 是模 }p\text{ 的非零平方剩余},\\-1,&a\text{ 是二次非剩余}.\end{cases}\]它满足乘法性：$(ab/p)=(a/p)(b/p)$。欧拉判别法给出：若 $p\nmid a$，则 $a^{(p-1)/2}\equiv(a/p)\pmod p$。
+\end{frame}
+\begin{frame}{欧拉判别法的证明}
+若 $a=x^2\ne0$，费马小定理给出 $a^{(p-1)/2}=x^{p-1}=1$（模 $p$）。
+非零平方恰有 $(p-1)/2$ 个；次数为 $(p-1)/2$ 的非零多项式 $X^{(p-1)/2}-1$ 至多有这么多个根，因此没有其他根。
+对任意非零 $a$，$(a^{(p-1)/2})^2=1$，其值只能是 $1$ 或 $-1$。
+\end{frame}
+\begin{frame}{平方剩余为何正好一半}
+奇素数 p 下非零剩余的平方映射满足 $x^2=y^2$ 当且仅当 $x=\pm y$。
+\par\medskip
+每个非零平方剩余恰有两个原像，故个数为 $(p-1)/2$。
+\par\medskip
+例如模 11 的非零平方剩余集合为 $\{1,3,4,5,9\}$；0 是另一个有根的剩余类。
+\end{frame}
+
+\begin{frame}{二次互反律}
+\small
+对不同奇素数 $p,q$，二次互反律为\[\left(\frac pq\right)\left(\frac qp\right)=(-1)^{\frac{p-1}{2}\frac{q-1}{2}}.\]它允许交换分子和分母，把一个勒让德符号问题转化为更小的模数问题。补充公式：$(-1/p)=(-1)^{(p-1)/2}$，$(2/p)=(-1)^{(p^2-1)/8}$。这些公式构成快速计算二次剩余判定的基础。
+\end{frame}
+\begin{frame}{二次剩余判定}
+\small
+给定奇素数 $p$ 和整数 $a$：若 $a\equiv0\pmod p$，则平方根为 $0$；否则计算 $a^{(p-1)/2}\bmod p$。结果为 $1$ 时是二次剩余，结果为 $p-1$ 时是二次非剩余。快速幂复杂度为 $O(\log p)$ 次模乘。若 $n$ 是奇合数，可定义 Jacobi 符号：若 $n=\prod_i p_i^{e_i}$，则 $(a/n)=\prod_i(a/p_i)^{e_i}$。Jacobi 符号具有乘法性；值为 $-1$ 可判定 $a$ 不是模 $n$ 的平方剩余，但值为 $1$ 不保证存在平方根。求解合数模数下的平方根仍需结合素因子分解。
+\end{frame}
+\section{求根}
+\begin{frame}{由判定到求根}
+若 $p\equiv3\pmod4$ 且 $a$ 是非零平方剩余，则 $x=a^{(p+1)/4}$ 满足
+\[x^2=a\cdot a^{(p-1)/2}=a\pmod p.\]
+一般奇素数写成 $p-1=q2^s$（$q$ 为奇数），选择二次非剩余 $z$。初始化
+\[M=s,\quad c=z^q,\quad t=a^q,\quad r=a^{(q+1)/2}.\]
+此时 $r^2=at$，$c$ 的阶为 $2^M$，$t$ 的阶整除 $2^{M-1}$。
+\end{frame}
+\begin{frame}{Tonelli--Shanks 的一次迭代}
+若 $t=1$，返回 $r$。否则寻找最小 $i$ 使 $t^{2^i}=1$，有 $1\le i<M$。令
+\[b=c^{2^{M-i-1}},\quad (r,t,c,M)\gets(rb,tb^2,b^2,i).\]
+所有运算均在模 $p$ 下进行。由于 $t$ 和 $b^2$ 的阶均为 $2^i$，二者的 $2^{i-1}$ 次幂均为 $-1$，故新 $t$ 的阶整除 $2^{i-1}$。
+$r^2=at$ 仍成立；新 $c$ 的阶为 $2^i$，$M$ 严格减小，故必终止。
+\end{frame}
+\begin{frame}{手算：模 17 下求 4 的平方根}
+$p-1=16=1\cdot2^4$，可取非剩余 $z=3$。
+\[M=4,\quad c=3,\quad t=4,\quad r=4.\]
+$4^2=16=-1$、$4^4=1$（模 17），故 $i=2$。
+\[b=3^{2}=9,\quad b^2\equiv13.\]
+更新得到 $r\equiv4\cdot9=2$，$t\equiv4\cdot13=1$。所以两个根为 2、15。
+\end{frame}
+\begin{frame}{判定和求根的区别}
+\small
+欧拉判别法回答“是否存在平方根”，不直接给出平方根。若判定为剩余，求根还需算法。$p=2$ 是特殊情形；对偶素数模数，二次剩余判定和求根需要单独处理。对合数模数，可分解为素数幂模数，分别求解后用中国剩余定理合并。算法中所有乘法应使用足够宽的整数或安全的模乘。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 列出模 $11$ 的全部非零平方剩余。\item 使用欧拉判别法判断 $5$ 是否为模 $11$ 的二次剩余。\item 使用二次互反律计算 $(3/11)$。\item 解释为什么非零平方剩余恰有 $(p-1)/2$ 个。\end{itemize}二次剩余理论将平方同余问题转化为乘法群结构、勒让德符号和模素数幂运算。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5491}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5491}{P5491：二次剩余}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定 a 和奇素数 p，求所有满足 x² 同余于 a 模 p 的解。
+\item \textbf{知识点应用：}先用欧拉准则判断 a 是否为二次剩余，再用 Tonelli--Shanks 算法构造模 p 平方根。
+\item \textbf{解题切入：}将 a 是否属于平方剩余转化为幂检验；有解时逐步降低中间变量的二次幂阶，最后输出两个相反的根。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.1.4，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Ireland and Rosen, A Classical Introduction to Modern Number Theory, 2nd ed., 1990.
+\item OI Wiki：二次剩余与 Tonelli--Shanks。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,158 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[队列]{队列}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{队列模型}
+\begin{frame}{按到达顺序处理任务}
+三个任务依次到达：A、B、C；处理完成 A 后，新任务 D 到达。下一项应处理什么？\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {初始};
+\node[b,fill=blue!15] at (0.0,0.0) {A};
+\node[b] at (0.94,0.0) {B};
+\node[b] at (1.88,0.0) {C};
+\node[anchor=east] at (-.65,-0.85) {完成 A};
+\node[b,fill=blue!15] at (0.0,-0.85) {B};
+\node[b] at (0.94,-0.85) {C};
+\node[anchor=east] at (-.65,-1.7) {D 到达};
+\node[b,fill=blue!15] at (0.0,-1.7) {B};
+\node[b] at (0.94,-1.7) {C};
+\node[b] at (1.88,-1.7) {D};
+\end{tikzpicture}\end{center}队列（FIFO）从队尾加入，从队首删除。
+\end{frame}
+\begin{frame}{队列的操作}
+\begin{itemize}\item \texttt{push}：加入队尾；\item \texttt{front}：读取队首；\item \texttt{pop}：移除队首；\item \texttt{empty}、\texttt{size}：判断空队列、读取元素数。\end{itemize}
+若每次删除队首都搬动其余数组元素，需要 $O(n)$；能否仅移动下标？
+\end{frame}
+\section{循环数组}
+\begin{frame}{移动下标与复用空间}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {$h=0,s=3$};
+\node[b,fill=blue!15] at (0.0,0.0) {A};
+\node[b] at (0.94,0.0) {B};
+\node[b] at (1.88,0.0) {C};
+\node[b] at (2.82,0.0) {};
+\node[b] at (3.76,0.0) {};
+\node[anchor=east] at (-.65,-0.85) {$h=2,s=2$};
+\node[b] at (0.0,-0.85) {};
+\node[b] at (0.94,-0.85) {};
+\node[b,fill=blue!15] at (1.88,-0.85) {C};
+\node[b] at (2.82,-0.85) {D};
+\node[b] at (3.76,-0.85) {};
+\node[anchor=east] at (-.65,-1.7) {$h=2,s=4$};
+\node[b] at (0.0,-1.7) {F};
+\node[b] at (0.94,-1.7) {};
+\node[b,fill=blue!15] at (1.88,-1.7) {C};
+\node[b] at (2.82,-1.7) {D};
+\node[b] at (3.76,-1.7) {E};
+\end{tikzpicture}\end{center}容量为 $N$，队首下标 $h$、元素数 $s$。第 $j$ 个元素位于 $(h+j)\bmod N$；下次插入位于 $(h+s)\bmod N$。
+\end{frame}
+\begin{frame}[fragile]{循环队列实现}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int a[N], h=0, s=0;
+bool push(int x){
+    if(s==N) return false;
+    a[(h+s)%N]=x; ++s;
+    return true;
+}
+bool pop(){
+    if(s==0) return false;
+    h=(h+1)%N; --s;
+    return true;
+}
+int front(){ return a[h]; } // s>0
+\end{lstlisting}
+每次操作 $O(1)$，通过元素数区分队满和队空。
+\end{frame}
+\begin{frame}{环形队列绕回的例子}
+容量为 4，用 head 和 size 表示队列。依次插入 7、8、9，删除 7、8，再插入 10、11、12。
+\par\medskip
+此时 head=2，size=4，逻辑顺序为 9、10、11、12，实际下标为 2、3、0、1。
+\par\medskip
+插入位置 $(head+size)\bmod4$，满队列先禁止插入。
+\end{frame}
+
+\begin{frame}[fragile]{使用 std::queue}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+queue<int> q;
+q.push(10); q.push(20); q.push(30);
+while(!q.empty()){
+    cout<<q.front()<<' ';
+    q.pop();
+}
+\end{lstlisting}
+输出 10 20 30。队列适合保存等待处理的任务和 BFS 的待访问顶点。
+\end{frame}
+\section{缓存模拟}
+\begin{frame}{P1540：机器翻译}
+\href{https://www.luogu.com.cn/problem/P1540}{P1540 机器翻译}：内存最多保存 $M$ 个词；词已在内存时直接读取，否则查词典，若内存满就淘汰最早进入的词。
+容量 $M=2$，词序列 $1,2,1,3,2$。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {读 1};
+\node[b,fill=blue!15] at (0.0,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {读 2};
+\node[b,fill=blue!15] at (0.0,-0.85) {1};
+\node[b] at (0.94,-0.85) {2};
+\node[anchor=east] at (-.65,-1.7) {再读 1};
+\node[b,fill=blue!15] at (0.0,-1.7) {1};
+\node[b] at (0.94,-1.7) {2};
+\node[anchor=east] at (-.65,-2.55) {读 3};
+\node[b,fill=blue!15] at (0.0,-2.55) {2};
+\node[b] at (0.94,-2.55) {3};
+\node[anchor=east] at (-.65,-3.4) {再读 2};
+\node[b,fill=blue!15] at (0.0,-3.4) {2};
+\node[b] at (0.94,-3.4) {3};
+\end{tikzpicture}\end{center}总共查询词典 3 次；命中时进入顺序保持不变。
+\end{frame}
+\begin{frame}[fragile]{队列与集合配合}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+queue<int> q;
+unordered_set<int> in;
+int ans=0;
+for(int x:words){
+    if(in.count(x)) continue;
+    ++ans;
+    if((int)q.size()==M){
+        in.erase(q.front()); q.pop();
+    }
+    q.push(x); in.insert(x);
+}
+\end{lstlisting}
+这里假设 $M\ge1$。哈希集合用于快速判断词是否在内存，队列决定淘汰谁。也可按词编号范围使用布尔数组。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.1.3，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

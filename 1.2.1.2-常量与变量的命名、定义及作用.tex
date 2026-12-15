@@ -1,0 +1,90 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[常量与变量的命名、定义及作用]{常量与变量的命名、定义及作用}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{对象与值}
+\begin{frame}[fragile]{计算三天的降雨量}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+#include <iostream>
+int main(){
+    const int days=3;
+    int total=0;
+    for(int i=0;i<days;++i){
+        int rain; std::cin>>rain;
+        total+=rain;
+    }
+    std::cout<<total<<'\n';
+}
+\end{lstlisting}
+输入 4、0、7，输出 11。
+\end{frame}
+\begin{frame}{一个对象可以多次改变值}
+\begin{center}\begin{tabular}{c|rrrr}&初始&第一天&第二天&第三天\\\hline total&0&4&4&11\\days&3&3&3&3\end{tabular}\end{center}
+\texttt{int total=0;} 是定义并初始化；\texttt{total+=rain;} 修改已有对象。\texttt{const int days=3;} 表示初始化后不可修改的对象。
+\end{frame}
+\begin{frame}{保存旧状态}
+设 \texttt{int x=5; int old=x;}，再执行 \texttt{x=x+2;}。x 为 7，old 为 5。
+\par\medskip
+若 old 定义为 const int，仍可初始化和读取，但不能再次赋值。
+\end{frame}
+
+\section{声明与初始化}
+\begin{frame}[fragile]{运行期常量与编译期常量}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int n; cin>>n;
+const int limit=n;
+constexpr int N=100;
+int a[N]{};
+vector<int> b(limit);
+\end{lstlisting}
+假定 $n\ge0$。普通数组长度需要编译期常量，运行期长度可用 vector；const 允许在运行期初始化。
+\end{frame}
+\begin{frame}{名称与有效范围}
+标识符区分大小写，不能使用关键字。局部变量通常从声明处到所在块结束可见。\par
+在累加程序中，rain 每轮重新创建，total 跨轮保留。未初始化的局部整数应先赋值再读取；变量名可表达它的用途。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+将一个求矩形面积的程序改写为使用有意义的变量名，并把固定的单位换算系数定义为 const。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.1.2，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

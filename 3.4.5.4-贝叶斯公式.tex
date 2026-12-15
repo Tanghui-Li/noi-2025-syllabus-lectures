@@ -1,0 +1,117 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[贝叶斯公式]{贝叶斯公式}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{反推原因}
+\begin{frame}{观测阳性后，真实患病概率是多少？}
+假设某总体中患病概率为 $1\%$；检测对患病者的阳性率为 $90\%$，对未患病者的阳性率为 $5\%$。设 $D$ 为患病，$T$ 为阳性。已知 $P(T\mid D)$，现在要求 $P(D\mid T)$。
+\end{frame}
+\begin{frame}{把条件概率换成频数}
+以 10000 人为假想总体，按给定比例计算期望人数：
+ \begin{center}\begin{tabular}{lrrr}\toprule &阳性&阴性&合计\\\midrule 患病&90&10&100\\未患病&495&9405&9900\\\midrule 合计&585&9415&10000\\\bottomrule\end{tabular}\end{center}
+ 阳性中患病的比例为 $90/585=2/13\approx15.38\%$。
+\end{frame}
+\begin{frame}{贝叶斯公式来自哪一步？}
+同一联合概率可从两个方向分解：
+ \[P(D\cap T)=P(D)P(T\mid D)=P(T)P(D\mid T).\]
+ 若 $P(T)>0$，结合全概率公式得
+ \[P(D\mid T)=\frac{P(D)P(T\mid D)}{P(D)P(T\mid D)+P(D^c)P(T\mid D^c)}.\]
+\end{frame}
+\section{多个原因与多个观测}
+\begin{frame}{后验权重}
+对互斥完备的原因 $H_i$ 和观测 $E$，定义 $w_i=P(H_i)P(E\mid H_i)$。则 $P(H_i\mid E)=w_i/\sum_jw_j$。先验描述观测前的分布，似然描述原因给定时观测的概率。归一化分母须非零。
+\end{frame}
+\begin{frame}{用似然比更新概率}
+先验赔率 $P(H)/P(\neg H)=1/9$；某观测 E 在 H 下出现概率 0.8，在非 H 下为 0.2，似然比为 4。
+\par\medskip
+后验赔率为 $4/9$，故 $P(H\mid E)=4/13$。
+\par\medskip
+多个条件独立的观测可逐次乘似然比；若条件不独立则须使用联合似然。
+\end{frame}
+
+\begin{frame}{多个观测的似然}
+一般应使用链式公式：
+ \[P(E_1,E_2\mid H_i)=P(E_1\mid H_i)P(E_2\mid E_1,H_i).\]
+ 若给定 $H_i$ 后观测条件独立，可写成 $\prod_k P(E_k\mid H_i)$。观察到某现象不发生时，使用该现象的条件补概率。
+\end{frame}
+\begin{frame}[fragile]{在对数域计算后验}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// logw[i] = log(prior[i]) + sum(log(likelihood))
+// impossible hypotheses have logw = -infinity
+double m=*max_element(logw.begin(),logw.end());
+// require at least one finite logw
+vector<double> w; double sum=0;
+for(double x:logw){
+  w.push_back(exp(x-m)); sum+=w.back();
+}
+for(double& x:w) x/=sum;
+\end{lstlisting}
+减去最大对数权重可以避免直接连乘的下溢；全为负无穷时观测在模型中不可能。
+\end{frame}
+\begin{frame}{连续观测的情形}
+若观测 $Y$ 是连续随机变量，给定原因 $H_i$ 时条件密度为 $f_i(y)$，则在混合密度为正的位置，可取后验版本
+\[P(H_i\mid Y=y)=\frac{P(H_i)f_i(y)}{\sum_jP(H_j)f_j(y)}.\]
+这里使用的是密度而非单点概率。多特征的朴素贝叶斯分类将给定类别后的条件独立性作为建模假设。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P8804}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P8804}{P8804：故障}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}根据已经出现的故障现象，计算各个故障原因发生的概率并排序。
+\item \textbf{知识点应用：}用贝叶斯公式将原因的先验概率与观测现象的似然结合，得到后验概率。
+\item \textbf{解题切入：}先计算 P(现象集合｜原因)P(原因)，再除以所有原因对应权重之和。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.5.4，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Blitzstein and Hwang, Introduction to Probability, 2nd ed., 2019.
+\item Bishop, Pattern Recognition and Machine Learning, 2006, Bayesian inference chapters.
+\end{itemize}
+\end{frame}
+\end{document}

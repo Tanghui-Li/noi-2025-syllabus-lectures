@@ -1,0 +1,136 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[调试工具GDB的使用]{调试工具GDB的使用}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{调试准备}
+\begin{frame}{什么是调试器}
+\begin{itemize}
+\item GDB（GNU Debugger）可暂停程序、查看变量、检查函数调用过程。
+\item 断点是在指定位置暂停执行的设置；调用栈记录尚未返回的函数调用。
+\item 使用 -g 生成源码调试信息，-O0 便于将执行步骤对应到源码行。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{准备一个有错误的小程序}
+\begin{lstlisting}[style=cpp]
+#include <iostream>
+int main() {
+    int sum = 0;
+    for (int i=1; i<5; ++i) sum += i;
+    std::cout << sum << '\n';
+}
+\end{lstlisting}
+若任务是求 1 到 5 的和，预期 15，但实际得到 10。
+\end{frame}
+\section{单步调试}
+\begin{frame}[fragile]{启动并设置断点}
+\begin{lstlisting}[style=bash]
+g++ -g -O0 main.cpp -o debug
+gdb ./debug
+# commands inside GDB:
+# break main
+# run
+# next
+# next
+# print i
+# print sum
+\end{lstlisting}
+next 不进入当前行调用的函数，step 会尝试进入函数；变量需在作用域内才可查看。
+\end{frame}
+\begin{frame}[fragile]{观察循环与调用}
+\begin{lstlisting}[style=bash]
+(gdb) display sum
+(gdb) break main.cpp:5
+(gdb) continue
+(gdb) info locals
+(gdb) backtrace
+(gdb) quit
+\end{lstlisting}
+上面是 GDB 提示符内的命令示意，行号按源文件调整。display 在每次暂停时显示表达式。
+\end{frame}
+\section{排查错误}
+\begin{frame}{异常退出与条件断点}
+\begin{itemize}
+\item 使用 run 启动程序，异常停止时用 backtrace 查看调用位置。
+\item break 文件名:行号 if i==4 设置条件断点；watch sum 在值改变时暂停。
+\item 找到循环边界错误后，将 i\textless{}5 修改为 i\textless{}=5，重新编译并验证输出 15。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}[fragile]{GDB 的最小调试闭环}
+\small
+\begin{lstlisting}[style=bash]
+g++ -std=c++17 -O0 -g main.cpp -o main
+gdb ./main
+\end{lstlisting}
+\begin{lstlisting}[style=bash]
+(gdb) break main
+(gdb) run < sample.in
+(gdb) next
+(gdb) print i
+(gdb) backtrace
+(gdb) continue
+\end{lstlisting}
+\begin{itemize}
+\item 断点让程序在指定位置暂停；\texttt{next} 执行当前行并越过函数调用，\texttt{step} 进入函数内部。
+\item \texttt{print} 检查表达式值，\texttt{display} 可在每次停下时自动显示变量，\texttt{backtrace} 查看调用栈。
+\item 调试时应使用与当前源代码对应的可执行文件；修改代码后重新编译，避免调试旧版本。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{观察变量与条件断点}
+\footnotesize
+\begin{itemize}
+\item 在 GDB 中可用 \texttt{watch x} 在变量 $x$ 被写入时暂停；条件断点可用 \texttt{break file.cpp:20 if i==n-1}。
+\item \texttt{info locals} 查看当前栈帧局部变量，\texttt{bt} 查看调用栈，\texttt{frame 2} 切换到指定栈帧。
+\item 若优化级别较高，变量可能被优化掉或调试位置与源码行不完全对应；定位逻辑错误时优先使用 \texttt{-O0 -g} 编译。
+\end{itemize}
+\end{frame}
+\begin{frame}{捕捉首次越界的迭代}
+数组长度为 n，怀疑第 n 次之后的访问越界。在访问语句前设断点，并用 condition 指令使它仅在 $i<0$ 或 $i\ge n$ 时停下。
+\par\medskip
+停住后查看 i、n 和 backtrace，确定是循环条件还是传参错误。调试构建采用 -g，通常配合 -O0 便于观察。
+\end{frame}
+
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.1.5，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item GDB：\url{https://sourceware.org/gdb/documentation/}。
+\end{itemize}
+\end{frame}
+
+\end{document}

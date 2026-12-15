@@ -1,0 +1,91 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[杨辉三角]{杨辉三角}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{组合数表}
+\begin{frame}{把组合数按 n 和 k 排成三角形}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\foreach \x/\y/\v in {0/0/1,-.6/-.6/1,.6/-.6/1,-1.2/-1.2/1,0/-1.2/2,1.2/-1.2/1,-1.8/-1.8/1,-.6/-1.8/3,.6/-1.8/3,1.8/-1.8/1,-2.4/-2.4/1,-1.2/-2.4/4,0/-2.4/6,1.2/-2.4/4,2.4/-2.4/1}{\node[draw,minimum width=.65cm,minimum height=.45cm]at(\x,\y){\v};}\draw[->,blue,thick](-.6,-2.03)--(-.2,-2.22);\draw[->,blue,thick](.6,-2.03)--(.2,-2.22);
+\end{tikzpicture}\end{center}第 $n$ 行的第 $k$ 项为 $\binom nk$（从 0 开始）。中间每项等于上一行相邻两项之和，两侧均为 1。
+\end{frame}
+\begin{frame}{递推关系的来源}
+给定 $n$ 个元素，选 $k$ 个。按是否选第 $n$ 个分类，得到
+\[ C[n][k]=C[n-1][k-1]+C[n-1][k].\]
+因此只要初始 $C[0][0]=1$，从上到下计算即可构造整张表。对称性 $C[n][k]=C[n][n-k]$ 来自补集的一一对应。
+\end{frame}
+\section{实现与性质}
+\begin{frame}[fragile]{P5732：输出前 n 行}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<vector<long long>> C(n);
+for(int i=0;i<n;++i){
+    C[i].assign(i+1,1);
+    for(int j=1;j<i;++j)
+        C[i][j]=C[i-1][j-1]+C[i-1][j];
+    for(auto x:C[i]) cout<<x<<' ';
+    cout<<'\n';
+}
+\end{lstlisting}
+\href{https://www.luogu.com.cn/problem/P5732}{P5732 杨辉三角}。这里假设所有输出能用 long long 表示。时间和存储均为 $O(n^2)$。
+\end{frame}
+\begin{frame}[fragile]{如果只需要最后一行}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<long long> row(n+1,0);
+row[0]=1;
+for(int i=1;i<=n;++i){
+    for(int j=i;j>=1;--j)
+        row[j]+=row[j-1];
+}
+// row[j] = C(n,j)
+\end{lstlisting}
+从右向左更新，以免读取已属于当前行的值。空间 $O(n)$。如需取模，按递推进行模加。
+\end{frame}
+\begin{frame}{滚动数组为什么倒序}
+从 [1,3,3,1,0] 计算第 4 行，按 k=4,3,2,1 倒序执行 $a_k\gets a_k+a_{k-1}$，得到 [1,4,6,4,1]。
+\par\medskip
+正序会让右侧使用已更新的新行；倒序保证两个加数都来自上一行。
+\end{frame}
+
+\begin{frame}{每一行的和为什么翻倍？}
+所有 $n$ 元集合的子集按大小分类，得到 $\sum_k\binom nk=2^n$。
+也可以在三角形中观察：上一行每一项分别贡献到下一行相邻两项，因此行和翻倍。
+\begin{block}{连接二项式定理}展开 $(x+y)^n$ 时，选出 $k$ 个因子提供 $y$，其余提供 $x$，所以 $x^{n-k}y^k$ 的系数为 $\binom nk$。\end{block}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.4.6，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

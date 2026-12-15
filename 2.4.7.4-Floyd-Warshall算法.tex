@@ -1,0 +1,105 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[Floyd-Warshall算法]{Floyd-Warshall算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{点对最短路}
+\begin{frame}{从邻接权到距离矩阵}
+\[D^{(0)}=\begin{pmatrix}0&2&9\\\infty&0&3\\\infty&\infty&0\end{pmatrix}.\]
+只允许直接边时，1 到 3 的距离为 9。允许顶点 2 作为中间点后，可经 $1\to2\to3$ 将距离降为 5。
+\end{frame}
+\begin{frame}{从允许的中间点推导递推}
+\begin{itemize}
+\item D\textasciicircum{}(k)[i][j] 表示只允许编号不超过 k 的顶点作为中间点时的最短距离。
+\item 路径要么不经过 k，要么拆为 i→k 与 k→j，因此 D\textasciicircum{}(k)=min(D\textasciicircum{}(k-1)[i][j],D\textasciicircum{}(k-1)[i][k]+D\textasciicircum{}(k-1)[k][j])。
+\item 当不存在负环且对角线为 0 时可原地更新，k 必须在最外层；最终 d[i][i]\textless{}0 表示相关负环。
+\end{itemize}
+\end{frame}
+\begin{frame}{为何可以原地更新}
+在不存在负环时 $d[k][k]=0$。固定 $k$ 的这一轮，$d[i][k]$ 与 $d[k][j]$ 均不会因经 $k$ 再走一遍而改善。因此转移右侧所需的值与上一轮相同，可以共用一个二维数组。
+
+外层必须枚举允许的中间点 $k$。
+\end{frame}
+\section{实现与应用}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+for(int k=1;k<=n;k++)
+ for(int i=1;i<=n;i++)
+  for(int j=1;j<=n;j++)
+   if(d[i][k]<INF && d[k][j]<INF)
+    d[i][j]=min(d[i][j],d[i][k]+d[k][j]);
+\end{lstlisting}
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+时间 O(n 的三次方)，空间 O(n 的平方)。适合 n 较小且需要大量点对查询的场景。
+\end{block}
+
+\end{frame}
+\begin{frame}{初始化与恢复路径}
+初始化 $d[i][i]=0$，其余为无穷；平行边保留最小权。另设 $next[i][j]$ 为当前最短路从 $i$ 出发的下一顶点。若经 $k$ 改善，则令 $next[i][j]=next[i][k]$。仅对具有有限最短距离的可达点对恢复路径。
+\end{frame}
+\begin{frame}{负环影响哪些点对}
+\small
+\begin{itemize}
+\item 若 $d[k][k]<0$，则存在经过 $k$ 的负权闭游走。
+\item 若 $i$ 能到达 $k$，且 $k$ 能到达 $j$，则可重复走负权闭游走，故 $i$ 到 $j$ 的距离下确界为 $-\infty$。
+\item 不满足该可达条件的点对不受此负环影响。可另用布尔可达矩阵判定，避免把有限哨兵与真实距离混淆。
+\end{itemize}
+\end{frame}
+\begin{frame}{Floyd 也能恢复具体路径}
+若 $d(1,3)$ 初值为 10，经过中间点 2 后由 $d(1,2)+d(2,3)=3+4=7$ 改善，则记录 next[1][3]=next[1][2]。
+\par\medskip
+查询路径时从 1 反复取 next[当前][3]，直到 3。只有距离有限且不受负环影响的点对才具备有限最短路径语义。
+\end{frame}
+
+\section{例题}
+\begin{frame}{洛谷例题：P2910}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2910}{P2910：Clear And Present Danger}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}必须依次经过指定岛屿，求最小航线代价。
+\item \textbf{知识点应用：}Floyd 预处理任意两点最短路，再累加相邻必经点之间的距离。
+\item \textbf{解题切入：}初始化距离矩阵，执行三重循环，再沿访问序列求和。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.4，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

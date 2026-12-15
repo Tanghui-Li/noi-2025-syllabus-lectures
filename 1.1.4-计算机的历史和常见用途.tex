@@ -1,0 +1,94 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[计算机的历史和常见用途]{计算机的历史和常见用途}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{发展历程}
+\begin{frame}{从机械计算到电子计算}
+\begin{itemize}
+\item 早期机械计算器实现自动算术；穿孔卡片用于批量数据处理。
+\item 1940 年代电子计算机兴起，ENIAC 于 1946 年公开展示。
+\item 存储程序思想把程序与数据保存在存储器中，使改写任务更方便。
+\end{itemize}
+\end{frame}
+\begin{frame}{器件与计算形态}
+\begin{itemize}
+\item 晶体管取代电子管，集成电路将多个器件集成到芯片。
+\item 1970 年代微处理器出现，个人计算机逐步普及。
+\item 互联网、移动设备和云计算推动计算服务网络化。
+\end{itemize}
+\end{frame}
+\section{应用}
+\begin{frame}{从任务理解计算机用途}
+\begin{itemize}
+\item 科学计算：数值模拟与数据分析；信息管理：数据库和检索。
+\item 工业控制：采集传感器数据并及时发出控制信号。
+\item 通信与教育：网络服务、在线教学和自动评测；人工智能：识别、预测与生成。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{计算机发展脉络与用途变化}
+\small
+\begin{itemize}
+\item 电子计算机的发展经历了电子管、晶体管、集成电路和超大规模集成电路等阶段；核心变化包括体积缩小、可靠性提高、成本下降和计算能力增强。
+\item 冯·诺依曼体系结构以存储程序为重要特征：指令和数据存放在存储器中，由处理器按程序控制执行。
+\item 个人计算、互联网、移动设备、云计算和人工智能扩展了计算机的使用场景；不同场景对吞吐量、延迟、能耗和可靠性的要求不同。
+\end{itemize}
+\begin{block}{比较任务}
+比较嵌入式设备、个人电脑和数据中心服务器：分别举出一种典型任务，并指出该任务最关注的两项硬件指标。
+\end{block}
+\end{frame}
+\begin{frame}{从通用计算到专用计算}
+\small
+\begin{itemize}
+\item 通用 CPU 擅长执行复杂控制流和多种程序；GPU 通过大量并行计算单元提高数据并行任务吞吐量；微控制器把处理器、存储和外设接口集成在芯片中。
+\item 科学计算关注浮点吞吐量和数值精度；数据库关注内存容量、存储 I/O 和并发；嵌入式系统还受功耗、体积和实时性约束。
+\item “计算能力”不是单一指标，应结合指令吞吐、内存带宽、延迟、能耗和应用负载评价。
+\end{itemize}
+\end{frame}
+\begin{frame}{同一任务的并行计算}
+求 8 个整数的和，串行依次加需 7 次；平衡加法树也需 7 次，但理想并行深度为 3。
+\par\medskip
+CPU、GPU 与专用电路可采用不同组织方式；运算总量和并行深度是不同的量。
+\end{frame}
+
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.4，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,158 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[最小树形图]{最小树形图}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{最小入边}
+\begin{frame}{有向图中的最小生成结构}
+\small
+\textbf{树形图}是有向图中的一棵有根生成树：根的入度为 $0$，其他每个顶点恰有一条入边，且从根沿有向边可以到达所有顶点。给定根 $r$，\textbf{最小树形图}是在所有以 $r$ 为根的树形图中，使所选边权和最小的结构。它是有向图版本的最小生成树问题，不能直接套用 Kruskal 或 Prim。
+\end{frame}
+\begin{frame}{先选每个点的最小入边}
+\small
+除根 $r$ 外，对每个顶点 $v$，选择权值最小的入边 $in[v]=(u,v)$。若这些边不形成有向环，它们已经构成以 $r$ 为根的最小树形图：每个非根点入度为 $1$，且无环，因此沿父边最终到达根。若形成有向环，则必须处理环上的选择冲突。若某点没有可用入边，当前图不存在以 $r$ 为根的树形图。
+\end{frame}
+\begin{frame}{收缩有向环}
+\small
+设选出的最小入边形成环 $C$。树形图不能保留环内所有入边，否则每个环点都从环内获得入边而无法连接到根。将整个环收缩成一个超级点。对一条从环外顶点 $u$ 指向环内顶点 $v$ 的边，调整权值为 $w'(u,C)=w(u,v)-w(in[v])$。这表示若最终用 $u\to v$ 进入环，就必须放弃原先选给 $v$ 的最小入边。
+\end{frame}
+\begin{frame}{具体的缩环权值}
+最小入边为 $a\to b:2,\ b\to c:1,\ c\to a:3$，环成本为 6。
+\begin{center}\begin{tabular}{c|rrr}进入环的边&原权&被替换入边&调整权\\\hline $x\to b$&5&2&3\\$y\to a$&4&3&1\end{tabular}\end{center}
+若选择第二条边进入环，删去 $c\to a$，其余两条环边保留；原图对应成本为 $6+1=7$。实际选择还取决于缩点图中其他边。
+\end{frame}
+\begin{frame}{收缩与展开保持最优解}
+\small
+对环 $C$，任何合法树形图必须至少有一条从外部进入 $C$ 的边，否则环无法连接到根；同时不能保留所有环内最小入边。取任一最优树形图中根到环的路径首次进入边 $u\to v$；保留该边，把其余环点入边换成所选最小入边，仍根可达且权值不增。因此存在只进入环一次的最优解。缩点后求得的最优解展开时，原图权值等于缩点图权值加 $\sum_{z\in C}w(in[z])$。
+\end{frame}
+\section{算法实现}
+\begin{frame}{对所有入边先减去最小入边权}
+令 $c_v$ 为每个非根点的最小入边权，$c_r=0$。任意树形图的权值减少量恰为 $\sum_v c_v$。将每条跨分量边的权值改为 $w(u,v)-c_v$。此时选中的环边权为零，收缩全部环后求剩余最优值，再加上本轮减去的常数。\par
+该实现只求最优权值；若要恢复边集，还要保存进入环的原边编号。
+\end{frame}
+\begin{frame}[fragile]{第一部分：最小入边}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Edge{int u,v; long long w;};
+optional<long long> dmst(int n,int r,vector<Edge> e){
+    const long long INF=LLONG_MAX/4;
+    long long ans=0;
+    while(true){
+        vector<long long> in(n,INF);
+        vector<int> pre(n,-1),id(n,-1),vis(n,-1);
+        for(auto [u,v,w]:e)
+            if(u!=v && v!=r && w<in[v]) in[v]=w,pre[v]=u;
+        in[r]=0;
+        for(int v=0;v<n;++v){
+            if(in[v]==INF) return nullopt;
+            ans+=in[v];
+        }
+\end{lstlisting}
+使用 0 起始编号；所有权值与中间计算均假定在 long long 及哨兵的有效范围内。
+\end{frame}
+\begin{frame}[fragile]{第二部分：寻找环并编号}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int cnt=0;
+        for(int v=0;v<n;++v){
+            int u=v;
+            while(u!=r && id[u]<0 && vis[u]<0){
+                vis[u]=v; u=pre[u];
+            }
+            if(u!=r && id[u]<0 && vis[u]==v){
+                id[u]=cnt;
+                for(int x=pre[u];x!=u;x=pre[x]) id[x]=cnt;
+                ++cnt;
+            }
+        }
+        if(cnt==0) return ans;
+        for(int v=0;v<n;++v) if(id[v]<0) id[v]=cnt++;
+\end{lstlisting}
+沿前驱指针发现当前搜索中的重复结点，就得到一个环。环统一编号，其他点各自成组。
+\end{frame}
+\begin{frame}[fragile]{第三部分：进入下一轮}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<Edge> ne;
+        for(auto [u,v,w]:e)
+            if(id[u]!=id[v])
+                ne.push_back({id[u],id[v],w-in[v]});
+        r=id[r]; n=cnt; e=move(ne);
+    }
+}
+\end{lstlisting}
+三页代码顺序拼接，使用 C++17 的 optional；无解返回空值。
+\end{frame}
+\begin{frame}{复杂度及实现选择}
+每轮扫描所有边。前驱搜索只访问此前未标记的点；遇到本次标记即成环，遇到旧标记则结束，故找环为 $O(V)$。每轮收缩减少顶点数，总时间 $O(V(V+E))$；可先检查根可达性，成立时化为 $O(VE)$。\par
+若仅求最优权值，无须保存展开过程。
+\end{frame}
+\begin{frame}{无法到达的环不能通过内部边解决}
+根为 r，另有 a 到 b、b 到 a 两条边，且 r 无边通往它们。每个非根点都有入边，但这些入边形成封闭环。
+\par\medskip
+收缩后新点没有来自外部的入边，算法必须报告不存在根树形图。
+\par\medskip
+仅检查每个非根点入度非零不足以判定可行性。
+\end{frame}
+
+\begin{frame}{适用条件与练习}
+\small
+\textbf{练习：}\begin{itemize}\item 给定指定根，判断图中是否存在树形图。\item 手工执行一次最小入边选择、环收缩和权值调整。\item 证明存在只进入环一次的最优树形图，并写出收缩前后的权值差。\item 比较无向最小生成树与有向最小树形图在“局部选边”步骤上的差异。\end{itemize}最小树形图的关键是识别局部最小入边形成的环，并通过权值差把“替换哪条环边”编码到收缩图中。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P4716}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4716}{P4716：最小树形图}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定有向带权图和根 r，求以 r 为根的最小树形图权值；不存在则输出 -1。
+\item \textbf{知识点应用：}最小树形图要求根可达所有点，且除根外每个点恰有一条选入边；Edmonds 算法通过选最小入边、缩环和调整边权求解。
+\item \textbf{解题切入：}先为每个非根点选最小入边；若出现环则缩成超点，重算边权并递归，最后展开环。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.2，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Edmonds, Optimum Branchings, Journal of Research of the National Bureau of Standards, 1967.
+\item Tarjan, Finding optimum branchings, Networks, 1977.
+\end{itemize}
+\end{frame}
+\end{document}

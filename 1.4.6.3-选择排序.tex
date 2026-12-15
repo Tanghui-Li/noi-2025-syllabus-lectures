@@ -1,0 +1,111 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[选择排序]{选择排序}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{选出最小值}
+\begin{frame}{每轮直接确定一个最终位置}
+对 $4,2,3,1$ 排序。寻找全数组最小值，把它放到第一位；然后只扫描剩余元素。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {初始};
+\node[b] at (0.0,0.0) {4};
+\node[b] at (0.94,0.0) {2};
+\node[b] at (1.88,0.0) {3};
+\node[b,fill=blue!15] at (2.82,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {第 1 轮};
+\node[b,fill=blue!15] at (0.0,-0.85) {1};
+\node[b] at (0.94,-0.85) {2};
+\node[b] at (1.88,-0.85) {3};
+\node[b] at (2.82,-0.85) {4};
+\node[anchor=east] at (-.65,-1.7) {第 2 轮};
+\node[b,fill=blue!15] at (0.0,-1.7) {1};
+\node[b,fill=blue!15] at (0.94,-1.7) {2};
+\node[b] at (1.88,-1.7) {3};
+\node[b] at (2.82,-1.7) {4};
+\node[anchor=east] at (-.65,-2.55) {第 3 轮};
+\node[b,fill=blue!15] at (0.0,-2.55) {1};
+\node[b,fill=blue!15] at (0.94,-2.55) {2};
+\node[b,fill=blue!15] at (1.88,-2.55) {3};
+\node[b] at (2.82,-2.55) {4};
+\end{tikzpicture}\end{center}即使后面已经排好，也需要继续寻找最小值才能确认。
+\end{frame}
+\begin{frame}{每次扫描的目标}
+第 $i$ 轮，令 $p=i$，扫描下标 $i+1,\ldots,n-1$；若发现更小值则更新 $p$。扫描结束后交换 $a[i]$ 与 $a[p]$。
+\begin{block}{不变量}前 $i$ 个元素是整个数组最小的 $i$ 个元素，已经升序排列。\end{block}
+交换后前缀增加一个元素，剩余元素的多重集合没有改变。
+\end{frame}
+\section{实现与代价}
+\begin{frame}[fragile]{选择排序（升序）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void selection(vector<int>& a){
+    int n=a.size();
+    for(int i=0;i+1<n;++i){
+        int p=i;
+        for(int j=i+1;j<n;++j)
+            if(a[j]<a[p]) p=j;
+        if(p!=i) swap(a[i],a[p]);
+    }
+}
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}{比较次数固定，交换次数很少}
+不论输入如何，比较次数为 $n(n-1)/2$，时间 $\Theta(n^2)$。至多交换 $n-1$ 次，额外空间 $O(1)$。
+相比冒泡排序，选择排序减少了交换操作，但也改变了相同关键字之间的相对顺序。
+\end{frame}
+\begin{frame}{交换次数与比较次数不同}
+长度 n 的选择排序比较次数固定为 $n(n-1)/2$；每轮找到最小值后至多交换一次，因此交换次数不超过 $n-1$。
+\par\medskip
+当数组已经有序且跳过自交换时，仍需全部比较，但交换次数为 0。
+\end{frame}
+
+\begin{frame}{不稳定性的最小反例}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {初始};
+\node[b] at (0.0,0.0) {$2_a$};
+\node[b] at (0.94,0.0) {$2_b$};
+\node[b,fill=blue!15] at (1.88,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {交换后};
+\node[b,fill=blue!15] at (0.0,-0.85) {1};
+\node[b] at (0.94,-0.85) {$2_b$};
+\node[b] at (1.88,-0.85) {$2_a$};
+\end{tikzpicture}\end{center}原先 $2_a$ 位于 $2_b$ 之前，交换最小值 1 后顺序颠倒。此实现不稳定。
+\begin{block}{思考}若把最小元素取出，再把中间元素整体右移一位，稳定性与移动次数会如何变化？\end{block}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.6.3，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

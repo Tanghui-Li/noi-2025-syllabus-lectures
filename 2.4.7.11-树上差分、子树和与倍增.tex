@@ -1,0 +1,118 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[树上差分、子树和与倍增]{树上差分、子树和与倍增}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{子树与路径}
+\begin{frame}{从多次路径加法出发}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(2,1){1};\node[v](b)at(.6,0){2};\node[v](c)at(3.4,0){3};\node[v](d)at(0,-1){4};\node[v](e)at(1.2,-1){5};\node[v](f)at(3.4,-1){6};\draw(a)--(b)--(d);\draw(b)--(e);\draw(a)--(c)--(f);\draw[blue,very thick](d)--(b)--(a)--(c)--(f);
+\end{tikzpicture}\end{center}在路径 $4\to6$ 上每个点加 1。若每次逐点修改，最坏总时间 $O(nq)$；离线差分只记录几个端点。
+\end{frame}
+\begin{frame}{子树和回顾}
+根为 1，先序为 1,2,4,5,3,6。令 $tin[u]$ 为进入序号，则子树对应 $[tin[u],tin[u]+sz[u]-1]$。静态点权的子树和可以用序列前缀和求得。
+\end{frame}
+\section{点差分与边差分}
+\begin{frame}{点差分与边差分}
+\begin{itemize}
+\item 路径 u-v 加 x，设 l=LCA(u,v)。点差分为 d[u]+=x、d[v]+=x、d[l]-=x、d[parent(l)]-=x。
+\item 后序累加子树 d 值即可得到每个点被加的总量；根父亲的虚拟编号 0 不计入答案。
+\item 边差分改为 d[u]+=x、d[v]+=x、d[l]-=2*x；累加后 d[v] 对应父亲到 v 的边增量。
+\end{itemize}
+\end{frame}
+\begin{frame}{点差分的手算过程}
+对路径 $4\to6$ 加 1，LCA 为 1。
+\begin{center}\begin{tabular}{c|rrrrrr}结点&1&2&3&4&5&6\\\hline 初始差分&-1&0&0&1&0&1\\后序累加&1&1&1&1&0&1\end{tabular}\end{center}
+另令虚拟父结点 0 的差分减 1，不计入真实结点答案。边差分只将 $d[1]$ 减 2，累加后根为 0，其余值对应父边。
+\end{frame}
+\begin{frame}{边差分与点差分为何不同}
+路径 x 到 y，令 $z=lca(x,y)$。边差分为 $d_x++,d_y++,d_z-=2$；每个非根结点汇总值表示它与父亲之间的边被覆盖次数。
+\par\medskip
+点差分则在 z 及其父结点各减 1。根的父亲可用哨兵 0，汇总时忽略哨兵。
+\end{frame}
+
+\begin{frame}{树上差分的正确性}
+\small
+\begin{itemize}
+\item 设 $I_z(x)$ 表示 $x$ 是否在 $z$ 的子树内，$w=\operatorname{lca}(u,v)$。后序累加后点差分的贡献为
+\item $x\bigl(I_z(u)+I_z(v)-I_z(w)-I_z(parent(w))\bigr)$。
+\item 若 $z=w$，系数为 $2-1-0=1$；若 $z$ 是 $w$ 的严格祖先，系数为 $2-1-1=0$。
+\item 若 $z$ 在 $w$ 下方，系数恰为其子树包含端点的数量（0 或 1）；所以恰好路径结点获得 $x$。边差分用 $-2I_z(w)$，恰好去掉 LCA 本身的贡献。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{统一的后序汇总}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void collect(int u, int p) {
+  for (int v : g[u]) if (v != p) {
+    collect(v, u);
+    d[u] += d[v];
+  }
+}
+\end{lstlisting}
+对所有询问设置差分后，只需执行一次后序 DFS。点差分读取 d[u]；边差分读取子结点的 d[u]。
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+DFS 与差分累加 O(n)；倍增预处理 O(n log n)，单次祖先跳转 O(log n)。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 点权路径与边权路径差分公式不同；
+\item 根的父亲初始化要一致；
+\item 子树区间依赖 DFS 序定义。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3128}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3128}{P3128：Max Flow}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多次给树上两点路径加权，求经过权值最大的顶点。
+\item \textbf{知识点应用：}树上差分把路径增加转化为端点与 LCA 处的少量标记。
+\item \textbf{解题切入：}对每次路径加更新差分数组，最后后序累加统计点权。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.11，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

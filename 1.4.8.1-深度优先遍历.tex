@@ -1,0 +1,80 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[深度优先遍历]{深度优先遍历}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{从搜索到遍历}
+\begin{frame}{遍历整张图}
+深度优先搜索可以为寻找解而提前停止；本讲要求每个顶点访问一次。设无向边 $12,13,23,34$，顶点 5 孤立，邻居按编号递增枚举。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,1){1};\node[v](b)at(2,1){2};\node[v](c)at(1,0){3};\node[v](d)at(1,-1){4};\node[v](e)at(4,0){5};\draw[blue,thick](a)--(b)--(c)--(d);\draw[dashed](a)--(c);
+\end{tikzpicture}\end{center}由 1 开始先走到 2，再到 3、4，最后另从 5 启动。
+\end{frame}
+\begin{frame}[fragile]{完整遍历与时间戳}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int timer=0;
+void dfs(int u){
+    tin[u]=++timer;
+    for(int v:g[u]) if(!tin[v]){
+        parent[v]=u; dfs(v);
+    }
+    tout[u]=++timer;
+}
+for(int u=1;u<=n;++u)
+    if(!tin[u]) dfs(u);
+\end{lstlisting}
+首次进入记录 tin，所有邻接项处理完毕记录 tout。数组初始化为 0。
+\end{frame}
+\begin{frame}{调用区间嵌套}
+\begin{center}\begin{tabular}{c|rrrrr}结点&1&2&3&4&5\\\hline tin&1&2&3&4&9\\tout&8&7&6&5&10\end{tabular}\end{center}DFS 树中 $u$ 是 $v$ 的祖先当且仅当 $[tin_v,tout_v]\subseteq[tin_u,tout_u]$。非祖先的两次递归调用区间不相交。
+\end{frame}
+\begin{frame}{用时间区间判断祖先}
+有向 DFS 树中，发现/完成时间为 u:(2,7)，v:(3,4)，w:(5,6)。v、w 的时间区间都包含于 u 的区间，但彼此不包含。
+\par\medskip
+DFS 树中祖先的发现与完成区间包含后代区间，互不为祖先的结点区间相离。
+\end{frame}
+
+\section{性质}
+\begin{frame}{树边与非树边}
+第一次发现结点的边为树边，形成 DFS 森林。在无向简单图中，非树边只连接 DFS 树中的祖先与后代：若连接两个不相交的递归分支，先处理的一支就会发现另一支。该性质将用于割点和桥。
+\end{frame}
+\begin{frame}{复杂度与实现选择}
+每个顶点进入一次，每个邻接项扫描一次，$O(n+m)$；递归栈最坏 $O(n)$。显式栈若要保留完全相同的进入与退出次序，须保存每个调用的下一条待扫描边。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.8.1，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

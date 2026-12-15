@@ -1,0 +1,82 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[双端栈]{双端栈}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{共享空间}
+\begin{frame}{两个栈如何共享容量 8 的数组？}
+左栈从下标 0 向右增长，右栈从 7 向左增长。按顺序执行左入 4、左入 7、右入 9：
+\begin{center}\begin{tabular}{c|cccccccc}下标&0&1&2&3&4&5&6&7\\\hline 内容&4&7&-&-&-&-&-&9\end{tabular}\end{center}
+此时左栈顶为 1，右栈顶为 7；中间 5 个空位可供任一栈使用。
+\end{frame}
+\begin{frame}{不变量与边界}
+设容量 $N$，左栈使用 $[0,L]$，右栈使用 $[R,N-1]$。
+\[ -1\le L<R\le N,\quad \text{剩余容量}=R-L-1.\]
+左空：$L=-1$；右空：$R=N$；满：$L+1=R$。
+\end{frame}
+\begin{frame}{双端栈共享空间的极限}
+容量 8，左栈已有 3 项，右栈已有 4 项，只剩一个空槽。任一侧再压入一项即占满数组。
+\par\medskip
+用左侧已用长度 L、右侧已用长度 R 表示状态，成功压入的条件为 $L+R<8$。弹出只减少相应长度，另一栈位置不变。
+\end{frame}
+
+\section{实现}
+\begin{frame}[fragile]{双栈：入栈与出栈}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int a[N], L=-1, R=N;
+bool pushL(int x) {
+    if (L+1 == R) return false;
+    a[++L]=x; return true;
+}
+bool pushR(int x) {
+    if (L+1 == R) return false;
+    a[--R]=x; return true;
+}
+bool popL(int &x) {
+    if (L == -1) return false;
+    x=a[L--]; return true;
+}
+bool popR(int &x) {
+    if (R == N) return false;
+    x=a[R++]; return true;
+}
+\end{lstlisting}
+每次操作均为常数时间；取栈顶需要先检查对应栈是否为空。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.1.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

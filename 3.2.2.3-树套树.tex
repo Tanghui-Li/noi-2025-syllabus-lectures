@@ -1,0 +1,268 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+
+\title[树套树]{树套树}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{结构与问题模型}
+\begin{frame}{二维约束下的动态区间查询}
+  给定一个动态数组 $a_1,\ldots,a_n$，需要支持：
+  \begin{itemize}
+    \item 单点修改：令 $a_p\gets x$；
+    \item 区间计数：查询 $[l,r]$ 中有多少数不大于 $x$；
+    \item 区间第 $k$ 小：查询 $[l,r]$ 中按非降序排列后的第 $k$ 个数。
+  \end{itemize}
+  一个维度是位置区间，另一个维度是数值大小。
+  \begin{block}{树套树}
+    树套树是把一种树形数据结构嵌套在另一种树形数据结构的结点中，以同时组织多个维度的信息。
+  \end{block}
+\end{frame}
+
+\begin{frame}{外层线段树与内层平衡树}
+  \textbf{线段树}将位置区间递归二分，每个结点代表一个连续位置区间。
+  \textbf{平衡二叉搜索树}按键值大小组织元素，并支持插入、删除和排名查询。
+  在外层线段树的每个结点中，维护覆盖该结点位置范围的所有数值构成的平衡搜索树。
+  \begin{itemize}
+    \item 外层负责回答“哪些位置属于查询区间”。
+    \item 内层负责回答“这些位置中有多少数值不超过 $x$”。
+  \end{itemize}
+  这就是一种典型的“线段树套平衡树”。
+\end{frame}
+
+\begin{frame}{内层为什么需要支持重复值}
+  数组中可能有多个相同数值。例如 $[4,2,4,7,4]$ 中，数值 $4$ 出现三次。
+  内层平衡树必须支持多重集合语义：
+  \begin{itemize}
+    \item 插入一个数值；
+    \item 删除一个指定数值的一次出现；
+    \item 查询小于等于 $x$ 的元素数量。
+  \end{itemize}
+  可使用带计数的 Treap。Treap 是同时满足二叉搜索树键值顺序和随机优先级堆序的平衡搜索树；每个结点维护相同键值的出现次数及子树元素总数。
+\end{frame}
+
+\begin{frame}{单点修改：沿外层路径更新}
+  修改位置 $p$ 的值，从旧值 $old$ 改为新值 $x$。
+  \begin{enumerate}
+    \item 从外层线段树根结点出发，沿覆盖位置 $p$ 的路径向下。
+    \item 路径上的每个外层结点，其内层 Treap 都删除一次 $old$。
+    \item 在同一批 Treap 中插入一次 $x$。
+    \item 到达叶结点后，更新数组当前位置的当前值。
+  \end{enumerate}
+  外层路径长度为 $O(\log n)$；每个内层 Treap 的插入或删除期望 $O(\log n)$。
+  \[
+    T_{\mathrm{update}}=O(\log^2 n)\quad\text{（期望）}.
+  \]
+\end{frame}
+
+\begin{frame}{区间计数：分解位置区间}
+  外层线段树将查询区间 $[l,r]$ 分解为 $O(\log n)$ 个互不相交的线段树结点。
+  对每个结点，查询其内层 Treap 中不大于 $x$ 的元素数量。
+  \[
+    \operatorname{count}(l,r,x)=
+    \sum_{v\in\mathcal C(l,r)}\operatorname{rank}_{\le x}(T_v).
+  \]
+  其中 $\mathcal C(l,r)$ 是覆盖区间 $[l,r]$ 的外层结点集合，$T_v$ 是结点 $v$ 的内层 Treap。
+  每个内层排名查询期望 $O(\log n)$，因此总时间为期望 $O(\log^2 n)$。
+\end{frame}
+\begin{frame}{动态区间排名的二维分解}
+数组 [4,1,7,4,2]，询问位置 [2,5] 内严格小于 4 的元素数。分解为若干不交位置区间，再分别查询内层平衡树，贡献合计为 2（1 和 2）。
+\par\medskip
+若位置 3 由 7 改为 3，只沿其外层根到叶路径删除 7、插入 3；新计数为 3。
+\end{frame}
+
+
+\begin{frame}{区间第 $k$ 小}
+  设所有可能出现的数值已按大小离散化为 $1,\ldots,M$。
+  \textbf{离散化}是将有序的不同数值映射为连续整数编号，并保持大小关系。
+  对候选排名 $mid$，调用区间计数判断
+  \[
+    \operatorname{count}(l,r,mid)\ge k
+  \]
+  是否成立。
+  因为计数随 $mid$ 单调不减，可以在值域上二分查找最小的满足条件的排名。
+  \[
+    T_{k\text{-th}}=O(\log M\cdot\log^2 n)\quad\text{（期望）}.
+  \]
+  在线修改且无法预先离散化时，可在已知整数值域 $[L,U]$ 上二分，额外乘 $O(\log(U-L+1))$；内层 Treap 保存实际键值。
+\end{frame}
+\begin{frame}{排名、前驱与后继}
+令 $C_{<}(x)$、$C_{\le}(x)$ 分别为区间内严格小于、以及不大于 $x$ 的元素数，$K(k)$ 为区间第 $k$ 小。
+\begin{align*}
+\operatorname{rank}(x)&=C_{<}(x)+1,\\
+\operatorname{pred}(x)&=K(C_{<}(x)),\\
+\operatorname{succ}(x)&=K(C_{\le}(x)+1).
+\end{align*}
+前驱仅在 $C_{<}(x)>0$ 时存在，后继仅在 $C_{\le}(x)<r-l+1$ 时存在。
+\par
+结点池应回收被完全删除的键；否则 $q$ 次修改的累计分配量可能达到 $O((n+q)\log n)$，即使同时存活的结点仅有 $O(n\log n)$。
+\end{frame}
+
+\begin{frame}{内层 Treap 需要维护什么}
+  每个 Treap 结点至少维护：
+  \begin{itemize}
+    \item $key$：键值；
+    \item $cnt$：该键值出现次数；
+    \item $size$：整棵子树中的元素总数，重复元素按次数计入；
+    \item $priority$：随机生成的优先级；
+    \item 左右儿子指针。
+  \end{itemize}
+  排名查询 $\operatorname{rank}_{\le x}$：
+  \begin{itemize}
+    \item 若 $x<key$，进入左子树；
+    \item 否则累加左子树大小与当前结点的 $cnt$，再进入右子树。
+  \end{itemize}
+  插入、删除通过旋转或分裂合并维护 Treap 的两个顺序约束。
+\end{frame}
+
+\begin{frame}[fragile]{伪代码：外层更新与计数}
+\begin{block}{单点修改}
+\begin{lstlisting}
+modify(v, L, R, p, old, new):
+    erase_one(tree[v], old)
+    insert_one(tree[v], new)
+    if L == R: return
+    mid = (L + R) / 2
+    if p <= mid: modify(left[v], L, mid, p, old, new)
+    else:        modify(right[v], mid+1, R, p, old, new)
+\end{lstlisting}
+\end{block}
+\begin{block}{区间计数}
+\begin{lstlisting}
+count(v, L, R, ql, qr, x):
+    if [L,R] is inside [ql,qr]: return rank_le(tree[v], x)
+    split query into intersecting children and sum their answers
+\end{lstlisting}
+\end{block}
+\end{frame}
+
+\begin{frame}{复杂度与空间开销}
+  设每个位置出现在外层线段树的 $O(\log n)$ 个结点中，每个内层 Treap 总共保存相应的值。
+  \begin{itemize}
+    \item 建立：逐个把元素插入其外层祖先的内层结构，常见实现期望 $O(n\log^2 n)$。
+    \item 单点修改：期望 $O(\log^2 n)$。
+    \item 区间计数：期望 $O(\log^2 n)$。
+    \item 区间第 $k$ 小：期望 $O(\log M\log^2 n)$。
+    \item 空间：通常为 $O(n\log n)$ 个内层元素记录，另有外层线段树结点。
+  \end{itemize}
+  这里的期望复杂度来自随机 Treap 的平衡性质。
+\end{frame}
+
+\begin{frame}{树套树的其他组合}
+  树套树是一种组合思想，不是唯一固定结构。
+  \begin{itemize}
+    \item 线段树套线段树：处理二维平面上的矩形计数或矩形聚合。
+    \item 线段树套平衡树：处理动态位置区间上的值域排名。
+    \item 树状数组套平衡树：常用于离线或动态二维偏序问题。
+    \item 外层树套内层堆、集合或其他结构：取决于需要维护的查询类型。
+  \end{itemize}
+  设计时应先明确两个维度各自的查询，再选择每层结构所需的操作。
+\end{frame}
+
+\begin{frame}{常见错误与练习}
+  \begin{itemize}
+    \item 删除旧值时必须只删除一次，正确处理重复值。
+    \item 外层每个结点的内层结构必须恰好包含其位置区间内的当前元素。
+    \item 值域二分时应在离散化排名上进行，并映射回原值。
+    \item 随机 Treap 的优先级应独立随机，避免退化为链。
+  \end{itemize}
+  \begin{enumerate}
+    \item 将区间第 $k$ 小扩展为区间第 $k$ 大。
+    \item 设计支持二维点插入与矩形计数的线段树套线段树。
+    \item 比较树套树与可持久化线段树在静态区间第 $k$ 小问题上的复杂度。
+  \end{enumerate}
+\end{frame}
+
+
+
+\section{专题推演}
+\begin{frame}{树套树的外层与内层不变量}
+\small
+\begin{itemize}
+\item 线段树套平衡树中，外层结点对应一个位置区间；其内层有序结构维护该区间包含的值。
+\item 单点修改沿外层根到叶路径更新 $O(\log n)$ 个内层结构；区间排名查询把位置区间拆成 $O(\log n)$ 个规范结点，再对每个内层结构查询排名。
+\item 若内层使用平衡树，单次操作通常达到 $O(\log^2 n)$；空间可能达到 $O(n\log n)$，需要结合数据范围估算。
+\end{itemize}
+\end{frame}
+
+\section{推导与实例}
+\begin{frame}{区间第 k 小如何由计数得到}
+\begin{itemize}
+\item 数组 [5,1,4,2,3]，查询 [2,5] 的第 3 小。
+\item 对候选值 x，统计区间内不超过 x 的元素数 C(x)；C(2)=2，C(3)=3，故答案为 3。
+\item 每次计数需分解为 O(log n) 个外层结点并询问内层有序结构；在离散值域二分时还要乘一个对数因子。
+\end{itemize}
+\end{frame}
+
+
+\section{洛谷例题}
+\begin{frame}{洛谷例题：P3380}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3380}{P3380：树套树}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}维护一个序列，支持区间排名、区间第 k 小、单点修改、前驱和后继查询。
+\item \textbf{知识点应用：}外层按位置组织区间，内层维护区间值域信息；典型实现是线段树套平衡树，也可用树状数组套值域线段树。
+\item \textbf{解题切入：}先实现区间内小于 x 的元素数量，再二分值域求第 k 小；修改时同步更新经过的内层结构。
+\end{itemize}
+\end{frame}
+
+
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+  \textbf{大纲依据}
+  \begin{itemize}
+    \item《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》
+    \item CCF NOI科学委员会全体审定，日期：2025年4月15日。
+    \item 对应位置：2.3.2 数据结构。 知识点：复杂树；难度系数 9；项目编号 3.2.2.3。
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{说明}
+  \begin{itemize}
+    \item 本讲义围绕对应知识点独立组织教学内容。
+    \item 术语、算法、代码与例题以本讲正文中的定义和约定为准。
+    \item 参考资料及延伸阅读列于本页或正文相应位置。
+  \end{itemize}
+\end{frame}
+\end{document}

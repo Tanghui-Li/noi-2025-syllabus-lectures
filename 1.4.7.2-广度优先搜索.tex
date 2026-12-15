@@ -1,0 +1,135 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[广度优先搜索]{广度优先搜索}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{状态图与队列}
+
+\begin{frame}{从起点到目标的最少步数}
+\small
+在网格中，每次可以向上下左右相邻的可通行格子移动一步。如何求从起点到终点的最少步数？
+\begin{itemize}\item 状态：当前所在格子。\item 边：一次合法移动。\item 目标：从起点到目标的最少边数。\end{itemize}
+广度优先搜索（BFS）按距离从小到大扩展状态。
+\end{frame}
+
+\begin{frame}{队列中的分层过程}
+\small
+考虑无向图的边 $1-2,1-3,2-4,3-4,4-5$，从 1 出发。
+\begin{center}\begin{tabular}{c|l|l} 出队&新发现&队列（队首在左）\\\hline 1&2,3&2,3\\2&4&3,4\\3&--&4\\4&5&5\\5&--&空\end{tabular}\end{center}
+距离依次为 $0,1,1,2,3$。顶点 4 在第一次入队时就记录距离，之后不会重复加入。
+\end{frame}
+
+\begin{frame}{首次发现为什么最短}
+\small
+队列始终按距离标签非递减排列。处理标签为 $d$ 的顶点时，新发现的顶点标签为 $d+1$。
+假设某个顶点首次得到标签 $d+1$，却存在长度不超过 $d$ 的路径。沿该更短路径，其前驱应在更早的层被处理，目标也应更早被发现，矛盾。
+\par 因此第一次入队的距离即最短边数。
+\end{frame}
+\begin{frame}{多源 BFS 的统一起点}
+在路径 $1-2-3-4-5$ 上，源点为 1、5。两者距离均置 0 并同时入队，随后发现 2、4 距离为 1，再发现 3 距离为 2。
+\par\medskip
+等价于求到任意源点的最短边数；初始队列中的多个源点属于同一层。
+\end{frame}
+
+
+\section{实现与复杂度}
+
+\begin{frame}[fragile]{邻接表 BFS}
+\small
+\begin{lstlisting}[style=cpp]
+vector<int> bfs(const vector<vector<int>>& g,int s){
+  vector<int> d(g.size(),-1);
+  queue<int> q; d[s]=0; q.push(s);
+  while(!q.empty()){
+    int u=q.front(); q.pop();
+    for(int v:g[u]) if(d[v]==-1){
+      d[v]=d[u]+1; q.push(v);
+    }
+  }
+  return d;
+}
+\end{lstlisting}
+$d[v]=-1$ 表示不可达；若需恢复路径，在首次发现时记录前驱。
+\end{frame}
+
+\begin{frame}{代价及适用条件}
+\small
+邻接表中每个顶点最多入队一次，每条有向边扫描一次（无向边扫描两次），时间 $O(n+m)$，额外空间 $O(n)$。\par
+BFS 直接求最少边数；若每步代价为同一正数，乘以该代价即最短距离。边权不同时需要其他最短路算法。
+\end{frame}
+
+\section{练习}
+
+\begin{frame}{练习：电梯与网格}
+\small
+电梯在第 $i$ 层可以跳到 $i+k_i$ 或 $i-k_i$（必须在合法楼层内）。给定起终点，求最少按键次数。
+\begin{itemize}\item 图中的顶点与边如何定义？\item 无需显式建立全部邻接表，怎样在出队时生成后继？\item 什么时候可以结束搜索？无解时如何输出？\end{itemize}
+\end{frame}
+
+\section{例题}
+
+\begin{frame}{洛谷例题：P1135}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1135}{P1135：奇怪的电梯}
+\end{block}
+\begin{itemize}
+\item 题目任务：从起点楼层到目标楼层，每次按给定楼层数上下移动，求最少操作次数。
+\item 知识点应用：每次移动代价相同，可将楼层视为图顶点并使用 BFS。
+\item 解题切入：从起点入队，按可达楼层扩展并记录距离。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{洛谷例题：P1443}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1443}{P1443：马的遍历}
+\end{block}
+\begin{itemize}
+\item 题目任务：求骑士从棋盘起点到各格子的最少步数。
+\item 知识点应用：棋盘格子为顶点，马的合法移动为无权边，BFS 求距离。
+\item 解题切入：枚举八个马步，边界内且未访问时入队。
+\end{itemize}
+
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.7.2，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

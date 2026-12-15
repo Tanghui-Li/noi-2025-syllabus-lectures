@@ -1,0 +1,103 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[关系运算：大于、大于等于、…]{关系运算：大于、大于等于、小于、小于等于、等于、不等于}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{比较}
+\begin{frame}{六种比较关系}
+\begin{center}\begin{tabular}{c|rrrrrr}&$<$&$\le$&$>$&$\ge$&$=$&$\ne$\\\hline $60,60$&0&1&0&1&1&0\\$59,60$&1&1&0&0&0&1\end{tabular}\end{center}
+C++ 等于写作 \texttt{==}，不等于写作 \texttt{!=}；比较结果为 bool。
+\end{frame}
+\begin{frame}[fragile]{数学链式比较如何翻译}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int x=100;
+cout<<(10<=x<=20)<<'\n'; // 1
+cout<<(10<=x && x<=20);  // 0
+\end{lstlisting}
+第一式先得到 true，再计算 $1\le20$。第二式才表示闭区间成员关系。
+\end{frame}
+\begin{frame}{比较器的一致顺序}
+记录按分数降序、编号升序：(91,8) 在 (90,2) 前，后者在 (90,5) 前。
+\par\medskip
+分数相同再比较编号；完全相同的记录比较结果为 false。排序比较器须满足严格弱序。
+\end{frame}
+
+\section{类型和顺序}
+\begin{frame}[fragile]{有符号与无符号混合比较}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int i=-1;
+unsigned int n=3;
+cout<<(i<n)<<'\n'; // 0
+cout<<(i>=0 && (unsigned)i<n);
+\end{lstlisting}
+同秩的有符号和无符号整数比较时，有符号数转换为无符号。
+\end{frame}
+\begin{frame}[fragile]{成绩相同时按编号排序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool cmp(const Student& a,const Student& b){
+    if(a.score!=b.score) return a.score>b.score;
+    return a.id<b.id;
+}
+\end{lstlisting}
+比较器满足严格弱序，等价记录的两个方向比较均为假。
+\end{frame}
+\begin{frame}{浮点数的比较}
+数值答案可按题目约定使用绝对或相对误差判断。排序时使用确定的严格弱序；将任意误差阈值直接放进比较器可能破坏等价关系的传递性。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+编写程序判断一个年份是否位于给定闭区间，并解释边界年份的结果。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5711}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5711}{P5711：闰年判断}
+\end{block}
+\begin{itemize}
+\item 题目任务：判断给定年份是否为闰年。
+\item 知识点应用：年份判定依赖多个关系条件的组合。
+\item 解题切入：依次检查能否被 400 整除，或能否被 4 整除且不能被 100 整除。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.4.2，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

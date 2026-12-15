@@ -1,0 +1,112 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[Manacher算法]{Manacher算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{回文半径}
+\begin{frame}{每个中心分别扩展要多久？}
+\small
+串 \texttt{abacaba} 的奇回文半径（包含中心）依次为 $1,2,1,4,1,2,1$。逐个中心向外试探，最坏如全为 a 的字符串，共需 $\Theta(n^2)$ 次比较。
+Manacher 维护当前已知右端点最大的回文区间 $[l,r]$，利用其中字符的镜像关系减少重复比较。
+\end{frame}
+\begin{frame}{镜像位置与可保证半径}
+\small
+若 $i\le r$，镜像中心为 $j=l+r-i$。
+\begin{center}\begin{tikzpicture}[x=.72cm,y=.65cm]
+\draw[thick] (0,0)--(10,0);\foreach \x/\t in {0/l,3/j,5/C,7/i,10/r}{\draw (\x,-.13)--(\x,.13);\node[below] at (\x,-.13){$\t$};}
+\draw[blue,thick] (1,.5)--(5,.5);\draw[blue,thick] (5,.5)--(9,.5);\draw[<->] (3,1)--(7,1);
+\end{tikzpicture}\end{center}
+奇回文的初始半径为 $\min(d[j],r-i+1)$。若镜像半径未到边界，下一对字符的失配也能由对称性确定；否则从边界外继续比较。
+\end{frame}
+\section{实现与分析}
+\begin{frame}[fragile]{奇数长度回文半径}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int n=s.size(), l=0, r=-1;
+vector<int> d(n);
+for(int i=0;i<n;++i){
+  int k = i>r ? 1 : min(d[l+r-i],r-i+1);
+  while(i-k>=0 && i+k<n && s[i-k]==s[i+k])
+    ++k;
+  d[i]=k;
+  if(i+k-1>r) l=i-k+1,r=i+k-1;
+}
+\end{lstlisting}
+$d[i]$ 包含中心字符，回文长度为 $2d[i]-1$。
+\end{frame}
+\begin{frame}[fragile]{偶数长度回文半径}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> e(n); l=0; r=-1;
+for(int i=0;i<n;++i){
+  int k = i>r ? 0 : min(e[l+r-i+1],r-i+1);
+  while(i-k-1>=0 && i+k<n && s[i-k-1]==s[i+k])
+    ++k;
+  e[i]=k;
+  if(i+k-1>r) l=i-k,r=i+k-1;
+}
+\end{lstlisting}
+中心位于 $i-1$ 和 $i$ 之间，长度为 $2e[i]$。两次扫描均为 $O(n)$。
+\end{frame}
+\begin{frame}{从半径数组数回文子串}
+字符串 aaa 的奇回文半径（含中心）为 [1,2,1]，偶回文半径为 [0,1,1]。
+\par\medskip
+每个中心的半径等于以它为中心的非空回文数量，因此回文子串出现总数为 $1+2+1+0+1+1=6$。
+\par\medskip
+最长回文和回文计数可以共用同一组半径。
+\end{frame}
+
+\begin{frame}{线性代价和最长回文}
+\small
+对每个中心，至多发生一次失败比较；任何无法通过镜像直接确定的成功扩展都会使已知最右边界推进。因此两类半径分别在线性时间求得。
+最长回文长度为
+\[\max_i\{2d[i]-1,2e[i]\}.\]
+例如 \texttt{abba} 的偶半径在中心间隙 $i=2$ 处为 2，最长长度为 4。空串答案为 0。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3805}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3805}{P3805：Manacher}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求字符串中的最长回文子串长度。
+\item \textbf{知识点应用：}利用当前最右回文的对称性初始化新位置的回文半径。
+\item \textbf{解题切入：}统一奇偶长度后线性扫描并扩展。
+\end{itemize}
+\end{frame}
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.5.2，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

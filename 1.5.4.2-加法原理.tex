@@ -1,0 +1,71 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[加法原理]{加法原理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{分类}
+\begin{frame}{从书架上选一本书}
+有 4 本不同数学书和 3 本不同计算机书。选一本书时，每个方案恰好属于一类，共 $4+3=7$ 种。
+\begin{block}{加法原理}若集合 $S$ 被划分为两两不交的 $S_1,\ldots,S_k$，则 $|S|=\sum_i|S_i|$。\end{block}
+\end{frame}
+\begin{frame}{类别重叠时怎样处理}
+从 1 至 20 中选一个能被 2 或 3 整除的整数。
+\begin{center}\begin{tabular}{l|r}类别&个数\\\hline 仅被 2 整除&$10-3=7$\\仅被 3 整除&$6-3=3$\\同时整除&3\end{tabular}\end{center}
+总数为 $7+3+3=13$。这也等于 $10+6-3$，为容斥原理作准备。
+\end{frame}
+\begin{frame}{按首个满足的条件分类}
+1 到 20 中能被 2 或 5 整除的数：先计所有 2 的倍数 10 个，再计能被 5 整除且不是 2 倍数的数 5、15，共 12 个。
+\par\medskip
+分类互斥且覆盖目标集合，直接应用加法原理；也可用容斥得到 $10+4-2$。
+\end{frame}
+
+\section{应用}
+\begin{frame}{两位数的分类计数}
+问：十位为奇数或个位为零的两位数有多少个？
+\begin{enumerate}\item 十位为奇数：$5\times10=50$；\item 十位为偶数、个位为零：4。\end{enumerate}
+两类互斥且覆盖全部合法数，因此答案 54。先选定分类标准，再计算各类大小。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+统计两位数中十位为奇数或个位为 0 的整数个数，明确分类是否互斥。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.4.2，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,99 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[集合]{集合}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{集合与运算}
+\begin{frame}{同一批学生的两类兴趣}
+全集 $U=\{1,2,3,4,5\}$，选数学的集合 $A=\{1,2,3\}$，选编程的集合 $B=\{3,4\}$。
+\begin{center}\begin{tabular}{c|l}$A\cup B$&$\{1,2,3,4\}$\\$A\cap B$&$\{3\}$\\$A\setminus B$&$\{1,2\}$\\$U\setminus A$&$\{4,5\}$\end{tabular}\end{center}
+集合关心成员关系，元素顺序和重复列出不改变集合。
+\end{frame}
+\begin{frame}{集合运算和逻辑}
+对任意 $x\in U$，$x\in A\cap B$ 等价于 $x\in A$ 且 $x\in B$。并集对应逻辑或，补集对应逻辑非。于是得到德摩根律：
+\[U\setminus(A\cup B)=(U\setminus A)\cap(U\setminus B).\]
+根据互不相交的三块 $A\setminus B,A\cap B,B\setminus A$，可推出 $|A\cup B|=|A|+|B|-|A\cap B|$。
+\end{frame}
+\section{程序表示}
+\begin{frame}[fragile]{用布尔数组表示小值域集合}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool A[6]={0,1,1,1,0,0};
+bool B[6]={0,0,0,1,1,0};
+for(int x=1;x<=5;++x){
+    if(A[x] && B[x]) cout<<x<<' ';
+}
+\end{lstlisting}
+扫描全集求交集，输出 3；布尔数组使用 $O(|U|)$ 空间。
+\end{frame}
+\begin{frame}[fragile]{大值域下使用有序集合}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+set<int> A{1,2,3}, B{3,4};
+vector<int> c;
+set_union(A.begin(),A.end(),B.begin(),B.end(),
+          back_inserter(c));
+\end{lstlisting}
+标准库集合并算法要求输入按同一比较规则排序，顺序扫描，时间 $O(|A|+|B|)$。
+\end{frame}
+\begin{frame}{集合交集的双指针算法}
+有序集合 A=[1,3,6]、B=[2,3,4,6]。比较两端当前元素，较小者向后移，相等时输出并同时移动，得到 [3,6]。
+\par\medskip
+每个元素最多访问一次，时间 $O(|A|+|B|)$。若输入不是集合，应先处理重复项。
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+给定两个整数序列，分别输出它们的并集、交集和 A 对 B 的差集。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P4305}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4305}{P4305：不重复数字}
+\end{block}
+\begin{itemize}
+\item 题目任务：在多组数据中删除重复整数并按首次出现顺序输出。
+\item 知识点应用：集合用于判断一个元素是否已经出现。
+\item 解题切入：维护已出现元素集合，扫描输入并只输出首次出现的值。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.4.1，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

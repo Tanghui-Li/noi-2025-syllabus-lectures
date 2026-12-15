@@ -1,0 +1,90 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[数值哈希函数构造]{数值哈希函数构造}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{哈希函数}
+\begin{frame}{巨大值域如何映射到有限表长}
+若键可能为任意 32 位整数，直接数组寻址可能需要 $2^{32}$ 个槽。取表长 7，以 $h(x)=x\bmod7$ 为例：
+\begin{center}\begin{tabular}{c|rrrr}键&10&17&-4&12\\\hline 桶&3&3&3&5\end{tabular}\end{center}
+这里余数取 $[0,7)$ 内的代表元。不同键映射到同一桶时，必须保存并比较真实键。
+\end{frame}
+\begin{frame}[fragile]{非负桶号}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int bucket(long long x, int m) {
+    long long r=x%m; // m > 0
+    if(r<0) r+=m;
+    return int(r);
+}
+\end{lstlisting}
+同一个键在同一散列参数下必须得到同一个桶号。
+\end{frame}
+\begin{frame}{期望查找代价来自什么}
+假设 $n$ 个键在 $m$ 个桶上近似均匀散列，拉链法的期望桶长度为 $\alpha=n/m$，期望查找代价为 $O(1+\alpha)$。
+固定取模函数可能被全部同余的键击穿。使用随机参数改善分布，仍需正确处理碰撞。
+\end{frame}
+\begin{frame}{装载因子与冲突长度}
+使用链地址法，设 12 个不同键均匀散列到 4 个桶，平均每桶 3 个键。若增加至 8 桶，平均为 1.5。
+\par\medskip
+均匀散列假设下，查询的期望代价与装载因子 $\alpha=n/m$ 有关；恶意集中于同一桶时仍可能线性退化。
+\end{frame}
+
+\section{去重}
+\begin{frame}[fragile]{保留第一次出现的整数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+unordered_set<long long> seen;
+for (long long x : a) {
+    if (seen.insert(x).second) cout << x << ' ';
+}
+\end{lstlisting}
+哈希表中保存真实键；若两个键散列到相同位置，容器仍会进行相等比较。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P4305}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4305}{P4305：不重复数字}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多组数据中删除重复整数并保留首次出现顺序。
+\item \textbf{知识点应用：}哈希集合记录整数是否已经出现。
+\item \textbf{解题切入：}按输入顺序插入哈希集合，只有首次插入成功时输出。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.5.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

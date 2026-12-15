@@ -1,0 +1,85 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[二叉树的表示与存储]{二叉树的表示与存储}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{显式存储}
+\begin{frame}{结点编号不等于位置}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(2,1){1};\node[v](b)at(.7,0){4};\node[v](c)at(3.3,0){2};\node[v](d)at(1.4,-1){3};\draw(a)--(b);\draw(a)--(c);\draw(b)--(d);
+\end{tikzpicture}\end{center}1 的左孩子为 4，右孩子为 2；4 的右孩子为 3。
+\end{frame}
+\begin{frame}{两个数组保存链接}
+\begin{center}\begin{tabular}{c|rrrr}u&1&2&3&4\\\hline lc[u]&4&0&0&0\\rc[u]&2&0&0&3\end{tabular}\end{center}0 表示空孩子。若另有结点数据，可以再开数组 value。
+\end{frame}
+\begin{frame}[fragile]{读入左右孩子并找根}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> lc(n+1),rc(n+1),indeg(n+1);
+for(int u=1;u<=n;++u){
+    cin>>lc[u]>>rc[u];
+    if(lc[u]) ++indeg[lc[u]];
+    if(rc[u]) ++indeg[rc[u]];
+}
+int root=1;
+while(indeg[root]) ++root;
+\end{lstlisting}
+输入保证为非空二叉树，非根结点均恰作为一次孩子出现。
+\end{frame}
+\begin{frame}{根与编号无关}
+三条记录为：1 的孩子均为空，2 的左孩子为 1、右孩子为 3，3 的孩子均为空。
+\par\medskip
+统计被引用为孩子的次数：1、3 各一次，2 为零，故根是 2。一般输入若保证是一棵树，唯一未被引用的结点就是根。
+\end{frame}
+
+\begin{frame}[fragile]{结构体形式}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Node {
+    int value;
+    int left=0,right=0;
+};
+vector<Node> t(n+1);
+\end{lstlisting}
+也可采用真实指针；数组下标便于预分配结点池和统一空值。
+\end{frame}
+\section{隐式位置}
+\begin{frame}{为什么一般树不用堆式编号？}
+将根置于 1，左右孩子置于 $2i,2i+1$。四个结点一路向右时，位置为 $1,3,7,15$；高度 $h$ 的树最坏可能需要 $2^{h+1}-1$ 个数组位置。显式链接只需 $O(n)$ 空间。完全二叉树没有中间空洞，下一讲介绍其特殊性质。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.2.4，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

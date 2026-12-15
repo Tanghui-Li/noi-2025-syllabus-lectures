@@ -1,0 +1,275 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+
+\title[虚树]{虚树}
+\date{}
+
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{虚树模型}
+
+\begin{frame}{只关心少量关键结点}
+  给定一棵有根树，结点数为 $n$。某次询问只涉及其中 $k$ 个\textbf{关键结点}，且 $k\ll n$。
+  如果每次都在原树上遍历相关子树，代价可能与 $n$ 同阶。
+  \begin{block}{虚树}
+    虚树是从原树中抽取关键结点及其必要的公共祖先，保留它们之间的祖先关系，并用一条虚边表示原树上一段路径的压缩树。
+  \end{block}
+  虚树结点仍然是原树结点；虚边代表原树中的一条路径，不代表原树中新增了一条边。
+\end{frame}
+
+\begin{frame}{先备知识：DFS 序与祖先判断}
+  \textbf{深度优先搜索序（DFS 序）}是在深度优先遍历中首次访问结点时分配的编号，记为 $dfn[u]$。
+  若 DFS 同时记录子树结束位置 $out[u]$，则
+  \[
+    u\text{ 是 }v\text{ 的祖先}\iff
+    dfn[u]\le dfn[v]\le out[u].
+  \]
+  因为 DFS 会在离开 $u$ 之前完整遍历 $u$ 的子树，所以子树对应连续区间。
+  祖先判断可在 $O(1)$ 时间完成。
+\end{frame}
+
+\begin{frame}{先备知识：最近公共祖先}
+  \textbf{最近公共祖先}（Lowest Common Ancestor，LCA）是两个结点共同祖先中深度最大的结点，记为 $lca(u,v)$。
+  例如，若 $u$、$v$ 位于根的不同儿子子树中，它们的 LCA 就是根。
+  构建虚树需要对关键结点求若干次 LCA。
+  可使用树上倍增或树链剖分实现 LCA；本讲假设 LCA 查询为 $O(\log n)$。
+\end{frame}
+
+\begin{frame}{为什么要加入关键结点的 LCA}
+  只保留关键结点，可能无法表达它们在原树上的分叉位置。
+  例如两个关键结点分属不同子树时，它们的最近公共祖先是连接两侧路径所必需的分叉点。
+  将按 DFS 序排序后的相邻关键结点的 LCA 加入集合，可以补齐这些分叉点。
+  \begin{block}{候选结点集合}
+    原关键结点集合 $S$，加上相邻关键结点的 LCA，再去重，构成虚树的结点集合。
+  \end{block}
+  该集合大小不超过 $2k-1$（$k\ge1$）。
+\end{frame}
+
+\begin{frame}{虚树的关键点闭包}
+\small
+\begin{itemize}
+\item 虚树只保留查询涉及的关键点及其必要的最近公共祖先；按 DFS 序排序关键点，再用栈连接祖先关系。
+\item 若关键点数为 $k$，加入相邻关键点的 LCA 后，虚树结点数至多约为 $2k-1$；因此可把对整棵树的 DP 缩减到与关键点数相关的规模。
+\item 虚树边权通常取原树上父子路径长度或路径信息；边表示一条被压缩的原树路径，不代表原树中存在直接边。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{为何只需相邻关键点的 LCA}
+任取关键点 $a,b$，设 $u=\operatorname{lca}(a,b)$。
+\begin{itemize}
+\item 若 $u$ 为关键点，则已包含在候选集合中。
+\item 否则 $a,b$ 位于 $u$ 的不同儿子子树中。
+\item 每个儿子子树在 DFS 序中对应连续区间。从一个含关键点的儿子子树过渡到下一个时，存在一对相邻关键点，其 LCA 正是 $u$。
+\end{itemize}
+故任意关键点对的 LCA 均包含在候选集合中。若题目要求保留原树根，应在排序前加入根。
+\end{frame}
+
+\section{构造}
+
+\begin{frame}{构建步骤}
+  给定 $k$ 个关键结点：
+  \begin{enumerate}
+    \item 按 $dfn$ 从小到大排序关键结点。
+    \item 对每一对相邻关键结点求 LCA，将这些 LCA 加入集合。
+    \item 对合并后的集合按 $dfn$ 排序并去重。
+    \item 用单调栈维护当前结点的祖先链，依次建立虚边。
+  \end{enumerate}
+  \textbf{单调栈}是一种只从栈顶按特定条件弹出元素、并保持栈内关系的栈结构；这里栈中始终保存当前 DFS 序位置对应的祖先链。
+\end{frame}
+
+\begin{frame}{用栈连接虚边}
+  按 DFS 序遍历所有候选结点 $x$：
+  \begin{itemize}
+    \item 当栈非空且栈顶不是 $x$ 的祖先时，弹出栈顶。
+    \item 若栈仍非空，连接栈顶与 $x$，形成一条虚边。
+    \item 将 $x$ 入栈。
+  \end{itemize}
+  由于候选结点已经按 DFS 序排列，弹栈后栈顶就是 $x$ 在候选结点中最近的祖先。
+  虚边方向通常由祖先指向后代；边权可定义为原树上两端点之间的距离。
+\end{frame}
+
+\begin{frame}{一棵虚树的构造}
+\begin{itemize}
+\item 原树中 1 的孩子是 2、3，2 的孩子是 4、5，3 的孩子是 6、7。关键点为 4、5、7。
+\item 加入相邻关键点 LCA：4 与 5 的 LCA 是 2，5 与 7 的 LCA 是 1；虚树结点为 1、2、4、5、7。
+\item 虚边为 1-2、2-4、2-5、1-7，最后一条表示原树的两条边；每条虚边可记录原路径的长度或代价。
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{C++：祖先判断与构建框架}
+\begin{lstlisting}
+vector<int> buildVirtualTree(vector<int> key) {
+    sort(key.begin(), key.end(),
+         [](int a,int b){ return dfn[a]<dfn[b]; });
+    key.erase(unique(key.begin(),key.end()),key.end());
+    int k=key.size();
+    vector<int> nodes=key;
+    for(int i=1;i<k;i++)
+        nodes.push_back(lca(key[i-1],key[i]));
+    sort(nodes.begin(),nodes.end(),
+         [](int a,int b){ return dfn[a]<dfn[b]; });
+    nodes.erase(unique(nodes.begin(),nodes.end()),nodes.end());
+    // 接下来用栈连接 nodes 中的结点
+    return nodes;
+}
+\end{lstlisting}
+  若关键结点为空，应直接返回空虚树；只有一个关键结点时，虚树只有该结点。
+\end{frame}
+
+\begin{frame}[fragile]{C++：用栈建立虚边}
+\begin{lstlisting}
+vector<pair<int,long long>> vt[N];
+void connectVirtualTree(const vector<int>& nodes) {
+    vector<int> st;
+    for(int x:nodes) {
+        while(!st.empty() &&
+              !(dfn[st.back()]<=dfn[x] && dfn[x]<=out[st.back()]))
+            st.pop_back();
+        if(!st.empty()) {
+            int p=st.back();
+            vt[p].push_back({x, dist[x]-dist[p]});
+        }
+        st.push_back(x);
+    }
+}
+\end{lstlisting}
+  每次询问后需要清空本次虚树使用过的邻接表，或使用时间戳避免清空全部 $n$ 个结点。
+\end{frame}
+
+\begin{frame}{正确性要点}
+  \begin{itemize}
+    \item 相邻关键结点的 LCA 补入所有必要的分叉位置。
+    \item 按 DFS 序排序后，候选结点的祖先关系具有区间嵌套结构。
+    \item 弹出所有非祖先栈顶后，栈顶就是当前结点在候选集合中的最近祖先。
+    \item 每条虚边连接相邻的候选祖先关系，压缩路径内部不作为虚树结点的结点。
+  \end{itemize}
+  因而虚树保留了关键结点之间的树形连接关系，并且不会引入原树中不存在的分叉。
+\end{frame}
+
+\begin{frame}{复杂度}
+  设原树有 $n$ 个结点，本次询问有 $k$ 个关键结点，LCA 查询复杂度为 $T_{LCA}$。
+  \begin{itemize}
+    \item 排序关键结点：$O(k\log k)$。
+    \item 相邻 LCA：$O(kT_{LCA})$。
+    \item 合并、排序和去重候选结点：$O(k\log k)$。
+    \item 栈构建：$O(k)$，每个结点最多入栈、出栈一次。
+  \end{itemize}
+  \[
+    T=O(k\log k+kT_{LCA}),\qquad |V_{virtual}|=O(k).
+  \]
+  若 LCA 使用倍增，整体为 $O(k\log n+k\log k)$。
+\end{frame}
+
+\section{应用}
+
+\begin{frame}{虚边权值}
+  若原树边有非负权值，定义根到结点 $u$ 的距离为 $dis[u]$。
+  对虚边 $u\to v$（其中 $u$ 是 $v$ 的祖先），其路径长度为
+  \[
+    w(u,v)=dis[v]-dis[u].
+  \]
+  若原树是无权树，则虚边长度为
+  \[
+    dep[v]-dep[u].
+  \]
+  虚边可以保留原路径上的距离、边数或其他可沿路径累积的信息；若问题需要路径内部结点信息，应额外设计相应的路径聚合方式。
+\end{frame}
+\begin{frame}{虚树上何时使用路径和或最小值}
+原树路径 u-a-b-v 的边权为 3、8、2。虚边 u-v 代表整条路径：若求两点距离，其权为 13；若要切断这条路径的最小代价，则为 2。
+\par\medskip
+虚树只压缩拓扑结构，聚合方式仍由原问题的目标决定。
+\end{frame}
+
+
+\begin{frame}{洛谷例题：P2495}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2495}{P2495：消耗战}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多次给出树上的关键点集合，求切断根到所有关键点路径的最小边权代价。
+\item \textbf{知识点应用：}虚树只保留关键点、它们的必要 LCA 以及根，将原树中与本次询问无关的路径压缩。
+\item \textbf{解题切入：}将根加入关键点集合，虚边权取原路径的最小边权，再做树形 DP。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{消耗战：压缩树上的最小割代价}
+对虚边 $u\to v$，令 $w(u,v)$ 为原路径的最小边权，可用倍增维护。定义 $F(u)$ 为使 $u$ 与其虚子树内所有关键点断开的最小代价。
+\[
+ F(u)=\begin{cases}
+ +\infty,&u\text{ 为关键点},\\
+ \displaystyle\sum_{v\text{ 为虚儿子}}\min\{w(u,v),F(v)\},&\text{其他情况}.
+ \end{cases}
+\]
+非关键叶子的空和为 $0$。对每个儿子，或切断对应路径上最便宜的边，或保留路径并在儿子子树内部断开。各儿子路径互不重叠，代价相加；答案为原树根的 $F$ 值。
+\end{frame}
+
+\begin{frame}{典型应用与练习}
+  虚树常用于：
+  \begin{itemize}
+    \item 多次询问，每次只涉及少量特殊点的树形 DP；
+    \item 关键点之间的距离、最小连接代价或路径覆盖问题；
+    \item 需要将原树上的复杂度从 $O(n)$ 降到与关键点数 $k$ 相关的问题。
+  \end{itemize}
+  \begin{enumerate}
+    \item 证明相邻 DFS 序关键点的 LCA 足以补齐虚树分叉点。
+    \item 若边权为正，如何在虚树上计算连接所有关键点的最小子树权值？
+    \item 多次询问时，如何只清空本次涉及的虚树结点？
+  \end{enumerate}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+  \textbf{大纲依据}
+  \begin{itemize}
+    \item《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》
+    \item CCF NOI科学委员会全体审定，日期：2025年4月15日。
+    \item 对应位置：2.3.2 数据结构。 知识点：复杂树；难度系数 8；项目编号 3.2.2.5。
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{说明}
+  \begin{itemize}
+    \item 本讲义围绕对应知识点独立组织教学内容。
+    \item 术语、算法、代码与例题以本讲正文中的定义和约定为准。
+    \item 参考资料及延伸阅读列于本页或正文相应位置。
+  \end{itemize}
+\end{frame}
+\end{document}

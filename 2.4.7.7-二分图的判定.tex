@@ -1,0 +1,114 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[二分图的判定]{二分图的判定}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{二着色}
+\begin{frame}{两种环的区别}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v,fill=blue!20] (a) at (0,0) {1};\node[v,fill=orange!20] (b) at (1,1.5) {2};\node[v,fill=blue!20] (c) at (2,0) {3};\draw (a)--(b)--(c);\draw[red,thick] (c)--(a);\node[v,fill=blue!20] (d) at (4,0) {4};\node[v,fill=orange!20] (e) at (4,1.5) {5};\node[v,fill=blue!20] (f) at (5.5,1.5) {6};\node[v,fill=orange!20] (g) at (5.5,0) {7};\draw (d)--(e)--(f)--(g)--(d);
+\end{tikzpicture}\end{center}沿环交替染色：三角形最终发生冲突，四边形可合法二染色。
+\end{frame}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 二染色为每个顶点赋 0 或 1，并要求相邻顶点颜色不同。
+\item 若发现相邻顶点同色，则图不是二分图。
+\end{itemize}
+\end{frame}
+\begin{frame}{二着色算法的正确性}
+\begin{itemize}
+\item 对每个未着色顶点赋色 0，DFS/BFS 扫描它的边；未着色邻点赋相反颜色。
+\item 若发现一条同色边，现有搜索树两条路径与该边可导出奇环，因此不存在二分划分。
+\item 若遍历结束无冲突，则颜色 0 和 1 的顶点集合直接构成合法二分图。
+\end{itemize}
+\end{frame}
+\section{算法与应用}
+\begin{frame}[fragile]{BFS 二染色}
+\small
+同色边两端在搜索树中的深度奇偶相同；经最近公共祖先的树路径长度为偶数，再加这条边得到奇环。
+\begin{lstlisting}[style=cpp]
+vector<int> col(n+1,-1);
+for(int s=1;s<=n;++s) if(col[s]<0){
+  queue<int> q; q.push(s); col[s]=0;
+  while(!q.empty()){
+    int u=q.front();q.pop();
+    for(int v:g[u]){
+      if(col[v]<0){col[v]=col[u]^1;q.push(v);}
+      else if(col[v]==col[u]) return false;
+    }
+  }
+}
+return true;
+\end{lstlisting}
+\end{frame}
+\begin{frame}{每个连通分量的两种染法}
+在连通二分图中，固定一个点的颜色后，其余点的颜色由路径长度的奇偶性确定。另一种合法染法只能整体交换两种颜色。因此若题目要求每条边恰好一个端点被选中，可在每个连通分量中独立选择较小颜色类。
+\end{frame}
+\begin{frame}{孤立点也是一个连通分量}
+图由路径 1-2-3 与孤立点 4 组成。路径二染色两类大小为 2、1，孤立点两类大小为 1、0。
+\par\medskip
+若要求选一侧覆盖每条边且最少选点，分别取较小类，总数 1；孤立点没有边，不需要选择。每个分量可独立交换两色。
+\end{frame}
+
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+时间 O(n+m)，空间 O(n+m)。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 图可能不连通；
+\item 自环立即冲突；
+\item 二分图判定不等于最大匹配算法。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1330}
+\small
+\begin{block}{\href{https://www.luogu.com.cn/problem/P1330}{封锁阳光大学}}每条边恰有一个被选择的端点，求最少选择顶点数；无解输出 \texttt{Impossible}。\end{block}
+每条边要求两端颜色相反。若某连通分量存在奇环，无解；否则其二染色方案只有交换两类的区别。设每个分量的两类大小为 $a_i,b_i$，最优答案为
+\[\sum_i\min(a_i,b_i).\]
+孤立点的两类大小为 1 和 0，自然贡献 0。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.7，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

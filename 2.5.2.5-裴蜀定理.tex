@@ -1,0 +1,85 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[裴蜀定理]{裴蜀定理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{定理}
+\begin{frame}{哪些整数可写成 35x+15y？}
+因为 $5\mid35,15$，每个整数线性组合均为 5 的倍数。又 $35-2\cdot15=5$，所以每个 5 的倍数都可表示。\begin{block}{裴蜀定理}不全为零的整数 $a,b$ 的整数线性组合恰构成 $\gcd(a,b)\mathbb Z$。\end{block}
+\end{frame}
+\begin{frame}{线性组合的最小正值}
+\begin{itemize}
+\item 所有形如 ax+by 的整数线性组合构成集合；设其中最小正数为 d。
+\item 用 d 整除 a，余数仍是线性组合且小于 d，因此余数为零；同理 d 整除 b。
+\item 任何 a,b 的公因数都整除 d，所以 d=gcd(a,b)。从而 ax+by=c 有整数解当且仅当 gcd(a,b) 整除 c。
+\end{itemize}
+\end{frame}
+\section{求解}
+\begin{frame}{裴蜀系数的实际构造}
+\footnotesize
+\begin{itemize}
+\item 对 $a=35,b=15$，欧几里得算法得到 $35=2\cdot15+5$、$15=3\cdot5$，所以 $\gcd(35,15)=5$。
+\item 回代得到 $5=35-2\cdot15$，即 $35\cdot1+15\cdot(-2)=5$；这给出裴蜀系数 $(1,-2)$。
+\item 方程 $35x+15y=20$ 可把该系数乘以 4，得到一组解 $(x,y)=(4,-8)$；所有整数解还可按通解参数化。
+\end{itemize}
+\end{frame}
+\begin{frame}{推广到多个整数}
+对 $a_1,\ldots,a_n$ 归纳使用裴蜀定理：它们的整数线性组合构成 $g\mathbb Z$，其中 $g=\gcd(a_1,\ldots,a_n)$。\par 若不全为零，最小正线性组合就是 $g$。求这一数值只需逐次计算 gcd，若还要输出系数，才需要扩展欧几里得。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P4549}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4549}{P4549：裴蜀定理}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求一组整数的最大公约数。
+\item \textbf{知识点应用：}裴蜀定理说明最大公约数可表示为整数线性组合。
+\item \textbf{解题切入：}通过扩展欧几里得得到线性组合系数。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{裴蜀等式的具体构造}
+$\gcd(35,22)=1$。欧几里得余数为 13、9、4、1、0。
+\par\medskip
+逆向代回：$1=9-2\cdot4=3\cdot9-2\cdot13=3\cdot22-5\cdot13=8\cdot22-5\cdot35$。
+\par\medskip
+因此 $35(-5)+22(8)=1$。扩展欧几里得可把代回过程自动化。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.2.5，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

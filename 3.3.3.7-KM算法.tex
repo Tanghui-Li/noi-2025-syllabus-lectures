@@ -1,0 +1,125 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[KM 算法]{KM 算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{权值上界}
+\begin{frame}{最大权完美匹配}
+\small
+给定左右两侧各 $n$ 个顶点及边权 $w(i,j)$，要求选择 $n$ 条边，使每个顶点恰好匹配一次且总权值最大，这称为\textbf{最大权完美匹配}。KM 算法（Kuhn--Munkres algorithm）是基于顶点标号和相等子图的二分图带权匹配算法。若图不完全，可把不存在的边视为权值极小的禁用边，或显式跳过不存在的边，并在无可扩展边时判定不存在完美匹配。
+\end{frame}
+\begin{frame}{顶点标号与可行标号}
+\small
+为左、右顶点分别赋予标号 $lx[i],ly[j]$，要求对每条边满足\[lx[i]+ly[j]\ge w(i,j).\]这称为可行标号。若某条边满足等号，则称为\textbf{相等边}；由相等边构成的图称为相等子图。任意完美匹配 $M$ 的权值满足\[w(M)\le\sum_i lx[i]+\sum_j ly[j].\]若相等子图中存在完美匹配，则该匹配达到上界，因而最优。
+\end{frame}
+\section{增广与调整}
+\begin{frame}{在相等子图中寻找增广路}
+\small
+先为每个左点设置 $lx[i]=\max_j w(i,j)$，右点标号设为 $0$，保证标号可行且每个有合法邻点的左点至少有一条相等边。逐个左点尝试在相等子图中寻找增广路。若找不到，说明当前相等边不足，需要调整标号，使至少一条新的边变成相等边，同时保持所有边的可行标号条件。
+\end{frame}
+\begin{frame}{Slack 与最小松弛量}
+\small
+对尚未访问的右点 $j$，定义\[slack[j]=\min_{i\in S}(lx[i]+ly[j]-w(i,j)),\]其中 $S$ 是当前交替树中的已访问左点集合。取 $\Delta=\min_{j\notin T}slack[j]$，将 $S$ 中左点标号减去 $\Delta$，将 $T$ 中右点标号加上 $\Delta$，并将其他右点的 slack 减去 $\Delta$。这样可行标号仍成立，且至少有一条从 $S$ 到 $R\setminus T$ 的边成为可扩展的相等边。若所有候选 slack 均为无穷，则不存在完美匹配。
+\end{frame}
+\begin{frame}{为什么更新保持可行标号}
+设交替树的左右点集合为 $S,T$。按两端所属集合分类：
+\begin{center}\begin{tabular}{c|cc}&$j\in T$&$j\notin T$\\\hline $i\in S$&0&$-\Delta$\\$i\notin S$&$+\Delta$&0\end{tabular}\end{center}
+表中为 $lx[i]+ly[j]-w(i,j)$ 的变化。唯一可能减小的一类由最小 slack 保证仍非负。已匹配边两端同时在树内或同时在树外，因此仍为相等边。
+\end{frame}
+\begin{frame}{KM 算法的完整过程}
+\small
+对每个左点 $root$：\begin{enumerate}\item 初始化交替树 $S=\{root\}$、$T=\varnothing$，计算所有右点 slack。\item 在相等子图中沿交替边扩展。\item 若到达未匹配右点，沿前驱边翻转匹配，增广成功。\item 若无法扩展，按最小 slack 调整标号，并继续扩展新出现的相等边。\end{enumerate}每次标号调整至少增加一个可访问右点；一次增广后匹配规模增加一。
+\end{frame}
+\section{演算}
+\begin{frame}{例：两行的最大值在同一列}
+权值矩阵为 $W=\begin{pmatrix}4&3\\5&1\end{pmatrix}$。初始 $lx=(4,5)$、$ly=(0,0)$。
+先匹配 $L_1R_1$。从 $L_2$ 出发，唯一相等边到 $R_1$，沿匹配边到 $L_1$。
+\[S=\{L_1,L_2\},\ T=\{R_1\},\quad slack[R_2]=\min(1,4)=1.\]
+取 $\Delta=1$，更新为 $lx=(3,4)$、$ly=(1,0)$。
+\end{frame}
+\begin{frame}{翻转交替路并得到最优解}
+更新后 $L_1R_2$ 成为相等边，出现增广路
+\[L_2\to R_1\to L_1\to R_2.\]
+翻转后匹配为 $L_2R_1,L_1R_2$，权值为 $5+3=8$。
+标号之和 $3+4+1+0=8$，匹配达到上界，所以最优。
+\end{frame}
+\begin{frame}{最优性证书}
+\small
+标号始终满足 $lx[i]+ly[j]\ge w(i,j)$，因此其和是任意完美匹配权值的上界。算法结束时，匹配只使用相等边，且匹配覆盖所有左右顶点，于是匹配权值恰等于标号和。一个可行解达到对偶上界，故为最优解。这是线性规划对偶思想在二分图匹配中的体现。
+\end{frame}
+\begin{frame}{标号之和为何给出上界}
+权值矩阵 $\begin{pmatrix}3&1\\2&4\end{pmatrix}$，取左标号 (3,4)、右标号 (0,0)，每条边权均不超过两端标号和。
+\par\medskip
+任一完美匹配的权和至多 7；对角两边都满足等号，实际权和 7，因此最优。
+\par\medskip
+可行标号与相等边匹配共同给出可核验的最优性证明。
+\end{frame}
+
+\begin{frame}{复杂度与数值注意}
+\small
+常见 KM 实现对每个左点建立一次交替树，维护 slack、前驱、访问标记和当前匹配，时间复杂度为 $O(n^3)$，空间复杂度为 $O(n^2)$。最大权与最小权可通过权值取负互相转换。权值可为负数，初始左标号必须取该行最大值；禁用边要避免参与松弛。若允许非完美匹配，需增加虚拟顶点或调整模型。
+\end{frame}
+\begin{frame}{手工演算与练习}
+\small
+\textbf{练习：}\begin{itemize}\item 给定 $2\times2$ 权值矩阵，初始化顶点标号并找出相等子图。\item 当相等子图不存在完美匹配时，计算 slack 和 $\Delta$，完成一次标号调整。\item 证明每次标号调整不会破坏可行标号。\item 解释为什么最终相等完美匹配一定最大权。\end{itemize}KM 算法的核心是维护一个匹配权值上界，并通过调整标号逐步扩大相等子图，直到上界被匹配达到。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P6577}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P6577}{P6577：二分图最大权完美匹配}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定左右部规模相同的带权二分图，求权值和最大的完美匹配。
+\item \textbf{知识点应用：}KM 算法维护顶标和相等子图，在保持可行顶标的条件下扩大匹配，直到相等子图中出现完美匹配。
+\item \textbf{解题切入：}初始化顶标，构造交错树并维护 slack；无法扩展时调整顶标，继续寻找增广路。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.7，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Kuhn, The Hungarian method for the assignment problem, 1955.
+\item Munkres, Algorithms for the assignment and transportation problems, Journal of the Society for Industrial and Applied Mathematics, 1957.
+\end{itemize}
+\end{frame}
+\end{document}

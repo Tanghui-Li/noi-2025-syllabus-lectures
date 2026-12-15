@@ -1,0 +1,170 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[分块]{分块}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{把整体拆成连续块}
+\small
+\textbf{分块}把长度为 $n$ 的序列划分为若干连续小段，每段称为一个\textbf{块}。块内保留元素级信息，块间维护汇总信息。设块长为 $B$，块数约为 $K=\lceil n/B\rceil$。区间操作可以拆成：左端不完整块、若干完整块、右端不完整块。该结构适合操作可以在整块上批量处理、在边界上逐元素处理的问题。
+\end{frame}
+\begin{frame}{块编号与块内位置}
+\small
+对从 $0$ 开始编号的下标 $i$，块编号为 $\lfloor i/B\rfloor$，块内位置为 $i\bmod B$。块 $k$ 覆盖 $[kB,\min(n-1,(k+1)B-1)]$。常维护：\begin{itemize}\item 原数组 $a[i]$；\item 每块汇总值，如和、最值、计数或有序表；\item 整块懒标记，如区间加法的标记 $tag[k]$。\end{itemize}必须明确块汇总值是否已经包含懒标记，避免重复计入。
+\end{frame}
+\section{原理}
+\begin{frame}{区间求和与整块标记}
+\small
+\begin{itemize}
+\item 下标 $i$ 的真实值定义为 $a[i]+tag[i/B]$。维护 $sum[k]=\sum_{i\in block(k)}a[i]$（不包含标记）。
+\item 整块加 $x$ 只增加 $tag[k]$；部分块加 $x$ 时逐元素增加 $a[i]$ 并同步更新该块的 $sum[k]$。
+\item 整块查询贡献 $sum[k]+tag[k]\cdot len[k]$；部分块查询逐元素累加真实值。
+\end{itemize}
+\end{frame}
+\begin{frame}{跨块更新的手算}
+数组 [1,2,3,4,5,6] 按块长 2 分块，给区间 [2,5]（1-based）加 3。
+\par\medskip
+第一、三块只改局部元素；中间块 [3,4] 整块标记加 3。真实数组为 [1,5,6,7,8,6]，总和 33。
+\par\medskip
+若块和不含标记，查询整块时需额外加标记乘块长。
+\end{frame}
+
+
+\begin{frame}{复杂度与块长选择}
+\small
+一次区间操作最多扫描两个边界块中的 $O(B)$ 个元素，并访问 $O(n/B)$ 个完整块，因此朴素分块的单次复杂度为 $O(B+n/B)$。令两项同阶，取 $B\approx\sqrt n$，得到 $O(\sqrt n)$。若更新、查询次数不同，或边界与整块处理成本不同，应建立实际代价函数后选择 $B$，而不是固定认为块长必须为 $\sqrt n$。
+\end{frame}
+\begin{frame}[fragile]{区间加}
+\small
+初始 $tag=0$，计算各块真实长度及原始和。最后一个块可能短于 $B$。
+\begin{lstlisting}[style=cpp]
+// 0-based; sum[k] is the raw sum, len[k] actual size.
+void add(int l,int r,long long x){
+  for(int i=l;i<=r;){
+    int k=i/B, end=min(n,(k+1)*B);
+    if(i==k*B && end-1<=r){
+      tag[k]+=x; i=end;
+    }else{
+      a[i]+=x; sum[k]+=x; ++i;
+    }
+  }
+}
+\end{lstlisting}
+\end{frame}
+
+\section{应用}
+\begin{frame}{区间不同数个数}
+\small
+给定静态数组，多次询问区间 $[l,r]$ 中不同数的个数。按左端点排序询问，维护一个当前窗口和每个值的出现次数。按左端点所属块分组，每个块内再按右端点单调排序；右端点在不同块之间可能回退。左端点在同一块内移动距离为 $O(B)$。这一做法进一步发展为\textbf{莫队算法}。这里分块的对象是询问的左端点，块排序用于限制指针移动，而不是直接把数组每块的答案预处理出来。
+\end{frame}
+\begin{frame}{适用场景与复杂度比较}
+\small
+分块适合：区间操作有可快速合并的整块摘要；修改后只需重建少量块；数据结构实现需要保持灵活。它通常比线段树更容易支持非标准操作，但单次操作可能是 $O(\sqrt n)$。\begin{itemize}\item 纯区间和、区间最值等规则操作，前缀和或线段树可能更合适。\item 区间排序、整块维护有序表等操作，分块可能更自然。\item 若每次整块操作仍需遍历块内所有元素，分块不会带来预期加速。\end{itemize}
+\end{frame}
+\begin{frame}{参数分析与练习}
+\small
+\textbf{练习 1：}区间加、单点查询，设计块标记并给出复杂度。\textbf{练习 2：}区间查询小于 $x$ 的元素个数，说明每块维护有序数组后如何回答。\textbf{练习 3：}若边界扫描成本为 $aB$，整块扫描成本为 $bn/B$，求使总代价最小的 $B$。\[f(B)=aB+\frac{bn}{B},\qquad B^*=\sqrt{\frac{bn}{a}}.\]分块的核心不是“开平方”，而是把操作拆成局部细节与全局摘要，再平衡两类成本。
+\end{frame}
+
+\begin{frame}{区间修改与查询的块内不变量}
+\begin{itemize}
+\item 数组按位置分成长度 B 的块，设真实值为 a[i]+tag[block(i)]。
+\item 整块加 d 只改 tag，整块求和为存储的原始块和加 tag 乘块长。
+\item 部分块修改时逐项更新 a[i] 与原始块和；查询部分块时累加真实值。单次操作访问 O(n/B+B) 个元素或块。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{分块大小与复杂度平衡}
+\small
+\begin{itemize}
+\item 分块把长度为 $n$ 的序列划分为大小约为 $B$ 的块；整块操作通过块摘要完成，边界零散部分逐元素处理。
+\item 一次区间操作可能访问 $O(n/B)$ 个完整块，并扫描 $O(B)$ 个边界元素；若两项同阶，取 $B\approx\sqrt n$ 得到约 $O(\sqrt n)$ 的操作代价。
+\item 块大小不是固定常数；应结合操作比例、修改方式和缓存特性调参。动态插入删除还需处理块分裂、合并和重建。
+\end{itemize}
+\end{frame}
+
+\section{区间操作实现}
+\begin{frame}[fragile]{区间求和}
+\small
+\begin{lstlisting}[style=cpp]
+long long query(int l,int r){
+  long long ans=0;
+  for(int i=l;i<=r;){
+    int k=i/B, end=min(n,(k+1)*B);
+    if(i==k*B && end-1<=r){
+      ans+=sum[k]+tag[k]*len[k]; i=end;
+    }else{
+      ans+=a[i]+tag[k]; ++i;
+    }
+  }
+  return ans;
+}
+\end{lstlisting}
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P4168}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4168}{P4168：蒲公英}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定序列，多次在线查询区间众数；出现次数相同时取数值较小者。若离散化，编号顺序应与数值顺序一致。
+\item \textbf{知识点应用：}预处理每一对块边界之间的众数，查询时枚举两端散块候选，再利用出现位置统计其在整块区间内的频次。
+\item \textbf{解题切入：}将区间拆成左散块、若干整块和右散块；整块答案预处理，散块元素逐一验证。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.1.1，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item 算法竞赛进阶指南，分块与莫队相关章节。
+\item OI Wiki：分块、莫队算法。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,109 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[字符指针]{字符指针}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{字符序列}
+\begin{frame}{三个字符与终止标记}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {下标};
+\node[b] at (0.0,0.0) {0};
+\node[b] at (0.94,0.0) {1};
+\node[b] at (1.88,0.0) {2};
+\node[b,fill=blue!15] at (2.82,0.0) {3};
+\node[b] at (3.76,0.0) {4};
+\node[b] at (4.699999999999999,0.0) {5};
+\node[anchor=east] at (-.65,-0.85) {a};
+\node[b] at (0.0,-0.85) {c};
+\node[b] at (0.94,-0.85) {a};
+\node[b] at (1.88,-0.85) {t};
+\node[b,fill=blue!15] at (2.82,-0.85) {0};
+\node[b] at (3.76,-0.85) {0};
+\node[b] at (4.699999999999999,-0.85) {0};
+\end{tikzpicture}\end{center}\texttt{char a[6]="cat";} 容量为 6，C 字符串长度为 3。
+\end{frame}
+\begin{frame}[fragile]{字符串字面量和可写数组}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+char a[6]="cat";
+const char* p="cat";
+a[0]='b'; p=a;
+cout<<a<<' '<<p; // bat bat
+\end{lstlisting}
+字面量具有静态存储期；数组保存可修改的副本。
+\end{frame}
+\begin{frame}[fragile]{逐字符计算长度}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+size_t len(const char* p) {
+  const char* q=p;
+  while(*q!='\0') ++q;
+  return q-p;
+}
+\end{lstlisting}
+前提是可读序列中存在终止标记，时间与长度成正比。
+\end{frame}
+\section{容量管理}
+\begin{frame}[fragile]{内嵌空字符}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+char b[]={'A','\0','B','\0'};
+cout<<sizeof(b); // 4
+cout<<strlen(b); // 1
+string s(b,3);
+cout<<s.size(); // 3
+\end{lstlisting}
+string 可保存指定长度且含空字符的序列。
+\end{frame}
+\begin{frame}{长度不等于容量}
+五个 char 依次为 a、空字符、b、c、空字符。sizeof 对数组得 5，strlen 得 1。
+\par\medskip
+显式传递长度为 4 的字节区间则保留中间空字符。处理字节序列时传递长度。
+\end{frame}
+
+\begin{frame}[fragile]{安全追加一个字符}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+char a[6]="cat";
+size_t n=strlen(a);
+if(n+1<sizeof(a)) {
+  a[n]='s'; a[n+1]='\0';
+}
+cout<<a; // cats
+\end{lstlisting}
+追加字符还需为终止标记留一个位置。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.11.3，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

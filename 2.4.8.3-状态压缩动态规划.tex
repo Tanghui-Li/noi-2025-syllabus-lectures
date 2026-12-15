@@ -1,0 +1,176 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[状态压缩动态规划]{状态压缩动态规划}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{问题}
+\begin{frame}{待解决的问题}
+\small
+\begin{block}{本讲问题}
+若状态中的元素只表示选或不选，可以用二进制整数的每一位表示一个元素，从而压缩集合状态。
+\end{block}
+
+\end{frame}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 长度 n 的 bitmask 表示一个子集；
+\item 第 i 位为 1 表示元素 i 被选。
+\item 按位与、或、异或和移位可快速判断集合关系。
+\end{itemize}
+\end{frame}
+\section{算法}
+\begin{frame}{算法步骤}
+\small
+\begin{itemize}
+\item 常见状态为 dp[mask] 或 dp[i][mask]；
+\item 枚举子集可用 sub=(sub−1)\&mask；
+\item 枚举未选元素可用 full 与 mask 按位异或。
+\end{itemize}
+\end{frame}
+\begin{frame}{小规模示例}
+\small
+\begin{itemize}
+\item 棋盘每行用 m 位表示摆放状态，预处理合法状态，再检查相邻行冲突并推进 DP。
+\item 若需检查前两行，就把前两行状态纳入状态。
+\end{itemize}
+\end{frame}
+\begin{frame}{集合编码与旅行商状态}
+\begin{itemize}
+\item 用 n 位整数 mask 表示已访问顶点集合，第 i 位为 1 表示 i 已访问。
+\item 令 f[mask][v] 为从固定起点出发、恰好访问 mask、最终到 v 的最短路径长度。
+\item 转移至未访问 w：更新 f[mask 加入 w][w]；状态量 n*2\textasciicircum{}n，每状态至多 n 个转移，总时间 O(n²*2\textasciicircum{}n)。
+\end{itemize}
+\end{frame}
+\section{实现与分析}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+for(int mask=0;mask<(1<<n);mask++){
+ for(int sub=mask;sub;sub=(sub-1)&mask){
+   // process nonempty submasks of mask
+ }
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+状态数 2 的 n 次幂；常见转移 O(n2 的 n 次幂) 或 O(3 的 n 次幂)，空间 O(2 的 n 次幂) 或多层状态。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 状态压缩适合元素数较小的集合；
+\item 1<<n 可能溢出；
+\item 枚举子集需正确处理 sub=0。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{状态压缩 DP 的位操作}
+\small
+\begin{itemize}
+\item 用整数的二进制位表示一个集合：第 $i$ 位为 1 表示元素 $i$ 被选中；集合加入元素 $i$ 可用 \texttt{mask | (1<<i)}。
+\item 子集枚举常用 \texttt{sub=(sub-1)\&mask}，从非空子集逐步枚举到 0；总子集数为 $2^n$。
+\item 状态数通常为 $2^n$，再乘其他维度和转移代价；位宽限制和移位类型必须检查，$n$ 较大时需要更宽的无符号整数或动态 bitset。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{国王问题的行状态}
+\small
+\begin{itemize}
+\item 合法掩码 $s$ 满足 $s\mathbin{\&}(s\ll1)=0$，即同一行没有相邻国王。
+\item 相邻行状态 $s,t$ 兼容当且仅当 $s\mathbin{\&}t=0$、$(s\ll1)\mathbin{\&}t=0$、$(s\gg1)\mathbin{\&}t=0$。
+\item 设 $F_i(s,k)$ 为处理前 $i$ 行、末行掩码 $s$、共放 $k$ 个国王的方案数。
+\item $F_i(s,k)=\sum_{t\sim s} F_{i-1}(t,k-\operatorname{popcount}(s))$。初值 $F_0(0,0)=1$，答案对末行状态求和。
+\end{itemize}
+\end{frame}
+\begin{frame}{枚举所有子掩码的复杂度}
+\small
+\begin{itemize}
+\item 固定一个 $mask$，枚举其全部子掩码的次数为 $2^{\operatorname{popcount}(mask)}$。
+\item 对所有 $n$ 位掩码合计 $\sum_{k=0}^n\binom nk2^k=3^n$。
+\item 也可逐位计数：该位不在 mask、在 mask 但不在 sub、同时在两者中，共 3 种选择。
+\end{itemize}
+\end{frame}
+\begin{frame}{状压转移的三种位状态}
+统计所有 $T\subseteq S\subseteq\{1,\dots,n\}$ 的有序对。每一位可不在 S、在 S 不在 T、同时在 S 与 T，共三种。
+\par\medskip
+由乘法原理总数为 $3^n$，所以外层枚举 S、内层枚举其所有子掩码的总复杂度为 $O(3^n)$。
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{国王问题：两行状态是否相容？}
+\small
+取棋盘宽度 4，当前行为 $a=0101_2$，上一行为 $b=1000_2$。同一行合法条件为 $a\mathbin{\&}(a\ll1)=0$。
+相邻两行需同时满足
+\[a\mathbin{\&}b=0,\quad(a\ll1)\mathbin{\&}b=0,\quad(a\gg1)\mathbin{\&}b=0.\]
+本例第一条成立，但第二条不成立：存在对角相邻国王。
+预处理每对合法状态是否相容，再转移已放置的国王数量。状态数取决于棋盘宽度而非面积。
+\end{frame}
+\begin{frame}{洛谷例题：P1896}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1896}{P1896：互不侵犯}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在棋盘上放置互不攻击的国王并统计方案数。
+\item \textbf{知识点应用：}用二进制掩码表示每行摆放状态，预处理合法状态并在行之间转移。
+\item \textbf{解题切入：}枚举合法行状态，检查横向、纵向和斜向冲突。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P2704}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2704}{P2704：炮兵阵地}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在网格上放置炮兵，使其不互相攻击并最大化数量。
+\item \textbf{知识点应用：}状态压缩 DP 记录当前行及前两行的摆放状态。
+\item \textbf{解题切入：}预处理行状态合法性，按行枚举兼容状态。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.8.3，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

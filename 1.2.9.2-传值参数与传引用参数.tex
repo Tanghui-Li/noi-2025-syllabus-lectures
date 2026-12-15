@@ -1,0 +1,115 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[传值参数与传引用参数]{传值参数与传引用参数}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{值参数与引用参数}
+\begin{frame}[fragile]{这个交换为何无效}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void swap_value(int a, int b) {
+  int t = a; a = b; b = t;
+}
+// In main:
+int x = 3, y = 7;
+swap_value(x, y);
+\end{lstlisting}
+调用结束时 x=3、y=7。形参是两个独立对象。
+\end{frame}
+\begin{frame}{值参数与实参的对象关系}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b] (a) at (-2,1) {x=3};\node[b] (b) at (2,1) {y=7};\node[b] (c) at (-2,-.5) {a=7};\node[b] (d) at (2,-.5) {b=3};\draw[dashed,->] (a)--node[left]{初始化}(c);\draw[dashed,->] (b)--(d);
+\end{tikzpicture}\end{center}初始化后，a 与 b 的改变不影响 x 与 y。
+\end{frame}
+\begin{frame}[fragile]{引用交换}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void swap_ref(int& a, int& b) {
+  int t = a; a = b; b = t;
+}
+// In main:
+int x = 3, y = 7;
+swap_ref(x, y);
+\end{lstlisting}
+a 是 x 的别名，b 是 y 的别名。调用后 x=7、y=3。
+\end{frame}
+\begin{frame}{两个引用绑定同一对象}
+设 \texttt{int x=3; int\& a=x; int\& b=x;}，a=5 后读取 b 得 5；b=8 后 x 为 8。
+\par\medskip
+交换函数两个引用参数若绑定同一个变量，最终值不变。
+\end{frame}
+
+\section{选择接口}
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+void addOne(int &x){ ++x; }
+long long sum(const vector<int>& a){
+    long long s=0;
+    for(int x:a) s+=x;
+    return s;
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 小型基本类型通常按值传递。
+\item 需要修改调用者变量时使用非 const 引用。
+\item 只读访问大型 vector、string 等对象时常用 const T\&。
+\item 引用参数必须绑定到有效对象。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 误用传值会导致调用者看不到修改。
+\item 非 const 引用不能绑定到某些临时值。
+\item 只读参数优先考虑 const 引用以表达接口约束。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+分别用传值和传引用实现“将整数加一”，比较调用后原变量的值。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.9.2，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

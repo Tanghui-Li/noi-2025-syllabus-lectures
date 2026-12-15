@@ -1,0 +1,128 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[欧拉道路和欧拉回路]{欧拉道路和欧拉回路}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{度数与连通性}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 欧拉道路起终点可不同；
+\item 欧拉回路起终点相同。
+\item 无向图要求非零度顶点连通且奇度点数为 0 或 2；
+\item 有向图考察入度与出度差。
+\end{itemize}
+\end{frame}
+\begin{frame}{小规模示例}
+\small
+\begin{itemize}
+\item 有向图欧拉回路要求每点入度等于出度；
+\item 欧拉道路要求一个点出度比入度多 1、另一个点入度多 1，其余相等。
+\end{itemize}
+\end{frame}
+\begin{frame}{为什么内部顶点的度数是偶数}
+无向欧拉道路每次进入内部顶点都要从另一条边离开，因此其使用的边可两两配对。起点与终点若不同，各有一条不能配对的边；所有其他顶点度数为偶数。对有向图，相应条件是内部顶点入度等于出度。
+\end{frame}
+\section{回路拼接}
+\begin{frame}{两条回路如何拼接}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (a) at (0,0) {1};\node[v] (b) at (2,1) {2};\node[v] (c) at (4,0) {3};\node[v] (d) at (2,-1) {4};\node[v] (e) at (4,-2) {5};\draw (a)--(b)--(c)--(a);\draw[blue,thick] (c)--(d)--(e)--(c);
+\end{tikzpicture}\end{center}先走 $1,2,3,1$，在 3 处插入尚未使用的回路 $3,4,5,3$，得到 $1,2,3,4,5,3,1$。
+\end{frame}
+\begin{frame}{平行边需要独立访问标记}
+无向图只有顶点 1、2，之间有两条平行边。欧拉回路为 1-2-1，两次行走使用不同边。
+\par\medskip
+Hierholzer 中每条原边有独立编号；其两条邻接记录共享访问标记。只记录端点是否已访问会丢失另一条平行边。
+\end{frame}
+
+\begin{frame}{Hierholzer 算法为何逆序输出}
+\begin{itemize}
+\item 从合法起点开始沿未使用边走，使用边后将其标记；直到当前点没有可走边，再将点加入答案并回退。
+\item 在存在欧拉道路的连通边集内，回退序列相当于把若干闭合回路拼接到主道路。
+\item 最终反转输出点序列；无向边的两个邻接项必须共用同一个边编号，确保只使用一次。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{用显式栈构造欧拉道路}
+\small
+先检查度数条件、选择合法起点。边编号为 $0,\ldots,m-1$；最终若顶点序列长度不为 $m+1$，则未覆盖全部边。
+\begin{lstlisting}[style=cpp]
+// g[u] contains (v,id); undirected copies share id.
+vector<int> st{start},path,ptr(n+1);
+vector<bool> used(m);
+while(!st.empty()){
+  int u=st.back(), &i=ptr[u];
+  while(i<(int)g[u].size() && used[g[u][i].second]) ++i;
+  if(i==(int)g[u].size()){
+    path.push_back(u);st.pop_back();
+  }else{
+    auto [v,id]=g[u][i++];used[id]=true;st.push_back(v);
+  }
+}
+reverse(path.begin(),path.end());
+\end{lstlisting}
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+判定与构造 O(n+m)；若要求字典序最小，排序邻接表会增加排序成本。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 度数条件不能替代连通性；
+\item 无向边在两端各存一次但只能使用一次；
+\item 孤立点需单独处理。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P7771}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P7771}{P7771：欧拉路径}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求有向图字典序最小的欧拉路径。
+\item \textbf{知识点应用：}入度出度条件用于判断起点终点，Hierholzer 负责构造。
+\item \textbf{解题切入：}按目标编号排序邻接边，沿未使用边深入并逆序输出。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.6，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

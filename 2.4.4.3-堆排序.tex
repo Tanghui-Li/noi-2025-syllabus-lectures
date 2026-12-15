@@ -1,0 +1,118 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[堆排序]{堆排序}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{从堆到排序}
+\begin{frame}{如何不断取出最大值？}
+\small
+数组 $4,2,3,1$ 已经是大根堆。根是当前最大值，将它交换到末尾，再把堆的长度减一。
+\begin{center}\begin{tabular}{c|c|c}
+时刻&堆区间&固定后缀\\\hline
+初始&4,2,3,1&--\\交换、下滤后&3,2,1&4\\下一轮&2,1&3,4\\下一轮&1&2,3,4
+\end{tabular}\end{center}
+被移出的元素按非降序排列，且不小于堆内任意元素。
+\end{frame}
+\begin{frame}{一次下滤}
+\small
+\begin{center}\begin{tikzpicture}[level distance=1cm,sibling distance=2cm,every node/.style={draw,circle,minimum size=7mm}]
+\node{1} child{node{2}} child{node{3}};
+\begin{scope}[xshift=4.5cm]\node{3} child{node{2}} child{node{1}};\end{scope}
+\draw[->,thick] (1.2,-.4)--(3.3,-.4);
+\end{tikzpicture}\end{center}
+交换后只有根可能违反堆序。选择较大的孩子交换，新的违反位置只能在被下移的结点。
+\end{frame}
+\section{实现与证明}
+\begin{frame}[fragile]{下滤}
+\small
+有效堆区间为 $[0,n)$。
+\begin{lstlisting}[style=cpp]
+void down(vector<int>& a,int i,int n){
+    while(i<n/2){
+        int j=2*i+1;
+        if(j+1<n && a[j+1]>a[j]) ++j;
+        if(a[i]>=a[j]) break;
+        swap(a[i],a[j]); i=j;
+    }
+}
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}[fragile]{完整堆排序}
+\small
+先从最后一个内部结点开始建堆。
+\begin{lstlisting}[style=cpp]
+void heapsort(vector<int>& a){
+    int n=a.size();
+    for(int i=n/2-1;i>=0;--i) down(a,i,n);
+    for(int len=n;len>1;--len){
+        swap(a[0],a[len-1]);
+        down(a,0,len-1);
+    }
+}
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}{不变量与复杂度}
+\small
+每轮开始时：堆内满足大根堆性质；堆外后缀已排好且不小于堆内任意元素。取出最大值并下滤恢复堆序，两条性质都保持。终止时全数组有序。
+\begin{itemize}
+\item 自底向上建堆 $O(n)$；排序 $O(n\log n)$，额外空间 $O(1)$。
+\item 不稳定：$[2_a,2_b,1]$ 经排序变为 $[1,2_b,2_a]$。
+\end{itemize}
+\end{frame}
+\begin{frame}{排序区间缩小而堆区间保持堆序}
+大根堆 [9,5,7,2,3]，交换堆顶与末尾，得 [3,5,7,2,9]；只在前四项下滤，得到 [7,5,3,2,9]。
+\par\medskip
+末尾 9 已位于最终位置。每轮堆大小减 1，不能将已排序后缀重新纳入下滤。
+\end{frame}
+
+\section{例题}
+\begin{frame}{洛谷例题：P1177}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1177}{P1177：排序}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}将整数序列按非降序排列。
+\item \textbf{知识点应用：}堆排序可用大根堆反复取最大值，最坏时间 O(n log n)。
+\item \textbf{解题切入：}建堆后反复交换堆顶与末尾，并缩小堆区间。
+\end{itemize}
+\end{frame}
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.4.3，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

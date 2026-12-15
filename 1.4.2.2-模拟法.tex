@@ -1,0 +1,84 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[模拟法]{模拟法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{从规则到状态}
+\begin{frame}{机器人走了多远？}
+机器人位于 $(0,0)$，朝北。指令 F 前进一步，R 顺时针转 90 度。执行 F R F R F。状态只需位置 $(x,y)$ 及方向 $d\in\{0,1,2,3\}$，分别对应北、东、南、西。
+\end{frame}
+\begin{frame}{手算轨迹}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[step=.8,gray!35](0,0)grid(3.2,2.4);\draw[very thick,blue,->](.8,.8)--(.8,1.6);\draw[very thick,blue,->](.8,1.6)--(1.6,1.6);\draw[very thick,blue,->](1.6,1.6)--(1.6,.8);\node[below]at(.8,.8){$(0,0)$};\node[below]at(1.6,.8){$(1,0)$};
+\end{tikzpicture}\end{center}R 只改变方向，F 只改变位置。\begin{center}\begin{tabular}{c|rrrrrr}指令&初始&F&R&F&R&F\\\hline x&0&0&0&1&1&1\\y&0&1&1&1&1&0\\d&0&0&1&1&2&2\end{tabular}\end{center}
+\end{frame}
+\begin{frame}[fragile]{逐条执行指令}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int dx[]={0,1,0,-1},dy[]={1,0,-1,0};
+int x=0,y=0,d=0;
+for(char op:s){
+    if(op=='R') d=(d+1)%4;
+    else if(op=='F'){x+=dx[d];y+=dy[d];}
+}
+\end{lstlisting}
+对于长度为 $L$ 的指令串，时间 $O(L)$，额外状态 $O(1)$。
+\end{frame}
+\section{更新时机}
+\begin{frame}{同时变化的状态}
+例如一排格子在每轮同时更新：若某格左邻为 1，本轮末该格变为 1。初始 $[1,0,0,0]$。正确的一轮为 $[1,1,0,0]$；若从左向右直接覆盖，就会得到 $[1,1,1,1]$。
+\end{frame}
+\begin{frame}{同步更新和原地更新的区别}
+数组 [1,2,3,4]，规定每个非首元素变为原值与左邻原值之和。同步更新得到 [1,3,5,7]。
+\par\medskip
+从左到右原地更新却得到 [1,3,6,10]，因为使用了已经更新的左邻。
+\par\medskip
+使用新旧数组，或从右向左更新，才能符合原规则。
+\end{frame}
+
+\begin{frame}[fragile]{使用新旧两个数组}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> next=a;
+for(int i=1;i<n;++i)
+    if(a[i-1]==1) next[i]=1;
+a.swap(next);
+\end{lstlisting}
+若题意要求同时更新，所有新状态都从旧状态计算。若事件逐条发生，则按规定顺序就地更新。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.2.2，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

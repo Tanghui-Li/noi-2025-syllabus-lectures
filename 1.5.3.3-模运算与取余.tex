@@ -1,0 +1,113 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[模运算与取余]{模运算与取余}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{整数的余数}
+\begin{frame}{把整数放到七个循环位置上}
+模数 $m=7$。每个整数可唯一写为 $a=7q+r$，其中 $0\le r<7$。
+\begin{center}\begin{tabular}{r|rrrrrr}$a$&$-8$&$-1$&0&6&7&15\\$r$&6&6&0&6&0&1\end{tabular}\end{center}
+$a\equiv b\pmod m$ 当且仅当 $m\mid(a-b)$。同余把整数分成 $m$ 个等价类。
+\end{frame}
+\begin{frame}{负数取余的规范化}
+\footnotesize
+\begin{itemize}
+\item C++ 的整数除法向零截断，因此 $-8/3=-2$，$-8\%3=-2$；数学上的模代表元通常要求落在 $[0,m)$。
+\item 若 $m>0$，可写 $r=a\%m$，若 $r<0$ 则令 $r\gets r+m$；例如 $a=-8,m=3$，先得到 $-2$，加 3 得 1，最终余数为 1。
+\item 规范化前应保证 $m>0$；若模数可能为负，应先统一模数符号。
+\end{itemize}
+\end{frame}
+\section{运算性质}
+\begin{frame}{为什么可以先取模再运算}
+设 $a=qm+r$、$b=pm+s$，则
+\[a+b\equiv r+s,\quad a-b\equiv r-s,\quad ab\equiv rs\pmod m.\]
+最后一式来自 $ab=qp m^2+(qs+pr)m+rs$。因此计算多项式或大整数幂时可以在每步后取模。除法需要额外的可逆条件，参见模逆元专题。
+\end{frame}
+\begin{frame}[fragile]{规范化以及避免模加溢出}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long norm(long long x,long long m){
+    long long r=x%m;
+    return r<0 ? r+m : r;
+}
+long long addmod(long long a,long long b,long long m){
+    a=norm(a,m); b=norm(b,m);
+    return a>=m-b ? a-(m-b) : a+b;
+}
+\end{lstlisting}
+要求 $m>0$。比较 $a$ 与 $m-b$ 后再相加，避免和先溢出。
+\end{frame}
+\begin{frame}{模运算中的快速幂}
+\footnotesize
+\begin{itemize}
+\item 乘法与取模可交替进行：$(ab)\bmod m=((a\bmod m)(b\bmod m))\bmod m$，因此计算大幂时无需保存完整整数。
+\item 快速幂把指数写成二进制。计算 $3^{13}\bmod7$：$13=8+4+1$，依次得到 $3^1\equiv3$、$3^2\equiv2$、$3^4\equiv4$、$3^8\equiv2$，结果为 $2\cdot4\cdot3\equiv3\pmod7$。
+\item 每轮平方底数、右移指数；时间复杂度为 $O(\log e)$。中间乘积仍可能溢出，应使用足够宽的整数或安全乘法。
+\end{itemize}
+\begin{block}{实现要点}
+先把底数规范化到 $[0,m)$；模数必须为正；若需要负数幂，还需先确认逆元存在。
+\end{block}
+\end{frame}
+\begin{frame}{快速幂的循环不变量}
+设初始底数为 a、指数为 e、模数为 $m>0$。算法维护累积答案 r、当前底数 b、剩余指数 k。\[r\cdot b^k\equiv a^e\pmod m.\]初值 $r=1\bmod m,b=a\bmod m,k=e$。若 k 为奇数，先将 r 乘 b；随后平方 b，将 k 整除 2，不变量仍成立。\par\medskip 当 k=0 时，r 即答案。特别地，e=0 且 m=1 时应返回 0。
+\end{frame}
+
+\section{应用}
+\begin{frame}[fragile]{循环下标与模幂}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int next=(i+1)%n;
+// GNU C++, m>0, e>=0
+long long powmod(long long a,unsigned long long e,long long m){
+    a=norm(a,m); long long ans=1%m;
+    for(;e;e>>=1){
+        if(e&1) ans=(__int128)ans*a%m;
+        a=(__int128)a*a%m;
+    }
+    return ans;
+}
+\end{lstlisting}
+循环下标要求 $0\le i<n$ 且 $n>0$；快速幂使用 GNU 的 128 位整数保存乘积。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+实现一个规范化取模函数，测试 −12、−1、0、1、12 在模 5 下的结果。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.3.3，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

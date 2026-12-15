@@ -1,0 +1,97 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[进制与进制转换：二进制、八…]{进制与进制转换：二进制、八进制、十进制、十六进制}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{位权}
+\begin{frame}{同一个整数，不同的数字串}
+\[(45)_{10}=(101101)_2=(55)_8=(2D)_{16}.\]
+$b$ 进制的数字 $d_i$ 满足 $0\le d_i<b$；其表示的数值为 $\sum_i d_i b^i$。十六进制 A 至 F 分别表示 10 至 15。
+\end{frame}
+\begin{frame}{从高位读入：累积法}
+以 $(101101)_2$ 为例，每读一位就执行 $v\leftarrow 2v+d$。
+\[0\to1\to2\to5\to11\to22\to45.\]
+读完任意前缀后，$v$ 等于该前缀表示的值。下一位使旧位权全部乘 $b$，再加新数字。
+\end{frame}
+\section{转换}
+\begin{frame}{反向恢复：除基取余}
+设 $n=bq+r,\ 0\le r<b$。末位为 $r$，剩余高位由 $q$ 表示。
+\begin{center}\begin{tabular}{r|r|r}$n$&商&余数\\\hline45&22&1\\22&11&0\\11&5&1\\5&2&1\\2&1&0\\1&0&1\end{tabular}\end{center}
+从下到上读余数，得到 $101101$。
+\end{frame}
+\begin{frame}[fragile]{通用的非负整数进制转换}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+string repr(unsigned long long n, int b) {
+    const string d = "0123456789ABCDEF";
+    string s;
+    do {
+        s += d[n % b]; n /= b;
+    } while (n);
+    reverse(s.begin(), s.end());
+    return s;
+}
+\end{lstlisting}
+要求 $2\le b\le16$，\texttt{do while} 保证零也产生一位数字。
+\end{frame}
+\begin{frame}{二进制的分组转换}
+$8=2^3,16=2^4$，故每 3 位对应一位八进制，每 4 位对应一位十六进制。从右向左分组，高位可补零：
+\[(101\;101)_2=(55)_8,\quad(0010\;1101)_2=(2D)_{16}.\]
+\end{frame}
+\begin{frame}{从八进制到十六进制}
+$(735)_8$ 的三位二进制分组为 $111\ 011\ 101$，合并为 $111011101$。从右向左每四位分组，得到 $0001\ 1101\ 1101$。
+\par\medskip
+对应十六进制为 1DD。直接以 2 为桥梁，无需先计算十进制值。
+\end{frame}
+
+\begin{frame}[fragile]{计算实现}
+\begin{lstlisting}[style=cpp]
+int x=0x1A; // 十六进制 1A，即十进制 26
+cout<<x<<"\n";
+cout<<hex<<x<<"\n";
+cout<<dec<<x<<"\n";
+\end{lstlisting}
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+把十进制 2025 转换为二进制、八进制和十六进制，并验证各进制数值相同。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.1.2，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

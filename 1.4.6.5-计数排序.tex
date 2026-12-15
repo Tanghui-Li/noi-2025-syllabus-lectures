@@ -1,0 +1,97 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[计数排序]{计数排序}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{频数替代比较}
+\begin{frame}{值域很小时需要逐对比较吗？}
+序列 $[-1,2,0,-1,2,1]$。值域为 $[-1,2]$，可以先统计每个值的出现次数。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {键值};
+\node[b] at (0.0,0.0) {-1};
+\node[b] at (0.94,0.0) {0};
+\node[b] at (1.88,0.0) {1};
+\node[b] at (2.82,0.0) {2};
+\node[anchor=east] at (-.65,-0.85) {频数};
+\node[b,fill=blue!15] at (0.0,-0.85) {2};
+\node[b] at (0.94,-0.85) {1};
+\node[b] at (1.88,-0.85) {1};
+\node[b,fill=blue!15] at (2.82,-0.85) {2};
+\end{tikzpicture}\end{center}按键从小到大输出对应次数即可排序。
+\end{frame}
+\begin{frame}[fragile]{偏移下标}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// all elements in [lo,hi], range fits memory
+int K=hi-lo+1;
+vector<int> cnt(K);
+for(int x:a) ++cnt[x-lo];
+int pos=0;
+for(int k=0;k<K;++k)
+    for(int j=0;j<cnt[k];++j)
+        a[pos++]=k+lo;
+\end{lstlisting}
+实际使用时先用宽整数计算值域长度；时间 $O(n+K)$，额外空间 $O(K)$。
+\end{frame}
+\section{稳定排序}
+\begin{frame}{为记录分配最终位置}
+对有附加字段的记录，仅输出频数会丢失原记录。令 $S_k$ 为小于等于第 $k$ 个键的记录数，则键 $k$ 占据输出区间 $[S_{k-1},S_k)$。上例的累计位置为 $[2,3,4,6]$。
+\end{frame}
+\begin{frame}[fragile]{从后向前放置记录}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// a contains records with integer field key
+vector<int> cnt(K);
+for(auto &x:a) ++cnt[x.key-lo];
+for(int k=1;k<K;++k) cnt[k]+=cnt[k-1];
+vector<Record> out(a.size());
+for(int i=(int)a.size()-1;i>=0;--i)
+    out[--cnt[a[i].key-lo]]=a[i];
+a.swap(out);
+\end{lstlisting}
+相同键较晚出现的记录先占据该区间最后一个位置，故排序稳定。额外空间 $O(n+K)$。
+\end{frame}
+\begin{frame}{负数值域的下标映射}
+记录键为 $-2,1,-2,0$，最小值 $-2$，最大值 1。用 $k-(-2)$ 映射为 0、3、0、2。
+\par\medskip
+计数数组为 [2,0,1,1]，累积计数为 [2,2,3,4]。从后向前放置记录，可让两个键为 $-2$ 的元素保持原顺序。
+\end{frame}
+
+\begin{frame}{P1059：排序并去重}
+\href{https://www.luogu.com.cn/problem/P1059}{P1059 明明的随机数} 只要求不同整数的有序输出，可将频数表简化为布尔存在标记。先统计不同键数，再顺序输出。值域远大于输入长度时，应考虑比较排序或离散化。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.6.5，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

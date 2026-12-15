@@ -1,0 +1,96 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[文件重定向、文件读写等操作]{文件重定向、文件读写等操作}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{标准流}
+\begin{frame}[fragile]{不依赖输入位置的 A+B 程序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+#include <iostream>
+int main(){
+    int a,b;
+    if(!(std::cin>>a>>b)){
+        std::cerr<<"invalid input\n";
+        return 1;
+    }
+    std::cout<<a+b<<'\n';
+}
+\end{lstlisting}
+标准输入接收数据，标准输出给出答案，标准错误用于诊断。
+\end{frame}
+\begin{frame}[fragile]{同一程序读取文件}
+\begin{lstlisting}[style=bash,basicstyle=\ttfamily\scriptsize]
+g++ -std=c++17 main.cpp -o main
+printf '3 4\n' > in.txt
+./main < in.txt > out.txt 2> err.txt
+cat out.txt
+# 7
+\end{lstlisting}
+Bash 中 \texttt{>} 截断目标文件，\texttt{>>} 追加，\texttt{2>} 重定向标准错误。
+\end{frame}
+\section{程序内读写}
+\begin{frame}[fragile]{使用独立的文件流}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+ifstream in("in.txt");
+ofstream out("out.txt");
+int a,b;
+if(!in || !out || !(in>>a>>b)) return 1;
+out<<a+b<<'\n';
+if(!out) return 1;
+\end{lstlisting}
+需要包含 fstream。文件流是独立对象；freopen 则可改变标准流的连接，并需检查返回值。
+\end{frame}
+\begin{frame}{两种控制位置}
+Shell 在程序启动时连接标准输入、输出和错误流。C++ 文件流在程序运行时显式打开路径。管道把左侧程序的标准输出接到右侧程序的标准输入。\par
+比赛使用标准流或指定文件名，应依据题目及当届比赛要求。
+\end{frame}
+\begin{frame}{同时重定向输入与输出}
+执行 \texttt{./main < input.txt > output.txt}，程序仍使用 cin 和 cout。标准输入来自文件，输出写入文件。
+\par\medskip
+cerr 对应的标准错误通常不随普通输出重定向改变。
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+将一个程序的输入、输出和错误信息分别重定向到三个文件，并检查输出。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.12.3，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

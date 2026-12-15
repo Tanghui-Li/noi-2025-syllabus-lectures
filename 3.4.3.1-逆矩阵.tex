@@ -1,0 +1,162 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[逆矩阵]{逆矩阵}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{定义}
+\begin{frame}{矩阵变换的逆操作}
+\small
+对 $n\times n$ 方阵 $A$，若存在矩阵 $B$ 使 $AB=BA=I$，其中 $I$ 是主对角线为 $1$、其余为 $0$ 的单位矩阵，则称 $B$ 为 $A$ 的\textbf{逆矩阵}，记为 $A^{-1}$。逆矩阵表示线性变换的逆操作。若逆矩阵存在，则唯一。
+\end{frame}
+\begin{frame}{行列式与线性无关}
+\small
+方阵 $A$ 可逆当且仅当以下条件等价成立：$\det A\ne0$；$A$ 的行（列）向量线性无关；矩阵秩为 $n$；方程 $Ax=b$ 对每个 $b$ 都有唯一解。若 $A$ 奇异（不可逆），则其列向量线性相关，至少存在非零向量 $x$ 使 $Ax=0$。
+\end{frame}
+\section{性质与推导}
+\begin{frame}{Gauss--Jordan 消元}
+\small
+把矩阵 $A$ 与单位矩阵并排组成增广矩阵 $[A\mid I]$。通过初等行变换把左侧化为 $I$；若成功，右侧就变为 $A^{-1}$。允许的行变换为交换两行、某行乘非零常数、某行加另一行的倍数。若某一列找不到非零主元，则矩阵不可逆。
+\end{frame}
+\begin{frame}{伴随矩阵公式}
+\small
+若 $\det A\ne0$，则\[A^{-1}=\frac{1}{\det A}\operatorname{adj}(A),\]其中 $\operatorname{adj}(A)$ 是代数余子式矩阵的转置，称为伴随矩阵。该公式适合理论推导和小规模手算；直接计算所有余子式通常需要指数级或较高多项式成本，不适合大矩阵算法实现。
+\end{frame}
+\begin{frame}{二阶矩阵求逆}
+\small
+设 $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$，行列式为 $ad-bc$。若 $ad-bc\ne0$，则\[A^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}.\]验证 $AA^{-1}=I$ 即可。若矩阵元素在模素数 $p$ 下运算，则除以行列式等价于乘以其模逆元，前提是行列式不被 $p$ 整除。
+\end{frame}
+\section{应用}
+\begin{frame}{求解线性方程组}
+\small
+若 $A$ 可逆，方程 $Ax=b$ 的唯一解为 $x=A^{-1}b$。实际计算通常直接对增广矩阵 $[A\mid b]$ 做高斯消元，而不显式求逆，因为显式求逆需要更多运算且数值误差可能更大。若需要多次使用同一个 $A$ 求不同右端项，可先做一次 $LU$ 分解，即把 $A$ 写成下三角矩阵 $L$ 与上三角矩阵 $U$ 的乘积，再重复求解两个三角方程组。
+\end{frame}
+\begin{frame}{消元复杂度与数值稳定性}
+\small
+Gauss--Jordan 消元对 $n\times n$ 矩阵需要 $O(n^3)$ 时间和 $O(n^2)$ 存储。浮点数计算时应使用部分主元选取：在当前列中选择绝对值较大的主元行并交换，以减小舍入误差。模素数计算时，主元非零即可求模逆；模数为合数时，非零元素未必可逆，必须检查最大公因数。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 用 Gauss--Jordan 方法求一个 $3\times3$ 矩阵的逆。\item 证明逆矩阵若存在则唯一。\item 说明为什么奇异矩阵不可能把每个 $b$ 映射到唯一解。\item 比较“显式求逆再乘 $b$”与“直接解 $Ax=b$”的计算成本。\end{itemize}逆矩阵把可逆线性变换的逆映射表示成矩阵，计算时以消元为主。
+\end{frame}
+
+\begin{frame}{用增广矩阵求逆}
+\begin{itemize}
+\item 将 A=[[2,1],[1,1]] 与单位矩阵并排；先将第一行除以 2，再用它消去第二行第一列。
+\item 第二行主元为 1/2，将其乘 2；再消去第一行第二列，左半变为单位矩阵。
+\item 右半为 [[1,-1],[-1,2]]，与原 A 相乘得到单位矩阵；若无法找到足够主元则矩阵不可逆。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{逆矩阵与线性方程组}
+\small
+\begin{itemize}
+\item 方阵 $A$ 可逆当且仅当存在矩阵 $A^{-1}$ 使 $AA^{-1}=A^{-1}A=I$；等价条件包括 $\det(A)\ne0$ 和列向量线性无关。
+\item 求逆可对增广矩阵 $[A\mid I]$ 做初等行变换，把左侧化为单位矩阵，右侧即为 $A^{-1}$。
+\item 解 $Ax=b$ 时若只需一个右端向量，直接求解线性方程组通常比显式计算整个逆矩阵更高效且数值更稳定。
+\end{itemize}
+\end{frame}
+
+\section{有限域求逆}
+\begin{frame}{模素数下的 Gauss–Jordan 求逆}
+\small
+\begin{itemize}
+\item 在 $\mathbb F_p$ 上构造 $n\times2n$ 的增广矩阵 $[A\mid I]$。每列从尚未处理的行中选非零主元，找不到则矩阵不可逆。
+\item 交换主元行到当前行，用主元的模逆元乘整行，再对其他行减去其当前列系数乘主元行。
+\item 每步初等行变换相当于左乘可逆矩阵 $E_i$。若最后左半为 $I$，则 $E_t\cdots E_1A=I$，右半为 $E_t\cdots E_1=A^{-1}$。
+\item 时间 $O(n^3+n\log p)$（每列逆元使用快速幂），空间 $O(n^2)$。
+\end{itemize}
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}[fragile]{模素数下的增广矩阵求逆}
+\small
+$a$ 已构造成 $n\times2n$ 的 $[A\mid I]$，元素规范为 $[0,p)$；$p$ 为不超过 $10^9+7$ 的素数，powmod 为快速幂。
+\begin{lstlisting}[style=cpp]
+for(int i=0;i<n;++i){
+  int k=i;
+  while(k<n && a[k][i]==0) ++k;
+  if(k==n) return false;
+  swap(a[i],a[k]);
+  long long z=powmod(a[i][i],p-2,p);
+  for(int j=0;j<2*n;++j) a[i][j]=a[i][j]*z%p;
+  for(int k=0;k<n;++k) if(k!=i){
+    long long v=a[k][i];
+    for(int j=0;j<2*n;++j)
+      a[k][j]=(a[k][j]-v*a[i][j]%p+p)%p;
+  }
+}
+return true; // inverse in the right half
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}{模意义下可逆性的具体判定}
+矩阵 $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ 的行列式为 -2。模 5 下 -2 的逆元为 2，故 $A^{-1}=\begin{pmatrix}3&1\\4&2\end{pmatrix}\pmod5$。
+\par\medskip
+直接相乘可得单位阵。模 2 下行列式为零，不存在逆矩阵；同一整数矩阵在不同域上可逆性不同。
+\end{frame}
+
+\begin{frame}{洛谷例题：P4783}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4783}{P4783：矩阵求逆}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定一个方阵，求其模 $10^9+7$ 意义下的逆矩阵；不可逆时报告无解。
+\item \textbf{知识点应用：}矩阵求逆依赖可逆矩阵、单位矩阵和初等行变换；高斯—约旦消元把左半增广矩阵化为单位矩阵。
+\item \textbf{解题切入：}构造 [A|I]，逐列选主元、归一化主元行并消去其他行，右半部分即逆矩阵。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.3.1，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Strang, Introduction to Linear Algebra, 5th ed., 2016.
+\item Golub and Van Loan, Matrix Computations, 4th ed., 2013.
+\end{itemize}
+\end{frame}
+\end{document}

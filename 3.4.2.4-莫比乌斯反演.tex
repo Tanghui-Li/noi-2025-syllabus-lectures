@@ -1,0 +1,119 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[莫比乌斯反演]{莫比乌斯反演}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{反演原理}
+\begin{frame}{从整除求和恢复原函数}
+\small
+若数论函数 $f,g$ 满足 $g(n)=\sum_{d\mid n}f(d)$，则称 $g$ 是 $f$ 的因子和变换。\textbf{莫比乌斯反演}给出反向恢复公式：\[f(n)=\sum_{d\mid n}\mu(d)g(n/d),\]其中 $\mu$ 是莫比乌斯函数。它通过对因子集合进行容斥，消除重复计数。
+\end{frame}
+\begin{frame}{定义与计算}
+\small
+莫比乌斯函数 $\mu(n)$ 定义为：$\mu(1)=1$；若 $n$ 含有大于 $1$ 的平方因子，则 $\mu(n)=0$；若 $n$ 是 $k$ 个不同素数的乘积，则 $\mu(n)=(-1)^k$。例如 $\mu(6)=1$、$\mu(12)=0$、$\mu(30)=-1$。它是积性函数，可用线性筛在 $O(N)$ 时间内预处理。
+\end{frame}
+\begin{frame}{因子和为零}
+\small
+对任意正整数 $n$，有\[\sum_{d\mid n}\mu(d)=\begin{cases}1,&n=1,\\0,&n>1.\end{cases}\]若 $n>1$ 有 $k$ 个不同素因子，非零项对应这些素因子的子集，求和为 $\sum_{j=0}^{k}\binom kj(-1)^j=(1-1)^k=0$。该恒等式等价于狄利克雷卷积 $1*\mu=\varepsilon$。
+\end{frame}
+\begin{frame}{莫比乌斯反演证明}
+\small
+由 $g(n)=\sum_{e\mid n}f(e)$，计算\[\sum_{d\mid n}\mu(d)g(n/d)=\sum_{d\mid n}\mu(d)\sum_{e\mid n/d}f(e).\]
+交换求和次序，固定 $e$ 后，外层指标 $d$ 满足 $d\mid n/e$，因此\[\sum_{e\mid n}f(e)\sum_{d\mid n/e}\mu(d).\]
+由 $\sum_{d\mid m}\mu(d)=1$ 当且仅当 $m=1$，内层只有 $e=n$ 时非零，结果为 $f(n)$。
+\end{frame}
+\begin{frame}{反演恢复函数的一次手算}
+设 $F(n)=\sum_{d\mid n}f(d)$。已知 $F(1)=2,F(2)=5,F(3)=7,F(6)=18$。
+\par\medskip
+由 $\mu(1)=1,\mu(2)=\mu(3)=-1,\mu(6)=1$，得到 $f(6)=F(6)-F(3)-F(2)+F(1)=8$。
+\par\medskip
+直接由其他约数的 f 值相减也能得到相同结果。
+\end{frame}
+
+\begin{frame}{倍数形式反演}
+\small
+若 $f$ 具有有限支撑（例如仅在 $1,\ldots,N$ 上非零），也常见 $g(n)=\sum_{n\mid d}f(d)$ 的倍数和形式。相应反演为\[f(n)=\sum_{n\mid d}\mu(d/n)g(d).\]写公式时必须先确认求和关系是“$d\mid n$”还是“$n\mid d$”，两种方向的索引不同。实现中通常通过枚举倍数或枚举因子完成求和。
+\end{frame}
+\begin{frame}{倍数反演的证明}
+设 $f$ 在 $1,\ldots,N$ 外为零，$g(n)=\sum_{n\mid k}f(k)$。则
+\[\begin{aligned}\sum_{n\mid d}\mu(d/n)g(d)&=\sum_{n\mid k}f(k)\sum_{n\mid d\mid k}\mu(d/n)\\&=f(n).\end{aligned}\]
+最后一步利用因子和恒等式：内和仅当 $k=n$ 时为 1。
+\end{frame}
+\section{计数}
+\begin{frame}{统计 gcd 恰好为 1 的数对}
+\small
+设 $a_i$ 均为正整数，$F(d)$ 表示满足 $i<j$、$d\mid a_i$ 且 $d\mid a_j$ 的数对数量，即所有元素都被 $d$ 整除的数对数；设 $f(g)$ 表示 gcd 恰好等于 $g$ 的数对数。则 $F(d)=\sum_{d\mid g}f(g)$。通过反演可得到\[f(1)=\sum_{d\ge1}\mu(d)F(d),\]其中只需枚举不超过最大元素的 $d$。这将 gcd 精确计数转化为整除计数。
+\end{frame}
+\begin{frame}{从数组数对过渡到矩形数对}
+计算 $1\le x\le A,1\le y\le B$ 中互素数对数：
+\[\sum_{d=1}^{\min(A,B)}\mu(d)\left\lfloor A/d\right\rfloor\left\lfloor B/d\right\rfloor.\]
+例如 $A=B=3$，各项为 $9,-1,-1$，答案 7。对 gcd 恰为 $g$ 的问题，先将两个上界分别除以 $g$。
+\end{frame}
+\begin{frame}{线性筛计算 mu}
+\small
+线性筛维护最小素因子或素数表。若 $i$ 为新发现的素数，令 $\mu(i)=-1$；对 $p\cdot i$：若 $p\mid i$，则 $\mu(pi)=0$ 并停止；否则 $\mu(pi)=-\mu(i)$。每个合数只由最小素因子对应的一次循环生成，因此总复杂度 $O(N)$。反演求和的复杂度取决于 $F(d)$ 的计算方式。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 计算 $\mu(1),\mu(2),\mu(6),\mu(12),\mu(30)$。\item 用因子和恒等式证明 $1*\mu=\varepsilon$。\item 若 $F(n)=\sum_{d\mid n}f(d)$，写出 $f(n)$ 的反演式。\item 将“gcd 恰为 $1$ 的数对数”转化为莫比乌斯求和。\end{itemize}莫比乌斯反演是整除偏序上的容斥工具，关键在于正确识别求和方向和函数变换。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3455}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3455}{P3455：ZAP-Queries}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定 a、b、d，统计满足 1\ensuremath{\le}x\ensuremath{\le}a、1\ensuremath{\le}y\ensuremath{\le}b 且 gcd(x,y)=d 的数对数量。
+\item \textbf{知识点应用：}把 gcd 等于 d 的条件用莫比乌斯函数展开，将精确 gcd 计数转化为整除条件求和。
+\item \textbf{解题切入：}先除以 d 归一化，再使用 Möbius 反演；对 floor(a/i)、floor(b/i) 相同的区间分块。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.2.4，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Apostol, Introduction to Analytic Number Theory, 1976.
+\item OI Wiki：莫比乌斯反演。
+\end{itemize}
+\end{frame}
+\end{document}

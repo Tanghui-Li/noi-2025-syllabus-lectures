@@ -1,0 +1,32 @@
+name: 讲稿纠错
+description: 报告数学、算法、代码、例题或排版问题
+body:
+  - type: input
+    id: lecture
+    attributes:
+      label: 讲稿编号与名称
+      placeholder: 3.4.2.4-莫比乌斯反演
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: PDF 页码或 TeX frame
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类型
+      options: [定义或定理, 数学推导, 算法与复杂度, 代码实现, 例题, 排版, 其他]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 问题描述
+      description: 如有可能，附反例、推导或参考链接。
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: 修订建议

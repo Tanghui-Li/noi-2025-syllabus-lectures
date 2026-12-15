@@ -1,0 +1,97 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[图的表示与存储：邻接表]{图的表示与存储：邻接表}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{邻接表}
+\begin{frame}{只存真正存在的边}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,1){1};\node[v](b)at(2,1){2};\node[v](c)at(2,-.4){3};\node[v](d)at(0,-.4){4};\node[v](e)at(4,.3){5};\draw(a)--(b)--(c)--(a);\draw(a)--(d);
+\end{tikzpicture}\end{center}邻接列表：$1:[2,3,4],\ 2:[1,3],\ 3:[1,2],\ 4:[1],\ 5:[]$。矩阵 25 个位置只有 8 个非零。
+\end{frame}
+\begin{frame}[fragile]{无向图建表}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<vector<int>> g(n+1);
+for(int i=0;i<m;++i){
+    int u,v; cin>>u>>v;
+    g[u].push_back(v); g[v].push_back(u);
+}
+for(int v:g[u]) cout<<v<<' ';
+\end{lstlisting}
+有向边只加入起点列表。无向边保存两次。
+\end{frame}
+\begin{frame}[fragile]{带权边与边编号}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Edge {int to,id; long long w;};
+vector<vector<Edge>> g(n+1);
+for(int i=0;i<m;++i){
+    int u,v; long long w; cin>>u>>v>>w;
+    g[u].push_back({v,i,w});
+    g[v].push_back({u,i,w});
+}
+\end{lstlisting}
+两方向使用相同原边编号，可以区别平行边。建图时间、空间 $O(n+m)$。
+\end{frame}
+\begin{frame}{为什么要给无向边编号}
+将无向边 $(1,2)$ 存为两条相反的邻接记录，并让它们共享同一个边编号。若再有一条平行边，必须使用新的编号。
+\par\medskip
+DFS 中跳过进入当前结点的那条边时，应按编号跳过；只按父结点跳过会误删另一条平行边。
+\end{frame}
+
+\section{反图应用}
+\begin{frame}{方向反转后的可达性}
+原图中 $u\leadsto v$ 当且仅当反图中 $v\leadsto u$。\href{https://www.luogu.com.cn/problem/P3916}{P3916 图的遍历}：对每个点求可达最大编号（包含自身）。从大到小在反图启动搜索；首次访问的起点就是最大编号。
+\end{frame}
+\begin{frame}[fragile]{P3916 反图迭代 DFS}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> ans(n+1); // rg[v] contains u for u->v
+for(int s=n;s>=1;--s) if(!ans[s]){
+    stack<int> st; st.push(s); ans[s]=s;
+    while(!st.empty()){
+        int u=st.top(); st.pop();
+        for(int v:rg[u]) if(!ans[v]){
+            ans[v]=s; st.push(v);
+        }
+    }
+}
+\end{lstlisting}
+若 $u$ 能到达更大编号，早先轮次已经访问它，矛盾。每点及每边仅扩展一次，时间 $O(n+m)$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.4.3，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

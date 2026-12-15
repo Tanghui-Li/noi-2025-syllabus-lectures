@@ -1,0 +1,72 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[卡特兰（Catalan）数]{卡特兰（Catalan）数}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{括号模型}
+\begin{frame}{三对括号有几种合法序列？}
+\texttt{((()))}、\texttt{(()())}、\texttt{(())()}、\texttt{()(())}、\texttt{()()()}。任意前缀左括号不少于右括号，最后两者相等。记 $C_n$ 为 $n$ 对括号的合法序列数，$C_0=1$。
+\end{frame}
+\begin{frame}{按第一个左括号的匹配位置分类}
+任一非空合法序列唯一写成 $(A)B$，其中 A、B 都合法。若 A 含 $i$ 对，B 就含 $n-1-i$ 对。\[C_n=\sum_{i=0}^{n-1} C_iC_{n-1-i}.\]前几项 $1,1,2,5,14,42$。
+\end{frame}
+\section{路径计数}
+\begin{frame}{括号序列作为格点路径}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[step=.65,gray!35](0,0) grid(3.9,2.6);\draw[->](0,0)--(4.1,0);\draw[thick,blue](0,0)--(.65,.65)--(1.3,1.3)--(1.95,.65)--(2.6,1.3)--(3.25,.65)--(3.9,0);
+\end{tikzpicture}\end{center}左括号向右上，右括号向右下。合法序列恰为始终不低于水平轴、最终回到 0 的路径。
+\end{frame}
+\begin{frame}{反射原理}
+全部由 $n$ 次上升和 $n$ 次下降组成的路径有 $\binom{2n}{n}$ 条。非法路径首次到达高度 $-1$；交换此位置之前（含此步）的全部上升和下降，得到 $n+1$ 次上升、$n-1$ 次下降的路径。反向在首次到达高度 1 处反射，构成双射。
+\end{frame}
+\begin{frame}{闭式与实现选择}
+因此\[C_n=\binom{2n}{n}-\binom{2n}{n-1}=\frac{1}{n+1}\binom{2n}{n}.\]递推 $O(n^2)$，适合任意模数；闭式要求除法合法，模意义下尤其注意 $n+1$ 的可逆性。
+\end{frame}
+\begin{frame}{从括号到二叉树的递推}
+有 n 个内部结点的有序满二叉树，根的左右子树内部分别为 i 与 n-1-i。
+\par\medskip
+因此 $T_n=\sum_{i=0}^{n-1}T_iT_{n-1-i},T_0=1$，与卡特兰递推相同。
+\par\medskip
+$T_1=1,T_2=2,T_3=5$；左右子树位置不同，不能把乘积项简单减半。
+\end{frame}
+
+\begin{frame}{P1044：栈}
+\href{https://www.luogu.com.cn/problem/P1044}{P1044 栈}：按固定顺序入栈，每次可以选择入栈或出栈。出栈不允许空栈，与括号模型一一对应。每个合法操作序列决定唯一出栈排列；反过来给定合法出栈排列，下一次出栈前所需入栈元素由该目标唯一确定。答案为 $C_n$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.3.9，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

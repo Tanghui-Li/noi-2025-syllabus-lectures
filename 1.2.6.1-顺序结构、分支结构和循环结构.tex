@@ -1,0 +1,152 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[顺序结构、分支结构和循环结构]{顺序结构、分支结构和循环结构}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{语义}
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item 顺序结构按语句出现的顺序执行。
+\item 分支结构根据条件选择执行路径。
+\item 循环结构重复执行语句块，直到条件不再满足或显式退出。
+\item 结构化程序设计强调清晰的入口和出口，减少任意跳转。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{使用场景}
+\small
+\begin{block}{本讲问题}
+结构化程序设计把程序组织为顺序、分支和循环三种基本控制结构，使控制流程清楚、便于推理和测试。
+\end{block}
+
+
+\end{frame}
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 把问题拆成输入、处理和输出三个阶段。
+\item 用顺序语句描述固定步骤；用分支描述分类；用循环描述重复工作。
+\item 每个控制结构都应有明确条件和可理解的执行范围。
+\end{itemize}
+
+\end{frame}
+\section{程序示例}
+\begin{frame}{把三种结构组合起来}
+\begin{itemize}
+\item 求 n 个数的最大值：先读 n 和第一个数（顺序）。
+\item 对其余 n-1 个数重复读入（循环），若新数更大则更新（分支）。
+\item 假定 n\textgreater{}=1；若允许空序列，需按任务规定另行处理。
+\end{itemize}
+\end{frame}
+\begin{frame}{读程序与预测结果}
+\small
+\begin{itemize}
+\item 求 n 个数的最大值：先读入 n 和第一个数作为当前最大值，再循环读取剩余元素并按条件更新，最后输出。
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+int mx; cin>>mx;
+for(int i=1;i<n;++i){
+    int x; cin>>x;
+    if(x>mx) mx=x;
+}
+cout<<mx<<"\n";
+\end{lstlisting}
+\end{frame}
+\section{使用细节}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 循环条件要保证最终能够终止。
+\item 分支覆盖所有可能输入，尤其注意边界情况。
+\item 使用花括号明确复合语句范围。
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]{一次扫描维护两个答案}
+\small
+输入序列 $-3,5,0,2$，同时计算正数个数 $c$ 和正数和 $s$。
+\begin{center}\begin{tabular}{c|r|r|r|r|r}
+已读元素&初始&$-3$&5&0&2\\\hline
+$c$&0&0&1&1&2\\$s$&0&0&5&5&7
+\end{tabular}\end{center}
+\begin{lstlisting}[style=cpp]
+int c=0; long long s=0;
+for(int x:a){
+  if(x>0){++c; s+=x;}
+}
+cout << c << ' ' << s;
+\end{lstlisting}
+初始化和输出属于顺序结构，循环内部包含条件分支。
+\end{frame}
+\begin{frame}{同步更新两种统计量}
+数组 $[-3,4,0,2]$，统计正数个数与最大值。初始化 count=0，best 为首元素。
+\par\medskip
+逐项状态 $(0,-3),(1,4),(1,4),(2,4)$。初始化、循环扫描与条件更新各有明确职责。
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+把“判断一个整数是否为素数”的程序分解为输入、候选因子检查和输出三个阶段。
+\end{block}
+
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}[fragile]{三种控制结构的组合}
+\small
+\begin{itemize}
+\item 顺序结构按语句先后执行；分支结构根据条件选择路径；循环结构重复执行一段语句。
+\item 统计数组中正数个数：循环逐项访问，分支判断是否大于零，满足时计数器加一。
+\item 每个循环都应有明确的初始化、终止条件和状态更新；每个分支都应覆盖题目允许的输入情况。
+\end{itemize}
+\begin{lstlisting}[style=cpp]
+int cnt = 0;
+for (int x : a) if (x > 0) ++cnt;
+\end{lstlisting}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.6.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+
+\end{document}

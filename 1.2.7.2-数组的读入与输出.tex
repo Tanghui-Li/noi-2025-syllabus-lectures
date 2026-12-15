@@ -1,0 +1,116 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[数组的读入与输出]{数组的读入与输出}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{读取序列}
+\begin{frame}[fragile]{已知长度}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int n; std::cin >> n;
+std::vector<int> a(n);
+for (int& x : a) std::cin >> x;
+\end{lstlisting}
+输入第一项表示长度，引用将读入值写入容器元素。
+\end{frame}
+\begin{frame}[fragile]{结束标记}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+std::vector<int> a;
+int x;
+while (std::cin >> x && x != 0)
+  a.push_back(x);
+\end{lstlisting}
+0 是结束标记。如果 0 是合法数据，应使用长度或 EOF 协议。
+\end{frame}
+\begin{frame}{从样例检验读入与输出}
+\begin{itemize}
+\item 输入 n=4 和 3 1 4 2；依次保存到 a[0] 至 a[3]。
+\item 若倒序输出，应从 i=n-1 开始递减至 0，得到 2 4 1 3。
+\item 若需输出以空格分隔的序列，可在每个元素前判断是否是第一个元素。
+\end{itemize}
+\end{frame}
+\section{输出与处理}
+\begin{frame}[fragile]{控制分隔符}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for (int i = 0; i < (int)a.size(); ++i) {
+  if (i) std::cout << ' ';
+  std::cout << a[i];
+}
+std::cout << '\n';
+\end{lstlisting}
+元素之间插入空格；空数组输出空行。
+\end{frame}
+\begin{frame}{读取成功才推进状态}
+输入若干整数直到 EOF，使用 \texttt{while(cin >> x)}，仅在读入成功后保存 x。
+\par\medskip
+输入 3 5 后接 EOF，循环两次；若第三项不是整数，流进入失败状态。固定长度协议应按长度读入。
+\end{frame}
+
+\begin{frame}[fragile]{读入输出与数组初始化}
+\small
+\begin{lstlisting}[style=cpp]
+int n; cin >> n;
+vector<int> a(n);
+for (int i = 0; i < n; ++i) cin >> a[i];
+for (int i = 0; i < n; ++i)
+    cout << a[i] << (i + 1 == n ? '\n' : ' ');
+\end{lstlisting}
+\begin{itemize}
+\item 动态数组 \texttt{vector<int> a(n)} 创建 $n$ 个元素并进行值初始化；普通局部内置数组未显式初始化时不能直接读取。
+\item 输入循环次数由题目给定的 $n$ 决定；输出格式应严格遵守空格、换行和小数位数要求。
+\item 读取失败时应检查输入格式和数据数量，不能假设所有输入都必然成功。
+\end{itemize}
+\end{frame}
+\begin{frame}{行为与限制}
+\small
+\begin{block}{分析}
+读入和输出 n 个元素均为 O(n) 时间；数组空间为 O(n)。
+\end{block}
+
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+读入 n 个整数，输出它们的最大值、最小值和平均值。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.7.2，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

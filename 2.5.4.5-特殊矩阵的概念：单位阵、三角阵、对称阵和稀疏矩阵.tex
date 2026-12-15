@@ -1,0 +1,78 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[特殊矩阵的概念：单位阵、三角阵…]{特殊矩阵的概念：单位阵、三角阵、对称阵和稀疏矩阵}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{矩阵的结构}
+\begin{frame}{单位阵与三角阵}
+\[I=\begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix},\quad U=\begin{pmatrix}2&1&4\\0&3&5\\0&0&1\end{pmatrix}.\]
+$I$ 表示恒等映射；$U$ 的主对角线以下全为零，称为上三角矩阵。下三角矩阵的零区域相反。
+\end{frame}
+\begin{frame}{三角矩阵乘积的结构}
+设 $A,B$ 都是上三角矩阵。对 $i>j$，
+\[(AB)_{ij}=\sum_k a_{ik}b_{kj}.\]
+若 $a_{ik}\ne0$ 则 $k\ge i$；若 $b_{kj}\ne0$ 则 $k\le j$。两个条件不能同时成立，所以每一项均为零。
+\end{frame}
+\begin{frame}{上三角方程组的回代}
+\[\begin{pmatrix}2&1&4\\0&3&5\\0&0&1\end{pmatrix}\begin{pmatrix}x\\y\\z\end{pmatrix}=\begin{pmatrix}7\\8\\1\end{pmatrix}.\]
+依次求 $z=1$，$y=(8-5)/3=1$，$x=(7-1-4)/2=1$。对角元均非零时，$n$ 阶上三角方程组唯一可解，回代时间 $O(n^2)$。
+\end{frame}
+\section{对称与稀疏}
+\begin{frame}{对称矩阵}
+\[S=\begin{pmatrix}1&2&0\\2&4&3\\0&3&5\end{pmatrix}=S^T.\]
+只存上三角部分即可通过 $s_{ij}=s_{ji}$ 恢复全部元素。一般无向图的邻接矩阵也是对称矩阵。
+\end{frame}
+\begin{frame}{稀疏矩阵的三元组表示}
+\[M=\begin{pmatrix}0&0&4\\0&0&0\\2&0&0\end{pmatrix}\qquad\{(0,2,4),(2,0,2)\}.\]
+采用从 0 开始的行列下标。若有 $z$ 个非零项，三元组存储使用 $O(z)$ 空间。
+\end{frame}
+\begin{frame}[fragile]{稀疏矩阵乘列向量}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Entry { int i,j; long long v; };
+std::vector<long long> y(m,0);
+for(auto e : entries)
+  y[e.i] += e.v * x[e.j];
+\end{lstlisting}
+时间 $O(m+z)$（含结果初始化）。稀疏矩阵之间的乘积可能变稠密。
+\end{frame}
+\begin{frame}{稀疏乘法中重复坐标如何处理}
+采用 0-based 下标，三元组 $(0,1,3),(0,1,4),(1,0,5)$ 若表示相加的非零项，则对应矩阵 $\begin{pmatrix}0&7\\5&0\end{pmatrix}$。\par\medskip 与列向量 $(2,3)^T$ 相乘得到 $(21,10)^T$。逐条累加贡献能自然处理重复坐标；若需规范存储，先按坐标排序合并。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.4.5，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

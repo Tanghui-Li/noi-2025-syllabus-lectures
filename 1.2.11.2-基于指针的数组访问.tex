@@ -1,0 +1,100 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[基于指针的数组访问]{基于指针的数组访问}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{连续存储}
+\begin{frame}{数组的元素与尾后位置}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {下标};
+\node[b,fill=blue!15] at (0.0,0.0) {0};
+\node[b] at (0.94,0.0) {1};
+\node[b] at (1.88,0.0) {2};
+\node[b] at (2.82,0.0) {3};
+\node[b,fill=blue!15] at (3.76,0.0) {4};
+\node[anchor=east] at (-.65,-0.85) {元素};
+\node[b,fill=blue!15] at (0.0,-0.85) {4};
+\node[b] at (0.94,-0.85) {7};
+\node[b] at (1.88,-0.85) {2};
+\node[b] at (2.82,-0.85) {9};
+\node[b,fill=blue!15] at (3.76,-0.85) {尾后};
+\end{tikzpicture}\end{center}若 $p=a$，则 $p+i$ 指向第 $i$ 个元素（$0\le i<4$）；$p+4$ 可用于结束判断。
+\end{frame}
+\begin{frame}[fragile]{三种等价的遍历}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int a[]={4,7,2,9};
+for(int i=0;i<4;++i) cout<<a[i]<<' ';
+for(int i=0;i<4;++i) cout<<*(a+i)<<' ';
+for(int* p=a;p!=a+4;++p) cout<<*p<<' ';
+\end{lstlisting}
+指针偏移以元素为单位。
+\end{frame}
+\begin{frame}{指针差}
+同一数组及其尾后位置的指针可相减，如 $(a+3)-(a+1)=2$。结果须能由 \texttt{ptrdiff\_t} 表示。尾后位置不可解引用。
+\end{frame}
+\begin{frame}{用指针表示子区间}
+数组长度 6，p 指向 a[1]，q 指向 a[4]，区间 [p,q) 含下标 1、2、3，q-p=3。
+\par\medskip
+q 可为同一数组的尾后指针；不同数组的指针不能这样计算距离。
+\end{frame}
+
+\section{函数接口}
+\begin{frame}[fragile]{以半开区间传参}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long sum(const int* first,const int* last) {
+  long long s=0;
+  for(;first!=last;++first) s+=*first;
+  return s;
+}
+int a[]={4,7,2,9};
+cout<<sum(a+1,a+3); // 9
+\end{lstlisting}
+区间只含 7 和 2；空区间无需读取元素。
+\end{frame}
+\begin{frame}[fragile]{数组与指针的类型}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int a[4]={};
+int* p=a;
+cout<<sizeof(a)/sizeof(a[0]); // 4
+void f(int a[],int n); // adjusted to int*
+\end{lstlisting}
+sizeof 作用于数组本身时保留完整大小；函数需要另外传递长度或尾后位置。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.11.2，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

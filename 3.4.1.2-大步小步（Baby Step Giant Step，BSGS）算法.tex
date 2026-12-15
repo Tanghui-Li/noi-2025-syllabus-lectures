@@ -1,0 +1,151 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[大步小步（Baby Step Giant Step，BSGS）算法]{大步小步（Baby Step Giant Step，BSGS）算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{离散对数}
+\begin{frame}{离散对数问题}
+\small
+给定整数 $a,b,m$，求解 $a^x\equiv b\pmod m$，其中通常假设 $\gcd(a,m)=1$。未知数 $x$ 出现在指数位置，这称为\textbf{离散对数问题}。直接枚举 $x$ 可能需要 $O(m)$ 次模乘。BSGS（大步小步）把指数拆成两个部分，将搜索时间和空间降至平方根量级。
+\end{frame}
+\begin{frame}{指数拆分}
+\small
+令 $n=\lceil\sqrt m\rceil$，把 $x$ 写成 $x=in+j$，其中 $0\le j<n$。原式变为\[a^{in+j}\equiv b\pmod m\quad\Longleftrightarrow\quad a^j\equiv b(a^{-n})^i\pmod m.\]因为 $a$ 与 $m$ 互素，模逆元 $a^{-n}$ 存在。左边只依赖小步 $j$，右边只依赖大步 $i$，可以通过哈希表匹配。
+\end{frame}
+\begin{frame}{小步表与大步枚举}
+\small
+先枚举 $j=0,1,\ldots,n-1$，把 $a^j\bmod m$ 存入哈希表，记录最小的 $j$。再令 $cur=b$，每次乘以 $a^{-n}$，枚举 $i=0,1,\ldots,n$。若 $cur$ 出现在小步表中，就得到候选解 $x=in+j$。检查候选解并取最小非负解。
+\end{frame}
+\begin{frame}{小规模 BSGS}
+\small
+求 $2^x\equiv5\pmod{13}$。取步长 $n=4$。小步表为 $2^0,2^1,2^2,2^3\equiv1,2,4,8\pmod{13}$。因为 $2^4\equiv3\pmod{13}$，且 $3^{-1}\equiv9\pmod{13}$，所以大步因子 $2^{-4}\equiv9\pmod{13}$。依次计算 $5,5\cdot9\equiv6,6\cdot9\equiv2$；最后的 2 与小步表中的 $2^1$ 匹配，得到 $x=2\cdot4+1=9$。验证 $2^9=512\equiv5\pmod{13}$。
+\end{frame}
+\begin{frame}{步长选择与指数覆盖}
+若搜索指数范围 $0\le x<20$，取步长 5，写成 $x=5i+j$，其中 $0\le i<4,0\le j<5$。
+\par\medskip
+每个指数恰好有一种拆分；为 j 预计算哈希表，再枚举 i。
+\par\medskip
+若群元素碰撞对应多个 j 且题目要求最小非负解，应保留能够得到最小候选的记录，并验证边界。
+\end{frame}
+
+\begin{frame}{为什么能找到所有候选}
+\small
+当 $m\ge2$ 且 $\gcd(a,m)=1$ 时，$a$ 在模 $m$ 可逆元群中有阶 $d\le\varphi(m)\le m-1$。若有解，则有最小非负解 $0\le x<d$。
+
+取 $n=\lceil\sqrt m\rceil$，任何这样的 $x$ 都可写成 $in+j$，$0\le i,j<n$，故小步表和大步扫描覆盖最小解。按 $i$ 递增扫描，表中保留最小 $j$，第一个匹配即最小非负解。
+
+哈希表期望时间 $O(\sqrt m)$，空间 $O(\sqrt m)$。
+\end{frame}
+\section{实现}
+\begin{frame}{模逆元与扩展欧几里得}
+\small
+若 $\gcd(a,m)=1$，存在整数 $x,y$ 使 $ax+my=1$；此时 $x\bmod m$ 是 $a$ 的模逆元。扩展欧几里得算法在 $O(\log m)$ 时间内求出 $x,y$。当模数为素数 $p$ 且 $a\not\equiv0$ 时，也可由费马小定理得到 $a^{-1}\equiv a^{p-2}\pmod p$。
+\end{frame}
+\begin{frame}[fragile]{标准 BSGS：构造小步表}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// m >= 2; gcd(a,m)==1; a,b in [0,m)
+// mul uses a wider integer for the product.
+long long mul(long long x,long long y,long long m){
+    return (__int128)x*y%m;
+}
+long long bsgs(long long a,long long b,long long m){
+    long long s=sqrtl(m);
+    while((__int128)s*s<m) ++s;
+    unordered_map<long long,long long> tab;
+    long long v=1;
+    for(long long j=0;j<s;++j){
+        tab.emplace(v,j); v=mul(v,a,m);
+    }
+    return giant(b,v,s,m,tab);
+}
+\end{lstlisting}
+\texttt{emplace} 保留最早出现的指数；$v=a^s\bmod m$。
+\end{frame}
+\begin{frame}[fragile]{大步扫描与恢复指数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long giant(long long b,long long v,long long s,
+    long long m,const unordered_map<long long,long long>& tab){
+    long long f=inv(v,m); // extended Euclid
+    for(long long i=0;i<s;++i){
+        auto it=tab.find(b);
+        if(it!=tab.end()) {
+            __int128 x=(__int128)i*s+it->second;
+            if(x<m) return (long long)x;
+        }
+        b=mul(b,f,m);
+    }
+    return -1;
+}
+\end{lstlisting}
+调用前需声明 \texttt{giant}，并实现扩欧逆元 \texttt{inv}。按 $i$ 递增扫描，第一个合法匹配即最小解。
+\end{frame}
+\begin{frame}{非互素情形与扩展 BSGS}
+\small
+先检查 $x=0$。若 $d=\gcd(a,m)>1$，对于 $x\ge1$，必须有 $d\mid b$，并可化为
+\[ (a/d)a^{x-1}\equiv b/d\pmod{m/d}.\]
+继续约去公因数时需维护左侧累乘系数及已消耗的指数；每轮先判断当前偏移是否已满足方程。待底数与新模数互素后，再乘累乘系数的逆元并使用 BSGS。
+\end{frame}
+\begin{frame}{实现检查}
+\small
+\textbf{练习：}\begin{itemize}\item 用 BSGS 求 $3^x\equiv7\pmod{17}$ 的最小非负解。\item 证明 $a^{-n}$ 存在的充要条件是 $\gcd(a,m)=1$。\item 分析为什么哈希表应保存最小的小步指数。\item 对一个非互素实例，判断标准 BSGS 的哪一步失效。\end{itemize}BSGS 的本质是把指数分成两个规模约为平方根的部分，以空间换时间。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3846}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3846}{P3846：BSGS／可爱的质数}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定质数 p、底数 b 和目标 n，求最小非负整数 l，使 $b^l\equiv n\pmod p$。
+\item \textbf{知识点应用：}这是离散对数问题；BSGS 将指数拆成大步和小步，通过哈希表匹配两侧幂值。
+\item \textbf{解题切入：}令 $s=\lceil\sqrt p\rceil$，将 $l$ 写成 $l=xs+y$；预处理一侧幂值，再枚举另一侧查表。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.1.2，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Shanks, Class number, a theory of factorization, and genera, 1971（大步小步方法的经典来源）。
+\item OI Wiki：BSGS。
+\end{itemize}
+\end{frame}
+\end{document}

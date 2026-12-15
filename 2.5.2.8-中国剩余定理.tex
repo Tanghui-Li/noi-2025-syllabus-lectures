@@ -1,0 +1,156 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[中国剩余定理]{中国剩余定理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item 给定 x 与 a\_i 模 m\_i 同余，模数两两互质。
+\item 令 M 为所有模数的乘积，M\_i=M/m\_i，并求 M\_i 在模 m\_i 下的逆元 t\_i，则 x 与各项 a\_iM\_it\_i 的求和模 M 同余。
+\end{itemize}
+\end{frame}
+\begin{frame}{研究对象}
+\small
+\begin{block}{本讲问题}
+中国剩余定理解决一组模数两两互质的同余方程组，并给出模数乘积意义下的唯一解。
+\end{block}
+
+\end{frame}
+\section{性质与推导}
+\begin{frame}{性质与公式}
+\small
+\begin{itemize}
+\item 第 i 项在模 m\_i 下等于 a\_i；
+\item 其他项含因子 m\_i，模 m\_i 为 0，因此构造值满足全部同余式。
+\end{itemize}
+\end{frame}
+\begin{frame}{CRT 的构造过程}
+\begin{itemize}
+\item 模数 m\_i 两两互素，M 为它们的乘积，M\_i=M/m\_i；求 M\_i 在模 m\_i 下的逆元 t\_i。
+\item x=各 a\_i*M\_i*t\_i 之和（模 M），因为除第 i 项外的项都被 m\_i 整除。
+\item 例如模 3,5,7 的余数 2,3,2：M=105，构造项可为 140,63,30，相加得 233，取余为 23。
+\end{itemize}
+\end{frame}
+\begin{frame}{计算示例}
+\small
+\begin{itemize}
+\item x 与 2 模 3 同余、与 3 模 5 同余、与 2 模 7 同余 的模 105 唯一解为 23。
+\end{itemize}
+\end{frame}
+\section{应用}
+\begin{frame}[fragile]{标准 CRT 的构造实现}
+\small
+逆元函数返回标准非负代表元。假设模数乘积可放入有符号 64 位整数；每次乘法立即取模。
+\begin{lstlisting}[style=cpp]
+// m[i]>1, pairwise coprime; product M fits long long.
+long long M=1,ans=0;
+for(auto m:mod) M*=m;
+for(int i=0;i<n;++i){
+  long long Mi=M/mod[i], t=modInverse(Mi,mod[i]);
+  long long r=a[i]%mod[i]; if(r<0) r+=mod[i];
+  long long term=(__int128)r*Mi%M;
+  term=(__int128)term*t%M;
+  ans=((__int128)ans+term)%M;
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 标准 CRT 要求模数两两互质；
+\item 乘积可能溢出；
+\item 负余数需规范化；
+\item 非互质模数需使用扩展 CRT。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{中国剩余定理的构造验证}
+\small
+\begin{itemize}
+\item 对两两互素模数 $m_i$，令 $M=\prod m_i$、$M_i=M/m_i$，求 $t_i$ 满足 $M_it_i\equiv1\pmod{m_i}$。
+\item 构造 $x=\sum a_iM_it_i\pmod M$；模 $m_i$ 时，第 $i$ 项化为 $a_i$，其余项均为 0。
+\item 例：$x\equiv2\pmod3$、$x\equiv3\pmod5$、$x\equiv2\pmod7$，模 105 的最小非负解为 23。
+\end{itemize}
+\begin{block}{实现风险}
+模数乘积和中间乘积可能溢出；应使用更宽整数或逐步合并同余方程，并规范化负余数。
+\end{block}
+\end{frame}
+
+\begin{frame}{模数不互质时的合并}
+\small
+\begin{itemize}
+\item 已有 $x\equiv a\pmod m$，再加入 $x\equiv b\pmod n$。令 $x=a+mt$，需解 $mt\equiv b-a\pmod n$。
+\item 设 $g=\gcd(m,n)$。有解当且仅当 $g\mid b-a$；此时 $m/g$ 在模 $n/g$ 意义下可逆（模数为 1 时直接取 $t=0$）。
+\item 取 $t\equiv ((b-a)/g)(m/g)^{-1}\pmod{n/g}$，合并后的模数为 $\operatorname{lcm}(m,n)$，余数为 $a+mt$ 取规范模值。
+\end{itemize}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{模数不互质时如何合并？}
+\small
+求 $x\equiv2\pmod6,\ x\equiv5\pmod9$。令 $x=2+6t$，则
+\[6t\equiv3\pmod9\Longleftrightarrow2t\equiv1\pmod3.\]
+于是 $t\equiv2\pmod3$，得到 $x\equiv14\pmod{18}$。新周期为 $\operatorname{lcm}(6,9)=18$。
+若第二个余数改为 4，则要求 $6t\equiv2\pmod9$；因 3 不整除 2，无解。
+合并之前先检查差值是否能被两模数的 gcd 整除。
+\end{frame}
+\begin{frame}{合并后周期为何是最小公倍数}
+若 x、y 同时满足 $x\equiv a\pmod m$ 与 $x\equiv b\pmod n$，则 m、n 均整除 $x-y$，故 $\operatorname{lcm}(m,n)\mid(x-y)$。反之，一个解加上最小公倍数的任意整数倍仍是解。\par\medskip 因而一旦求得解，所有解恰构成一个模 $\operatorname{lcm}(m,n)$ 的剩余类。实现时应先约分再相乘，防止中间值溢出。
+\end{frame}
+
+\begin{frame}{洛谷例题：P1495}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1495}{P1495：曹冲养猪}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定两两互质模数与余数，求满足全部同余式的最小非负解。
+\item \textbf{知识点应用：}中国剩余定理构造模数乘积意义下的唯一解。
+\item \textbf{解题切入：}逐项计算部分模数与其逆元，再累加并取模。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.2.8，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

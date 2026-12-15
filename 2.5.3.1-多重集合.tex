@@ -1,0 +1,89 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[多重集合]{多重集合}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{重数与运算}
+\begin{frame}{相同的元素能出现多次吗？}
+\small
+$A=\{1,1,2,4\}$ 中元素 1 出现两次。定义重数函数 $m_A(x)$ 为元素 $x$ 的出现次数，$|A|=\sum_xm_A(x)$。
+令 $B=\{1,2,2,3\}$：
+\begin{center}\begin{tabular}{c|rrrr}
+$x$&1&2&3&4\\\hline
+$m_A$&2&1&0&1\\$m_B$&1&2&1&0
+\end{tabular}\end{center}
+\end{frame}
+\begin{frame}{交、并、差与不交和}
+\small
+\[\begin{aligned}m_{A\cap B}(x)&=\min(m_A(x),m_B(x)),\\m_{A\cup B}(x)&=\max(m_A(x),m_B(x)),\\m_{A\setminus B}(x)&=\max(0,m_A(x)-m_B(x)),\\m_{A\uplus B}(x)&=m_A(x)+m_B(x).\end{aligned}\]
+上例交集为 $\{1,2\}$，并集为 $\{1,1,2,2,3,4\}$，不交和共有 8 个元素。
+\end{frame}
+\section{程序表示}
+\begin{frame}[fragile]{用频率表表示重数}
+\small
+如果只关心重数，可以不逐个存储重复键。
+\begin{lstlisting}[style=cpp]
+map<int,int> cnt;
+for(int x:a) ++cnt[x];
+for(int x:b){
+    auto it=cnt.find(x);
+    if(it!=cnt.end() && --it->second==0)
+        cnt.erase(it);
+}
+\end{lstlisting}
+得到 $A\setminus B$ 的重数表。
+\end{frame}
+\begin{frame}{多重集合差与普通集合差}
+A 的重数为 a:3、b:1，B 为 a:1、c:2。多重集合交取逐项最小值，只含一个 a；并取逐项最大值，含三个 a、一个 b、两个 c。
+\par\medskip
+差 $A\setminus B$ 的重数为 $\max(m_A(x)-m_B(x),0)$，得到两个 a、一个 b。区分多重集合并与重数相加。
+\end{frame}
+
+\begin{frame}[fragile]{需要有序访问时}
+\small
+C++ 的 multiset 容器支持重复键和有序查找。
+\begin{lstlisting}[style=cpp]
+multiset<int> s={1,1,2,4};
+auto it=s.find(1);
+if(it!=s.end()) s.erase(it);
+cout << s.count(1); // 1
+\end{lstlisting}
+\texttt{erase(1)} 会删除全部等于 1 的元素。
+\end{frame}
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.3.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

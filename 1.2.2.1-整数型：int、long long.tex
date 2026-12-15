@@ -1,0 +1,171 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[整数型：int、long …]{整数型：int、long long}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{类型与范围}
+
+\begin{frame}{使用场景}
+\small
+\begin{block}{本讲问题}
+整数类型用于计数、下标、离散状态和精确整数运算。选择合适类型要同时考虑取值范围和运算中间结果。
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item int 是常用整数类型；long long 是至少 64 位的扩展范围整数类型。
+\item signed 表示有符号整数；unsigned 表示非负整数范围。
+\item sizeof(T) 返回类型 T 对象占用的字节数；numeric\_limits\textless{}T\textgreater{} 可查询类型范围。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{计算范围与类型提升}
+\begin{itemize}
+\item 在常见 32 位 int、64 位 long long 环境中，int 最大值为 2147483647。
+\item 若 int a=1000000000,b=1000000000，long long c=a*b 仍先执行 int 乘法，可能发生有符号溢出。
+\item 写成 1LL*a*b，让第一次乘法以 long long 进行；1LL 是 long long 字面量。
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{整数类型的范围与溢出}
+\small
+\begin{itemize}
+\item \texttt{int} 的具体宽度由实现决定；常见竞赛平台上为 32 位有符号整数，范围约为 $-2.1\times10^9$ 到 $2.1\times10^9$。
+\item 常见平台的 \texttt{long long} 为 64 位有符号整数，范围约为 $\pm9.22\times10^{18}$。
+\item 若两个 \texttt{int} 相乘，乘法先按 \texttt{int} 进行；把结果赋给 \texttt{long long} 不能补救已经发生的溢出。
+\end{itemize}
+\begin{lstlisting}[style=cpp]
+long long a = 100000LL;
+long long square = a * a; // 先将操作数提升到 long long
+\end{lstlisting}
+\begin{block}{估算规则}
+先估计最大输入和中间结果，再选择类型；涉及乘积、组合数和路径长度时尤其要检查上界。
+\end{block}
+\end{frame}
+
+\section{运算示例}
+
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+int n = 100000;
+long long a = 1000000000LL;
+long long product = 1LL * n * a;
+cout << numeric_limits<int>::max() << "\n";
+cout << product << "\n";
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{读程序与预测结果}
+\small
+\begin{itemize}
+\item 若 n 最大为 10\textasciicircum{}5，两个数都可到 10\textasciicircum{}9，则乘积可到 10\textasciicircum{}18，应用 long long 保存并在乘法前提升类型。
+\end{itemize}
+
+\end{frame}
+
+\section{使用规则}
+
+\begin{frame}[fragile]{累加器的类型由谁决定？}
+\small
+三个 $10^9$ 的和为 $3\times10^9$，不能用常见 32 位 int 保存。
+\begin{lstlisting}[style=cpp]
+vector<int> a={1000000000,1000000000,1000000000};
+long long s=accumulate(a.begin(),a.end(),0LL);
+cout << s << '\n';
+\end{lstlisting}
+第三个参数决定累加器类型；\texttt{0LL} 使每次累加使用 long long（需引入 numeric）。若 $|a_i|,|b_i|\le M$，前缀和上界为 $nM$，点积上界为 $nM^2$。
+\end{frame}
+\begin{frame}{乘法表达式的类型}
+若 int 为 32 位，a=b=50000 的乘积为 2500000000。\texttt{long long c=a*b;} 仍先进行 int 乘法，产生有符号溢出。
+\par\medskip
+使用 \texttt{long long c=1LL*a*b;} 先提升操作数类型。
+\end{frame}
+
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 根据最大数据范围选择类型，而不是只看最终答案。
+\item 表达式中若先以 int 相乘，结果可能在赋给 long long 前已经溢出；应让至少一个操作数先转换为 long long。
+\item 整数除法向零截断；负数求余结果的符号规则需结合 C++ 语义理解。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 有符号整数溢出是未定义行为。
+\item 1LL * a * b 可避免先进行 int 乘法。
+\item 无符号数与负数混合运算可能发生隐式转换。
+\end{itemize}
+
+\end{frame}
+
+\section{练习}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+判断给定约束下 int、long long 哪一种足够，并计算乘法中间结果的最大范围。
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{洛谷例题：P1421}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1421}{P1421：小玉买文具}
+\end{block}
+\begin{itemize}
+\item 题目任务：已知每支笔 19 角，给定金额为 $a$ 元 $b$ 角，输出最多可买的支数。
+\item 知识点应用：整数除法和求余直接对应整除数量与剩余金额。
+\item 解题切入：将金额换算成 $10a+b$ 角，输出整数商 $\lfloor(10a+b)/19\rfloor$。
+\end{itemize}
+
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.2.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

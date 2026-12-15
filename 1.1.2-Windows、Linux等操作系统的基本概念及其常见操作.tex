@@ -1,0 +1,92 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[Windows、Linux…]{Windows、Linux等操作系统的基本概念及其常见操作}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{进程与文件}
+\begin{frame}{操作系统提供什么}
+\begin{itemize}
+\item 操作系统管理硬件并为应用程序提供统一接口。
+\item 进程是正在执行的程序实例；同一个程序可启动多个进程。
+\item 文件系统管理文件名、目录和存储位置；账户与权限限制资源访问。
+\end{itemize}
+\end{frame}
+\begin{frame}{文件、程序和进程}
+\begin{itemize}
+\item 用文件管理器新建文件夹，保存源文件，查看文件属性。
+\item 双击程序或从终端启动它；运行期间在系统监视器观察其进程。
+\item 程序无响应时优先正常关闭，必要时通过系统监视器结束进程。
+\end{itemize}
+\end{frame}
+\begin{frame}{同一程序启动两次}
+一个可执行文件可以启动多个进程。每个进程有自己的执行状态和虚拟地址空间，操作系统为它们调度 CPU。
+\begin{itemize}\item 打开两个终端，分别运行同一程序；\item 在系统监视器中观察两个不同的进程标识；\item 关闭其中一个，另一个仍可继续运行。\end{itemize}
+\end{frame}
+\begin{frame}{进程隔离与文件共享}
+两个终端同时运行同一程序，全局变量初值均为 0。一个进程将变量改为 7，另一个仍读到 0，因为进程拥有独立虚拟地址空间。
+\par\medskip
+若两个进程都写同一文件，内容却可能相互影响。
+\end{frame}
+
+\section{操作}
+\begin{frame}{Windows 与 Linux}
+\begin{itemize}
+\item Windows 常用资源管理器、任务管理器和 PowerShell；Linux 常用文件管理器、系统监视器和终端。
+\item Windows 常见路径 C:\textbackslash{}Users\textbackslash{}student；Linux 常见路径 /home/student。
+\item Linux 文件名通常区分大小写；Windows 的常见文件系统配置通常不区分。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{两个终端的基础操作}
+\begin{lstlisting}[style=bash]
+# Linux shell
+pwd
+ls
+cd Documents
+# Windows PowerShell: run separately
+Get-Location
+Get-ChildItem
+Set-Location Documents
+\end{lstlisting}
+当前工作目录决定相对文件名从哪里开始解析。
+\end{frame}
+\begin{frame}{比赛前检查}
+\begin{itemize}
+\item 确认目标系统、编译器、工作目录和输入输出文件要求。
+\item 在规定环境中编译运行一个简单程序，核对文件名大小写。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.2，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+\end{document}

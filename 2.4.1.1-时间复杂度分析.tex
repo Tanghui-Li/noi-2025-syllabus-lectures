@@ -1,0 +1,76 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[时间复杂度分析]{时间复杂度分析}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{操作计数}
+\begin{frame}{相同规模的不同代价}
+寻找最大值需 $n-1$ 次比较；枚举所有无序数对需 $n(n-1)/2$ 次。若 $n$ 增大 10 倍，前者约增大 10 倍，后者约 100 倍。复杂度描述操作数随规模的增长。
+\end{frame}
+\begin{frame}{渐近符号}
+对非负函数 $f,g$：$f\in O(g)$ 表示存在常数 $c>0,n_0$，对 $n\ge n_0$ 有 $f(n)\le cg(n)$；$\Omega(g)$ 是对应下界，$\Theta(g)$ 同时满足二者。$3n^2+5n+7\in\Theta(n^2)$。
+\end{frame}
+\begin{frame}[fragile]{不能只数循环层数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for(int i=1;i<=n;++i)
+    for(int j=1;j<=i;++j) work();
+for(int i=1;i<=n;++i)
+    for(int j=i;j<=n;j+=i) work();
+\end{lstlisting}
+第一段操作数 $\sum i=\Theta(n^2)$；第二段为 $\sum_{i=1}^n\lfloor n/i\rfloor=\Theta(n\log n)$。
+\end{frame}
+\begin{frame}{调和级数型枚举}
+外层枚举 $i=1,\dots,n$，内层访问 i 的倍数。总次数为 $\sum_{i=1}^n\lfloor n/i\rfloor$。
+\par\medskip
+用 $nH_n-n\le\sum\lfloor n/i\rfloor\le nH_n$，得到 $\Theta(n\log n)$。这类循环常见于筛法与整除卷积。
+\end{frame}
+
+\section{递归与均摊}
+\begin{frame}{递归树：归并排序}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b](a)at(3,1){$n$};\node[b](b)at(1.5,0){$n/2$};\node[b](c)at(4.5,0){$n/2$};\draw(a)--(b) (a)--(c);\foreach \x in {0.75,2.25,3.75,5.25}{\node[b]at(\x,-1){$n/4$};}\draw(b)--(.75,-.65) (b)--(2.25,-.65) (c)--(3.75,-.65) (c)--(5.25,-.65);
+\end{tikzpicture}\end{center}每层规模之和为 $n$，合并代价 $\Theta(n)$，共 $\Theta(\log n)$ 层，总时间 $\Theta(n\log n)$。
+\end{frame}
+\begin{frame}{最坏、期望与摊还}
+最坏复杂度对所有规模为 $n$ 的输入取最大；期望复杂度对指定概率来源取平均（例如随机快速排序的随机基准）；摊还复杂度考察一串操作的总代价。例如动态数组倍增扩容，总搬移量 $1+2+4+\cdots<n\cdot2$，故追加的摊还代价 $O(1)$。
+\end{frame}
+\begin{frame}{多参数复杂度}
+图算法通常同时保留 $n=|V|$ 和 $m=|E|$，例如邻接表遍历 $O(n+m)$。若题目还含权值范围 $W$，计数或背包 DP 可能依赖 $W$；不要在未给定关系时把多个参数都写成 $n$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.1.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

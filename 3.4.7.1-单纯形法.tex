@@ -1,0 +1,126 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[单纯形法]{单纯形法}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{定义}
+\begin{frame}{线性规划模型}
+\small
+\textbf{线性规划}是在一组线性约束下最大化或最小化线性目标函数。标准形式可写为\[\max c^Tx,\qquad Ax\le b,\qquad x\ge0.\]变量 $x$ 是决策变量，约束定义可行域，目标函数描述需要优化的线性指标。线性规划的可行域是凸多面体；若最优值有限且可行域非空，至少存在一个极点最优解。
+\end{frame}
+\begin{frame}{可行域与极点}
+\small
+\textbf{可行解}满足全部约束；\textbf{可行域}是所有可行解的集合。线性约束的交集构成凸多面体。\textbf{极点}是不能写成两个不同可行点严格凸组合的点。线性目标函数在有界非空多面体上的最优值可在某个极点取得，这为沿相邻极点移动的单纯形法提供几何基础。
+\end{frame}
+\begin{frame}{松弛变量与标准形式}
+\small
+对约束 $a_i^Tx\le b_i$ 且 $b_i\ge0$，引入非负松弛变量 $s_i\ge0$，写为 $a_i^Tx+s_i=b_i$。这样把不等式转为等式，并可用松弛变量构成初始基。若右端项为负，需要先乘以 $-1$ 并改变不等号方向；若约束为 $\ge$ 或 $=$，可能需要剩余变量、人工变量和两阶段法。
+\end{frame}
+\section{性质与推导}
+\begin{frame}{基可行解与换基}
+\small
+将约束写成 $Ax=b,x\ge0$。设约束矩阵有 $m$ 个线性无关的行，选择 $m$ 个线性无关列作为\textbf{基}，令非基变量为零，解基变量得到一个基本解；若基变量均非负，则为基本可行解。单纯形法每一步选择一个非基变量进入基，并选择一个基变量离开基，使当前解沿可行边移动；退化换基可能仍停留在同一极点。
+\end{frame}
+\begin{frame}{检验数与进入变量}
+\small
+在最大化问题的单纯形表中，目标行的检验数（约化成本）衡量非基变量增加时目标值的变化。采用常见字典形式 $z=z_0+\sum_j\bar c_jx_j$ 时，若存在 $\bar c_j>0$，可选择该变量进入基；若所有非基变量检验数均不大于 $0$，当前基可行解最优。不同教材的表格符号约定可能相反，必须与目标行定义一致。
+\end{frame}
+\begin{frame}{离开变量与最小比值检验}
+\small
+选定进入变量后，沿该变量增加方向检查基变量：$x_B=B^{-1}b-B^{-1}A_jx_j$。为了保持所有基变量非负，只能增加到某个基变量首先变为零。对 $d=B^{-1}A_j$ 中 $d_i>0$ 的行，计算比值 $x_{B_i}/d_i$，取最小非负比值对应的基变量离开基。若不存在 $d_i>0$，则目标可以沿该方向无限改善，线性规划无界。
+\end{frame}
+\begin{frame}{单纯形中的无界情形}
+最大化 z=x，约束 $x-y\le1,x,y\ge0$。引入松弛变量得 $x-y+s=1$。
+\par\medskip
+令 y 不断增大、x=1+y、s=0，目标也不断增大。
+\par\medskip
+若选择可改善目标的进入变量，而没有约束行限制其增加（相应正系数不存在），比值检验无法选择离开变量，说明目标无界。
+\end{frame}
+
+\begin{frame}{单纯形法循环}
+\small
+单纯形法反复执行：\begin{enumerate}\item 检查当前基可行解是否满足所有非基变量检验数的最优条件。\item 选择一个允许改善目标的进入变量。\item 用最小比值检验确定离开变量。\item 执行主元变换，更新基和目标值。\item 从已知可行基出发，直到达到最优或判定无界。不可行由第一阶段判定。\end{enumerate}若出现退化（某个基变量为 $0$），目标值可能不变而基发生变化，需采用防循环规则。
+\end{frame}
+\section{应用}
+\begin{frame}{最优性与退化}
+\small
+若所有允许进入的非基变量都不能改善目标值，则当前基解满足线性规划的最优性条件；几何上不存在沿可行边继续提升目标值的方向。单纯形法在实际问题中通常表现良好，但最坏情况下迭代次数可呈指数级。退化可能造成循环，Bland 规则通过按变量编号选择进入和离开变量可避免循环。
+\end{frame}
+\begin{frame}{两阶段法与数值计算}
+\small
+若初始约束不能直接得到可行基，可引入人工变量并先求解第一阶段：最小化人工变量之和。若最优值大于 $0$，原问题不可行；若为 $0$，先将零值人工基变量换出，必要时删除冗余约束，再去除人工变量并进入第二阶段。浮点实现需设置容差、选择稳定主元，并处理接近零的数值。单纯形法是线性规划的重要算法。内点法沿可行域内部的方向迭代；对偶单纯形法保持对偶可行性并逐步恢复原问题可行性。现代优化软件会根据模型结构选择相应方法。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 将 $2x_1+x_2\le6$、$x_1+2x_2\le6$ 转成等式标准形式。\item 对一个二维线性规划画出可行域并标出极点。\item 解释最小比值检验为什么保证离开变量变为零时仍可行。\item 说明不存在正方向分母时为什么可能判定无界。\end{itemize}单纯形法在可行域的相邻极点之间换基，利用约化成本改善目标，并通过最小比值检验保持可行。
+\end{frame}
+
+\begin{frame}{一个二维线性规划的换基}
+\begin{itemize}
+\item 最大化 3x+2y，约束 x+y\textless{}=4、x\textless{}=2、y\textless{}=3、x,y\textgreater{}=0。
+\item 引入松弛变量 s1,s2,s3 将不等式变为等式；初始 x=y=0 是基可行解。
+\item 增加 x 时 s1 与 s2 下降，s2 最先达到零，故 x=2；随后增加 y 至 2 时 s1 达到零，得到最优值 10（可核对全部极点）。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{单纯形法的主元数值演算}
+\small
+\begin{itemize}
+\item 标准形式 $Ax=b,x\ge0$ 中，基变量由当前基矩阵决定，非基变量暂设为 0；检验数表示增加某非基变量对目标值的边际影响。
+\item 选择进入变量后，沿该方向增加变量值；对所有会下降的基变量计算“当前值／下降速率”，最小非负比值决定离开变量。
+\item 若没有任何基变量会下降，目标可沿该方向无限改善，问题无界；若检验数已无可改善方向，则当前基可行解达到最优。比值并列可能产生退化，主元选择需要保持一致，避免在不同基之间循环。
+\end{itemize}
+\end{frame}
+
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.7，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Dantzig, Linear Programming and Extensions, 1963.
+\item Bertsimas and Tsitsiklis, Introduction to Linear Optimization, 1997.
+\end{itemize}
+\end{frame}
+\end{document}

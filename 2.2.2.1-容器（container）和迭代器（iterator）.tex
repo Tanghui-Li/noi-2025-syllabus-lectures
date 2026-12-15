@@ -1,0 +1,111 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[容器（container）和迭…]{容器（container）和迭代器（iterator）}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{区间的抽象}
+\begin{frame}{位置与元素}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {位置};
+\node[b,fill=blue!15] at (0.0,0.0) {0};
+\node[b] at (0.94,0.0) {1};
+\node[b] at (1.88,0.0) {2};
+\node[b] at (2.82,0.0) {3};
+\node[b,fill=blue!15] at (3.76,0.0) {4};
+\node[anchor=east] at (-.65,-0.85) {v};
+\node[b,fill=blue!15] at (0.0,-0.85) {4};
+\node[b] at (0.94,-0.85) {2};
+\node[b] at (1.88,-0.85) {7};
+\node[b] at (2.82,-0.85) {1};
+\node[b,fill=blue!15] at (3.76,-0.85) {end};
+\end{tikzpicture}\end{center}begin 指向第一个元素，end 表示尾后位置。区间用两个位置描述，算法无需知道容器内部的表示。
+\end{frame}
+\begin{frame}[fragile]{统一的迭代器遍历}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for(auto it=v.begin();it!=v.end();++it)
+  cout<<*it<<' ';
+for(auto& x:v) ++x;
+\end{lstlisting}
+解引用取得元素，递增移动到下一个位置。引用形式的范围 for 可修改元素。
+\end{frame}
+\begin{frame}{不同迭代器支持的操作}
+\begin{center}\begin{tabular}{lll}\toprule 容器&类别&典型操作\\\midrule vector、deque&随机访问&偏移、差值\\list、set、map&双向&前移、后移\\forward\_list&前向&前移\\\bottomrule\end{tabular}\end{center}
+ sort 要求随机访问迭代器；list 提供自身的 sort 成员函数。
+\end{frame}
+\section{修改容器}
+\begin{frame}[fragile]{删除所有偶数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for(auto it=v.begin();it!=v.end();) {
+  if(*it%2==0) it=v.erase(it);
+  else ++it;
+}
+\end{lstlisting}
+erase 返回下一个位置；vector 删除位置及其后的迭代器失效。每次移动后续元素，最坏总时间为平方级。
+\end{frame}
+\begin{frame}[fragile]{线性时间的批量删除}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+v.erase(remove_if(v.begin(),v.end(),
+                  [](int x){return x%2==0;}),
+        v.end());
+\end{lstlisting}
+remove\_if 将保留的元素移到前部，再一次 erase 删除尾部。
+\end{frame}
+\begin{frame}{扩容后的访问}
+vector 扩容会使其所有元素指针、引用和迭代器失效；未扩容时尾插也会改变尾后迭代器。若只需保存位置，可以保存下标，但插入删除仍可能改变元素与下标的对应关系。
+\end{frame}
+\begin{frame}{保存下标还是迭代器}
+vector 中记录下标 1 的元素，随后 push\_back 可能导致重分配，先前保存的迭代器及引用可能失效。
+\par\medskip
+若没有发生删除或在前方插入，下标 1 仍指向逻辑上的同一位置，可重新获取迭代器。容器的修改方式决定何种位置表示有效。
+\end{frame}
+
+\section{例题}
+\begin{frame}{洛谷例题：P1177}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1177}{P1177：排序}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}将整数序列按非降序排列。
+\item \textbf{知识点应用：}vector 的迭代器构成半开区间，标准算法 sort 通过迭代器处理容器元素。
+\item \textbf{解题切入：}先把输入放入 vector，再传入 begin/end；理解容器与算法之间的迭代器接口。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.2.2.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

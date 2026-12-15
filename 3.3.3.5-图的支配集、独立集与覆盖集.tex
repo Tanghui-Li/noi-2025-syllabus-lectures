@@ -1,0 +1,163 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[图的支配集、独立集与覆盖集]{图的支配集、独立集与覆盖集}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{三类顶点集合}
+\small
+给定无向图 $G=(V,E)$。\textbf{支配集} $D\subseteq V$ 要求每个不在 $D$ 中的顶点至少与 $D$ 中一个顶点相邻；\textbf{独立集} $I\subseteq V$ 要求任意两个 $I$ 中顶点之间没有边；\textbf{顶点覆盖集} $C\subseteq V$ 要求每条边至少有一个端点属于 $C$。相应的优化问题分别称最小支配集、最大独立集和最小顶点覆盖。
+\end{frame}
+\begin{frame}{独立集与顶点覆盖互补}
+\small
+集合 $I$ 是独立集，当且仅当 $V\setminus I$ 是顶点覆盖。若 $I$ 中有边连接，则该边两端都不在补集中，补集不是覆盖；反过来，若补集不是覆盖，则存在一条边两个端点都在 $I$ 中。于是\[\alpha(G)+\tau(G)=|V|,\]其中 $\alpha(G)$ 是最大独立集大小，$\tau(G)$ 是最小顶点覆盖大小。支配集与上述两者没有同样的简单互补关系。
+\end{frame}
+\begin{frame}{支配集与点覆盖的区别}
+路径 1-2-3-4-5 中，集合 $\{2,4\}$ 支配所有顶点，也覆盖所有边。集合 $\{1,3,5\}$ 为独立集，补集 $\{2,4\}$ 为点覆盖。
+\par\medskip
+而在三角形中，一个顶点即可支配全图，但至少两个顶点才能覆盖全部边。
+\par\medskip
+支配要求覆盖顶点的闭邻域，点覆盖要求覆盖边。
+\end{frame}
+
+\section{原理}
+\begin{frame}{二分图中的 König 定理}
+\small
+\textbf{二分图}的顶点可分为左右两部，所有边连接不同部。König 定理指出：在二分图中，最大匹配大小等于最小顶点覆盖大小。最大匹配可用增广路算法求；从未匹配左点出发沿交替路遍历，得到可构造的最小顶点覆盖：左部未访问点与右部已访问点的并集。该结论一般图不成立。
+\end{frame}
+\begin{frame}{树上的最大独立集 DP}
+\small
+对有根树，令 $dp_1[u]$ 表示选择 $u$ 时子树内最大独立集大小，$dp_0[u]$ 表示不选择 $u$ 时的最大值。转移为\[dp_1[u]=1+\sum_{v\in child(u)}dp_0[v],\quad dp_0[u]=\sum_v\max(dp_0[v],dp_1[v]).\]叶子结点两状态分别为 $1,0$。答案为 $\max(dp_0[root],dp_1[root])$。若顶点有权值 $w_u$，将 $1$ 替换为 $w_u$。
+\end{frame}
+\begin{frame}{树上的最小支配集 DP}
+\small
+令 $A_u$：选择 $u$；$B_u$：不选 $u$，由至少一个孩子支配；$C_u$：不选 $u$，等待父亲支配。三者均要求子树中除允许等待的 $u$ 外，所有点已被支配。
+\begin{align*}
+A_u&=1+\sum_v\min(A_v,B_v,C_v),\\
+C_u&=\sum_v B_v,\\
+B_u&=\sum_v\min(A_v,B_v)\\
+&\quad+\min_v\bigl(A_v-\min(A_v,B_v)\bigr).
+\end{align*}
+求和遍历 $u$ 的孩子 $v$；无孩子时 $B_u=+\infty$。
+\end{frame}
+\section{应用}
+\begin{frame}{一般图问题的计算难度}
+\small
+一般图上的最大独立集、最小顶点覆盖和最小支配集都是经典 NP-hard 优化问题。\textbf{NP-hard}表示至少与 NP 中最难的问题一样难；目前没有已知多项式时间算法能对所有输入精确求解。竞赛题通常增加树、二分图、平面图、小点数或特殊结构限制，使得可以使用树形 DP、匹配、状压 DP 或参数化搜索。
+\end{frame}
+\begin{frame}{树形 DP 的状态证明}
+\small
+树形 DP 的正确性依赖子树之间只通过父结点发生约束。以最大独立集为例，若选 $u$，所有孩子都不能选，子树之间互不相连，可分别取 $dp_0[v]$；若不选 $u$，每个孩子可独立选择两种状态中的较优者。两种情况穷尽所有可行解且不重复遗漏，因此转移正确。类似地，支配集状态必须把父子覆盖关系显式编码。
+\end{frame}
+\begin{frame}{结构识别与练习}
+\small
+\textbf{练习：}\begin{itemize}\item 证明独立集补集与顶点覆盖的等价关系。\item 对给定二分图，利用最大匹配构造一个最小顶点覆盖。\item 推导带权树最大独立集的两状态 DP。\item 设计树上最小支配集的状态，并解释每个状态的语义。\end{itemize}先识别集合定义之间的关系，再利用图结构选择匹配、树形 DP 或一般图算法。
+\end{frame}
+
+\begin{frame}{树上最小支配集的状态设计}
+\small
+\begin{itemize}
+\item 叶子满足 $(A,B,C)=(1,+\infty,0)$。
+\item $A$ 状态允许孩子等待父亲；$C$ 状态的孩子必须自己被子树支配且未被选中，即只能处于 $B$。
+\item $B$ 状态下孩子可取 $A$ 或 $B$，但必须强制至少一个孩子取 $A$。先取各孩子最小值，再支付最小额外代价。
+\item 根结点答案为 $\min(A_{root},B_{root})$，不能等待父亲。每条树边仅参与常数次运算，时间 $O(n)$。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{独立集、覆盖集与补集关系}
+\small
+\begin{itemize}
+\item 独立集是任意两点之间没有边的顶点集合；点覆盖是每条边至少有一个端点被选中的顶点集合。
+\item 对任意图，集合 $S$ 是独立集当且仅当 $V\setminus S$ 是点覆盖；因此最大独立集与最小点覆盖满足 $\alpha(G)+\tau(G)=|V|$。
+\item 在二分图中，Kőnig 定理给出最大匹配数等于最小点覆盖数；一般图中该等式不普遍成立。
+\end{itemize}
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P1352}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1352}{P1352：没有上司的舞会}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在一棵树上选择职员，使总权值最大，且父子结点不能同时被选。
+\item \textbf{知识点应用：}这是树上的最大权独立集：任意相邻顶点不能同时进入集合。
+\item \textbf{解题切入：}设 f[u][0/1] 表示 u 不选／选时子树的最优值，按子结点状态转移。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P2016}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2016}{P2016：战略游戏}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在树的顶点上放置尽可能少的士兵，使每条边至少有一个端点被覆盖。
+\item \textbf{知识点应用：}这是树上的最小点覆盖问题：选择顶点覆盖全部边。
+\item \textbf{解题切入：}设 f[u][0/1] 表示 u 不选／选时子树的最小代价；若 u 不选，所有儿子必须选。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P2279}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2279}{P2279：消防局的设立}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在树上布置消防局，使所有结点都被覆盖，并使消防局数量最少。
+\item \textbf{知识点应用：}这是树上的距离约束支配集变体；每个设施覆盖其一定范围内的结点，需要设计多层状态描述覆盖边界。
+\item \textbf{解题切入：}按结点与最近已设消防局的相对距离设计状态，进行树形 DP。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.5，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Garey and Johnson, Computers and Intractability, 1979.
+\item Cormen et al., Introduction to Algorithms, 4th ed., matching and graph algorithms.
+\end{itemize}
+\end{frame}
+\end{document}

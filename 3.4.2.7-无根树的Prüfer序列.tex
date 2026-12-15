@@ -1,0 +1,157 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[无根树的 Prüfer 序列]{无根树的 Prüfer 序列}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{编码}
+\begin{frame}{用序列编码标号树}
+\small
+给定顶点集合 $\{1,2,\ldots,n\}$，\textbf{无根树}是不指定根结点的连通无环无向图。对 $n\ge2$，Prüfer 序列为每棵标号树建立一个长度恰为 $n-2$ 的序列，且序列元素来自 $\{1,\ldots,n\}$。这个编码在标号树与长度 $n-2$ 的序列之间建立双射。
+\end{frame}
+\begin{frame}{反复删除最小叶子}
+\small
+构造 Prüfer 序列：\begin{enumerate}\item 在当前树中找编号最小的叶子（度数为 $1$ 的顶点）。\item 记录它唯一邻点的编号。\item 删除该叶子及其边。\item 重复直到只剩两个顶点。\end{enumerate}每次删除一个顶点，共删除 $n-2$ 次，因此序列长度为 $n-2$。叶子必须按编号最小选择，才能保证编码唯一。
+\end{frame}
+\begin{frame}{一棵树的 Prüfer 编码}
+\begin{itemize}
+\item n=5，边为 1-3、2-3、3-4、4-5。最小叶子为 1，记录其邻点 3；再删 2，记录 3；删 3，记录 4。
+\item 序列为 [3,3,4]，长度 n-2；每个顶点的出现次数等于度数减 1。
+\item 解码先令度数为出现次数加 1，依次取最小度为 1 的点，与当前序列项连边并更新度，最后连两个剩余点。
+\end{itemize}
+\end{frame}
+\begin{frame}{线性编码：将树定根在最大编号 n}
+在只剩两个点前，最大编号的 $n$ 不可能成为被删除的最小叶子。以 $n$ 为根预处理父亲 $fa[u]$。每次删除的叶子 $u$ 唯一剩余邻点即 $fa[u]$。\par
+维护初始度数、最小叶子与单调扫描指针；删除 $u$ 后仅可能让 $fa[u]$ 成为新叶子。和解码相同，较小的新叶子立即处理，其余继续扫描。
+\end{frame}
+\begin{frame}[fragile]{线性编码的主体}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// d[u] = original degree; fa[u] from rooting at n.
+int ptr=1; while(d[ptr]!=1) ++ptr;
+int leaf=ptr; vector<int> p;
+for(int i=0;i<n-2;++i){
+    int v=fa[leaf]; p.push_back(v); --d[leaf];
+    if(--d[v]==1 && v<ptr) leaf=v;
+    else { do{++ptr;}while(d[ptr]!=1); leaf=ptr; }
+}
+\end{lstlisting}
+父亲可通过一次 DFS 或 BFS 获得。扫描指针单调增加，每个顶点处理常数次，因此编码为 $O(n)$。
+\end{frame}
+\section{解码}
+\begin{frame}{由序列恢复树}
+\small
+给定长度 $n-2$ 的序列 $p$，初始令每个顶点度数 $deg[v]=1+count_p(v)$。重复 $n-2$ 次：取当前度数为 $1$ 的最小顶点 $u$，连接 $u$ 与当前序列首元素 $p_i$，然后删除该序列元素，并令两端度数各减一。最后连接剩下的两个度数为 $1$ 的顶点。使用最小堆维护叶子可在 $O(n\log n)$ 时间完成。
+\end{frame}
+\begin{frame}{逐步解码 3,3,4}
+\begin{center}\begin{tabular}{c|ccccc|c}步骤&$d_1$&$d_2$&$d_3$&$d_4$&$d_5$&新边\\\hline 初始&1&1&3&2&1&--\\1&0&1&2&2&1&1--3\\2&0&0&1&2&1&2--3\\3&0&0&0&1&1&3--4\end{tabular}\end{center}
+最后连接 4--5。当前剩余度数等于未处理序列中出现次数加 1。最小叶子由此唯一确定。
+\end{frame}
+\begin{frame}{为什么编码可以唯一恢复}
+\small
+在 Prüfer 序列中，顶点 $v$ 出现的次数恰好为 $deg(v)-1$。每次顶点作为被删除叶子的邻点时记录一次；无论顶点最终被删除还是保留到最后，最后一条关联边都不产生对该顶点的记录。解码时，$deg[v]=1+count_p(v)$ 恢复了每个顶点的初始度数，当前度数为 $1$ 的最小顶点恰好对应编码过程下一步删除的叶子。因此编码和解码互为逆过程。
+\end{frame}
+\begin{frame}{为什么不需要每轮用堆}
+维护单调右移的指针 $ptr$，指向尚未扫描的最小叶子。删除当前叶子后，至多一个新叶子 $v$ 出现。若 $v<ptr$，下一步立即删除它；否则继续从 $ptr+1$ 向右扫描。\par
+所有比 $ptr$ 小的旧叶子均已处理；可能新出现的较小叶子只有 $v$。因此该规则始终选择最小叶子，指针总移动量为 $O(n)$。
+\end{frame}
+\begin{frame}[fragile]{线性解码（顶点编号 1 至 n）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<pair<int,int>> decode(int n,vector<int> p){
+    vector<int> d(n+1,1); for(int v:p) ++d[v];
+    int ptr=1; while(d[ptr]!=1) ++ptr;
+    int leaf=ptr; vector<pair<int,int>> e;
+    for(int v:p){
+        e.push_back({leaf,v}); --d[leaf];
+        if(--d[v]==1 && v<ptr) leaf=v;
+        else { do{++ptr;}while(d[ptr]!=1); leaf=ptr; }
+    }
+    int v=1; while(v==leaf || d[v]!=1) ++v;
+    e.push_back({leaf,v}); return e;
+}
+\end{lstlisting}
+假设 $n\ge2$，序列合法。最大编号的顶点不会在只剩两个顶点之前被删去，因此扫描不会越界。
+\end{frame}
+\section{计数}
+\begin{frame}{Cayley 公式}
+\small
+长度为 $n-2$ 的 Prüfer 序列每一位有 $n$ 种取值，且每个序列对应唯一一棵标号树，因此 $n$ 个标号顶点的无根树总数为\[n^{n-2}.\]这就是 Cayley 公式。它将树的计数问题转化为普通序列计数。$n=1,2$ 时需按约定单独理解，公式对 $n\ge2$ 的通常计数成立。
+\end{frame}
+\begin{frame}{指定度数序列的树数}
+\small
+由于顶点 $i$ 在 Prüfer 序列中出现 $d_i-1$ 次，对于 $n\ge2$，给定正整数度数序列 $d_1,\ldots,d_n$ 且 $\sum d_i=2n-2$ 时，对应树的数量为多项式系数：\[\frac{(n-2)!}{\prod_{i=1}^{n}(d_i-1)!}.\]这是把 Prüfer 序列中重复元素的排列数直接计数得到的。若某个 $d_i=0$ 或度数和不满足树的握手定理，则不存在对应树。
+\end{frame}
+\begin{frame}{由出现次数推导指定度数树的数量}
+5 个标号顶点的度数为 (3,2,1,1,1)，总度数为 8。Prüfer 序列长度 3，其中顶点 1 出现两次、顶点 2 出现一次。
+\par\medskip
+序列有 112、121、211 三种，故恰有 3 棵树。
+\par\medskip
+一般在度数合法时答案为 $(n-2)!/\prod_i(d_i-1)!$。
+\end{frame}
+
+\begin{frame}{随机生成标号树}
+\small
+随机生成一棵均匀分布的 $n$ 顶点标号树，可以先独立均匀随机生成长度 $n-2$ 的 Prüfer 序列，再用解码算法恢复树。因为编码是双射，每个序列概率相同，故每棵标号树概率相同。也可利用序列出现次数直接得到顶点度数：$deg[v]=1+count_p(v)$。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 对树边集 $\{(1,2),(1,3),(3,4),(3,5)\}$ 编码为 Prüfer 序列。\item 解码序列 $(4,4,4)$，恢复五顶点树。\item 用 Prüfer 序列证明 Cayley 公式。\item 计算度数序列 $(3,2,1,1,1)$ 对应的标号树数量。\end{itemize}Prüfer 序列的关键是“最小叶子删除”规则及度数与出现次数之间的关系。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P6086}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P6086}{P6086：Prüfer（Prufer）序列}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}实现无根树与 Prüfer 序列之间的相互转换。
+\item \textbf{知识点应用：}Prüfer 序列把带标号的 n 个顶点树与长度 n−2 的序列建立双射。
+\item \textbf{解题切入：}编码时反复删除编号最小的叶子并记录其邻点；解码时维护度数和最小叶子。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.2.7，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Prüfer, Neuer Beweis eines Satzes über Permutationen, Archiv der Mathematik und Physik, 1918.
+\item Moon, Counting Labelled Trees, 1970.
+\end{itemize}
+\end{frame}
+\end{document}

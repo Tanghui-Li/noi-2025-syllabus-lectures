@@ -1,0 +1,95 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[使用图形界面新建、复制、删…]{使用图形界面新建、复制、删除、移动文件或目录}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{文件管理}
+\begin{frame}{建立比赛练习目录}
+\begin{itemize}
+\item 打开文件管理器，在文档目录中创建 practice 文件夹。
+\item 在 practice 内创建 A 和 B 两个子目录；将 A 的源文件保存为 main.cpp。
+\item 查看地址栏，确认当前目录；启用显示文件扩展名，避免 main.cpp.txt。
+\end{itemize}
+\end{frame}
+\begin{frame}{复制和移动}
+\begin{itemize}
+\item 在 A 中选中 main.cpp，复制并粘贴到 B：两个目录各保留一份。
+\item 剪切 B 中的文件并粘贴到其他目录：文件位置改变。
+\item 重命名文件时保留 .cpp 后缀，核对是否覆盖同名文件。
+\end{itemize}
+\end{frame}
+\begin{frame}{文件的两个版本}
+复制 main.cpp 到备份目录后编辑原文件，备份保持不变；移动原文件则使旧路径不再存在，IDE 可能仍引用旧路径。
+\par\medskip
+分别查看完整路径和修改时间，确认编辑对象。
+\end{frame}
+
+\section{实操}
+\begin{frame}{删除与恢复}
+\begin{itemize}
+\item 在练习目录创建临时文本文件，选中后使用删除操作。
+\item 若文件进入回收站或废纸篓，可以在其中恢复；永久删除一般不能这样恢复。
+\item 实操只使用临时文件，核对最终目录结构和文件内容。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{图形界面文件管理的可复现流程}
+\small
+\begin{enumerate}
+\item 新建目录 \texttt{OI-practice}，在其中建立 \texttt{src}、\texttt{data} 和 \texttt{output} 三个子目录。
+\item 将源文件复制到 \texttt{src}，将题目样例放入 \texttt{data}；复制用于备份，移动会改变原文件位置。
+\item 重命名文件时保留扩展名；删除前确认当前选中对象和回收站策略。
+\item 使用文件属性查看文件类型、大小和修改时间；通过排序和搜索定位多个版本中的最新文件。
+\end{enumerate}
+\begin{block}{练习}
+建立上述目录结构，复制一份源文件并重命名为 \texttt{main.cpp}，再说明如何确认原文件仍然存在。
+\end{block}
+\end{frame}
+\begin{frame}{文件管理中的版本与备份}
+\small
+\begin{itemize}
+\item 源文件、可执行文件、输入数据和输出结果分开放置，能减少误覆盖；文件名可包含题号和用途，但提交文件名应服从题目要求。
+\item 复制用于保留原件，移动改变文件位置，重命名改变目录项名称，删除通常移入回收站或直接移除。
+\item 多个同名文件应核对完整路径和修改时间；不要只依赖桌面快捷方式判断文件实际位置。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.9，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+
+\end{document}

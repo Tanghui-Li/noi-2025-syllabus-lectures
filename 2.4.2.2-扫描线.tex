@@ -1,0 +1,86 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[扫描线]{扫描线}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{从二维到一维}
+\begin{frame}{两个矩形的面积并}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\fill[blue!20](0,0)rectangle(3,2);\draw[blue,thick](0,0)rectangle(3,2);\fill[orange!25,opacity=.7](2,1)rectangle(4,3);\draw[orange!80!black,thick](2,1)rectangle(4,3);\foreach \x in {0,2,3,4}{\draw[dashed](\x,-.35)--(\x,3.25);\node[below]at(\x,-.35){\x};}
+\end{tikzpicture}\end{center}$A=[0,3]\times[0,2]$，$B=[2,4]\times[1,3]$。条带宽度为 2、1、1，覆盖高度为 2、3、2。面积 $4+3+2=9$。
+\end{frame}
+\begin{frame}{事件与活动区间}
+每个矩形在左边界加入纵向区间 $[y_1,y_2)$，右边界删除。按 $x$ 排序；到达新坐标前，活动状态在上一条带内固定。先累加 $L\Delta x$，再处理当前横坐标的全部事件。
+\end{frame}
+\section{维护纵向覆盖}
+\begin{frame}{叶子是原坐标之间的区间}
+将不同纵坐标排序为 $Y_0<\cdots<Y_{k-1}$。第 $i$ 个叶子代表 $[Y_i,Y_{i+1})$。对节点 $[l,r)$，记录完全覆盖此节点的更新次数 cnt 与覆盖长度 len。\[len=\begin{cases}Y_r-Y_l&cnt>0,\\0&cnt=0,\ r-l=1,\\len_L+len_R&\text{其他情况}.\end{cases}\]
+\end{frame}
+\begin{frame}{同一横坐标的事件必须成组}
+矩形 $[0,2]\times[0,1]$ 与 $[2,4]\times[0,1]$ 相邻。扫描到 x=2 时，第一个结束、第二个开始。
+\par\medskip
+先按旧覆盖长度累计 $2\cdot1$，再处理 x=2 的全部事件；到 x=4 再累计 2。
+\par\medskip
+同一坐标内部宽度为零，处理顺序不产生额外面积。
+\end{frame}
+
+\begin{frame}[fragile]{线段树区间更新（半开区间）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void update(int p,int l,int r,int ql,int qr,int d){
+    if(qr<=l||r<=ql) return;
+    if(ql<=l&&r<=qr) cnt[p]+=d;
+    else{
+        int m=l+(r-l)/2;
+        update(p*2,l,m,ql,qr,d);
+        update(p*2+1,m,r,ql,qr,d);
+    }
+    if(cnt[p]>0) len[p]=Y[r]-Y[l];
+    else if(r-l==1) len[p]=0;
+    else len[p]=len[p*2]+len[p*2+1];
+}
+\end{lstlisting}
+根为 $[0,k-1)$，cnt/len 初始为 0；跳过空矩形。更新端点为 Y 的 0-based 下标。
+\end{frame}
+\begin{frame}{为什么不用普通加法懒标记？}
+cnt 只记录完全覆盖当前结点的事件，子节点独立保留更细粒度的覆盖。cnt 正时整个区间已覆盖；删除使 cnt 回到 0 时恢复由孩子确定的长度。矩形的加入和删除用相同区间，因而节点覆盖计数对应实际活动事件。
+\end{frame}
+\begin{frame}{P5490：扫描线}
+\href{https://www.luogu.com.cn/problem/P5490}{P5490}：令 $area=0$、prev 为首个事件横坐标。每组事件先 $area\gets area+len[1](x-prev)$，再逐一 update，令 $prev=x$。排序及更新 $O(n\log n)$，线段树空间 $O(n)$。使用足够宽的类型保存坐标差及面积。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.2.2，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

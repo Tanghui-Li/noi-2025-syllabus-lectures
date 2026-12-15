@@ -1,0 +1,116 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[多层循环语句]{多层循环语句}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{矩形枚举}
+\begin{frame}[fragile]{依次访问 3 行 4 列}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for (int i = 0; i < 3; ++i) {
+  for (int j = 0; j < 4; ++j)
+    std::cout << '(' << i << ',' << j << ") ";
+  std::cout << '\n';
+}
+\end{lstlisting}
+外层控制行，内层控制列。
+\end{frame}
+\begin{frame}{访问顺序}
+\begin{center}\begin{tabular}{c|cccc}&0&1&2&3\\\hline 0&1&2&3&4\\1&5&6&7&8\\2&9&10&11&12\end{tabular}\end{center}
+外层每执行一次，内层重新初始化并完成四次迭代。
+\end{frame}
+\section{三角形枚举}
+\begin{frame}{数清循环体执行次数}
+\begin{itemize}
+\item i 从 0 到 3，j 从 0 到 2，每个 i 对应 3 次内层循环，总计 12 次。
+\item 若 j 从 i+1 到 n-1，则总次数为 (n-1)+(n-2)+...+1=n(n-1)/2。
+\item 内层循环变量应在每次进入时正确初始化；break 只退出所在的最内层循环。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{嵌套循环的次数计算}
+\small
+\begin{lstlisting}[style=cpp]
+for (int i = 0; i < n; ++i)
+    for (int j = 0; j < i; ++j)
+        ++cnt;
+\end{lstlisting}
+\begin{itemize}
+\item 外层 $i$ 取 $0,1,\ldots,n-1$；固定 $i$ 时内层执行 $i$ 次。
+\item 总执行次数为 $0+1+\cdots +(n-1)=n(n-1)/2$，因此时间复杂度为 $O(n^2)$。
+\item 若内层每次都执行 $n$ 次，总次数为 $n^2$；若内层变量每次减半，需用几何级数或对数估算。
+\end{itemize}
+\begin{block}{复杂度判断}
+不要只看循环嵌套层数；应计算每层循环的实际范围和彼此依赖关系。
+\end{block}
+\end{frame}
+\begin{frame}[fragile]{枚举每个无序下标对}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for (int i = 0; i < n; ++i)
+  for (int j = i + 1; j < n; ++j)
+    std::cout << i << ' ' << j << '\n';
+\end{lstlisting}
+每对下标满足 $i<j$，恰被枚举一次，共 $n(n-1)/2$ 对。
+\end{frame}
+\begin{frame}{把二重枚举化为一次累加}
+求所有 $i<j$ 的 $a_i+a_j$ 之和。每个元素恰与另外 $n-1$ 个元素配对，故总和为 $(n-1)\sum_i a_i$。
+\par\medskip
+数组 2、3、5 的三对之和 $5+7+8=20$，等于 $2(2+3+5)$。
+\end{frame}
+
+\begin{frame}[fragile]{提前结束多层搜索}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool contains(const std::vector<std::vector<int>>& a,
+              int x) {
+  for (const auto& row : a)
+    for (int v : row)
+      if (v == x) return true;
+  return false;
+}
+\end{lstlisting}
+return 直接结束函数；break 仅结束最近的循环。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+计算三重循环 i、j、k 均满足 0\ensuremath{\le}i\textless{}j\textless{}k\textless{}n 时的执行次数，并给出渐进复杂度。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.3.4，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

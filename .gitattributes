@@ -1,0 +1,9 @@
+*.tex text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.json text eol=lf
+*.pdf binary
+
+*.yml text eol=lf
+*.py text eol=lf
+*.html text eol=lf

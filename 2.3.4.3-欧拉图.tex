@@ -1,0 +1,148 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[欧拉图]{欧拉图}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{结构}
+\begin{frame}{要维护的信息}
+\small
+\begin{block}{本讲问题}
+欧拉道路要求每条边恰好经过一次；欧拉回路还要求起点与终点相同。研究对象是边的遍历。
+\end{block}
+
+\end{frame}
+\begin{frame}{结构及操作}
+\small
+\begin{itemize}
+\item 无向连通图存在欧拉回路当且仅当所有顶点度数为偶数；
+\item 存在欧拉道路时奇度顶点恰有 0 或 2 个。
+\item 有向图需考察入度与出度差。
+\end{itemize}
+\end{frame}
+\section{操作}
+\begin{frame}{操作规则}
+\small
+\begin{itemize}
+\item Hierholzer 算法沿未使用边深入，无法继续时将顶点加入答案；
+\item 最终逆序得到路径。
+\item 每条边需要唯一编号，防止无向边被重复使用。
+\end{itemize}
+\end{frame}
+\begin{frame}{一次操作的过程}
+\small
+\begin{itemize}
+\item 无向图有两个奇度顶点时，从其中一个开始，最终在另一个结束；
+\item 所有度数为偶数时可从任意含边顶点出发并回到起点。
+\end{itemize}
+\end{frame}
+\begin{frame}{从度数理解欧拉图}
+\begin{itemize}
+\item 走过一条边后进入一个中间点，还需要沿另一条未使用边离开，因此中间点的边成对出现。
+\item 无向图存在欧拉回路要求所有非零度顶点在同一连通分量且度数均为偶数。
+\item 恰有两个奇度点时存在从一个奇度点到另一个的欧拉道路；有向图需检查入度与出度及底图连通性。
+\end{itemize}
+\end{frame}
+\section{实现与代价}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+void dfs(int u){
+ while(ptr[u]<(int)g[u].size()){auto e=g[u][ptr[u]++];
+  if(used[e.id]) continue; used[e.id]=1; dfs(e.to);
+ } path.push_back(u);
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{操作代价}
+\small
+\begin{block}{复杂度结论}
+判定和构造均 O(n+m)；若要求字典序最小路径，可先排序邻接边。
+\end{block}
+
+\end{frame}
+\begin{frame}{边界与维护}
+\small
+\begin{itemize}
+\item 度数条件还需配合非零度顶点连通性；
+\item 平行边要分别编号；
+\item 孤立点不影响含边部分。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{有向欧拉通路的度数与连通性}
+\small
+\begin{itemize}
+\item 有向欧拉回路要求每个顶点入度等于出度，并且所有非零度顶点位于同一个强连通分量中（忽略孤立点）。
+\item 有向欧拉通路若起点为 $s$、终点为 $t$，则 $out(s)=in(s)+1$、$in(t)=out(t)+1$，其余顶点入度等于出度；非零度顶点还须满足相应的弱连通条件。
+\item 无向图中，欧拉回路要求连通且所有度为偶数；欧拉通路要求连通且恰有 0 或 2 个奇度顶点。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{欧拉道路的充分条件}
+\small
+\begin{itemize}
+\item 无向图含边部分连通且度数均为偶数时，从任意含边顶点不断走未使用边，必回到起点才会停止。
+\item 若仍有未使用边，由连通性可在已构造回路的某顶点找到未使用边，继续走出闭回路并拼接；有限次后覆盖全部边。
+\item 若有两个奇度顶点，先在两点之间加一条虚边，求欧拉回路，再删除该虚边得到欧拉道路。
+\end{itemize}
+\end{frame}
+\begin{frame}{非零度顶点的连通性}
+两个互不相连的三角形中，所有顶点度数均为 2，但不存在经过全部边的一条欧拉道路。
+\par\medskip
+所以无向图的度数条件必须和非零度顶点处于同一连通分量结合。孤立点无边可走，不影响非空边集的欧拉遍历。
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P7771}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P7771}{P7771：欧拉路径}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求有向图字典序最小的欧拉路径。
+\item \textbf{知识点应用：}检查入度出度条件后使用 Hierholzer 算法构造路径。
+\item \textbf{解题切入：}为每条边编号，沿未使用边深入，回溯时加入答案。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.4.3，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

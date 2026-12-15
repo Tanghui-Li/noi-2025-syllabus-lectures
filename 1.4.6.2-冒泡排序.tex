@@ -1,0 +1,121 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[冒泡排序]{冒泡排序}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{相邻交换}
+\begin{frame}{能否只比较相邻元素完成排序？}
+将 $4,2,3,1$ 按升序排列。每次只允许比较相邻两个元素，左边较大时交换。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {初始};
+\node[b,fill=blue!15] at (0.0,0.0) {4};
+\node[b,fill=blue!15] at (0.94,0.0) {2};
+\node[b] at (1.88,0.0) {3};
+\node[b] at (2.82,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {第一次交换};
+\node[b] at (0.0,-0.85) {2};
+\node[b,fill=blue!15] at (0.94,-0.85) {4};
+\node[b,fill=blue!15] at (1.88,-0.85) {3};
+\node[b] at (2.82,-0.85) {1};
+\node[anchor=east] at (-.65,-1.7) {第二次交换};
+\node[b] at (0.0,-1.7) {2};
+\node[b] at (0.94,-1.7) {3};
+\node[b,fill=blue!15] at (1.88,-1.7) {4};
+\node[b,fill=blue!15] at (2.82,-1.7) {1};
+\node[anchor=east] at (-.65,-2.55) {第三次交换};
+\node[b] at (0.0,-2.55) {2};
+\node[b] at (0.94,-2.55) {3};
+\node[b] at (1.88,-2.55) {1};
+\node[b,fill=blue!15] at (2.82,-2.55) {4};
+\end{tikzpicture}\end{center}第一趟结束，最大值 4 到达最后。
+\end{frame}
+\begin{frame}{剩余区间继续冒泡}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {第一趟};
+\node[b] at (0.0,0.0) {2};
+\node[b] at (0.94,0.0) {3};
+\node[b] at (1.88,0.0) {1};
+\node[b,fill=blue!15] at (2.82,0.0) {4};
+\node[anchor=east] at (-.65,-0.85) {第二趟};
+\node[b] at (0.0,-0.85) {2};
+\node[b] at (0.94,-0.85) {1};
+\node[b,fill=blue!15] at (1.88,-0.85) {3};
+\node[b,fill=blue!15] at (2.82,-0.85) {4};
+\node[anchor=east] at (-.65,-1.7) {第三趟};
+\node[b,fill=blue!15] at (0.0,-1.7) {1};
+\node[b,fill=blue!15] at (0.94,-1.7) {2};
+\node[b,fill=blue!15] at (1.88,-1.7) {3};
+\node[b,fill=blue!15] at (2.82,-1.7) {4};
+\end{tikzpicture}\end{center}每趟比较的区间缩短一格。若某趟没有交换，区间中每一对相邻元素均有序，可以提前终止。
+\end{frame}
+\section{实现与证明}
+\begin{frame}[fragile]{冒泡排序（升序）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void bubble(vector<int>& a){
+    int n=a.size();
+    for(int r=n-1;r>0;--r){
+        bool changed=false;
+        for(int j=0;j<r;++j){
+            if(a[j]>a[j+1]){
+                swap(a[j],a[j+1]); changed=true;
+            }
+        }
+        if(!changed) break;
+    }
+}
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}{两层循环的不变量}
+内层：比较位置 $j,j+1$ 后，$a[j+1]$ 是本趟已经扫描过的 $a[0..j+1]$ 的最大值。
+外层：开始处理 $[0,r]$ 时，$[r+1,n-1]$ 已经排好，且其中元素均不小于未排序部分。
+因此每趟结束，$a[r]$ 已位于最终位置。归纳得到全局有序。
+\end{frame}
+\begin{frame}{比较、交换与稳定性}
+最多比较 $(n-1)+(n-2)+\cdots+1=n(n-1)/2$ 次；最坏 $O(n^2)$，已有序时只比较 $n-1$ 次。额外空间 $O(1)$。
+相邻交换仅在严格逆序时发生，每次消去一个逆序对。因此交换次数等于初始逆序对数，相等键从不互换，排序稳定。
+\begin{block}{练习}对 $3,2,1,2$ 写出每趟结果，并计算交换次数。\end{block}
+\end{frame}
+\begin{frame}{每次相邻逆序交换的贡献}
+若 $a_i>a_{i+1}$，交换两者恰使逆序对数减少 1：其他元素与这两个值的逆序总数不变。
+\par\medskip
+因此标准冒泡排序的交换总数等于原数组逆序数。例如 [3,1,2] 有 2 个逆序，恰需两次交换。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.6.2，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

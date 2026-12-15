@@ -1,0 +1,78 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[自然数、整数、有理数、实数…]{自然数、整数、有理数、实数及其算术运算（加、减、乘、除）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{数集}
+\begin{frame}{从计数到连续量}
+\[\mathbb N\subset\mathbb Z\subset\mathbb Q\subset\mathbb R\]
+本讲约定自然数含 0；整数含负数。$\frac12$ 是有理数而非整数，$\sqrt2$ 是实数而非有理数。
+\begin{center}\begin{tabular}{c|cccc}运算（合法除数）&$\mathbb N$&$\mathbb Z$&$\mathbb Q$&$\mathbb R$\\\hline 加&是&是&是&是\\减&否&是&是&是\\乘&是&是&是&是\\除&否&否&是&是\end{tabular}\end{center}
+表中“是”表示任意合法输入的结果仍属于该数集，即封闭。
+\end{frame}
+\begin{frame}{分数的精确运算}
+\[\frac34+\frac16=\frac{3\cdot6+1\cdot4}{4\cdot6}=\frac{22}{24}=\frac{11}{12}.\]
+分数可保存分子与非零分母，用最大公约数约分。统一分母为正时，两分数相等当且仅当 $ad=bc$。比较大小也可用交叉相乘；中间乘积要在整数范围内。
+\end{frame}
+\begin{frame}{约分后再相乘}
+计算 $\frac{14}{15}\cdot\frac{25}{21}$，先交叉约分：14 与 21 除以 7，25 与 15 除以 5，得到 $\frac23\cdot\frac53=\frac{10}{9}$。
+\par\medskip
+先约分可以减小中间整数；仍需注意乘积的表示范围。
+\end{frame}
+
+\section{计算机表示}
+\begin{frame}[fragile]{同一数学运算的不同程序类型}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+cout<<7/3<<'\n';            // 2
+cout<<7.0/3<<'\n';          // about 2.33333
+cout<<-7/3<<' '<<-7%3;      // -2 -1
+\end{lstlisting}
+整数除法向零截断，浮点除法给出有限精度近似。
+\end{frame}
+\begin{frame}{怎样选择表示}
+方案数、下标、计数等需要精确整数；几何长度常需近似实数；概率若要求精确可保存有理数。数学整数没有固定最大值，程序内置整数只有有限范围；浮点数也只能表示有限集合。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+用整数和浮点数分别计算 7/3，并说明两种结果的类型与含义。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.1.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

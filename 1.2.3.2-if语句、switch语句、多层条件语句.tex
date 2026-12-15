@@ -1,0 +1,155 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[if语句、switch语句…]{if语句、switch语句、多层条件语句}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{条件分支}
+\begin{frame}{同一个分数对应哪个等级}
+输入整数 $s\in[0,100]$。90 分及以上为 A，80--89 为 B，60--79 为 C，其余为 D。
+\begin{center}\begin{tabular}{c|cccc}分数&59&60&80&90\\\hline 等级&D&C&B&A\end{tabular}\end{center}
+如何让每个输入恰好进入一个分支？
+\end{frame}
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+if(score>=90) grade='A';
+else if(score>=80) grade='B';
+else if(score>=60) grade='C';
+else grade='D';
+// 离散月份可使用 switch(month)。
+\end{lstlisting}
+\end{frame}
+\begin{frame}{条件分支的执行轨迹}
+\begin{itemize}
+\item 输入分数 85：先判断是否至少 90，失败；再判断是否至少 80，成功，执行对应语句。
+\item else 与最近尚未匹配的 if 对应；用花括号明确嵌套层次。
+\item switch 适合常量值分派，case 末尾若无 break，执行会继续进入下一分支。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{分支覆盖与边界条件}
+\small
+\begin{lstlisting}[style=cpp]
+if (score >= 90) grade = 'A';
+else if (score >= 80) grade = 'B';
+else if (score >= 60) grade = 'C';
+else grade = 'D';
+\end{lstlisting}
+\begin{itemize}
+\item 多分支按书写顺序判断；一旦某个条件成立，其余分支不再执行。
+\item 条件区间应互斥且覆盖输入范围。上例中 90、80、60 分分别进入 A、B、C。
+\item \texttt{switch} 适合对离散整数、字符或枚举值分支；每个分支通常用 \texttt{break} 避免贯穿执行。
+\end{itemize}
+\begin{block}{测试点}
+至少测试每个分支的边界值及边界两侧，例如 59、60、79、80、89、90。
+\end{block}
+\end{frame}
+\begin{frame}{为各分支选择输入}
+规则为 $s\ge90$ 优秀，$60\le s<90$ 及格，其余不及格。59、60、89、90 对应不及格、及格、及格、优秀。
+\par\medskip
+先判断最高阈值，再判断下一阈值；这些输入覆盖分支与边界。
+\end{frame}
+
+\section{离散分派}
+\begin{frame}[fragile]{switch：按月份分派}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int days(int month) { // non-leap year
+  switch (month) {
+    case 2: return 28;
+    case 4: case 6: case 9: case 11: return 30;
+    case 1: case 3: case 5: case 7:
+    case 8: case 10: case 12: return 31;
+    default: return 0;
+  }
+}
+\end{lstlisting}
+case 标签为常量表达式；多个 case 可共享语句。
+\end{frame}
+\begin{frame}[fragile]{break 与贯穿}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+switch (k) {
+  case 1: std::cout << "A";
+  case 2: std::cout << "B"; break;
+  default: std::cout << "C";
+}
+\end{lstlisting}
+$k=1$ 输出 AB，$k=2$ 输出 B。break 结束当前 switch。
+\end{frame}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item if 后的分号可能使分支体变成空语句。
+\item 多层 if 应使用花括号避免悬空 else。
+\item switch 的 case 标签必须是编译期常量表达式。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+编写一个根据月份输出季度的程序，并处理月份不在 1 到 12 的情况。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5711}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5711}{P5711：闰年判断}
+\end{block}
+\begin{itemize}
+\item 题目任务：根据年份判断是否为闰年。
+\item 知识点应用：需要组合能被 400 整除，或能被 4 整除但不能被 100 整除的条件。
+\item 解题切入：用 if 判断整除条件并输出结果。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{洛谷例题：P5710}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5710}{P5710：数的性质}
+\end{block}
+\begin{itemize}
+\item 题目任务：根据整数的奇偶性和范围判断多个性质。
+\item 知识点应用：多条件布尔表达式与分支结构相结合。
+\item 解题切入：先计算各布尔条件，再按题目要求输出。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.3.2，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

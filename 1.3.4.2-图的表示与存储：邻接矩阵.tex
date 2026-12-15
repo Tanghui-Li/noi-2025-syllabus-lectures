@@ -1,0 +1,79 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[图的表示与存储：邻接矩阵]{图的表示与存储：邻接矩阵}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{矩阵表示}
+\begin{frame}{用表格记录连边}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,1){1};\node[v](b)at(2,1){2};\node[v](c)at(2,-.4){3};\node[v](d)at(0,-.4){4};\node[v](e)at(4,.3){5};\draw(a)--(b)--(c)--(a);\draw(a)--(d);
+\end{tikzpicture}\end{center}$A_{uv}=1$ 当且仅当存在 $u\to v$；无向边的两个方向同时标记。
+\end{frame}
+\begin{frame}{读出整张邻接矩阵}
+\[A=\begin{pmatrix}0&1&1&1&0\\1&0&1&0&0\\1&1&0&0&0\\1&0&0&0&0\\0&0&0&0&0\end{pmatrix}.\]矩阵对称；第一行非零位置 2、3、4；第五行全零。
+\end{frame}
+\begin{frame}[fragile]{读边与遍历邻居}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<vector<int>> a(n+1,vector<int>(n+1));
+for(int i=0;i<m;++i){
+    int u,v; cin>>u>>v;
+    a[u][v]=a[v][u]=1;
+}
+for(int v=1;v<=n;++v)
+    if(a[u][v]) cout<<v<<' ';
+\end{lstlisting}
+判边 $O(1)$；枚举邻居 $O(n)$。
+\end{frame}
+\section{权重与规模}
+\begin{frame}{无边不等于零权}
+可以单独存边存在标记，或以合法权值之外的值表示无边。存在平行边时，最短路可保留最小权；若需要枚举每条边，则需保留重数或改用邻接表。
+\end{frame}
+\begin{frame}{矩阵中平行边的处理}
+有向图中 1 到 2 有权值 7 与 3 的两条边，2 到 3 有权值 0 的边。
+\par\medskip
+若矩阵用于最短路，保存 $A_{12}=3,A_{23}=0$，缺边用无穷表示；若用于计数游走，则 $A_{12}=2,A_{23}=1$。
+\par\medskip
+矩阵元素的语义由问题决定。
+\end{frame}
+
+\begin{frame}{规模决定选择}
+初始化和空间均为 $\Theta(n^2)$。$n=10000$、元素 4 字节时，矩阵本体约 400 MB。矩阵适合较小或较密的图、频繁判边；稀疏图的遍历通常使用邻接表。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.4.2，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

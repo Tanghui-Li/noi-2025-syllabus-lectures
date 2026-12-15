@@ -1,0 +1,87 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[枚举法]{枚举法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{候选空间}
+\begin{frame}{找出和为 20 的正整数对}
+若 $a+b=20$，可以枚举 $1\le a,b\le19$，逐对判断，检查 $19^2=361$ 次。但确定 $a$ 后，$b=20-a$ 已经唯一确定，只需检查 19 个候选。若不区分顺序并规定 $a\le b$，只需检查 $a=1,\ldots,10$。
+\end{frame}
+\begin{frame}{为什么这样不会漏解？}
+任何合法正整数对都对应唯一的 $a$，因此只枚举 $a$ 仍覆盖所有解。无序数对存在唯一满足 $a\le b$ 的表示，因此也不会重复。枚举的设计核心是候选表示、取值范围及完备性。
+\end{frame}
+\begin{frame}[fragile]{用循环表达候选条件}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for(int a=1;a<=10;++a){
+    int b=20-a;
+    cout<<a<<' '<<b<<'\n';
+}
+\end{lstlisting}
+若还要求互质，可在输出前用 gcd 判断。
+\end{frame}
+\section{组合枚举}
+\begin{frame}{选择 k 个元素}
+\href{https://www.luogu.com.cn/problem/P1157}{P1157 组合的输出}：选择 $k$ 个不同编号时，要求下标严格递增，每个组合就只会出现一次。候选数为 $\binom nk$；递归时若剩余元素不足，则该分支无法完成。
+\end{frame}
+\begin{frame}[fragile]{递增下标枚举}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> chosen;
+void dfs(int next,int left){
+    if(left==0){output(chosen);return;}
+    for(int i=next;i<=n-left+1;++i){
+        chosen.push_back(i);
+        dfs(i+1,left-1);
+        chosen.pop_back();
+    }
+}
+// output prints the selected indices; dfs(1,k)
+\end{lstlisting}
+本例展示枚举范围与回溯的关系；递归与 DFS 在后续讲稿中详细介绍。
+\end{frame}
+\begin{frame}{用范围界限减少候选}
+从 1 到 6 中选 3 个数。若当前已选 1 个且下一个候选为 6，则剩余位置不够，直接结束该分支。
+\par\medskip
+选了 k 个，还需 r 个时，下一候选最大为 $n-r+1$。递增下标保证每个组合唯一出现。
+\end{frame}
+
+\begin{frame}{P1036：选数}
+\href{https://www.luogu.com.cn/problem/P1036}{P1036}：递归中同时维护已选元素和；选满 $k$ 个时判断和是否为质数，符合条件则计数。若每次判定耗时 $T$，叶子判定总代价为 $\binom nk T$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.2.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

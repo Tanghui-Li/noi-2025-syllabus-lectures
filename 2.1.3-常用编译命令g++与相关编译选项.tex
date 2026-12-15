@@ -1,0 +1,119 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[常用编译命令g++与相关编译选项]{常用编译命令g++与相关编译选项}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{构建过程}
+\begin{frame}{从预处理到链接}
+\begin{itemize}
+\item 预处理展开头文件与宏；编译将源代码翻译成汇编或中间表示。
+\item 汇编产生目标文件（.o）；链接组合目标文件与库，生成可执行文件。
+\item g++ 驱动程序可以执行全部阶段，也能使用选项单独停止在某一步。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{观察各阶段的输出}
+\begin{lstlisting}[style=bash]
+g++ -E main.cpp -o main.ii
+g++ -S main.cpp -o main.s
+g++ -c main.cpp -o main.o
+g++ main.o -o main
+\end{lstlisting}
+-E 只预处理，-S 生成汇编，-c 生成目标文件。
+\end{frame}
+\section{常用选项}
+\begin{frame}{语言标准、警告与优化}
+\begin{itemize}
+\item -std=c++17 指定 ISO C++17；-std=gnu++17 另外启用 GNU 扩展。
+\item -Wall -Wextra 启用常见警告；-O0 通常关闭大部分优化，-O2 启用常见优化。
+\item -g 生成调试信息；-pipe 在编译阶段使用管道，-o 指定输出文件。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{两种构建配置}
+\begin{lstlisting}[style=bash]
+g++ -std=c++17 -O2 -Wall -Wextra main.cpp -o main
+g++ -std=c++17 -O0 -g -Wall -Wextra main.cpp -o debug
+# Optional local runtime checks:
+g++ -std=c++17 -g -fsanitize=address,undefined main.cpp -o checked
+\end{lstlisting}
+第一条用于常规性能测试；第二条便于调试；第三条需要编译器支持相应检查器。
+\end{frame}
+\section{多文件构建}
+\begin{frame}[fragile]{单独编译与链接}
+\begin{lstlisting}[style=bash]
+g++ -std=c++17 -c main.cpp -o main.o
+g++ -std=c++17 -c helper.cpp -o helper.o
+g++ main.o helper.o -o app
+\end{lstlisting}
+若 helper.cpp 定义了 main.cpp 使用的函数，链接时必须包含对应的目标文件。
+\end{frame}
+\begin{frame}{只重编译发生变化的模块}
+若 main.cpp 调用 util.cpp 中的函数，可分别执行 \texttt{g++ -c main.cpp}、\texttt{g++ -c util.cpp}，再执行 \texttt{g++ main.o util.o -o main}。
+\par\medskip
+只修改 util.cpp 的函数体时，可以重新生成 util.o 后链接；若公共头文件改变，则需重新编译依赖它的翻译单元。
+\end{frame}
+
+\begin{frame}{头文件与宏选项}
+\begin{itemize}
+\item -I include 增加头文件搜索目录；-DLOCAL 在预处理阶段定义 LOCAL。
+\item 通过条件编译可将本地测试代码与提交代码隔离。
+\item 编译选项与竞赛实际环境需要匹配；本地诊断工具不等于正式评测配置。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}[fragile]{编译阶段与常用选项}
+\small
+\begin{lstlisting}[style=bash]
+g++ -std=c++17 -O2 -pipe -Wall -Wextra main.cpp -o main
+g++ -std=c++17 -O0 -g -fsanitize=address,undefined main.cpp -o main_debug
+\end{lstlisting}
+\begin{itemize}
+\item 第一条命令面向常规运行：指定 C++17、优化等级和输出文件名；\texttt{-pipe} 影响编译过程中的中间传递方式。
+\item 第二条命令保留调试信息并启用地址、未定义行为检查，适合定位越界、释放后使用和部分算术错误。
+\item 调试版本与评测版本的优化和检查选项不同；最终提交前应使用与评测环境一致的标准和优化设置重新编译。
+\end{itemize}
+\begin{block}{故障分类}
+编译失败看编译器诊断；链接失败检查缺少定义或库；运行期崩溃结合 sanitizer 和调试器定位。
+\end{block}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.1.3，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item GCC：\url{https://gcc.gnu.org/onlinedocs/}。
+\end{itemize}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,102 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[哈希冲突的常用处理方法]{哈希冲突的常用处理方法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{冲突}
+\begin{frame}{结构及操作}
+\small
+\begin{itemize}
+\item 拉链法在桶中保存链表或动态数组；
+\item 开放寻址法沿探测序列寻找空槽。
+\item 线性探测按固定步长，二次探测改变步长，双重哈希使用第二个哈希函数。
+\end{itemize}
+\end{frame}
+\begin{frame}{同一组键，两种存储方法}
+取表长 7，依次插入 10、17、-4（桶号均为 3）。
+\begin{itemize}\item 拉链法：桶 3 保存三个真实键。\item 线性探测：三个键分别放入槽 3、4、5。\end{itemize}
+删除 17 后，若把槽 4 标为从未使用，则查找 -4 会在槽 4 提前停止。故需保留墓碑。
+\end{frame}
+\begin{frame}{开放寻址的删除与插入}
+\small
+\begin{itemize}
+\item 槽位有三种状态：从未使用、占用、已删除。查找遇到从未使用槽可停止；遇到已删除槽必须继续。
+\item 插入时记录首个已删除槽，但继续查找，直到找到同键或从未使用槽，避免创建重复键。
+\item 最多探测表长次，防止满表循环。若无同键且无可用槽，则扩容重散列。
+\item 线性探测步长为 1；双重哈希的步长应与表长互质，才能遍历所有槽位。
+\end{itemize}
+\end{frame}
+\begin{frame}{删除标记为何不能提前终止查找}
+表长 5，哈希为模 5，插入 1、6、11，线性探测后占位置 1、2、3。删除 6 若将位置 2 直接改成从未使用，查询 11 会错误提前停止。
+\par\medskip
+改成墓碑标记，查找继续向后，插入则可复用它（仍需先排除重复键）。
+\end{frame}
+
+\section{实现}
+\begin{frame}[fragile]{查找插入位置：最多探测表长次}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// state: 0 never used, 1 occupied, 2 deleted
+int locate(long long x) {
+    int first=-1, p=bucket(x,M);
+    for(int k=0;k<M;++k,p=(p+1)%M) {
+        if(state[p]==1 && key[p]==x) return p;
+        if(state[p]==2 && first==-1) first=p;
+        if(state[p]==0) return first==-1?p:first;
+    }
+    return first; // -1 means no free slot
+}
+\end{lstlisting}
+返回已有键的位置或可插入槽位。插入写入键和占用状态；查找只接受占用且键相等的返回位置。
+\end{frame}
+\begin{frame}{扩容与复杂度}
+拉链法在均匀散列下期望代价 $O(1+n/m)$。开放寻址需同时控制实际键数与墓碑占用比例；达到阈值时重建表。单次探测最坏 $O(m)$。按几何倍数扩容使重散列开销摊还到插入序列。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P4305}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4305}{P4305：不重复数字}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多组数据中判断整数是否已经出现。
+\item \textbf{知识点应用：}可用标准哈希容器观察冲突处理策略；自定义哈希表需实现拉链或开放寻址。
+\item \textbf{解题切入：}在自定义表中分别测试冲突、查找、插入和删除标记。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.5.3，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

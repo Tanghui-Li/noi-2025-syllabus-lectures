@@ -1,0 +1,119 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[平衡规划思想]{平衡规划思想}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{成本模型}
+\begin{frame}{为什么要平衡不同代价}
+\small
+许多算法同时包含两类成本：一类随参数 $B$ 增大而上升，另一类随 $B$ 增大而下降。\textbf{平衡规划}就是选择参数，使总成本尽可能小。典型模型为 $f(B)=aB+bn/B$：第一项表示扫描一个块的成本，第二项表示访问块数的成本。对正实数求导得到 $B=\sqrt{bn/a}$，再根据整数范围和实际常数选择附近整数。
+\end{frame}
+\begin{frame}{代数平衡与求导}
+\small
+对 $f(B)=aB+bn/B$，其中 $a,b,n>0$，有 $f'(B)=a-bn/B^2$。令导数为零，得到 $B^*=\sqrt{bn/a}$，且 $f''(B)=2bn/B^3>0$，因此为极小值。也可由均值不等式得到 $aB+bn/B\ge2\sqrt{abn}$。实际参数通常还需满足 $1\le B\le n$，并考虑缓存、常数和输入分布。
+\end{frame}
+\begin{frame}{代价函数的数值优化示例}
+\small
+\begin{itemize}
+\item 假设某分块操作的总成本近似为 $T(B)=3B+12n/B$：边界扫描每增加一个块长单位，成本增加；整块预处理则随块数 $n/B$ 减少。
+\item 对正实数求导：$T'(B)=3-12n/B^2$。令 $T'(B)=0$，得到 $B^*=2\sqrt n$；二阶导数 $24n/B^3>0$，因此这是极小值。
+\item 取 $n=10^4$，理论参数为 $B=200$，此时两项分别为 600 和 600；取 $B=100$ 或 $B=400$，两项之和均为 1500。
+\end{itemize}
+\begin{block}{落到实现}
+块长必须取整数并满足 $1\le B\le n$；理论模型给出搜索中心，最终参数还应结合操作比例、常数和数据分布测试。
+\end{block}
+\end{frame}
+\begin{frame}{分块参数的代价模型}
+\small
+假设每次操作扫描两个边界块，成本约 $c_1B$；完整块数量约 $n/B$，每块摘要操作成本 $c_2$，则单次操作代价为 $c_1B+c_2n/B$。最优量级为 $B=\Theta(\sqrt n)$。若有 $q$ 次查询、$u$ 次修改，二者边界成本不同，可写成 $q c_q B+u c_u B+q c_b n/B$，再对 $B$ 求最小值。
+\end{frame}
+\section{轻重分治}
+\begin{frame}{动态维护每个点的邻居权值和}
+无向图有 $m$ 条边，点权支持单点增加，查询给定点的所有邻居权值和。直接查询需枚举邻居，最坏 $O(n)$。\par
+设度数大于 $B$ 的点为重点，其数量小于 $2m/B$。每个重点保存邻居和 $S_u$；其他点查询时直接枚举邻居。为每个点预先记录与其相邻的重点列表。
+\end{frame}
+\begin{frame}{修改与查询的代价}
+修改点 $v$ 的权值 $\Delta$ 时，仅给其重点邻居的缓存 $S_u$ 增加 $\Delta$。复杂度 $O(m/B+1)$；轻点查询 $O(B)$、重点查询 $O(1)$。\par
+若修改数为 $U$、查询数为 $Q$，粗略总代价为 $O(m+U+Q+Um/B+QB)$。当 $U,Q>0$ 时可按比例选 $B\approx\sqrt{Um/Q}$，并限制在合法整数范围内。
+\end{frame}
+\begin{frame}{阈值选择受操作比例影响}
+代价模型 $T(B)=Um/B+QB$，正实数最优点满足 $B^2=Um/Q$。
+\par\medskip
+若 m=10000，U=400、Q=100，则 $B=200$；若交换 U、Q，则 $B=50$。
+\par\medskip
+实际选择整数阈值并限制在可行范围，若一种操作数为零则单独考虑边界方案。
+\end{frame}
+
+\begin{frame}{根号分治的双侧结构}
+\small
+根号分治不仅用于序列分块，也可用于度数、频率和操作次数。例：图中度数不超过 $B$ 的点称为轻点，逐邻居枚举成本 $O(B)$；度数大于 $B$ 的点称为重点，重点数不超过 $2m/B$，可为重点预处理或单独维护。由此把局部枚举与重点枚举两项成本平衡。
+\end{frame}
+\section{摊还与参数}
+\begin{frame}{均摊分析与势能}
+\small
+\textbf{均摊分析}研究一系列操作的总成本，而非只看单次最坏成本。势能法为数据结构定义非负势能 $\Phi$，把第 $i$ 次操作的摊还成本定义为 $\hat c_i=c_i+\Phi_i-\Phi_{i-1}$。若总势能变化有界，就能从摊还成本推出总实际成本上界。平衡规划常与均摊分析结合，例如动态数组扩容和按阈值重建。
+\end{frame}
+\begin{frame}{参数平衡练习}
+\small
+\textbf{练习：}\begin{itemize}\item 最小化 $f(B)=3B+12n/B$，求连续最优值和整数取值策略。\item 某图算法代价为 $mB+n^2/B$，求最优量级。\item 说明为什么度数阈值 $B=\sqrt m$ 能把轻点和重点数量同时限制在根号量级。\item 对一个分块算法，分别估计预处理、单次查询和修改成本，再确定总成本最优的 $B$。\end{itemize}平衡规划的核心步骤是建立代价函数、求参数范围、验证边界并用数据检查常数。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P4168}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4168}{P4168：蒲公英}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在线回答区间众数，需在预处理成本与每次查询的边界扫描成本之间选择块长。
+\item \textbf{知识点应用：}块长 B 决定整块预处理规模与两端散块扫描规模；通过平衡 B 与 n/B 两类代价得到根号量级。
+\item \textbf{解题切入：}先写出块长相关的总复杂度，再比较理论最优值附近的整数参数；结合题目操作数分析常数。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.1.4，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item 算法竞赛中的根号分治、分块与均摊分析相关教材和公开讲义。
+\item Cormen et al., Introduction to Algorithms, 4th ed., amortized analysis.
+\end{itemize}
+\end{frame}
+\end{document}

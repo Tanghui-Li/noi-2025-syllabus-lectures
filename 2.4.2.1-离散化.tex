@@ -1,0 +1,85 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[离散化]{离散化}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{压缩值域}
+\begin{frame}{值很大，但出现的数很少}
+原序列为 $[100,5,100,23]$。如果直接以数值做数组下标，会浪费空间。排序去重得 $[5,23,100]$，可将它们映射为编号 1、2、3。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {原值};
+\node[b] at (0.0,0.0) {100};
+\node[b] at (0.94,0.0) {5};
+\node[b] at (1.88,0.0) {100};
+\node[b] at (2.82,0.0) {23};
+\node[anchor=east] at (-.65,-0.85) {编号};
+\node[b] at (0.0,-0.85) {3};
+\node[b] at (0.94,-0.85) {1};
+\node[b] at (1.88,-0.85) {3};
+\node[b] at (2.82,-0.85) {2};
+\end{tikzpicture}\end{center}映射保留大小关系及相等关系。
+\end{frame}
+\begin{frame}[fragile]{排序、去重与编号}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<long long> xs=a;
+sort(xs.begin(),xs.end());
+xs.erase(unique(xs.begin(),xs.end()),xs.end());
+auto rank_of=[&](long long x){
+    return int(lower_bound(xs.begin(),xs.end(),x)
+               -xs.begin())+1;
+};
+\end{lstlisting}
+rank\_of 用于已收集的坐标。对未收集值，lower\_bound 表示插入位置，需按具体查询语义处理。
+\end{frame}
+\begin{frame}{点的编号不等于实际长度}
+坐标 $[0,2,10]$ 压缩为 1、2、3。相邻点实际间距分别为 2 和 8。统计点的个数可以按编号；求线段覆盖长度必须保留原坐标，并将叶子与两个相邻坐标之间的区间对应。
+\end{frame}
+\begin{frame}{离散化后仍要使用原坐标}
+坐标集合 [2,7,100] 压缩为 [0,1,2]。两个相邻压缩区间的真实长度分别为 5、93。
+\par\medskip
+在扫描线面积算法中，线段树叶子表示原坐标间的区间，长度为 $x_{i+1}-x_i$，不能以压缩编号差代替。
+\end{frame}
+
+\section{并查集应用}
+\begin{frame}{P1955：变量编号很大}
+\href{https://www.luogu.com.cn/problem/P1955}{P1955 程序自动分析}：收集全部约束涉及的变量编号，离散化后先合并所有等式，最后检查不等式。如果某不等式的两端同属一集合，则矛盾；否则各集合可赋不同值。
+\end{frame}
+\begin{frame}{复杂度与适用范围}
+收集 $m$ 个值，排序去重耗时 $O(m\log m)$，每次二分映射 $O(\log m)$。若在线到达新值并需要维持已有编号的有序性，简单静态离散化不再直接适用；可考虑有序数据结构。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.2.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

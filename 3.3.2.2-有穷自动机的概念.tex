@@ -1,0 +1,132 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[有穷自动机的概念]{有穷自动机的概念}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{用有限状态描述字符串条件}
+\small
+\textbf{有穷自动机}（Finite Automaton）用有限个状态记录读入前缀所需的信息。读入一个字符后，自动机根据当前状态和字符转移到下一状态。它适合识别满足某种模式条件的字符串，例如包含子串、避免某模式、符合简单语法约束等。有限状态的关键在于：判断未来输入是否被接受，只需要当前状态，而不必保存完整历史。
+\end{frame}
+\begin{frame}{确定有限自动机 DFA}
+\small
+一个确定有限自动机（DFA）可写为五元组 $(Q,\Sigma,\delta,q_0,F)$：\begin{itemize}\item $Q$：有限状态集合；\item $\Sigma$：输入字母表；\item $\delta:Q\times\Sigma\to Q$：状态转移函数；\item $q_0$：初始状态；\item $F\subseteq Q$：接受状态集合。\end{itemize}读入字符串 $c_1\cdots c_k$ 后，从 $q_0$ 开始，按 $q_i=\delta(q_{i-1},c_i)$（$1\le i\le k$）转移；最终状态属于 $F$ 时接受该字符串。
+\end{frame}
+\section{原理}
+\begin{frame}{状态必须保留足够信息}
+\small
+状态设计的目标是区分“对未来接受行为有影响”的历史。若两个已读前缀 $x,y$ 对任意后缀 $z$ 都有相同的接受结果，则它们可以归入同一等价状态；若存在某个后缀使结果不同，就必须区分。这个思想对应 Myhill--Nerode 等价关系，也是 DFA 最小化的理论基础。状态含义应能解释为什么只需当前状态就足以决定下一步。
+\end{frame}
+\begin{frame}{识别包含子串 ab 的字符串}
+\small
+字母表为 $\{a,b\}$，目标语言是所有包含子串 \texttt{ab} 的字符串。可设计三个状态：$q_0$ 表示尚未看到有用的 \texttt{a}；$q_1$ 表示最近读到一个可能作为开头的 \texttt{a}；$q_2$ 表示已经出现 \texttt{ab}，之后保持接受。转移为：$q_0$ 遇到 a 到 $q_1$、遇到 b 留在 $q_0$；$q_1$ 遇到 b 到 $q_2$、遇到 a 留在 $q_1$；$q_2$ 对所有字符留在 $q_2$。
+\end{frame}
+\begin{frame}{DFA 与 NFA}
+\small
+\textbf{非确定有限自动机}（NFA）允许一个状态对同一字符有多个可能后继，也可允许 $\varepsilon$ 转移（不消耗输入字符的转移）。NFA 接受一个字符串，当存在至少一条完整运行路径到达接受状态。DFA 与 NFA 识别的语言范围相同；通过子集构造可将 NFA 转为 DFA，但状态数最坏可能从 $n$ 增至 $2^n$。
+\end{frame}
+\section{应用}
+\begin{frame}{KMP 自动机与前缀状态}
+\small
+KMP 的状态可解释为：已经匹配的模式串前缀长度 $q$。读入新字符 $c$ 后，转移到新的最长前缀匹配长度。失配函数利用模式串自身的前后缀关系快速计算转移。把所有状态与字符转移显式建立，即可得到前缀状态自动机；若目标是识别包含模式的所有字符串，可将完整匹配状态设为吸收接受态。对固定小字母表，预处理所有状态转移后，扫描文本每个字符只需 $O(1)$ 时间。
+\end{frame}
+\begin{frame}{语言封闭性与自动机乘积}
+\small
+正则语言（可由有限自动机识别的语言）对并、交、补、连接和 Kleene 星等运算具有封闭性。两个 DFA 的乘积状态为 $(q_1,q_2)$，同时运行两个自动机，可识别两个语言的交集；若接受条件为“至少一个分量接受”，则识别并集。乘积状态数至多 $|Q_1||Q_2|$。补集只需在完整 DFA 中交换接受与非接受状态。
+\end{frame}
+\begin{frame}{两个状态条件怎样合并}
+识别同时满足二进制串中 1 的数量为偶数且末位为 0 的语言。第一自动机保存奇偶，第二自动机保存是否末位为 0（初态为否）。
+\par\medskip
+乘积状态 $(p,z)$：读字符 b 后更新 $p\gets p\oplus b$、$z\gets[b=0]$。
+\par\medskip
+只接受 (偶,是)，状态数最多 4。
+\end{frame}
+
+\begin{frame}{状态建模练习}
+\small
+\textbf{练习：}\begin{itemize}\item 构造识别二进制串中 1 的个数模 3 等于 0 的 DFA。\item 构造识别不含连续两个 1 的二进制串的 DFA。\item 解释为什么“已经出现目标子串”的状态可以合并所有后续历史。\item 将两个自动机取乘积，识别同时满足两个字符串限制的语言。\end{itemize}设计自动机时先定义状态含义，再逐字符定义转移，最后验证接受状态与目标语言完全一致。
+\end{frame}
+
+\begin{frame}{构造识别偶数个 1 的 DFA}
+\begin{itemize}
+\item 状态 E 表示已读的 1 有偶数个，O 表示奇数个；初态和唯一接受状态均为 E。
+\item 读 0 时状态不变，读 1 时 E 与 O 互换。
+\item 例如读 1011 的轨迹为 E→O→O→E→O，最终拒绝；自动机的有限状态保存了决定接受所需的信息。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{有限自动机的状态与转移}
+\small
+\begin{itemize}
+\item 有限自动机由状态集合、字母表、转移函数、初始状态和接受状态组成；读入一个字符后按转移函数改变状态。
+\item 模式匹配自动机的状态可表示“当前已匹配的最长前缀长度”；读入新字符后转移到新的匹配长度。
+\item 自动机把历史信息压缩进有限状态；若状态没有包含决定未来转移所需的信息，两个本应区分的历史可能被错误合并。
+\end{itemize}
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P4052}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4052}{P4052：文本生成器}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}统计所有固定长度随机字符串中，至少包含一个给定模式串的字符串数量。
+\item \textbf{知识点应用：}将多模式匹配过程表示为有限状态自动机；状态记录当前匹配后缀，转移由下一个字符决定，危险状态表示已匹配到目标模式。
+\item \textbf{解题切入：}建立 AC 自动机并视作 DFA，在状态图上做长度 DP；统计未进入终止状态的方案，再用总数作差。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.2.2，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Hopcroft, Motwani, Ullman, Introduction to Automata Theory, Languages, and Computation, 3rd ed., 2006.
+\item OI Wiki：自动机与 KMP 自动机。
+\end{itemize}
+\end{frame}
+\end{document}

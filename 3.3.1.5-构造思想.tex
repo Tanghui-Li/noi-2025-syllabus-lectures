@@ -1,0 +1,128 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[构造思想]{构造思想}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{构造题要求输出对象}
+\small
+\textbf{构造问题}要求输出一个满足约束的具体对象，例如排列、图、字符串、矩阵或操作序列。判定问题只回答“是否存在”，构造问题还必须给出对象。解题过程通常包含：识别约束、发现结构、设计生成规则、证明规则始终合法，以及控制输出规模和运行时间。
+\end{frame}
+\section{原理}
+\begin{frame}{从约束提取不变量}
+\small
+\textbf{不变量}是在构造过程每一步都保持成立的性质。常见不变量包括：已选边不形成环；当前前缀满足某种计数关系；未使用元素数量与剩余位置相等；部分赋值不会使约束冲突。先写出目标性质，再寻找一个可逐步维护的不变量，通常比直接猜完整答案更容易。
+\end{frame}
+\begin{frame}{贪心构造与交换论证}
+\small
+贪心构造每一步选择当前看起来最合适的合法决策。证明时常用\textbf{交换论证}：取一个最优解，若它在当前步骤与贪心选择不同，证明可以交换两者而不使解变差，于是存在一个最优解包含贪心选择。然后对剩余子问题归纳。交换论证必须说明交换后所有约束仍成立。
+\end{frame}
+\begin{frame}{奇偶性与计数约束}
+\small
+奇偶性常给出构造的必要条件。例如，图中所有顶点度数之和等于 $2|E|$，因此奇度顶点个数必为偶数；棋盘染色可把格子分为黑白两类，覆盖操作可能保持或改变两类计数。构造前先检查总和、奇偶、模数、度数和连通性等不变量，能迅速排除不可能情况。
+\end{frame}
+\begin{frame}{分层构造与递归构造}
+\small
+\textbf{分层构造}先确定大结构，再填充局部细节。例如先决定图的连通分量规模，再在每个分量内生成边。\textbf{递归构造}从小规模合法对象出发，给出把规模 $n$ 的对象扩展为规模 $n+1$ 或 $2n$ 的规则。递归构造需证明基础对象合法、扩展步骤保持性质，并说明每次扩展的复杂度。
+\end{frame}
+\begin{frame}{构造满足度数的简单图}
+\small
+给定非负整数序列 $d_1\ge d_2\ge\cdots\ge d_n$，尝试构造简单无向图使顶点度数为该序列。Havel--Hakimi 过程取度数最大的顶点 $v_1$，将它与接下来 $d_1$ 个最大度数顶点连接，再把这些顶点度数减一并删除 $v_1$。若最大剩余度数超过剩余顶点数减一、出现负数或剩余度数和为奇数，则不存在对应简单图；该过程的可行性依据图序列的交换性质。
+\end{frame}
+\begin{frame}{奇偶约束只是必要条件}
+度数序列 [3,3,1,1] 的和为 8，是偶数且每项不超过 3。
+\par\medskip
+但两个度为 3 的点都必须与其他三个点相连，迫使两个剩余点的度至少为 2，矛盾。
+\par\medskip
+构造需要同时满足全局约束与局部容量，可用 Havel--Hakimi 逐步检验。
+\end{frame}
+
+\section{应用}
+\begin{frame}{构造证明的检查清单}
+\small
+证明一个构造算法时，逐项检查：\begin{enumerate}\item \textbf{合法性：}每一步生成的对象都满足局部限制。\item \textbf{完备性：}在题目可行时，算法不会错误地判定失败。\item \textbf{终止性：}每步都减少某个非负规模量。\item \textbf{目标性质：}最终对象满足所有全局条件。\item \textbf{复杂度：}输出规模和每步维护成本都受限。\end{enumerate}必要时分别证明必要条件和充分条件。
+\end{frame}
+\begin{frame}{构造题训练}
+\small
+\textbf{练习：}\begin{itemize}\item 构造一个含 $n$ 个顶点、恰有 $m$ 条边的简单图，讨论可行范围。\item 给定整数序列，构造一个排列使相邻差满足给定限制。\item 用染色不变量判断棋盘覆盖问题的必要条件。\item 将一个递归构造写成数学归纳证明，并分析输出规模。\end{itemize}构造题的答案不仅是一段生成程序，还应包含一套能解释“为什么必然合法”的结构性论证。
+\end{frame}
+
+\begin{frame}{构造一个可证明正确的对象}
+\begin{itemize}
+\item 任务：给定 n\textgreater{}=2，输出一个 1..n 的排列，使任何元素都不在原位置。
+\item 选择循环右移 [n,1,2,...,n-1]；每个整数恰出现一次，且第 1 位为 n，其余位置 i 为 i-1。
+\item n=1 时无解；构造题的证明包含必要的可行条件、构造结果满足条件以及输出规模。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{构造算法的可行性不变量}
+\small
+\begin{itemize}
+\item 构造题要求输出一个满足约束的对象；关键是设计局部规则，使每一步都保持必要不变量，并最终满足全部条件。
+\item 例如构造长度为 $n$ 的排列时，每次选取尚未使用的数，使用布尔数组或位集合维护“已使用”状态，保证不重复。
+\item 若题目允许多解，应证明算法总能构造成功；若某些参数下无解，还需先证明必要条件并处理无解情况。
+\end{itemize}
+\end{frame}
+
+\section{参考}
+\begin{frame}{度数序列的交换论证}
+\small
+\begin{itemize}
+\item 设 $u$ 度数最大，$v$ 是一个应优先连接但尚未与 $u$ 相邻的顶点；$w$ 是与 $u$ 相邻但优先级较低的顶点，故 $d(v)\ge d(w)$。
+\item 必存在 $x\ne u,v,w$ 与 $v$ 相邻、与 $w$ 不相邻：否则除去 $u,v,w$ 后，$v$ 的邻居包含于 $w$ 的邻居，且 $w$ 还邻接 $u$，得到 $d(v)<d(w)$。
+\item 删边 $uw,vx$，加边 $uv,wx$。图仍简单且所有度数保持。反复交换后 $u$ 可连接到指定的最高度顶点集合。
+\item 删除 $u$ 并将这些顶点剩余度数减一，得到等价的较小问题；递归即为 Havel--Hakimi。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.1.5，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item 《算法导论》，贪心算法、图算法及证明方法相关章节。
+\item OI Wiki：构造算法与图论构造相关专题。
+\end{itemize}
+\end{frame}
+\end{document}

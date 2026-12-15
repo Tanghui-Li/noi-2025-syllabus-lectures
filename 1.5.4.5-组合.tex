@@ -1,0 +1,104 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[组合]{组合}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{不计顺序的选择}
+\begin{frame}{五人中选择三人组成小组}
+上一讲安排队长、记录员、发言人有 $A_5^3=60$ 种。现在只关心小组成员，三个角色交换对应同一小组。
+\begin{center}\begin{tabular}{ccc} ABC&ACB&BAC\\ BCA&CAB&CBA\end{tabular}\end{center}
+每个小组恰好对应 $3!=6$ 个排列，所以有 $60/6=10$ 个不同小组。
+\end{frame}
+\begin{frame}{组合数与对称性}
+从 $n$ 个不同元素选择 $k$ 个、不考虑顺序的方案数为
+\[\binom nk=\frac{A_n^k}{k!}=\frac{n!}{k!(n-k)!}.\]
+选择 $k$ 个与确定剩下 $n-k$ 个一一对应，所以 $\binom nk=\binom n{n-k}$。边界为 $\binom n0=\binom nn=1$，超出 $0\le k\le n$ 的组合数定义为 0。
+\end{frame}
+\begin{frame}{把所有方案按是否包含最后一个元素分类}
+包含最后一个元素：从前 $n-1$ 个中再选 $k-1$ 个。
+不包含最后一个元素：从前 $n-1$ 个中选 $k$ 个。
+两类互不相交且覆盖所有方案，因此
+\[\binom nk=\binom{n-1}{k-1}+\binom{n-1}k.\]
+这是杨辉三角递推的组合意义。
+\end{frame}
+\begin{frame}{用双重计数推导恒等式}
+从 n 人中选 k 人并指定一名组长。先选组再指定组长有 $k\binom nk$ 种；先指定组长再选其余成员有 $n\binom{n-1}{k-1}$ 种。
+\par\medskip
+两式相等，得到 $k\binom nk=n\binom{n-1}{k-1}$，其中 $1\le k\le n$。
+\end{frame}
+
+\section{计算与输出}
+\begin{frame}[fragile]{逐项计算精确组合数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long C(int n,int k){
+    if(k<0 || k>n) return 0;
+    k=min(k,n-k);
+    long long ans=1;
+    for(int i=1;i<=k;++i){
+        ans=(__int128)ans*(n-i+1)/i;
+    }
+    return ans;
+}
+\end{lstlisting}
+第 $i$ 轮后 ans 为 $\binom ni$，每轮除法整除。这里假设 $n\ge0$，最终结果可用 long long 表示；使用 GCC 的 128 位整数承载中间乘积。
+\end{frame}
+\begin{frame}[fragile]{P1157：组合的输出}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> chosen;
+void gen(int start,int left){
+    if(left==0){
+        for(int x:chosen) cout<<setw(3)<<x;
+        cout<<'\n'; return;
+    }
+    for(int x=start;x<=n-left+1;++x){
+        chosen.push_back(x);
+        gen(x+1,left-1);
+        chosen.pop_back();
+    }
+}
+\end{lstlisting}
+\href{https://www.luogu.com.cn/problem/P1157}{P1157 组合的输出}：调用 gen(1,k)，保持元素递增，因此每个组合只输出一次。
+\end{frame}
+\begin{frame}{练习：两种计数方法}
+从 $n$ 个元素中选择任意大小的子集，每个元素选或不选，共 $2^n$ 种；也可以按选出的元素数分类：
+\[\sum_{k=0}^n\binom nk=2^n.\]
+进一步思考：如何用这一分类思路解释二项式定理？
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.4.5，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

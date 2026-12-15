@@ -1,0 +1,110 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[动态规划的基本思路]{动态规划的基本思路}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{从递归到状态}
+
+\begin{frame}{爬楼梯：重复计算}
+\small
+每次可以走 1 阶或 2 阶。从第 0 阶出发，到达第 $n$ 阶有多少种走法？
+\[f(4)=f(3)+f(2),\qquad f(3)=f(2)+f(1).\]
+两条递归分支都需要 $f(2)$。继续展开时，相同子问题会反复出现。\par
+只保存一次 $f(2)$ 的结果，就能避免重复计算。
+\end{frame}
+
+\begin{frame}{状态、转移和初值}
+\small
+定义 $f[i]$ 为恰好到达第 $i$ 阶的走法数。最后一步只有两种互斥情况：从 $i-1$ 走 1 阶，或从 $i-2$ 走 2 阶。
+\[ f[0]=1,\quad f[1]=1,\quad f[i]=f[i-1]+f[i-2]\ (i\ge2).\]
+$f[0]=1$ 对应空走法。按 $i$ 递增计算，得到 $1,1,2,3,5,8,\ldots$。
+\end{frame}
+
+\begin{frame}{递归记忆化与递推}
+\small
+\begin{itemize}\item 记忆化搜索：调用子问题前查看它的结果是否已保存；首次计算后记录答案。\item 递推：根据依赖关系确定顺序，从初值出发计算所有所需状态。\end{itemize}
+本题依赖的下标总是更小，因此两种方法都能在 $O(n)$ 次状态计算内完成。
+\end{frame}
+
+\section{实现与正确性}
+
+\begin{frame}[fragile]{逐项填表}
+\small
+\begin{lstlisting}[style=cpp]
+// n >= 0, assume the answer fits in long long
+vector<long long> f(n+1,0);
+f[0]=1;
+for(int i=1;i<=n;++i){
+  f[i]=f[i-1];
+  if(i>=2) f[i]+=f[i-2];
+}
+cout<<f[n]<<'\n';
+\end{lstlisting}
+每个状态只计算一次，时间 $O(n)$，空间 $O(n)$；只保留前两项可以将空间降为 $O(1)$。
+\end{frame}
+
+\begin{frame}{为什么递推正确}
+\small
+对 $i$ 归纳。第 0 阶恰好有一个空走法。假设较小下标的方案数均正确，到达 $i$ 的每个方案可以唯一按最后一步分为两类，且每类由较小的合法方案追加一步得到。因此相加恰好得到全部方案数。\par
+计数 DP 要求分类不重不漏；最优化 DP 则要求枚举合法候选并保证子问题最优值足以构成整体最优值。
+\end{frame}
+
+\section{状态设计}
+
+\begin{frame}{从具体例子抽象出方法}
+\small
+\begin{enumerate}\item 状态：每个下标对应哪个子问题？\item 转移：如何从更小或已求解的子问题得到当前答案？\item 初值与答案：空问题如何定义，最终读取哪个状态？\item 顺序：怎样保证计算时前驱已经求出？\end{enumerate}
+若状态数为 $S$、每个状态至多考虑 $T$ 个转移，时间通常为 $O(ST)$。
+\end{frame}
+\begin{frame}{先定义状态再选择计算顺序}
+在 $3\times3$ 网格中从左上到右下，每步向右或向下，中心格不可走。令 $f(i,j)$ 为到该格的方案数，障碍置零，其他格从上、左相加。
+\par\medskip
+首行首列均为 1，中心 0，右下角为 2。状态依赖来自合法的最后一步。
+\end{frame}
+
+
+\begin{frame}{练习：网格路径计数}
+\small
+从一个 $n\times m$ 网格的左上角出发，只能向右或向下移动，求到达右下角的路径数。
+\begin{itemize}\item 定义状态，写出最后一步的两种来源。\item 给出第一行、第一列的初值。\item 如果某些格子不能经过，如何修改转移？\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.9.1，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

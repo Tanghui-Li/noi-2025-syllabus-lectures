@@ -1,0 +1,115 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[字符型：char]{字符型：char}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{字符与编码}
+\begin{frame}{字符与整数的关系}
+\begin{tabular}{c|rrrrrr}字符 & 0&1&7&A&Z&a\\\hline ASCII 十进制 &48&49&55&65&90&97\end{tabular}
+\par \texttt{char} 的大小为一个 C++ 字节；它的有符号性由实现决定。\texttt{'7'} 与整数 7 含义不同。C++ 保证十进制数字字符的编码连续。
+\end{frame}
+\begin{frame}{字符与整数的转换}
+\begin{itemize}
+\item 字符 '7' 表示字符编码，整数 7 表示数值；它们不是同一个值。
+\item '7'-'0' 得到 7，因为 C++ 保证十个十进制数字字符编码连续。
+\item 读入字符数组时注意空格与换行；用 cin \textgreater{}\textgreater{} ch 跳过前导空白，cin.get(ch) 可读取空白字符。
+\end{itemize}
+\end{frame}
+\section{应用}
+\begin{frame}[fragile]{读入一个数字字符}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+char ch;
+if (std::cin >> ch && '0' <= ch && ch <= '9') {
+    int digit = ch - '0';
+    std::cout << 2 * digit << '\n';
+}
+\end{lstlisting}
+若输入 7，输出 14。格式化输入默认跳过空白；\texttt{cin.get(ch)} 可以读到空白。
+\end{frame}
+\begin{frame}[fragile]{字符分类与 ASCII 连续区间}
+\small
+\begin{lstlisting}[style=cpp]
+char c = 'g';
+if ('a' <= c && c <= 'z') {
+    char upper = char(c - 'a' + 'A');
+}
+int digit = '7' - '0'; // 7
+\end{lstlisting}
+\begin{itemize}
+\item 在 ASCII 兼容字符集中，数字、大写字母和小写字母各自连续排列，因此可用减去起始字符得到偏移量。
+\item 上述大小写转换只适用于基本拉丁字母；处理其他语言文字应使用 Unicode 感知的文本库。
+\item 对 \texttt{char} 调用 \texttt{tolower}、\texttt{toupper} 时，应先转换为 \texttt{unsigned char}，避免负值导致未定义行为。
+\end{itemize}
+\end{frame}
+\begin{frame}{把数字字符组成整数}
+读入字符 2、0、7，每次用 c 减字符 0 得数值 d，再更新 $v\leftarrow10v+d$。从 0 出发依次得到 2、20、207。
+\par\medskip
+转换前确认字符范围，长输入须检查 v 的表示范围。
+\end{frame}
+
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 字符 '0' 与整数 0 不同。
+\item char 只能保存一个 char 单元，不能直接表示任意 Unicode 字符。
+\item 调用 isalpha 等函数时，传入值应符合函数对 unsigned char 或 EOF 的要求。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+读入一个字符，判断它是大写字母、小写字母、数字还是其他字符。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5704}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5704}{P5704：字母转换}
+\end{block}
+\begin{itemize}
+\item 题目任务：将输入的小写英文字母转换为大写字母。
+\item 知识点应用：字符编码和字符算术用于完成大小写转换。
+\item 解题切入：按 ASCII 字母区间判断，再执行字符转换。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.2.3，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

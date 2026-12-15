@@ -1,0 +1,161 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[变量自增与自减运算]{变量自增与自减运算}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{自增语义}
+
+\begin{frame}{使用场景}
+\small
+\begin{block}{本讲问题}
+自增和自减运算用于把变量增加或减少 1。前缀和后缀形式的结果值不同，理解求值顺序可避免复杂表达式中的错误。
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item ++x 是前缀自增：先把 x 增加 1，再产生表达式结果。
+\item x++ 是后缀自增：表达式结果是增加前的旧值，同时具有使 x 增加 1 的副作用；旧值的计算先于该副作用。
+\item -- 与 ++ 对应，分别执行减 1 和加 1。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{前缀与后缀的返回值}
+\begin{itemize}
+\item i 初始 3，执行 x=i++：x=3，i=4；执行 y=++i：y=5，i=5。
+\item --i 与 i-- 以同样方式将变量减一。
+\item 在同一表达式中多次修改同一变量易产生未定义或难以理解的求值行为，宜拆成语句。
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{前缀与后缀自增的差别}
+\small
+\begin{lstlisting}[style=cpp]
+int i = 3;
+int a = i++; // a=3，随后 i=4
+int b = ++i; // i=5，b=5
+\end{lstlisting}
+\begin{itemize}
+\item 后缀 \texttt{i++} 的表达式值是自增前的值；前缀 \texttt{++i} 的表达式值是自增后的值。
+\item 单独作为语句时，两者都使变量增加 1；对迭代器等复杂类型，前缀形式通常避免生成旧值副本。
+\item 不要在同一表达式中对同一变量进行多个相互依赖的修改，避免求值顺序问题。
+\end{itemize}
+\end{frame}
+\begin{frame}{连续自增的结果}
+初始 i=4，执行 \texttt{int a=i++; int b=++i;}。先取旧值 4 再改为 5，随后改为 6 再取新值。
+\par\medskip
+最终 a=4、b=6、i=6。
+\end{frame}
+
+
+\section{表达式求值}
+
+\begin{frame}{副作用与求值顺序}
+\small
+\begin{itemize}
+\item 在 C++17 中，\texttt{i++ + i++} 的两个自增副作用彼此未定序，行为未定义。
+\item \texttt{f(i++,i++)} 的两个实参初始化彼此不确定顺序但有先后关系；实参对应的旧值顺序未指定。
+\item 将需要明确次序的操作拆成独立语句，可以使计算过程与程序意图一致。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{表达式的求值顺序}
+\small
+\begin{itemize}
+\item \texttt{i++ + i++}：两个加法操作数对同一对象的修改未排序，行为未定义。
+\item \texttt{f(i++,i++)}：C++17 起两个实参的求值彼此不交错，但顺序未指定；从 $i=3$ 开始可能调用 \texttt{f(3,4)} 或 \texttt{f(4,3)}。
+\item 单独执行 \texttt{++i;} 或 \texttt{i++;} 对内置整数有相同的状态效果（未溢出时）。
+\end{itemize}
+练习：预测 \texttt{int j=2; int a=j++; int b=--j;} 的最终变量值。
+\end{frame}
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+int i=3;
+int a=i++; // a=3, i=4
+int b=++i; // i=5, b=5
+for(int j=0;j<n;++j) { /* ... */ }
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{读程序与预测结果}
+\small
+\begin{itemize}
+\item 令 i=3，执行 a=i++ 后 a=3、i=4；执行 b=++i 后 i=5、b=5。
+\end{itemize}
+
+\end{frame}
+
+\section{使用规则}
+
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 单独写 ++i 和 i++ 都会使 i 增加 1。
+\item 在循环更新表达式中通常写 ++i，表达意图清楚。
+\item 避免在同一表达式中多次修改同一个变量，以免产生难以理解或未定义的求值行为。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 不要把 i++ 和 ++i 的结果值混为一谈。
+\item 避免在一个复杂表达式里多次修改同一变量。
+\item 迭代器前缀自增通常比后缀自增更适合作为通用写法。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+手工推演包含前缀和后缀自增的三条语句，写出每一步变量值。
+\end{block}
+
+
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.4.4，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,174 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[复杂动态规划模型的优化]{复杂动态规划模型的优化}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{优化的来源}
+
+\begin{frame}{优化转移而不改变状态语义}
+\small
+复杂 DP 常见瓶颈是转移枚举过多。例如 $dp[i]=\min_{j<i}(dp[j]+w(j,i))$ 需要 $O(n^2)$。优化的目标是利用转移函数、最优决策位置或候选集合的结构，减少每个状态需要检查的前驱。任何优化都必须先写出适用条件，再证明条件确实由题目代价函数满足。
+\end{frame}
+
+\begin{frame}{优化前后答案等价}
+\small
+DP 优化的证明分两层：首先证明被删去或未枚举的前驱不可能优于保留候选；其次证明数据结构返回的查询结果等于所有合法前驱中的最优值。单调队列依赖候选支配关系，凸包依赖直线交点次序，分治优化依赖决策单调性，Knuth 优化依赖最优分割点区间性质。不能只给出复杂度而不证明候选删减合法。
+\end{frame}
+
+\begin{frame}{前缀和与差分}
+\small
+若转移中反复出现区间和 $\sum_{k=l}^{r}a_k$，定义前缀和 $P[i]=\sum_{k=1}^{i}a_k$，则区间和可在 $O(1)$ 时间计算：$sum(l,r)=P[r]-P[l-1]$。若 DP 转移还包含可分离的线性项，可将表达式改写为“只依赖前驱 $j$ 的部分”加“只依赖当前 $i$ 的部分”，从而使用单调队列、平衡树或凸包维护前驱。
+\end{frame}
+
+\begin{frame}{单调队列优化}
+\small
+若每个状态只允许从最近 $K$ 个前驱转移，且候选值形如 $dp[j]+g(i)$ 或可按 $j$ 维护的单调键值，可用双端队列维护当前窗口最优候选。新候选从队尾加入时，删除已不可能成为最优的候选；窗口左端越界时从队首删除。每个候选最多入队、出队一次，整体为 $O(n)$。需证明被删除候选以后也不会重新变优。
+\end{frame}
+
+\section{凸包优化}
+
+\begin{frame}{凸包优化 DP}
+\small
+若转移可化为\[dp[i]=A_i+\min_j(m_jx_i+b_j),\]每个前驱 $j$ 对应直线 $y=m_jx+b_j$，查询当前 $x_i$ 处的最小值。若斜率按单调顺序加入，且查询点也单调，可用队列维护下凸壳，达到摊还 $O(1)$ 查询与插入；若顺序不单调，可用 Li Chao 线段树或动态凸包结构。Li Chao 线段树在给定 $x$ 值域上按区间递归保存候选直线，支持插入直线和单点查询最优值，通常为 $O(\log C)$，其中 $C$ 为离散坐标范围。直线交点的比较可通过叉积避免浮点误差。
+\end{frame}
+
+\begin{frame}{从转移式得到直线查询}
+\begin{itemize}
+\item 若 f[i]=min\_j(f[j]+(S[i]-S[j])²+C)，展开平方。
+\item 固定 i 时公共项 S[i]²+C 可移出最小值；每个 j 贡献斜率 -2S[j]、截距 f[j]+S[j]² 的直线，在 x=S[i] 处取最小值。
+\item 只有斜率与查询顺序具有相应单调性时才可用队列维护凸包；其他情形需选择适当的动态直线维护结构。
+\end{itemize}
+\end{frame}
+\begin{frame}{凸包优化中相同斜率的处理}
+最小化 $y=mx+b$ 时，若两候选直线斜率同为 3，截距分别为 5、2，则后者在任意 x 都更小。
+\par\medskip
+插入直线前可删除截距较大的同斜率线；计算交点时也避免除以零。
+\par\medskip
+单调队列式凸包维护还依赖插入斜率及查询横坐标的顺序；否则可采用其他查询结构。
+\end{frame}
+
+
+\begin{frame}{数值精度与边界}
+\small
+优化 DP 常涉及大整数乘积、斜率交叉比较和负无穷初始化。使用凸包时应优先用整数交叉乘法比较，注意乘积可能需要 \texttt{long long} 或更宽整数。单调队列要处理相等候选和窗口边界；分治优化要处理最优决策不存在或多解时的一致 tie-breaking；Knuth 优化要正确设置 $opt[i][i]$。
+\end{frame}
+
+\begin{frame}{洛谷例题：P3195}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3195}{P3195：玩具装箱}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}将连续物品划分为若干容器，使总费用最小；单个容器费用是长度与常数差的平方。
+\item \textbf{知识点应用：}朴素 DP 转移可化为一组直线查询，利用斜率优化将二次转移降为线性或近线性复杂度。
+\item \textbf{解题切入：}推导 dp[i] 对所有 j 的转移，整理为直线斜率与截距；利用单调队列维护凸包。
+\end{itemize}
+\end{frame}
+
+\section{决策单调性}
+
+\begin{frame}{优化前先证明候选单调性}
+\small
+\begin{itemize}
+\item DP 优化通常通过减少候选决策数量实现；单调队列、单调栈、分治优化、凸包优化各自依赖不同的结构条件。
+\item 例如决策单调性要求最优决策位置随状态参数单调不减；若无法证明，分治优化可能漏掉真正最优的转移点。
+\item 优化后应与朴素 DP 在随机小数据上对拍，并单独测试相等值、不可达状态和边界决策。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{决策单调性与分治优化}
+\small
+若 $dp[i]=\min_j\{dp_{prev}[j]+w(j,i)\}$ 的最优决策位置 $opt[i]$ 随 $i$ 单调不减，可用分治优化计算一层 DP。对中点 $mid$ 搜索最优 $opt[mid]$，再递归计算左右区间并缩小候选范围。常见充分条件是代价矩阵满足 Monge 性质，即对 $i\le i_2$、$j\le j_2$ 有 $w(i,j)+w(i_2,j_2)\le w(i,j_2)+w(i_2,j)$（采用相应的最小化索引约定）；它是四边形不等式的一种形式，可推出行最优位置的单调性。决策单调性仍需针对具体状态和边界证明，不能仅凭经验套用。
+\end{frame}
+
+\begin{frame}{Monge 性质推出决策单调性}
+设同一层转移矩阵 $A(j,i)=f_{prev}[j]+w(j,i)$，合法前驱为 $j<i$。取最小最优前驱 $p=opt(i)$、$q=opt(i')$，其中 $i<i'$。
+若 $q<p$，两个前驱在两列均合法。由最优性，
+\[
+ A(p,i)\le A(q,i),\quad A(q,i')\le A(p,i').
+\]
+Monge 不等式给出
+\[
+ A(q,i)+A(p,i')\le A(q,i')+A(p,i).
+\]
+合并不等式只能取等号，故 $q$ 也是第 $i$ 列最优前驱，与 $p>q$ 为最小最优前驱矛盾。于是 $opt(i)\le opt(i')$。
+\end{frame}
+
+\section{Knuth优化}
+
+\begin{frame}{Knuth 优化}
+\small
+对某些区间 DP，若转移为 $dp[l][r]=\min_{l\le k<r}\{dp[l][k]+dp[k+1][r]+w(l,r)\}$，且代价满足相应四边形不等式和单调性条件，则最优分割点满足 $opt[l][r-1]\le opt[l][r]\le opt[l+1][r]$。因此枚举 $k$ 的范围可缩小为 $[opt[l][r-1],opt[l+1][r]]$，总复杂度可降为 $O(n^2)$。必须核对具体条件。
+\end{frame}
+
+\begin{frame}{Knuth 优化的充分条件}
+设 $f[l][l]=0$，且
+\[
+ f[l][r]=w(l,r)+\min_{l\le k<r}(f[l][k]+f[k+1][r]).
+\]
+对任意 $a\le b\le c\le d$，要求
+\begin{align*}
+ w(b,c)&\le w(a,d),\\
+ w(a,c)+w(b,d)&\le w(a,d)+w(b,c).
+\end{align*}
+取最大的最优分割点，得到 $opt[l][r-1]\le opt[l][r]\le opt[l+1][r]$。设 $opt[i][i]=i$，搜索范围与 $[l,r-1]$ 取交集。按区间长度递增计算，总复杂度为 $O(n^2)$。
+\end{frame}
+
+\section{方法选择}
+
+\begin{frame}{选择优化工具}
+\small
+\textbf{练习：}\begin{itemize}\item 将一个 $O(n^2)$ 的转移式整理成直线查询形式。\item 证明单调队列中被新候选支配的旧候选可以永久删除。\item 对区间 DP 检查四边形不等式，并推导 Knuth 的决策范围。\item 构造一个最优决策位置不单调的例子，说明分治优化不能直接使用。\end{itemize}优化 DP 的第一步是识别转移结构，第二步是证明结构性质，第三步才是选用对应数据结构。
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.4.2，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item OI Wiki：斜率优化、决策单调性、Knuth 优化。
+\item Cormen et al., Introduction to Algorithms, 4th ed., dynamic programming and data structures.
+\end{itemize}
+\end{frame}
+\end{document}

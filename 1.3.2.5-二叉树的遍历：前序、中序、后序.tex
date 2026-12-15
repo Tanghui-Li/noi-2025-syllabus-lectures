@@ -1,0 +1,100 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[二叉树的遍历：前序、中序、…]{二叉树的遍历：前序、中序、后序}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{访问次序}
+\begin{frame}{同一棵树，可以按什么顺序访问？}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(3,0){A};\node[v](b)at(1.7,-1){B};\node[v](c)at(4.3,-1){C};\node[v](d)at(.7,-2){D};\node[v](e)at(2.7,-2){E};\node[v](f)at(5.3,-2){F};\draw(a)--(b)--(d);\draw(b)--(e);\draw(a)--(c)--(f);
+\end{tikzpicture}\end{center}每个结点的左、右子树本身也是二叉树。遍历可以递归完成；访问根发生在两个递归调用的哪一个位置，决定遍历类型。
+\end{frame}
+\begin{frame}{三种遍历}
+\begin{center}\begin{tabular}{c|c|l} 类型 & 访问顺序 & 上一页的序列\\\hline 前序 & 根、左、右 & A B D E C F\\中序 & 左、根、右 & D B E A C F\\后序 & 左、右、根 & D E B F C A\end{tabular}\end{center}
+三个序列均恰好访问每个结点一次。前序先访问根，后序等两棵子树完成再访问根；中序在两棵子树之间访问根。
+\end{frame}
+\section{递归实现}
+\begin{frame}[fragile]{一次递归，同时观察三个访问时机}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void dfs(int u){
+    if(u==0) return;
+    pre.push_back(u);
+    dfs(lc[u]);
+    in.push_back(u);
+    dfs(rc[u]);
+    post.push_back(u);
+}
+\end{lstlisting}
+0 表示空结点，lc、rc 存储左右孩子下标。遍历时间 $O(n)$，递归栈空间 $O(h)$，$h$ 为树高（按结点数计）。
+\end{frame}
+\begin{frame}{递归栈如何变化？}
+在前序遍历中，访问 A 后进入 B，再进入 D。D 的两个孩子均为空，返回 B；随后进入 E，再返回 A，最后访问 C、F。
+\begin{center}\begin{tabular}{c|c} 当前递归路径 & 前序输出\\\hline A & A\\A,B & A B\\A,B,D & A B D\\A,B,E & A B D E\\A,C,F & A B D E C F\end{tabular}\end{center}
+空子树不产生输出。长链形树的递归深度可达到 $n$。
+\end{frame}
+\section{重建二叉树}
+\begin{frame}{由中序和后序还原结构}
+结点标号互异时，后序最后一个元素是根。以中序中根的位置为分界，左边属于左子树，右边属于右子树。由左子树大小切分后序，递归还原。
+\begin{center}\begin{tabular}{c|ccc} 中序 & D B E & A & C F\\后序 & D E B & F C & A\end{tabular}\end{center}
+左子树根 B，右子树根 C。前序和中序也能唯一重建；仅给前序、后序时，单孩子方向可能无法确定。
+\end{frame}
+\begin{frame}{为什么前序与后序一般不足以还原}
+两棵树均有根 A 和唯一孩子 B；一棵 B 在左侧，另一棵 B 在右侧。两者前序均为 AB，后序均为 BA，中序却分别为 BA 和 AB。
+\par\medskip
+因此一般二叉树需结合中序与前序或后序（结点标识互异）才能唯一恢复。
+\end{frame}
+
+\begin{frame}[fragile]{P1030：直接输出前序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// in, post: strings of distinct labels
+void solve(int il,int ir,int pl,int pr){
+    if(il>=ir) return;
+    char root=post[pr-1];
+    cout<<root;
+    int k=pos[root]; // index in inorder
+    int len=k-il;
+    solve(il,k,pl,pl+len);
+    solve(k+1,ir,pl+len,pr-1);
+}
+// Build pos from in; call solve(0,n,0,n).
+\end{lstlisting}
+\href{https://www.luogu.com.cn/problem/P1030}{P1030 求先序排列}。使用左闭右开区间与预处理位置表，时间 $O(n)$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.2.5，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

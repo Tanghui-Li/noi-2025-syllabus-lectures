@@ -1,0 +1,97 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[字符串哈希函数构造]{字符串哈希函数构造}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{区间哈希}
+\begin{frame}{从十进制位权到字符串位权}
+令字符编码 $c(a)=1,c(b)=2,c(c)=3$，取基数 5、模数 101。字符串 abc 的哈希为
+\[1\cdot5^2+2\cdot5+3=38.\]
+前缀值 $H_0=0,H_1=1,H_2=7,H_3=38$。因此 bc 的哈希等于 $38-1\cdot5^2=13$。
+\end{frame}
+\begin{frame}{任意区间的公式}
+定义 $H_{i+1}=(BH_i+c_i)\bmod M$，$P_i=B^i\bmod M$。对半开区间 $[l,r)$，
+\[h(l,r)=(H_r-H_lP_{r-l})\bmod M.\]
+相减抵消前缀 $[0,l)$；其余项恰按区间长度对应位权排列。
+\end{frame}
+\begin{frame}{两个相同子串的哈希归一化}
+以数字编码 1、2、1、2 为例，基数 10 时前缀值为 0、1、12、121、1212。
+\par\medskip
+区间 [0,2) 的值为 12，区间 [2,4) 的值为 $1212-12\cdot100=12$。
+\par\medskip
+一般区间需减去左前缀乘对应幂，才能消除绝对位置影响。
+\end{frame}
+
+\begin{frame}[fragile]{半开区间滚动哈希}
+\small
+以下使用 $[l,r)$；固定参数的哈希是确定函数，碰撞概率估计需要输入或参数的随机性假设。
+\begin{lstlisting}[style=cpp]
+const long long M=1000000007, B=911382323;
+vector<long long> h(s.size()+1),p(s.size()+1,1);
+for(int i=0;i<(int)s.size();++i){
+  h[i+1]=(h[i]*B+(unsigned char)s[i]+1)%M;
+  p[i+1]=p[i]*B%M;
+}
+auto hashRange=[&](int l,int r){
+  return (h[r]-h[l]*p[r-l]%M+M)%M;
+};
+\end{lstlisting}
+\end{frame}
+\section{比较}
+\begin{frame}{何时可以用哈希判断相等}
+同长度且相同的字符串一定具有相同哈希值。反之可能碰撞。
+若模数 $M$ 为素数、字符编码互异模 $M$、基数在 $\mathbb F_M$ 均匀随机选择，则两个不同的等长串的差是非零多项式，次数至多 $L-1$，碰撞概率至多 $\min(1,(L-1)/M)$。
+固定基数时不能直接使用该概率界。
+\end{frame}
+\begin{frame}{不同子串与精确比较}
+比较子串时还需核对长度。多个独立随机哈希可减小误判概率；要求严格确定性时，对散列相同的候选再比较原字符串。对大量重复字符串，Trie 或排序也能提供确定性去重。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3370}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3370}{P3370：字符串哈希}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}统计多个字符串中不同字符串的数量。
+\item \textbf{知识点应用：}多项式字符串哈希将字符串映射为整数，以较低成本比较字符串。
+\item \textbf{解题切入：}计算每个字符串哈希值，排序或放入集合去重。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.5.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

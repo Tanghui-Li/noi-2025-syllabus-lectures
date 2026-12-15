@@ -1,0 +1,104 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[快速排序]{快速排序}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{划分思想}
+\begin{frame}{先确定一个基准的相对位置}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {原数组};
+\node[b] at (0.0,0.0) {5};
+\node[b] at (0.94,0.0) {1};
+\node[b,fill=blue!15] at (1.88,0.0) {3};
+\node[b] at (2.82,0.0) {7};
+\node[b,fill=blue!15] at (3.76,0.0) {3};
+\node[b] at (4.699999999999999,0.0) {2};
+\node[anchor=east] at (-.65,-0.85) {划分后};
+\node[b] at (0.0,-0.85) {1};
+\node[b] at (0.94,-0.85) {2};
+\node[b,fill=blue!15] at (1.88,-0.85) {3};
+\node[b,fill=blue!15] at (2.82,-0.85) {3};
+\node[b] at (3.76,-0.85) {7};
+\node[b] at (4.699999999999999,-0.85) {5};
+\end{tikzpicture}\end{center}选基准 3，将元素按小于、等于、大于基准分成三段。等值段已经位于正确范围，只递归两侧。
+\end{frame}
+\begin{frame}{四段不变量}
+对当前闭区间 $[l,r]$，维护 $[l,lt)$ 小于基准、$[lt,i)$ 等于基准、$[i,gt]$ 未分类、$(gt,r]$ 大于基准。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {类别};
+\node[b] at (0.0,0.0) {$<$};
+\node[b] at (0.94,0.0) {=};
+\node[b] at (1.88,0.0) {=};
+\node[b,fill=blue!15] at (2.82,0.0) {$?$};
+\node[b,fill=blue!15] at (3.76,0.0) {$?$};
+\node[b] at (4.699999999999999,0.0) {$>$};
+\end{tikzpicture}\end{center}每次处理 a[i]：小则换到 lt，大则换到 gt（换来的未知值仍需处理），等则直接前进。
+\end{frame}
+\begin{frame}{三路划分遇到全部相等的数组}
+数组 [5,5,5,5]，基准为 5。每次读到的元素都进入相等区，最终小于区和大于区为空。
+\par\medskip
+本轮扫描结束后无需递归相等区，总代价 $O(n)$。三路划分可避免大量重复键导致的不必要递归。
+\end{frame}
+
+\section{完整实现}
+\begin{frame}[fragile]{随机三路快排}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+mt19937 rng(random_device{}());
+void qsort(int l,int r){
+    while(l<r){
+        int p=a[uniform_int_distribution<int>(l,r)(rng)];
+        int lt=l,i=l,gt=r;
+        while(i<=gt){
+            if(a[i]<p) swap(a[lt++],a[i++]);
+            else if(a[i]>p) swap(a[i],a[gt--]);
+            else ++i;
+        }
+        if(lt-l<r-gt){qsort(l,lt-1);l=gt+1;}
+        else {qsort(gt+1,r);r=lt-1;}
+    }
+}
+\end{lstlisting}
+使用随机数引擎和算法库；调用 qsort(0,n-1)。课堂演示时也可使用固定种子复现运行过程。
+\end{frame}
+\begin{frame}{时间与调用栈}
+每轮划分 $\Theta(n)$。对互异键、每次独立均匀选择基准，期望时间满足 $E[T(n)]=\frac2n\sum_{k=0}^{n-1}E[T(k)]+\Theta(n)$，解为 $\Theta(n\log n)$。极端划分最坏 $\Theta(n^2)$。每次只递归较小侧，栈深最坏 $O(\log n)$。
+\end{frame}
+\begin{frame}{P1177 与其他排序}
+\href{https://www.luogu.com.cn/problem/P1177}{P1177 排序}：三路划分对大量相同键尤其有效。快排的交换可能改变相等记录的顺序，通常不稳定。与归并排序相比，少用辅助数组，但时间保证不同；一般竞赛可直接使用 std::sort。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.4.2，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

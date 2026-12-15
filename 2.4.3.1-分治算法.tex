@@ -1,0 +1,68 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[分治算法]{分治算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{分解与合并}
+\begin{frame}{从一个大区间到两个小区间}
+求数组 $[l,r)$ 的最大值。可分为 $[l,m)$ 与 $[m,r)$，递归求两个最大值再取 max。长度 1 直接返回元素。虽不比线性扫描快，但展示了分解、求解、合并三步。
+\end{frame}
+\begin{frame}{归纳法的结构}
+假设更小区间均正确求解；因为两段互不重叠且覆盖原区间，合并最大值正确。递归长度严格下降，必达基例。对归并排序，合并函数则将两个有序段合成有序段。
+\end{frame}
+\begin{frame}{递归树与代价}
+一般平衡分治递推 $T(n)=aT(n/b)+f(n)$，每层成本由子问题数量、规模及合并代价共同决定。归并排序 $T(n)=2T(n/2)+\Theta(n)$，每层 $\Theta(n)$，总 $\Theta(n\log n)$。
+\end{frame}
+\begin{frame}{什么时候递归合并主导总代价}
+比较 $T(n)=2T(n/2)+n$ 与 $T(n)=2T(n/2)+n^2$。前者每层总代价 n，共对数层；后者第 k 层总代价 $n^2/2^k$。
+\par\medskip
+所以前者为 $\Theta(n\log n)$，后者为 $\Theta(n^2)$。必须计算每层全部子问题的代价。
+\end{frame}
+
+\section{跨区间贡献}
+\begin{frame}{P1908：逆序对}
+\href{https://www.luogu.com.cn/problem/P1908}{P1908 逆序对}：数 $i<j$ 且 $a_i>a_j$。每对恰属于左半、右半或跨区间，前两类递归统计。左段 $[2,5]$，右段 $[1,4]$，取 1 时贡献 2，取 4 时贡献 1。
+\end{frame}
+\begin{frame}{为什么排序后可以成批计数？}
+当左指针 $i$ 的值大于右指针 $j$ 的值时，左侧剩余所有元素都不小于 $a_i$，因此都与该右元素构成逆序对。若 $a_i\le a_j$，该左元素与尚未处理的右元素均不构成逆序。将归并与计数合在一起。
+\end{frame}
+\begin{frame}{分治与动态规划的选择}
+分治适合能把问题拆为较独立子问题，并高效合并的场景。若递归子问题大量重复（例如爬楼梯），可记录结果或按依赖顺序计算，得到动态规划。后续 NOI 级复杂分治将讨论跨区间贡献的进一步维护。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.3.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,166 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[双连通图]{双连通图}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{结构}
+\begin{frame}{要维护的信息}
+\small
+\begin{block}{本讲问题}
+图的连通性可能依赖某个顶点或某条边。删除它们会改变连通分量数量，这引出割点、桥和双连通分量。
+\end{block}
+
+\end{frame}
+\begin{frame}{结构及操作}
+\small
+\begin{itemize}
+\item 割点是删除后连通分量数增加的顶点；
+\item 桥是删除后连通分量数增加的边。
+\item 点双连通与边双连通分别围绕顶点和边的连通关系定义。
+\end{itemize}
+\end{frame}
+\section{操作}
+\begin{frame}{操作规则}
+\small
+\begin{itemize}
+\item DFS 时间戳 dfn 与 low 描述子树能否绕过父结点到达更早祖先。
+\item 树边 u-v 若 low[v]>=dfn[u]，u 对应割点分界；
+\item 若 low[v]>dfn[u]，边 (u,v) 是桥。
+\end{itemize}
+\end{frame}
+\begin{frame}{一次操作的过程}
+\small
+\begin{itemize}
+\item DFS 根是割点当且仅当 DFS 树孩子数至少为 2；
+\item 非根点只要存在孩子 v 满足 low[v]>=dfn[u] 就是割点。
+\end{itemize}
+\end{frame}
+\begin{frame}{点双与边双的区别}
+\begin{itemize}
+\item 割点删除后连通分量增加；桥（割边）删除后连通分量增加。
+\item 两个三角形共用一个点：共用点是割点，但没有桥，所以整个图是边双连通的。
+\item 点双连通分量可能共享割点；删除桥后得到的边双连通分量则划分顶点。具体求法在割点、割边专题展开。
+\end{itemize}
+\end{frame}
+\begin{frame}{桥与割点的不同角色}
+三角形 1-2-3-1 与三角形 3-4-5-3 共享顶点 3。每条边都位于环中，故没有桥；删除 3 却使剩余图分为两部分。
+\par\medskip
+整个图属于一个边双连通分量，两个三角形分别构成点双连通分量，割点 3 可属于多个点双。
+\end{frame}
+
+\section{实现与代价}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+// For a DFS tree edge u-v:
+if(!isRoot && low[v] >= dfn[u]) isCut[u]=true;
+if(low[v] >  dfn[u]) isBridge[id]=true;
+// Root of DFS tree needs a separate child-count test.
+\end{lstlisting}
+\end{frame}
+\begin{frame}{操作代价}
+\small
+\begin{block}{复杂度结论}
+Tarjan 求割点、桥和双连通分量均为 O(n+m)。点双可用边栈弹出分量；边双可先找桥再忽略桥标号。
+\end{block}
+
+\end{frame}
+\begin{frame}{边界与维护}
+\small
+\begin{itemize}
+\item 割点条件使用大于等于，桥条件使用严格大于；
+\item 根结点单独判断；
+\item 平行边要用边编号跳过父边。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{割点与桥的 DFS 条件}
+\small
+\begin{itemize}
+\item 在无向图 DFS 树中，$low[u]$ 表示从 $u$ 子树出发，经树边向下并至多使用一条返祖边能到达的最早 DFS 祖先时间戳。
+\item 对非根结点 $u$，若存在孩子 $v$ 满足 $low[v]\ge tin[u]$，则删除 $u$ 会使该子树与上方断开，$u$ 是割点。
+\item 树边 $(u,v)$ 若满足 $low[v]>tin[u]$，则它是桥；根结点是否为割点要单独判断其 DFS 树孩子数是否至少为 2。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{点双连通分量和边双连通分量}
+\small
+\begin{itemize}
+\item 对含至少三个顶点的无向连通图，点双连通等价于任意两点间存在两条内部顶点不相交路径。
+\item 边双连通要求删除任意一条边仍连通；可通过删除所有桥得到各边双连通分量。
+\item 点双连通分量之间可能共享割点；边双连通分量按顶点划分。竞赛中常将桥及其两个端点作为退化的点双分量，孤立点也需单独处理。
+\end{itemize}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{两个三角形共用一个顶点}
+\small
+取边集 $\{12,23,31,34,45,53\}$。所有边都在某个环上，因此没有桥；但删除 3 后，两侧分离，3 是割点。
+\begin{center}\begin{tikzpicture}[every node/.style={draw,circle,minimum size=6mm}]
+\node(a)at(-2,1){1};\node(b)at(-2,-1){2};\node(c)at(0,0){3};\node(d)at(2,1){4};\node(e)at(2,-1){5};\draw[blue,thick](a)--(b)--(c)--(a);\draw[red,thick](c)--(d)--(e)--(c);
+\end{tikzpicture}\end{center}
+点双分量为 $\{1,2,3\},\{3,4,5\}$；边双分量是整个顶点集。点双分量可以共享割点，不能把删除割点后的连通块当作点双分量。
+\end{frame}
+\begin{frame}{洛谷例题：P8435}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P8435}{P8435：点双连通分量}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}输出无向图中的点双连通分量。
+\item \textbf{知识点应用：}DFS 回溯时利用 low[v] 与 dfn[u] 的关系判断点双分界。
+\item \textbf{解题切入：}用点栈保存当前候选分量，遇到 low[v]>=dfn[u] 时弹出一个分量。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P8436}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P8436}{P8436：边双连通分量}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}输出无向图中的边双连通分量。
+\item \textbf{知识点应用：}先找出所有桥，再忽略桥进行 DFS/BFS，剩余连通块即为边双分量。
+\item \textbf{解题切入：}按边编号处理重边，找桥后进行第二次遍历。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.4.6，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

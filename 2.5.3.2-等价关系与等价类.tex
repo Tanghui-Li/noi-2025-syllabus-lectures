@@ -1,0 +1,89 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[等价关系与等价类]{等价关系与等价类}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{关系与划分}
+\begin{frame}{按余数把整数分组}
+\small
+在集合 $X=\{0,1,\ldots,8\}$ 上定义 $a\sim b$ 当且仅当 $a\equiv b\pmod3$。
+\begin{center}\begin{tikzpicture}
+\foreach \x/\t in {0/{0,3,6},3/{1,4,7},6/{2,5,8}}{\node[draw,rounded corners,minimum width=2.5cm,minimum height=1cm] at (\x,0) {$\t$};}
+\end{tikzpicture}\end{center}
+三个部分非空、互不相交，它们的并为 $X$。
+\end{frame}
+\begin{frame}{等价关系的三个条件}
+\small
+对任意 $a,b,c\in X$，等价关系满足
+\begin{align*}a&\sim a &&\text{（自反）}\\a\sim b&\Rightarrow b\sim a &&\text{（对称）}\\a\sim b,\ b\sim c&\Rightarrow a\sim c &&\text{（传递）}.\end{align*}
+模 3 同余满足三条性质；通常的大小关系 $\le$ 不满足对称性。
+\end{frame}
+\begin{frame}{等价类为何构成划分？}
+\small
+定义 $[a]=\{x\in X:x\sim a\}$。自反性保证 $a\in[a]$。若 $[a],[b]$ 有公共元素 $c$，由对称、传递性得 $a\sim b$。对任意 $x\in[a]$，有 $x\sim a\sim b$，故 $[a]\subseteq[b]$，反向同理。
+因此两个等价类要么相同，要么不交。反过来，任一划分上定义“属于同一块”的关系，立即满足三条性质。
+\end{frame}
+\section{算法应用}
+\begin{frame}{并查集维护等价闭包}
+\small
+初始元素各自成类。每次给出一对必须等价的元素 $u,v$，合并它们所在的两个类。
+例如 $1\sim2,\ 2\sim4,\ 3\sim5$ 生成划分 $\{1,2,4\},\{3,5\}$。查询 $1\sim4$ 时只需判断代表元是否相同。
+并查集适用于不断增加等价约束的场景。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3367}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3367}{P3367：并查集}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}根据相等关系判断元素是否属于同一类。
+\item \textbf{知识点应用：}并查集维护由等价关系生成的等价类划分。
+\item \textbf{解题切入：}合并相等元素，查询时比较代表元。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{构造一个等价关系}
+在整数集合上规定 $a\sim b$ 当且仅当 $a-b$ 被 3 整除。自反、对称来自整除性质；传递来自差的加法。
+\par\medskip
+等价类按模 3 的余数分为 0、1、2 三类，每个整数恰属一类。
+\par\medskip
+这说明等价关系可以通过分类标签表示。
+\end{frame}
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.3.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

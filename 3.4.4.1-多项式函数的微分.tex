@@ -1,0 +1,124 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[多项式函数的微分]{多项式函数的微分}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{导数}
+\begin{frame}{变化率与导数}
+\small
+函数 $f(x)$ 在点 $x$ 处的导数定义为\[f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}h,\]若该极限存在。导数描述函数在该点附近的瞬时变化率，也等于曲线切线的斜率。对多项式函数，导数仍是多项式，可以通过系数公式直接计算。
+\end{frame}
+\begin{frame}{从二项式展开得到幂函数公式}
+对正整数 $k$，
+\[\frac{(x+h)^k-x^k}{h}=kx^{k-1}+\sum_{j=2}^{k}\binom kj x^{k-j}h^{j-1}.\]
+令 $h\to0$，后面的项全部趋于零，故 $(x^k)'=kx^{k-1}$。利用极限的线性性得到多项式的逐项求导公式。
+\end{frame}
+\begin{frame}{幂函数求导}
+\small
+对整数 $k\ge1$，有\[\frac{d}{dx}x^k=kx^{k-1},\qquad \frac{d}{dx}c=0.\]若 $f(x)=\sum_{k=0}^{n}a_kx^k$，则\[f'(x)=\sum_{k=1}^{n}k a_kx^{k-1}.\]微分是线性运算：$(af+bg)'=af'+bg'$。因此多项式求导只需逐项处理。
+\end{frame}
+\begin{frame}{乘积与复合}
+\small
+若 $f,g$ 可导，则乘积法则为 $(fg)'=f'g+fg'$；链式法则为 $(f(g(x)))'=f'(g(x))g'(x)$。对多项式，乘积法则可由逐项展开验证。例：$f(x)=(x^2+1)(x^3-2x)$，则 $f'(x)=2x(x^3-2x)+(x^2+1)(3x^2-2)$。
+\end{frame}
+\section{极值}
+\begin{frame}{切线与单调性}
+\small
+在 $x=a$ 处，曲线 $y=f(x)$ 的切线方程为\[y=f(a)+f'(a)(x-a).\]若区间内 $f'(x)>0$，则函数严格递增；若 $f'(x)<0$，则严格递减。若 $f'(a)=0$，$a$ 是驻点，但未必是极值点，还需检查导数符号变化或更高阶导数。
+\end{frame}
+\begin{frame}{多项式的导数与极值}
+\small
+设 $f(x)=x^3-3x^2+2$。则 $f'(x)=3x^2-6x=3x(x-2)$，驻点为 $x=0,2$。导数在 $(-\infty,0)$ 为正、$(0,2)$ 为负、$(2,\infty)$ 为正，因此 $x=0$ 为局部极大点，$x=2$ 为局部极小点。函数值分别为 $2$ 和 $-2$。
+\end{frame}
+\begin{frame}{导数的重复应用}
+\small
+对 $f'(x)$ 再求导得到二阶导数 $f''(x)$，它描述导数的变化率。若 $f''(x)>0$，函数图像局部向上凸；若 $f''(x)<0$，局部向下凸。多项式的高阶导数可反复使用幂函数公式，次数每次降低一阶，超过次数后导数为零。
+\end{frame}
+\section{算法}
+\begin{frame}{Horner 法同时求值和求导}
+令 $f(x)=a_0+x(a_1+x(\cdots+xa_n))$。从高次到低次维护当前多项式 $P$ 在 $x$ 处的值 $v$ 与导数 $d$。每次执行 $P\leftarrow xP+a_i$，于是
+\[d\leftarrow v+xd,\quad v\leftarrow xv+a_i.\]
+必须先更新 $d$，使用旧的 $v$。
+\end{frame}
+\begin{frame}{二阶导数也能同步计算}
+从高次项向低次项处理，令旧多项式值为 p、一阶导为 d、二阶导为 e。加入系数 a，相当于 $P_{new}=xP+a$。
+\par\medskip
+因此先更新 $e\gets xe+2d$，再 $d\gets xd+p$，最后 $p\gets xp+a$。
+\par\medskip
+按此顺序使用旧值，可在线性时间内同时计算二阶导数。
+\end{frame}
+
+\begin{frame}[fragile]{一次扫描得到两个结果}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+pair<double,double> eval(const vector<double>& a, double x){
+    double v=0, d=0;
+    for (int i=int(a.size())-1; i>=0; --i) {
+        d = v + x*d;
+        v = x*v + a[i];
+    }
+    return {v,d};
+}
+\end{lstlisting}
+系数按常数项到最高次排列。时间 $O(n)$，额外空间 $O(1)$。浮点运算仍存在舍入误差。
+\end{frame}
+\begin{frame}{求 $P(2)$ 和 $P\prime(2)$}
+\small
+令 $P(x)=3x^3-2x^2+5x-7$。从最高次系数开始，维护已处理多项式 $q$ 的值及导数 $d$。加入系数 $a$ 后，新多项式为 $xq+a$，故先更新 $d\gets xd+q$，再更新 $q\gets xq+a$。
+\begin{center}\begin{tabular}{c|rrrr}
+加入系数&3&$-2$&5&$-7$\\\hline
+$q(2)$&3&4&13&19\\$d(2)$&0&3&10&33
+\end{tabular}\end{center}
+由 $P\prime(x)=9x^2-4x+5$ 可核对 $P\prime(2)=33$。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 求 $f(x)=2x^5-3x^2+7$ 的一阶、二阶导数。\item 求 $x=1$ 处曲线 $y=x^3+x$ 的切线方程。\item 判断 $x^4-4x^2$ 的驻点性质。\item 解释为什么 $f'(a)=0$ 不能单独说明 $a$ 是极大值点。\end{itemize}多项式微分的基本工具是幂函数公式、线性性、乘积法则和链式法则。
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.4.1，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Apostol, Calculus, Vol. 1, 2nd ed., 1967.
+\item Stewart, Calculus, 8th ed., 2015.
+\end{itemize}
+\end{frame}
+\end{document}

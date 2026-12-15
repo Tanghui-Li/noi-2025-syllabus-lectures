@@ -1,0 +1,83 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[容斥原理]{容斥原理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{并集计数}
+\begin{frame}{1 到 30 中 2 或 3 的倍数}
+2 的倍数 15 个，3 的倍数 10 个，同时是两者倍数 5 个。答案 $15+10-5=20$。直接相加会把交集计两次。
+\end{frame}
+\begin{frame}{三集合公式}
+\begin{align*}|A\cup B\cup C|={}&|A|+|B|+|C|\\&-|A\cap B|-|A\cap C|-|B\cap C|\\&+|A\cap B\cap C|.\end{align*}若一个元素属于三个集合，则前三层的贡献为 $3-3+1=1$。
+\end{frame}
+\begin{frame}{一般容斥的证明}
+某元素恰属于 $t>0$ 个集合，则其总贡献\[\sum_{k=1}^{t}(-1)^{k-1}\binom tk=1-(1-1)^t=1.\]属于零个集合的元素贡献 0。故对全部非空子集按奇数加、偶数减即可。
+\end{frame}
+\section{倍数集合}
+\begin{frame}{交集只需保存最小公倍数}
+同时被 $d_1,\dots,d_s$ 整除等价于被 $L=\operatorname{lcm}(d_1,\dots,d_s)$ 整除。$[1,N]$ 内贡献为 $\lfloor N/L\rfloor$。若 $L>N$，添加更多限制仍无贡献，可剪枝。
+\end{frame}
+\begin{frame}{三集合容斥的具体计数}
+1 至 60 中能被 2、3、5 至少一个整除的数：单集合数 30、20、12，两两交集数 10、6、4，三者交集数 2。
+\par\medskip
+结果 $30+20+12-10-6-4+2=44$。
+\par\medskip
+若统计不能被任一整除的数，则为 60-44=16。
+\end{frame}
+
+\begin{frame}[fragile]{枚举非空子集}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long ans=0;
+void dfs(int start,long long l,int parity){
+    for(int i=start;i<(int)d.size();++i){
+        long long t=d[i]/gcd(l,d[i]);
+        if(l>N/t) continue;
+        long long v=l*t;
+        ans+=(parity?-1:1)*(N/v);
+        dfs(i+1,v,parity^1);
+    }
+}
+// d[i]>0; dfs(0,1,0); N>=1
+\end{lstlisting}
+累加值需使用足够宽的整数。最坏 $O(2^s\log N)$；可先去除被其他数整除的 d[i]。
+\end{frame}
+\begin{frame}{P2567：幸运数字}
+\href{https://www.luogu.com.cn/problem/P2567}{P2567}：生成不超过右端点的幸运数字，去掉冗余倍数，利用容斥统计 $F(R)-F(L-1)$。本页给出倍数计数的核心思想，实际题目规模还需结合筛选与剪枝。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.3.8，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

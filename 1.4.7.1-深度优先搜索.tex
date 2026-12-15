@@ -1,0 +1,106 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[深度优先搜索]{深度优先搜索}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{选择树}
+\begin{frame}{怎样枚举集合的所有子集？}
+对集合 $\{1,2,3\}$，每个元素有选与不选两种选择。把选择过程组织成树。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](r)at(3.6,0){0};\node[v](a)at(1.8,-.9){1};\node[v](b)at(5.4,-.9){1};\foreach \x/\i in {.9/1,2.7/2,4.5/3,6.3/4}{\node[v](n\i)at(\x,-1.8){2};}\draw(r)--node[above,sloped]{不选 1}(a);\draw(r)--node[above,sloped]{选 1}(b);\draw(a)--(n1);\draw(a)--(n2);\draw(b)--(n3);\draw(b)--(n4);\foreach \i in {1,...,4}{\draw[dashed](n\i)--++(-.4,-.65);\draw[dashed](n\i)--++(.4,-.65);}
+\end{tikzpicture}\end{center}深度优先：沿某条分支一直走到叶结点，再返回最近仍有选择的结点。
+\end{frame}
+\begin{frame}{递归调用负责保存选择位置}
+状态 $(i,S)$ 表示已经决定前 $i-1$ 个元素，当前选择集合为 $S$。从该状态产生两个子状态：$(i+1,S)$ 和 $(i+1,S\cup\{i\})$。
+当 $i=n+1$，输出一个完整子集。每条根到叶的路径唯一确定一个子集，共 $2^n$ 个。
+\end{frame}
+\begin{frame}[fragile]{枚举全部子集}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> chosen;
+void dfs(int i,int n){
+    if(i>n){
+        for(int x:chosen) cout<<x<<' ';
+        cout<<'\n'; return;
+    }
+    dfs(i+1,n); // do not choose i
+    chosen.push_back(i);
+    dfs(i+1,n); // choose i
+    chosen.pop_back();
+}
+\end{lstlisting}
+递归返回后撤销本层选择，保证兄弟分支从正确的状态开始。结点数 $O(2^n)$，逐个输出全部元素需 $O(n2^n)$。
+\end{frame}
+\section{图上的 DFS}
+\begin{frame}{当不同搜索路径到达同一状态}
+在图中，同一顶点可能沿不同路径到达，且图可能含环。若目标是访问所有可达顶点，首次到达时就标记。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,0){1};\node[v](b)at(2,0){2};\node[v](c)at(2,-1.5){3};\node[v](d)at(4,-1.5){4};\draw(a)--(b)--(c)--(a);\draw(c)--(d);
+\end{tikzpicture}\end{center}标记后不再进入该顶点，即可避免在三角形中重复绕行。
+\end{frame}
+\begin{frame}[fragile]{图的可达性与连通分量}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void dfs_graph(int u){
+    vis[u]=true;
+    for(int v:g[u])
+        if(!vis[v]) dfs_graph(v);
+}
+int components=0; // undirected graph
+for(int u=1;u<=n;++u){
+    if(!vis[u]){ ++components; dfs_graph(u); }
+}
+\end{lstlisting}
+邻接表的全图遍历时间 $O(n+m)$，标记和递归栈额外空间 $O(n)$。
+\end{frame}
+\begin{frame}{两种状态管理服务于不同目标}
+\begin{tabular}{p{.25\linewidth}|p{.59\linewidth}} 任务 & 状态处理\\\hline 枚举全部子集 & 每个选择分支都要探索，返回时恢复 chosen。\\判断可达性 & 同一顶点只访问一次，访问标记贯穿整个搜索。\\枚举简单路径 & 当前路径上的顶点不可重复，返回时解除路径标记。\end{tabular}
+\medskip
+\begin{block}{课堂思考}从 1 到 4 枚举所有简单路径时，为什么不能使用始终不撤销的全局访问标记？\end{block}
+\end{frame}
+\begin{frame}{枚举路径与判定可达的区别}
+无向图 1 与 2、3 相连，2 与 4 相连，3 与 4 相连。求可达性时，访问过 4 后不必再次展开。
+\par\medskip
+枚举从 1 到 4 的简单路径时，1-2-4 与 1-3-4 都应计入，访问标记仅限当前路径，回溯时恢复。
+\end{frame}
+
+\section{例题}
+\begin{frame}{P5318：查找文献}
+\href{https://www.luogu.com.cn/problem/P5318}{P5318 查找文献}：按照文献之间的有向引用关系，从编号 1 开始分别执行 DFS 和 BFS，优先访问编号较小的未访问文献。
+将每个顶点的出边按编号排序，DFS 在首次进入时输出编号；BFS 在首次入队时标记、出队时输出。两次遍历分别初始化访问标记。
+这道题强调遍历顺序，而不是所有路径的枚举。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.7.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

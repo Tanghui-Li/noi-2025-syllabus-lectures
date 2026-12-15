@@ -1,0 +1,128 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[最近公共祖先]{最近公共祖先}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{公共祖先}
+\begin{frame}{两个结点的路径在哪里汇合}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(2,1){1};\node[v](b)at(.6,0){2};\node[v](c)at(3.4,0){3};\node[v](d)at(0,-1){4};\node[v](e)at(1.2,-1){5};\node[v](f)at(3.4,-1){6};\draw(a)--(b)--(d);\draw(b)--(e);\draw(a)--(c)--(f);
+\end{tikzpicture}\end{center}$\operatorname{lca}(4,5)=2$，$\operatorname{lca}(4,6)=1$，$\operatorname{lca}(2,4)=2$。最近公共祖先是两点公共祖先中深度最大的一个。
+\end{frame}
+\begin{frame}{直接向上走的方法}
+先将较深的结点沿父指针提升到同一深度。若仍不相同，再同时沿父指针上移，直到相遇。正确性来自根到结点的唯一路径。
+
+每次只走一条边，最坏 $O(n)$。利用倍增将连续上移压缩成若干次幂长度跳跃。
+\end{frame}
+\section{倍增表与查询}
+\begin{frame}{预处理祖先表}
+$up[u][0]=parent[u]$；根的父亲为 0，且 $up[0][k]=0$。递推：
+\[up[u][k]=up[up[u][k-1]][k-1].\]
+\begin{center}\begin{tabular}{c|rrrrrr}结点&1&2&3&4&5&6\\\hline $up[u][0]$&0&1&1&2&2&3\\$up[u][1]$&0&0&0&1&1&1\end{tabular}\end{center}
+由小到大计算幂次。
+\end{frame}
+\begin{frame}{倍增 LCA 的两阶段}
+\begin{itemize}
+\item up[u][k] 为 u 向上 2\textasciicircum{}k 步到达的祖先，先用深度差将两个点提到同一深度。
+\item 若此时 u=v，直接返回；否则从大到小枚举 k，只有 up[u][k]!=up[v][k] 时才同时提升。
+\item 最终两点处于 LCA 的不同孩子分支，返回 up[u][0]；预处理 O(n log n)，每次查询 O(log n)。
+\end{itemize}
+\end{frame}
+\begin{frame}{同步提升的正确性}
+\small
+\begin{itemize}
+\item 深度对齐后，若 $u=v$，该点即 LCA。否则两点深度相同且均严格位于 LCA 下方。
+\item 设两点到 LCA 的距离为 $d$。同时向上走 $2^k$ 步后祖先不同，当且仅当 $2^k<d$（超过根的祖先用同一哨兵表示）。
+\item 从大到小尝试幂次等价于构造 $d-1$ 的二进制分解；最终两点距 LCA 恰为一步，返回共同父结点。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+int lca(int u,int v){
+ if(dep[u]<dep[v]) swap(u,v);
+ for(int k=LOG-1;k>=0;k--) if(dep[u]-(1<<k)>=dep[v]) u=up[u][k];
+ if(u==v) return u;
+ for(int k=LOG-1;k>=0;k--) if(up[u][k]!=up[v][k]) u=up[u][k],v=up[v][k];
+ return up[u][0];
+}
+\end{lstlisting}
+\end{frame}
+\section{距离与复杂度}
+\begin{frame}{LCA 如何用于路径长度}
+无权树以边数计深度：
+\[\operatorname{dist}(u,v)=dep[u]+dep[v]-2dep[\operatorname{lca}(u,v)].\]
+若为带权树，使用根到结点的带权距离替换深度。倍增表的提升仍使用边数深度。
+\end{frame}
+\begin{frame}{换根后的最近公共祖先}
+固定根 r 预处理 LCA。若查询改用根 t，令 $a=LCA_r(u,v),b=LCA_r(u,t),c=LCA_r(v,t)$。
+\par\medskip
+三者中深度最大的结点就是新根下 u、v 的 LCA：它是三条两两路径的公共交会点。
+\par\medskip
+因此无需为每个新根重建倍增表。
+\end{frame}
+
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+预处理 O(n log n)，单次查询 O(log n)，空间 O(n log n)。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 祖先表最高层需覆盖最大深度；
+\item 根的祖先初始化一致；
+\item 深度对齐后再同步跳，避免越过 LCA。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3379}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3379}{P3379：最近公共祖先（LCA）}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多次查询树上两点的最近公共祖先。
+\item \textbf{知识点应用：}倍增预处理 2 的 k 次幂级祖先，先提升深度再同步向上跳。
+\item \textbf{解题切入：}预处理 up[u][k]，查询时对齐深度并从大 k 到小 k 跳跃。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.12，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

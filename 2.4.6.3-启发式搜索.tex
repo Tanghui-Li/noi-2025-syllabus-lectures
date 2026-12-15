@@ -1,0 +1,127 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[启发式搜索]{启发式搜索}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{估价}
+\begin{frame}{待解决的问题}
+\small
+\begin{block}{本讲问题}
+当状态空间很大且目标已知时，可利用目标方向的信息优先扩展更有希望的状态。A* 是带启发式估价的图搜索算法。
+\end{block}
+
+\end{frame}
+\begin{frame}{估价与优先扩展}
+设 $g(u)$ 是已知从起点到 $u$ 的最小路径代价，$h(u)$ 是到目标 $t$ 的剩余代价估计。
+\[f(u)=g(u)+h(u),\qquad h(t)=0.\]
+若 $h(u)\le d(u,t)$，称为可采纳。搜索始终选取当前队列中 $f$ 最小的状态，发现更小 $g$ 时重新入队。
+\end{frame}
+\begin{frame}{八数码估价为何成立}
+\small
+\begin{itemize}
+\item 一次合法移动只移动一个非空格数字一个格子；该数字到目标位置的曼哈顿距离变化量为 $\pm1$。
+\item 因此总估价每次最多下降 1。若需 $k$ 步到达目标，则 $h(s)\le k$，即估价可采纳。
+\item 对每条单位代价边 $u\to v$ 有 $h(u)\le 1+h(v)$，这也证明了一致性。
+\end{itemize}
+\end{frame}
+\section{正确性}
+\begin{frame}{为什么目标首次有效出队就是最优}
+设最短路径长度为 $D$。在目标尚未以最短距离出队前，沿某条最短路径必有一个已取得最优 $g$、但尚未按该 $g$ 扩展的队列状态 $u$。
+这是因为起点已取得最优值，按最优值扩展其前驱就会松弛下一点；允许重新入队保证该状态不会丢失。
+由可采纳性，$f(u)\le g(u)+d(u,t)=D$。若目标以 $g(t)>D$ 出队，与最小 $f$ 的选择矛盾。
+\end{frame}
+\begin{frame}{一致性与 Dijkstra 的联系}
+若对每条边 $u\to v$ 有 $h(u)\le w(u,v)+h(v)$，则称 $h$ 一致。定义新边权
+\[w'(u,v)=w(u,v)+h(v)-h(u)\ge0.\]
+沿任意路径望远镜求和，新距离为原距离加 $h(v)-h(s)$。按 $g+h$ 排序相当于在新边权下执行 Dijkstra，因此每个点首次有效出队即可确定距离。$h\equiv0$ 恢复普通 Dijkstra。
+\end{frame}
+\begin{frame}{可采纳估价与一致估价的差别}
+有边 u 到 v 权 1，v 到目标权 2；设 $h(u)=3,h(v)=0,h(t)=0$。两点估价均不超过真实剩余距离，因此可采纳。
+\par\medskip
+但 $h(u)>1+h(v)$，不一致。图搜索若只保证可采纳，通常需允许已扩展状态在发现更优 g 时重新打开。
+\end{frame}
+
+\section{实现}
+\begin{frame}[fragile]{A* 的优先队列与松弛}
+\small
+有限图，非负边权；$h$ 可采纳且 $h(t)=0$。距离初始为无穷大，允许改进后的状态再次入队。
+\begin{lstlisting}[style=cpp]
+using T=tuple<long long,long long,int>; // f,g,id
+priority_queue<T,vector<T>,greater<T>> pq;
+dist[s]=0; pq.emplace(h(s),0,s);
+while(!pq.empty()){
+  auto [f,du,u]=pq.top(); pq.pop();
+  if(du!=dist[u]) continue;
+  if(u==t) break; // dist[t] is optimal
+  for(auto [v,w]:g[u]) if(du+w<dist[v]){
+    dist[v]=du+w;
+    pq.emplace(dist[v]+h(v),dist[v],v);
+  }
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+性能取决于启发函数质量；最坏情况下仍可能扩展指数级状态；队列操作通常 O(log S)。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item h 不能高估；
+\item 状态编码必须唯一；
+\item 弹出状态时检查是否为当前最优 g，跳过过期队列项。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1379}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1379}{P1379：八数码难题}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求八数码状态到目标状态的最少移动次数。
+\item \textbf{知识点应用：}A* 可用曼哈顿距离估计剩余步数，引导优先队列扩展。
+\item \textbf{解题切入：}状态编码后维护最短 g 值，按 g+h 取出状态。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.6.3，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,84 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[多重集上的排列]{多重集上的排列}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{计数}
+\begin{frame}{AABBC 有多少种不同排列？}
+\small
+先把五个元素标为 $A_1,A_2,B_1,B_2,C$，有 $5!$ 种排列。去掉下标后，同一字符串对应 $2!2!$ 个标号排列。
+\[\frac{5!}{2!2!}=30.\]
+一般地，若 $k$ 类元素的重数为 $m_i$，总数 $n=\sum_i m_i$，则不同线性排列的数量为 $n!/\prod_i m_i!$。
+\end{frame}
+\begin{frame}{第二种证明：选择位置}
+\small
+先从 5 个位置中选 2 个放 A，再从 3 个剩余位置中选 2 个放 B，最后一个放 C：
+\[\binom52\binom32\binom11=30.\]
+一般形式为
+\[\prod_{i=1}^k\binom{n-\sum_{j<i}m_j}{m_i}=\frac{n!}{\prod_i m_i!}.\]
+这同时给出分阶段计算的公式。
+\end{frame}
+\section{枚举与计算}
+\begin{frame}[fragile]{按字典序枚举不同排列}
+\small
+从已排序的序列开始。
+\begin{lstlisting}[style=cpp]
+string s="AABBC";
+sort(s.begin(),s.end());
+int cnt=0;
+do { cout << s << '\n'; ++cnt; }
+while(next_permutation(s.begin(),s.end()));
+cout << cnt << '\n';
+\end{lstlisting}
+相同字符有相同的比较键，字典序后继不会重复同一个字符串。
+\end{frame}
+\begin{frame}{带重复元素的排列计数}
+对多重集 A,A,B,B,C，先选 A 的两个位置，再选 B 的两个位置，最后填 C。
+\par\medskip
+方案数为 $\binom52\binom32=30=5!/(2!2!)$。
+\par\medskip
+由位置分类证明分母来自同类元素不可区分，而不是要求元素出现的位置相邻。
+\end{frame}
+
+\begin{frame}{数值范围与应用}
+\small
+精确计数时 $n!$ 增长很快，可用高精度或逐项组合计算。模素数 $p$ 且 $n<p$ 时，可用阶乘和逆阶乘快速求多项式系数。若 $n\ge p$，直接对阶乘取逆元通常不成立。
+练习：\texttt{MISSISSIPPI} 的不同排列有多少种？有多少个以 M 开头？
+\end{frame}
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.3.3，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

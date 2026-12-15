@@ -1,0 +1,117 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[素数筛法：埃氏筛法与线性筛法]{素数筛法：埃氏筛法与线性筛法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{埃氏筛}
+\begin{frame}{一次得到 1 到 20 的全部质数}
+对每个尚未标记的数 $p$，标记其倍数。下图截取 2 到 9：\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {初始};
+\node[b] at (0.0,0.0) {2};
+\node[b] at (0.94,0.0) {3};
+\node[b] at (1.88,0.0) {4};
+\node[b] at (2.82,0.0) {5};
+\node[b] at (3.76,0.0) {6};
+\node[b] at (4.699999999999999,0.0) {7};
+\node[b] at (5.64,0.0) {8};
+\node[b] at (6.58,0.0) {9};
+\node[anchor=east] at (-.65,-0.85) {处理 2};
+\node[b] at (0.0,-0.85) {2};
+\node[b] at (0.94,-0.85) {3};
+\node[b,fill=blue!15] at (1.88,-0.85) {4};
+\node[b] at (2.82,-0.85) {5};
+\node[b,fill=blue!15] at (3.76,-0.85) {6};
+\node[b] at (4.699999999999999,-0.85) {7};
+\node[b,fill=blue!15] at (5.64,-0.85) {8};
+\node[b] at (6.58,-0.85) {9};
+\node[anchor=east] at (-.65,-1.7) {处理 3};
+\node[b] at (0.0,-1.7) {2};
+\node[b] at (0.94,-1.7) {3};
+\node[b,fill=blue!15] at (1.88,-1.7) {4};
+\node[b] at (2.82,-1.7) {5};
+\node[b,fill=blue!15] at (3.76,-1.7) {6};
+\node[b] at (4.699999999999999,-1.7) {7};
+\node[b,fill=blue!15] at (5.64,-1.7) {8};
+\node[b,fill=blue!15] at (6.58,-1.7) {9};
+\end{tikzpicture}\end{center}蓝色为合数。超过平方根的素数不必再标记倍数。
+\end{frame}
+\begin{frame}[fragile]{埃氏筛}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<bool> composite(n+1);
+vector<int> primes;
+for(int p=2;p<=n;++p) if(!composite[p]){
+    primes.push_back(p);
+    if(p<=n/p)
+        for(long long j=1LL*p*p;j<=n;j+=p)
+            composite[j]=true;
+}
+\end{lstlisting}
+查询质数时还要求 $x\ge2$。从 $p^2$ 开始，因为更小的合数倍数已经被更小质因子处理。
+\end{frame}
+\begin{frame}{重复标记与复杂度}
+例如 30 可能被 2、3、5 多次标记。埃氏筛标记次数不超过 $n\sum_{p\le n,p\text{ 为质数}}1/p=O(n\log\log n)$（使用素数倒数和的经典估计）。能否让每个合数只生成一次？
+\end{frame}
+\section{线性筛}
+\begin{frame}[fragile]{最小质因子筛}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> lp(n+1),primes;
+for(int i=2;i<=n;++i){
+    if(lp[i]==0){lp[i]=i;primes.push_back(i);}
+    for(int p:primes){
+        if(p>lp[i] || p>n/i) break;
+        lp[i*p]=p;
+    }
+}
+\end{lstlisting}
+lp[i] 表示最小质因子，素数满足 lp[i]=i。
+\end{frame}
+\begin{frame}{用最小质因子快速分解}
+若筛得 $spf(84)=2,spf(42)=2,spf(21)=3,spf(7)=7$，反复除去最小质因子，得到 $84=2^2\cdot3\cdot7$。
+\par\medskip
+每轮至少除以 2，分解次数最多为 $\lfloor\log_2n\rfloor$；适合大量有界整数的分解查询。
+\end{frame}
+
+\begin{frame}{唯一生成的证明}
+任一合数 $x$ 的最小质因子为 $p$，令 $i=x/p$，则 $p\le lp[i]$。所以一定在外层 $i$、内层 $p$ 生成。反之，算法只生成 $ip$ 且 $p\le lp[i]$，此时 $p$ 必为乘积最小质因子。唯一分解保证 $(i,p)$ 唯一。
+\end{frame}
+\begin{frame}{应用与复杂度}
+每个合数只被标记一次，每轮外层至多额外一次失败判断，因此 $O(n)$ 时间、$O(n)$ 空间。\href{https://www.luogu.com.cn/problem/P5736}{P5736 质数筛}：预处理最大输入值，再对每个 $x$ 检查 $x\ge2$ 且 lp[x]=x。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.3.6，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

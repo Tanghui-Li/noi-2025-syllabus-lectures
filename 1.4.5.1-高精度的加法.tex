@@ -1,0 +1,93 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[高精度的加法]{高精度的加法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{表示大整数}
+\begin{frame}{计算超过整数范围的和}
+例如 $99999999999999999999+8$。每一位的运算仍很小，但整个数已经超出 64 位整数。用十进制数字数组保存：\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {原数 999};
+\node[b] at (0.0,0.0) {9};
+\node[b] at (0.94,0.0) {9};
+\node[b] at (1.88,0.0) {9};
+\node[anchor=east] at (-.65,-0.85) {原数 8};
+\node[b] at (0.0,-0.85) {8};
+\node[b] at (0.94,-0.85) {0};
+\node[b] at (1.88,-0.85) {0};
+\end{tikzpicture}\end{center}约定最低位在下标 0，第 $i$ 位的权为 $10^i$。缺少的高位视为 0。
+\end{frame}
+\begin{frame}{竖式加法的局部规则}
+当前位 $t=a_i+b_i+c_i$。写下 $t\bmod10$，向高位传递 $c_{i+1}=\lfloor t/10\rfloor$。两位数字最多为 9，进位最多为 1，因此 $t\le19$。
+\end{frame}
+\begin{frame}{逐位计算 999+8}
+\begin{center}\begin{tabular}{c|rrrr}位 $i$&0&1&2&3\\\hline $a_i$&9&9&9&0\\$b_i$&8&0&0&0\\进入进位&0&1&1&1\\输出位&7&0&0&1\\新进位&1&1&1&0\end{tabular}\end{center}结果倒序输出为 1007；最后一次进位必须写出。
+\end{frame}
+\section{实现与证明}
+\begin{frame}[fragile]{以字符串作为输入输出}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+string add(string a,string b){
+    reverse(a.begin(),a.end());
+    reverse(b.begin(),b.end());
+    string c; int carry=0;
+    for(size_t i=0;i<max(a.size(),b.size())||carry;++i){
+        int t=carry;
+        if(i<a.size()) t+=a[i]-'0';
+        if(i<b.size()) t+=b[i]-'0';
+        c+=char('0'+t%10); carry=t/10;
+    }
+    while(c.size()>1&&c.back()=='0') c.pop_back();
+    reverse(c.begin(),c.end()); return c;
+}
+\end{lstlisting}
+输入为非空十进制非负整数字符串；允许前导零。
+\end{frame}
+\begin{frame}{为什么逐位处理正确？}
+处理完前 $k$ 位时，保持\[\sum_{i<k}(a_i+b_i)10^i=\sum_{i<k}r_i10^i+c_k10^k.\]初始两边均为 0；每轮用 $a_k+b_k+c_k=r_k+10c_{k+1}$ 保持等式。所有位处理完且进位归零时，结果即为原数之和。
+\end{frame}
+\begin{frame}{不同位数与最高进位}
+$99999+1$ 的每一位都产生进位，最后必须在最高位之外再输出 1。
+\par\medskip
+循环条件应覆盖两个操作数的全部位及剩余进位；当两个数均为 0 时规范输出一个 0。最大结果长度不超过较长操作数长度加一。
+\end{frame}
+
+\begin{frame}{复杂度与例题}
+长度分别为 $n,m$，时间与输出空间均为 $O(n+m)$。\href{https://www.luogu.com.cn/problem/P1601}{P1601 A+B Problem（高精）} 可直接使用上述函数。练习：$0009+001$、$0+0$、$999+999$，观察规范化与最后进位。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.5.1，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,133 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[编辑、编译、解释、调试的概念]{编辑、编译、解释、调试的概念}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{语义}
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item 编辑器修改源代码；编译器检查并翻译源代码；链接器组合目标文件和库。
+\item 解释器按语言实现规则执行程序；编译型与解释型是常见实现方式的概括，现代语言实现可能混合使用。
+\item 调试器可设置断点、单步执行和查看变量；测试通过输入样例验证输出。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{使用场景}
+\small
+\begin{block}{本讲问题}
+程序从源代码到运行结果会经历编辑、编译、链接和执行。调试用于定位执行过程中的错误，测试用于检查程序在输入上的行为。
+\end{block}
+
+
+\end{frame}
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 语法错误和类型错误通常在编译阶段发现。
+\item 未定义符号可能在链接阶段报错。
+\item 越界访问、除零等可能导致运行时错误或未定义行为。
+\item 逻辑错误需要通过推理、测试和调试发现。
+\end{itemize}
+
+\end{frame}
+\section{程序示例}
+\begin{frame}{一次实际排错}
+\begin{itemize}
+\item 输入 2 3，预期输出 5；先检查源代码能否通过编译。
+\item 漏写分号：阅读编译诊断；写成 a-b：运行得到 -1，需要核对程序逻辑。
+\item 调试是定位并修复错误的过程；修复后用原样例及新样例复测。
+\end{itemize}
+\end{frame}
+\begin{frame}{用最小输入定位循环错误}
+求 $1+\cdots+n$ 时，若循环条件写成 \texttt{i<n}，输入 3 得到 3 而非 6。观察 i 和 sum，循环只执行 1、2 两轮。
+\par\medskip
+改为包含上界后，用 $n=0,1,3$ 验证 0、1、6。
+\end{frame}
+
+\begin{frame}{读程序与预测结果}
+\small
+\begin{itemize}
+\item 把 a+b 错写成 a-b，编译器通常不会报错；程序能运行但结果错误，这是逻辑错误。若漏写分号，则属于编译阶段的语法错误。
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]{从错误信息定位源代码}
+\begin{lstlisting}[style=bash]
+g++ main.cpp -o main
+./main
+\end{lstlisting}
+
+\end{frame}
+\section{使用细节}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 编译通过不等于程序正确。
+\item 应先复现错误，再缩小输入，最后定位错误语句。
+\item 调试版和评测版编译选项可能不同。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+构造一个能编译但计算错误的程序，并用测试输入展示逻辑错误。
+\end{block}
+
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{四类开发活动的产物}
+\small
+\begin{itemize}
+\item 编辑产生源文件，例如 \texttt{main.cpp}；编译器把源文件翻译成目标文件或可执行文件。
+\item 调试是在程序运行过程中观察状态、设置断点和检查调用栈，用于定位逻辑或运行期错误。
+\item 解释执行由解释器读取程序并执行；C++ 常见工具链以编译和链接方式生成本机可执行文件。
+\item 单元测试可将函数输入与预期输出逐项比较；测试通过只能说明覆盖到的情形正确，不能代替算法证明。
+\end{itemize}
+\begin{block}{错误分类}
+语法错误看编译器诊断；链接错误看未解析符号；运行错误看异常、越界和崩溃位置；逻辑错误通过样例、边界测试和调试定位。
+\end{block}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.1.4，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+
+\end{document}

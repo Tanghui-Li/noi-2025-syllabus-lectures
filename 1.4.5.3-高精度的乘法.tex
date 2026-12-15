@@ -1,0 +1,98 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[高精度的乘法]{高精度的乘法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{部分积}
+\begin{frame}{12 乘 34}
+\[12\cdot34=12\cdot4+12\cdot30=48+360=408.\]最低位在前：$a=[2,1],b=[4,3]$。每一对数字都对某个结果位产生贡献。
+\end{frame}
+\begin{frame}{每个乘积放在哪里？}
+\[AB=\sum_i\sum_j a_i b_j10^{i+j}=\sum_k\left(\sum_{i+j=k}a_i b_j\right)10^k.\]例如原始系数为 $[8,10,3]$。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {累加};
+\node[b] at (0.0,0.0) {8};
+\node[b,fill=blue!15] at (0.94,0.0) {10};
+\node[b] at (1.88,0.0) {3};
+\node[anchor=east] at (-.65,-0.85) {进位};
+\node[b] at (0.0,-0.85) {8};
+\node[b,fill=blue!15] at (0.94,-0.85) {0};
+\node[b,fill=blue!15] at (1.88,-0.85) {4};
+\end{tikzpicture}\end{center}这一步是普通卷积，随后执行十进制进位。
+\end{frame}
+\begin{frame}{结果长度与中间量}
+$A<10^n,B<10^m$，故 $AB<10^{n+m}$。未进位时单个系数至多 $81\min(n,m)$；累积进位也为线性量级。教学实现用 long long，要求位数及中间和在其范围内。
+\end{frame}
+\section{实现}
+\begin{frame}[fragile]{高精度乘法}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+string mul(const string& a,const string& b){
+    int n=a.size(),m=b.size();
+    vector<long long> c(n+m);
+    for(int i=0;i<n;++i)
+        for(int j=0;j<m;++j)
+            c[i+j]+=(a[n-1-i]-'0')*(b[m-1-j]-'0');
+    for(int k=0;k+1<n+m;++k){
+        c[k+1]+=c[k]/10; c[k]%=10;
+    }
+    while(c.size()>1&&c.back()==0) c.pop_back();
+    string ans;
+    for(auto it=c.rbegin();it!=c.rend();++it)
+        ans+=char('0'+*it);
+    return ans;
+}
+\end{lstlisting}
+输入为非空非负十进制字符串，长度及乘积系数适合所选类型。
+\end{frame}
+\begin{frame}{正确性与复杂度}
+累加阶段利用乘法分配律；进位把 $t10^k$ 替换为 $(t\bmod10)10^k+\lfloor t/10\rfloor10^{k+1}$，保持数值不变。双层枚举 $O(nm)$，进位 $O(n+m)$，空间 $O(n+m)$。当位数非常大，快速卷积（NOI 级 FFT）可加速第一阶段。
+\end{frame}
+\begin{frame}{部分积的进位上界}
+设两个数分别有 n、m 个十进制位。在统一进位前，卷积位置的和不超过 $81\min(n,m)$。
+\par\medskip
+进位后每个位置恢复为 0 至 9，最高位数不超过 $n+m$。
+\par\medskip
+若长度很大，必须用足够宽的类型累计部分积；卷积结构为后续 FFT 奠定基础。
+\end{frame}
+
+\section{应用}
+\begin{frame}{洛谷例题：P1303}
+\href{https://www.luogu.com.cn/problem/P1303}{P1303：A*B Problem}。读入两个非负大整数，按低位到高位累加部分积，再统一处理进位。输出前去除多余的高位零，乘积为零时输出一个 0。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.5.3，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

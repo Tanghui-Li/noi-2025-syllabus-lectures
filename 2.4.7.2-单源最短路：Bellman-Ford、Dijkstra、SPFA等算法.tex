@@ -1,0 +1,207 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[单源最短路：Bellman-F…]{单源最短路：Bellman-Ford、Dijkstra、SPFA等算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{最短路与松弛}
+
+\begin{frame}{待解决的问题}
+\small
+\begin{block}{本讲问题}
+单源最短路求源点到其他顶点的最小路径长度。边权是否允许为负决定算法的适用条件。
+\end{block}
+
+\end{frame}
+
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item Dijkstra 适用于非负边权；
+\item Bellman-Ford 通过反复松弛全部边处理负权并检测可达负环；
+\item SPFA 用队列组织可能需要再次松弛的顶点。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{松弛与最短路径估计}
+\begin{itemize}
+\item 令 dist[s]=0，其余为 INF。边 u→v 的权为 w；若 dist[u] 有限且 dist[u]+w\textless{}dist[v]，便更新 v。
+\item Dijkstra 取未确定点中 dist 最小者；若所有边非负，任何经尚未确定点到它的路径不会更短。
+\item Bellman-Ford 第 k 轮全边松弛至少覆盖所有不超过 k 条边的最短路径；无可达负环时，简单最短路最多 n-1 条边。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{小规模示例}
+\small
+\begin{itemize}
+\item 非负权图用堆优化 Dijkstra；
+\item 存在负边但无负环可用 Bellman-Ford；
+\item SPFA 在部分数据上较快，但最坏复杂度仍高。
+\end{itemize}
+\end{frame}
+
+\section{非负权最短路}
+
+\begin{frame}{算法步骤}
+\small
+\begin{itemize}
+\item 松弛边 u→v：若 dist[u]+w<dist[v] 则更新。
+\item Dijkstra 每轮确定当前距离最小的未确定点；
+\item Bellman-Ford 最多进行 n−1 轮全边松弛。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Dijkstra 的松弛不变量}
+\small
+\begin{itemize}
+\item 松弛边 $u\to v$ 是用候选距离 $dist[u]+w(u,v)$ 更新 $dist[v]$；只有当候选值更小时才更新。
+\item Dijkstra 每次从未确定顶点中取暂定距离最小者并确定它；正确性依赖所有边权非负，负权边会破坏“最小者已最优”的结论。
+\item 堆中可能存在旧距离项，弹出时若其距离不等于当前 $dist[u]$ 就跳过；使用允许重复项的堆时为 $O(n+m\log(m+1))$；简单图中可写作 $O((n+m)\log n)$。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{为何最小的暂定距离已经最优}
+起点距离为 0，可首先确定；不可达点距离保持无穷。设已经确定的结点集合为 $S$，暂定距离有限且最小的未确定点为 $u$。若存在更短的 $s\to u$ 路径，取路径上第一个不在 $S$ 的点 $x$。其前驱已确定，边已松弛，故 $d[x]\le$ 该路径前缀长度。\par
+非负边权使前缀长度不超过整条路径长度。因此 $d[x]<d[u]$，与 $u$ 的最小暂定距离矛盾。按确定顺序归纳，算法正确。
+\end{frame}
+\begin{frame}[fragile]{Dijkstra：堆优化松弛}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// g[u] stores (v,w), w >= 0; d initialized INF
+priority_queue<pair<long long,int>,
+ vector<pair<long long,int>>,greater<pair<long long,int>>> q;
+d[s]=0; q.push({0,s});
+while(!q.empty()){
+  auto [du,u]=q.top(); q.pop();
+  if(du!=d[u]) continue;
+  for(auto [v,w]:g[u]) if(du+w<d[v]){
+    d[v]=du+w; q.push({d[v],v});
+  }
+}
+\end{lstlisting}
+堆中旧记录直接丢弃。选择足够大的 INF，并保证有限距离加权不溢出。
+\end{frame}
+
+\section{负权最短路}
+
+\begin{frame}{负权反例与负环}
+\begin{itemize}
+\item 边 s→a=2、s→b=5、b→a=-4，实际 s 到 a 的最短距离是 1。
+\item Dijkstra 先确定 a=2，之后经 b 的负边才发现更短路径，因此其确定性证明失效。
+\item Bellman-Ford 若第 n 轮仍能从可达点进行严格松弛，说明存在从源点可达的负权环。
+\end{itemize}
+\end{frame}
+\begin{frame}{只判定从源可达的负环}
+图中 s 到 a 权 2，另有孤立分量 b 到 c 权 -2、c 到 b 权 1。负环存在于 b、c，但 s 无法到达。
+\par\medskip
+从 s 的 Bellman--Ford 只应松弛已有有限距离的点；该负环不影响 s 到 a 的最短距离。若需判定全图负环，可加入虚拟源连接所有顶点。
+\end{frame}
+
+
+\begin{frame}[fragile]{Bellman--Ford：按轮松弛}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// edges contains (u,v,w); d[s]=0, others INF
+for(int i=1;i<=n;++i){
+  bool changed=false;
+  for(auto [u,v,w]:edges)
+    if(d[u]!=INF && d[u]+w<d[v]){
+      d[v]=d[u]+w; changed=true;
+    }
+  if(!changed) break;
+  if(i==n) { /* reachable negative cycle */ }
+}
+\end{lstlisting}
+第 $n$ 轮仍有更新，说明从源点可达负环；距离运算须保证不溢出。
+\end{frame}
+
+\section{队列松弛}
+\begin{frame}{SPFA：把发生变化的顶点放入队列}
+全边松弛可能反复扫描暂定距离未改变的点。SPFA 维护等待扫描出边的顶点队列；每次严格改善 $d[v]$ 时，如果 $v$ 尚未在队列中则入队。假定没有源点可达的负权环。\par
+队列为空时所有可达边都满足 $d[v]\le d[u]+w(u,v)$。沿任意路径求和可得 $d[v]$ 不超过路径长；而每个有限 $d[v]$ 本身来自一条游走，故等于最短距离。
+\end{frame}
+\begin{frame}[fragile]{队列松弛的实现}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// No reachable negative cycle; sums fit long long.
+vector<long long> d(n+1,INF);
+vector<char> inq(n+1,false);
+queue<int> q; d[s]=0; q.push(s); inq[s]=true;
+while(!q.empty()){
+    int u=q.front(); q.pop(); inq[u]=false;
+    for(auto [v,w]:g[u]) if(d[u]+w<d[v]){
+        d[v]=d[u]+w;
+        if(!inq[v]) q.push(v),inq[v]=true;
+    }
+}
+\end{lstlisting}
+该版本只适用于不存在源点可达负环的情形；需要检测负环时可使用前面的 Bellman--Ford。最坏时间仍为 $O(nm)$。
+\end{frame}
+\section{复杂度与应用}
+
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+Dijkstra O((n+m)log n)；Bellman-Ford O(nm)；SPFA 最坏 O(nm)。
+\end{block}
+
+\end{frame}
+
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item Dijkstra 不能处理负权边；
+\item INF 加法要防溢出；
+\item SPFA 最坏时间复杂度仍为 O(nm)，不能保证优于 Bellman-Ford。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{洛谷例题：P4779}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4779}{P4779：单源最短路径（标准版）}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求非负权有向图中源点到所有顶点的最短距离。
+\item \textbf{知识点应用：}堆优化 Dijkstra 每次确定当前距离最小的未确定顶点。
+\item \textbf{解题切入：}用小根堆保存 (距离,顶点)，弹出时跳过过期状态。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

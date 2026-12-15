@@ -1,0 +1,102 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[标识符、关键字、常量、变量…]{标识符、关键字、常量、变量、字符串、表达式的概念}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{读程序}
+\begin{frame}[fragile]{一个计算矩形面积的程序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+#include <iostream>
+int main() {
+    int width = 4, height = 5;
+    const int limit = 100;
+    int area = width * height;
+    std::cout << "area: " << area << '\n';
+}
+\end{lstlisting}
+输出 \texttt{area: 20}。下面逐行区分名字、类型和表达式。
+\end{frame}
+\begin{frame}{程序中的基本单位}
+\begin{tabular}{l|l}类别&例子\\\hline
+关键字&\texttt{int, const, return}\\
+标识符&\texttt{width, height, area}\\
+字面量&\texttt{4, 5, 100, "area: "}\\
+表达式&\texttt{width * height}
+\end{tabular}
+变量是带名字的对象或引用；常量对象经定义后不能通过其 const 类型修改。
+\end{frame}
+\begin{frame}{从表达式到变量的值}
+\begin{itemize}
+\item int width = 4; 声明了一个整数变量，初值为 4；int 是关键字，width 是标识符。
+\item width + 2 的值是 6，但求值本身不改变 width；width = width + 2 将 6 写回 width。
+\item "width" 是字符串字面量，和标识符 width 含义不同。
+\end{itemize}
+\end{frame}
+\begin{frame}{拆分一次赋值}
+在 \texttt{int x=3, y=4;} 后执行 \texttt{x=x+y*2;}，右侧先算 8，再算 11，最后写入 x。
+\par\medskip
+int 是关键字，x、y 是标识符，2 是字面量，右侧是表达式。y 仍为 4。
+\end{frame}
+
+\section{规则}
+\begin{frame}{名字与表达式}
+标识符区分大小写。入门代码通常选用英文字母、数字和下划线，且不以数字开头；关键字不能作为标识符。
+\par 表达式有类型，求值可能产生值和副作用。优先级与结合性决定表达式如何分组，并不普遍决定各操作数的实际求值先后。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+阅读一段短 C++ 程序，分别标出关键字、标识符、常量、变量、字符串字面量和表达式。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1001}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1001}{P1001：A+B Problem}
+\end{block}
+\begin{itemize}
+\item 题目任务：读入两个整数并输出它们的和。
+\item 知识点应用：变量、整数常量、输入输出和算术表达式共同构成最基本的程序。
+\item 解题切入：逐项读取 a、b，计算 a+b 并输出。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.1.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

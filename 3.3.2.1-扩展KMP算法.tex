@@ -1,0 +1,132 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[扩展 KMP 算法]{扩展 KMP 算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{匹配模型}
+\begin{frame}{从一个模式串匹配所有位置}
+\small
+给定文本串 $S$ 和模式串 $T$，对每个位置 $i$，求从 $S[i]$ 开始的后缀与 $T$ 的最长公共前缀长度。记为 $ext[i]$。\textbf{最长公共前缀}（LCP）是两个字符串从起点开始连续相同的最大字符数。若 $ext[i]=k$，则 $S[i..i+k-1]=T[0..k-1]$，并且若两边仍有字符，下一位不同。
+\end{frame}
+\begin{frame}{Z 数组的一次演算}
+\begin{itemize}
+\item S=ababa，约定 Z[0]=5；Z[i] 表示 S 与 S[i..] 的最长公共前缀长度。
+\item Z[1]=0、Z[2]=3、Z[3]=0、Z[4]=1；在 i=2 获得 Z-box [2,4] 后可复用其中的匹配信息。
+\item 匹配模式 P 与文本 T 时，可构造 P 加一个未出现的分隔符再加 T；文本位置的 Z 值至少为 P 长即为匹配。
+\end{itemize}
+\end{frame}
+\begin{frame}{同一 Z 函数用于多处 LCP}
+字符串 aabaa 的 Z 值（约定 $z_0=n$）为 [5,1,0,2,1]。例如下标 3 开始的 aa 与前缀 aa 相同，但已到串尾。
+\par\medskip
+若要求模式在文本每一位置的最长匹配前缀，可以连接模式、一个不出现的分隔符与文本，对连接串计算 Z 并读取文本段。
+\end{frame}
+
+\begin{frame}{半开匹配区间}
+维护 $[l,r)$，满足 $t[l:r]=t[0:r-l]$，且 $r$ 是迄今已知的最远右端点。若 $i<r$，至少可复用 $\min(z[i-l],r-i)$ 个字符。
+\par 若 $z[i-l]<r-i$，下一个字符仍在区间内，已知失配；否则从右端点继续比较。计算文本匹配时，区间位于文本中，参考的 Z 数组来自模式串。
+\end{frame}
+\section{完整实现}
+\begin{frame}[fragile]{先计算模式串的 Z 数组}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> zfunc(const string& t){
+    int m=t.size(); vector<int> z(m);
+    if(m==0) return z;
+    z[0]=m;
+    for(int i=1,l=0,r=0;i<m;++i){
+        if(i<r) z[i]=min(z[i-l],r-i);
+        while(i+z[i]<m && t[z[i]]==t[i+z[i]]) ++z[i];
+        if(i+z[i]>r) l=i,r=i+z[i];
+    }
+    return z;
+}
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}[fragile]{再求文本的每个 LCP}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> extend(const string& s,const string& t){
+    int n=s.size(),m=t.size();
+    auto z=zfunc(t); vector<int> ext(n);
+    for(int i=0,l=0,r=0;i<n;++i){
+        if(i<r) ext[i]=min(z[i-l],r-i);
+        while(i+ext[i]<n && ext[i]<m &&
+              s[i+ext[i]]==t[ext[i]]) ++ext[i];
+        if(i+ext[i]>r) l=i,r=i+ext[i];
+    }
+    return ext;
+}
+\end{lstlisting}
+空模式的所有 LCP 长度为零。非空模式匹配位置满足 $ext[i]=m$。
+\end{frame}
+\begin{frame}{线性时间从何而来}
+每个位置最多一次失配比较。若复用未达右边界，则下一字符已知失配；否则每次成功比较使已验证的最远位置增加。故所有位置的成功比较总次数为 $O(n)$。模式串同理，总代价 $O(n+m)$。
+\end{frame}
+\section{应用}
+\begin{frame}{匹配、周期与字符串相似度}
+\small
+若某位置 $i$ 满足 $ext[i]=|T|$，则模式串 $T$ 在文本 $S$ 的位置 $i$ 完整出现。Z 函数还可用于：\begin{itemize}\item 判断字符串是否由某个短前缀重复构成；\item 求每个后缀与整个串的 LCP；\item 比较字符串拼接后的前缀匹配；\item 统计某些前缀在各位置的出现长度。\end{itemize}对周期判断，对 $1\le p<n$，$p$ 是周期当且仅当 $p+z[p]\ge n$；$p=n$ 总是周期。若要求完整重复，还需 $p\mid n$。
+\end{frame}
+\begin{frame}{实现检查与练习}
+\small
+\textbf{练习：}\begin{itemize}\item 对 $T=\texttt{ababa}$ 手工计算 Z 数组。\item 对 $S=\texttt{ababababa}$、$T=\texttt{aba}$ 计算每个位置的 $ext$。\item 证明 $p+z[p]\ge n$ 与周期条件的等价性。\item 将扩展 KMP 用于统计文本中所有与模式串前缀相同的最长长度。\end{itemize}扩展 KMP 的核心是维护一个已知匹配区间，并把模式串 Z 数组中的信息迁移到文本扫描中。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5410}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5410}{P5410：扩展 KMP／exKMP（Z 函数）}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定两个字符串，求一个字符串的 Z 函数，以及另一个字符串各后缀与模式串的最长公共前缀。
+\item \textbf{知识点应用：}Z 函数维护当前匹配区间，exKMP 将模式串的 Z 信息迁移到文本串，避免重复比较字符。
+\item \textbf{解题切入：}先求模式串 Z 数组，再用已知的最右匹配区间初始化每个位置的 LCP，必要时向右扩展。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.2.1，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Gusfield, Algorithms on Strings, Trees, and Sequences, Cambridge University Press, 1997.
+\item OI Wiki：Z 函数与扩展 KMP。
+\end{itemize}
+\end{frame}
+\end{document}

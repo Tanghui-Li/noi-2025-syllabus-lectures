@@ -1,0 +1,111 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[流程图的概念及流程图描述]{流程图的概念及流程图描述}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{分支}
+\begin{frame}{奇偶判断的控制流}
+\begin{center}
+\begin{tikzpicture}[scale=.85,transform shape,>=stealth, every node/.style={font=\small}]
+\node[draw,rounded corners] (s) at (0,3.2) {开始};
+\node[draw,trapezium,trapezium left angle=70,trapezium right angle=110] (in) at (0,2.4) {读入 $n$};
+\node[draw,diamond,aspect=2] (d) at (0,1.3) {$n\bmod2=0$};
+\node[draw,trapezium,trapezium left angle=70,trapezium right angle=110] (a) at (-2.3,0) {输出 Even};
+\node[draw,trapezium,trapezium left angle=70,trapezium right angle=110] (b) at (2.3,0) {输出 Odd};
+\node[draw,rounded corners] (e) at (0,-1.15) {结束};
+\draw[->] (s)--(in); \draw[->] (in)--(d);
+\draw[->] (d.west)-|node[near start,above]{是}(a.north);
+\draw[->] (d.east)-|node[near start,above]{否}(b.north);
+\draw[->] (a.south)|-(e.west); \draw[->] (b.south)|-(e.east);
+\end{tikzpicture}\end{center}
+\end{frame}
+\begin{frame}[fragile]{把分支图翻译为代码}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int n; cin>>n;
+if(n%2==0) cout<<"Even\n";
+else cout<<"Odd\n";
+\end{lstlisting}
+圆角框表示开始或结束，平行四边形表示输入输出，菱形表示条件判断，矩形表示处理；箭头表示执行方向。
+\end{frame}
+\section{循环}
+\begin{frame}{求 1 到 n 的和：回边表示重复执行}
+\begin{center}
+\begin{tikzpicture}[scale=.78,transform shape,>=stealth,every node/.style={font=\small}]
+\node[draw,rounded corners](s)at(0,3.7){开始};
+\node[draw,trapezium,trapezium left angle=70,trapezium right angle=110](in)at(0,2.9){读入 $n$};
+\node[draw](init)at(0,2.0){$i=1,\ sum=0$};
+\node[draw,diamond,aspect=2](d)at(0,.9){$i\le n$};
+\node[draw](add)at(-2.4,-.3){$sum\gets sum+i$};
+\node[draw](inc)at(-2.4,-1.25){$i\gets i+1$};
+\node[draw,trapezium,trapezium left angle=70,trapezium right angle=110](out)at(2.4,-.3){输出 $sum$};
+\node[draw,rounded corners](end)at(2.4,-1.25){结束};
+\draw[->](s)--(in);\draw[->](in)--(init);\draw[->](init)--(d);
+\draw[->](d.west)-|node[near start,above]{是}(add.north);
+\draw[->](add)--(inc);\draw[->](inc.east)-|(0,-.1)--(d.south);
+\draw[->](d.east)-|node[near start,above]{否}(out.north);\draw[->](out)--(end);
+\end{tikzpicture}\end{center}
+\end{frame}
+\begin{frame}[fragile]{循环条件和更新语句}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long sum=0;
+int i=1;
+while(i<=n){
+    sum+=i;
+    ++i;
+}
+cout<<sum;
+\end{lstlisting}
+假设 $0\le n<\mathrm{INT\_MAX}$ 且和在 long long 范围内。每次返回判断框前，已处理的整数恰为 $1,\ldots,i-1$；退出时完成所有累加。
+\end{frame}
+\begin{frame}{读出流程图中的状态}
+循环条件 $i<n$，循环体先 sum 加 i，再 i 加 1，初始均为 0。
+\par\medskip
+$n=3$ 时逐轮状态 $(1,0),(2,1),(3,3)$，然后沿否分支退出。漏写更新边会导致循环不终止。
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+画出求 1 到 n 之和的流程图，标出循环初始化、判断、累加和更新。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.6.3，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

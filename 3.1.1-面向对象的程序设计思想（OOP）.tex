@@ -1,0 +1,140 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[面向对象的程序设计思想（OOP）]{面向对象的程序设计思想（OOP）}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{封装与状态}
+\begin{frame}{把图的状态与操作放在一起}
+图的邻接表应始终包含 $n$ 个表项，边的端点必须是合法顶点。若每处代码都可直接修改内部数组，表示方式改变时需要同步修改调用者。将构造、加边与只读遍历集中到一个类。
+\end{frame}
+\begin{frame}[fragile]{一个有向图类}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+class Graph {
+  vector<vector<int>> adj;
+public:
+  explicit Graph(int n):adj(n) {} // n >= 0
+  void addEdge(int u,int v){
+    adj.at(v); // validate endpoint
+    adj.at(u).push_back(v);
+  }
+  const vector<int>& neighbors(int u) const {
+    return adj.at(u);
+  }
+  int size() const {return adj.size();}
+};
+\end{lstlisting}
+at 对两个端点进行范围检查。通过 neighbors 提供只读访问，保留内部表示。
+\end{frame}
+\begin{frame}[fragile]{对象作为算法参数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void dfs(const Graph& g,int u,vector<bool>& seen){
+  seen[u]=true;
+  for(int v:g.neighbors(u))
+    if(!seen[v]) dfs(g,v,seen);
+}
+Graph g(3);g.addEdge(0,1);g.addEdge(1,2);
+vector<bool> seen(g.size());dfs(g,0,seen);
+\end{lstlisting}
+搜索状态由调用者管理，图类仅负责图的表示。
+\end{frame}
+\begin{frame}{图类与算法接口的分离}
+图对象保存顶点数与邻接表，通过 addEdge 保证端点合法。最短路函数接收图的 const 引用与源点，不修改原图。
+\par\medskip
+同一图对象可先执行 BFS（忽略权或无权图），再执行其他分析。
+\par\medskip
+将图的存储与算法分离，避免每个算法复制一份邻接结构。
+\end{frame}
+
+\section{类型与行为}
+\begin{frame}{继承：复用与扩展接口}
+\small
+\textbf{继承}允许派生类基于基类已有成员建立更具体的类型。\texttt{class Derived : public Base} 表示公有继承。公有继承保留基类公有接口的可访问性，适用于“派生类是一种基类”的关系。\begin{itemize}\item 派生类可以增加成员，也可以定义同名成员隐藏基类成员。\item 基类的私有成员仍属于基类子对象，但派生类不能直接访问。\item 构造派生类时先构造基类部分，再构造派生类成员；析构顺序相反。\end{itemize}对象组合（一个类包含另一个类对象）常比继承更适合表达“拥有一个”的关系。
+\end{frame}
+\begin{frame}[fragile]{多态与虚函数}
+\small
+\textbf{多态}指通过统一接口调用不同具体类型的行为。C++ 的运行时多态通常通过虚函数实现：基类函数声明为 \texttt{virtual}，派生类使用 \texttt{override} 覆盖。\begin{lstlisting}[style=cpp]
+struct Shape {
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+struct Square : Shape {
+    double a;
+    explicit Square(double x): a(x) {}
+    double area() const override { return a*a; }
+};
+\end{lstlisting}\texttt{=0} 将函数声明为纯虚函数，含有纯虚函数的类是抽象类，不能直接创建对象。通过基类指针或引用调用虚函数时，根据对象的动态类型选择最终覆盖函数。
+\end{frame}
+\begin{frame}{静态类型、动态类型与虚析构}
+\small
+表达式的\textbf{静态类型}由程序文本和编译规则确定；多态对象的\textbf{动态类型}是运行时实际对象的类型。\begin{itemize}\item 非虚函数调用通常按静态类型确定。\item 虚函数调用通过动态类型进行动态绑定。\item 若通过基类指针删除派生类对象，基类析构函数应为虚函数，否则行为未定义。\end{itemize}虚函数机制通常需要对象携带虚表指针，并通过虚表完成间接调用；具体对象布局属于实现细节。
+\end{frame}
+\begin{frame}{组合与继承的选择}
+加权图可由邻接表和带权边记录组合而成。若统一接口需要不同实现（例如不同形状的面积），可以定义抽象基类，用虚函数动态分派。若只需要同一算法处理不同元素类型，模板提供编译期多态。
+\end{frame}
+\section{资源与对象生命周期}
+\begin{frame}{资源管理与 RAII}
+\small
+\textbf{RAII}（Resource Acquisition Is Initialization）是 C++ 的资源管理惯用法：资源在对象构造时取得，在对象析构时释放。资源包括动态内存、文件句柄、锁和网络连接。\begin{itemize}\item 将资源所有权绑定到局部对象。\item 离开作用域时自动析构，即使发生异常也能执行清理。\item 优先使用标准库资源管理类型，如 \texttt{std::vector}、\texttt{std::unique\_ptr}、\texttt{std::lock\_guard}。\end{itemize}资源所有权应明确；复制、移动和析构规则需要共同设计，避免重复释放或悬空引用。
+\end{frame}
+\begin{frame}{值语义、拷贝与移动}
+\small
+类对象可以具有\textbf{值语义}：复制对象得到独立状态。若类直接管理资源，需考虑拷贝构造、拷贝赋值、移动构造、移动赋值和析构。\begin{itemize}\item 拷贝操作建立独立资源或共享所有权。\item 移动操作把资源所有权转移给新对象，通常使用右值引用参数 \texttt{T\&\&}。\item Rule of Zero：优先把资源交给标准库成员管理，从而无需手写特殊成员函数。\item Rule of Five：若确需自定义资源管理，通常要整体审视五类特殊成员函数。\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{使用值语义保存独立的图}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+Graph g(3);g.addEdge(0,1);
+Graph h=g;h.addEdge(1,2);
+cout<<g.neighbors(1).size(); // 0
+cout<<h.neighbors(1).size(); // 1
+\end{lstlisting}
+Graph 的 vector 成员自行管理资源；默认复制使两个图分别持有数据。无需自行实现析构、复制或移动函数。
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.1，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item B. Stroustrup, The C++ Programming Language, 4th ed., Addison-Wesley, 2013.
+\item ISO C++ Core Guidelines：类、资源管理与对象生命周期相关章节。
+\end{itemize}
+\end{frame}
+\end{document}

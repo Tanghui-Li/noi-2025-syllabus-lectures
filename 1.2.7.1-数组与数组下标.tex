@@ -1,0 +1,137 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[数组与数组下标]{数组与数组下标}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{数组表示}
+\begin{frame}{如何保存五个成绩}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {下标};
+\node[b] at (0.0,0.0) {0};
+\node[b] at (0.94,0.0) {1};
+\node[b] at (1.88,0.0) {2};
+\node[b] at (2.82,0.0) {3};
+\node[b] at (3.76,0.0) {4};
+\node[anchor=east] at (-.65,-0.85) {元素};
+\node[b] at (0.0,-0.85) {72};
+\node[b,fill=blue!15] at (0.94,-0.85) {91};
+\node[b] at (1.88,-0.85) {83};
+\node[b] at (2.82,-0.85) {60};
+\node[b] at (3.76,-0.85) {95};
+\end{tikzpicture}\end{center}\texttt{a[1]} 表示第二个元素 91。
+\end{frame}
+\begin{frame}{数组在内存中的位置}
+\begin{itemize}
+\item int a[4]=\{3,1,4,1\} 包含 4 个连续存放的 int 元素，下标范围 0 到 3。
+\item 若 int 占 4 字节，a[2] 与 a[0] 的起始地址相差 8 字节。
+\item 数组下标从 0 开始只是 C++ 的约定；比赛中也可刻意从 1 使用，但要额外分配一个位置。
+\end{itemize}
+\end{frame}
+\begin{frame}{数组下标与内存布局}
+\small
+\begin{itemize}
+\item C++ 数组下标从 0 开始，长度为 $n$ 的数组合法下标是 $0,1,\ldots,n-1$。
+\item 一维数组元素连续存储，若首元素地址为 $p$、元素大小为 $s$，则第 $i$ 个元素地址为 $p+i\cdot s$。
+\item 越界访问不受语言保证，可能破坏其他数据或产生未定义行为；使用循环时统一采用半开区间 $[0,n)$ 可减少错误。
+\end{itemize}
+\begin{block}{边界测试}
+对长度为 1、长度为 0（若允许）以及最大长度分别检查循环初值、终止条件和下标范围。
+\end{block}
+\end{frame}
+\begin{frame}{半开区间的长度}
+长度为 5 的数组下标 0 至 4；若元素占 4 字节，下标 3 地址是首地址加 12。
+\par\medskip
+扫描 $[l,r)$ 共访问 $r-l$ 次，$l=r$ 表示空区间，整个数组为 $[0,n)$。
+\end{frame}
+
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+int a[5] = {2,4,6,8,10};
+for(int i=0;i<5;++i) cout<<a[i]<<" ";
+\end{lstlisting}
+\end{frame}
+\section{遍历与边界}
+\begin{frame}[fragile]{逆序遍历}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int a[] = {8, 3, 9, 2};
+int n = 4;
+for (int i = n - 1; i >= 0; --i)
+  std::cout << a[i] << ' ';
+\end{lstlisting}
+输出 2、9、3、8。使用有符号下标。
+\end{frame}
+\begin{frame}[fragile]{运行期长度}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int n; std::cin >> n;
+std::vector<int> a(n);
+for (int i = 0; i < n; ++i) std::cin >> a[i];
+\end{lstlisting}
+假设 n 非负。标准 C++ 的内建局部数组长度须为常量表达式。
+\end{frame}
+\begin{frame}{行为与限制}
+\small
+\begin{block}{分析}
+数组下标随机访问 O(1)；遍历 n 个元素 O(n)；长度为 n、元素大小为 b 字节时，主体存储 O(nb)。
+\end{block}
+
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+定义一个长度为 10 的整数数组，读入数据后输出第一个、最后一个和中间元素。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1427}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1427}{P1427：小鱼的数字游戏}
+\end{block}
+\begin{itemize}
+\item 题目任务：读入一串整数并按要求逆序输出。
+\item 知识点应用：数组存储序列，反向下标遍历完成逆序输出。
+\item 解题切入：先读入数组，再从最后一个有效位置向前输出。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.7.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

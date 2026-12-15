@@ -1,0 +1,169 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[复杂动态规划模型的构建]{复杂动态规划模型的构建}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{状态与证明}
+
+\begin{frame}{从递归搜索到状态压缩}
+\small
+\textbf{动态规划}（Dynamic Programming，DP）把问题分解为具有重叠的子问题，并保存子问题答案以避免重复计算。复杂 DP 的主要工作通常不是写转移，而是设计状态：状态必须保留足以决定未来转移的信息，同时尽量压缩维度。状态过少会丢失必要信息，状态过多则导致时间或空间不可接受。
+\end{frame}
+
+\begin{frame}{状态表示什么信息}
+\small
+状态 $dp[s]$ 应有清晰语义，例如“处理完前 $i$ 个元素、当前资源使用量为 $j$ 时的最优值”。设计时逐项回答：已处理哪些对象？哪些约束尚未决定？未来转移需要知道哪些历史信息？若两个历史在所有未来决策下产生相同的后续问题，可以合并为同一状态。这个等价性是状态压缩的依据。
+\end{frame}
+
+\begin{frame}{复杂 DP 的状态压缩原则}
+\small
+\begin{itemize}
+\item 复杂 DP 的状态应保留影响未来决策的充分信息；两个历史若对所有后续选择产生相同结果，才可能合并到同一状态。
+\item 状态设计可从“最后一步”“分界位置”“子树根状态”“集合边界”反推参数；每增加一个维度都要解释它为何不可省略。
+\item 先构造小规模暴力或记忆化版本，验证状态语义和转移，再考虑压缩、优化和数据结构维护。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{状态转移与最优子结构}
+\small
+\textbf{最优子结构}指一个最优解可以由相关子问题的最优解组合得到。状态转移写为 $dp[s]=\operatorname{opt}_{t\in Pred(s)}\{dp[t]+cost(t,s)\}$。其中 $Pred(s)$ 是能够转移到状态 $s$ 的前驱集合。设计转移时要确保每个合法方案都有对应路径，且每条路径对应一个合法方案；同时明确取 min、max 或求和的含义。
+\end{frame}
+
+\begin{frame}{DAG 与拓扑顺序}
+\small
+若状态之间的依赖关系没有有向环，就构成有向无环图（DAG）。按拓扑序计算状态，保证每个状态所依赖的前驱已经求出。常见拓扑顺序包括：物品数量递增、区间长度递增、树的后序遍历、集合大小递增和时间层递增。若转移存在环，需要分析是否可用最短路、最小不动点迭代或其他方法处理。
+\end{frame}
+
+\begin{frame}{状态充分性与归纳证明}
+\small
+证明 DP 正确通常分三步：\begin{enumerate}\item \textbf{状态充分：}状态中记录的信息足以决定所有后续选择及其代价。\item \textbf{转移完备：}任意合法解都能按最后一步或某个分割点归入一个前驱状态。\item \textbf{最优性：}若前驱状态用最优值替换，得到的当前方案不会更差；所有候选前驱均被枚举。\end{enumerate}随后按拓扑顺序归纳，得到所有状态值正确。
+\end{frame}
+\begin{frame}{判断是否需要额外状态维度}
+走网格求最小代价，但最多允许经过一次特殊边。只记位置 (i,j) 不充分，因为到达同一位置后，是否已经使用特殊边决定合法后继。
+\par\medskip
+增加一位状态 b 表示是否使用；普通边保持 b，特殊边只允许 0 到 1。
+\par\medskip
+状态的充分性要求它决定后续可行转移及其代价。
+\end{frame}
+
+
+\section{三类模型}
+
+\begin{frame}{区间 DP、树形 DP 与状压 DP}
+\small
+\textbf{区间 DP}以区间 $[l,r]$ 为状态，常按区间长度递增计算；\textbf{树形 DP}以结点及其子树状态为基础，常按后序遍历合并孩子；\textbf{状态压缩 DP}用二进制掩码表示一个小集合，$dp[mask]$ 记录已选择对象集合。三类模型分别利用连续区间结构、树的子树分离性和小规模集合的位运算结构。
+\end{frame}
+
+\begin{frame}{区间合并最小代价}
+\small
+给定正数序列 $a_1,\ldots,a_n$，每次合并相邻两段，代价为两段元素和之和，求合并为一段的最小总代价。令 $dp[l][r]$ 为区间 $[l,r]$ 的最小合并代价，前缀和 $sum(l,r)$ 为区间总和，则\[dp[l][r]=\min_{l\le k<r}\{dp[l][k]+dp[k+1][r]+sum(l,r)\}.\]边界 $dp[i][i]=0$。枚举区间长度和最后一次分割点即可计算。
+\end{frame}
+
+\begin{frame}{状态充分性与合并}
+\begin{itemize}
+\item 例如棋盘逐行放置国王，下一行的合法选择只依赖上一行的放置集合以及已用国王数。
+\item 令 f[i][s][k] 表示处理前 i 行、末行状态为 s、共放 k 个的方案数；每次枚举上一行合法且与 s 无冲突的状态。
+\item 若再加入跨两行约束，上一行状态不足以决定合法性，需扩充历史信息；状态设计本质是保存影响未来的最小必要信息。
+\end{itemize}
+\end{frame}
+
+\section{树形背包}
+
+
+\begin{frame}{选课：树形背包的状态与转移}
+建立虚根 $0$，将无先修课的课程接到虚根，令 $w_0=0$。其余结点权值为学分。设 $f_u[t]$ 为在 $u$ 子树选恰好 $t$ 个结点、满足先修关系的最大学分；$t>0$ 时必须选 $u$。
+\begin{itemize}
+\item 初始 $f_u[0]=0$，$f_u[1]=w_u$，其余为 $-\infty$。
+\item 合并儿子 $v$ 时，用旧数组 $f_u$ 转移到新数组 $g$。
+\end{itemize}
+\[
+ g[a+b]=\max\{g[a+b],f_u[a]+f_v[b]\},\quad a\ge1,\ b\ge0.
+\]
+保留 $g[0]=0$，截断总数量到 $m+1$，答案为 $f_0[m+1]$。
+\end{frame}
+
+\begin{frame}{选课：转移为何正确}
+先修约束要求非空子树方案必须选根。各儿子子树间没有其他先修依赖，因此只需分配选课数量并累加学分。
+\begin{itemize}
+\item 每个合法非空方案都能唯一分解为当前根与各儿子的合法方案。
+\item 反之，选当前根后组合任意合法儿子方案，仍满足先修关系。
+\item 枚举各儿子的选课数，覆盖所有合法分配。
+\end{itemize}
+每条边执行一次背包合并，朴素上界为 $O(nm^2)$，按实际子树大小限制循环范围可进一步降低代价。不可达状态不参与加法。
+\end{frame}
+
+\section{复杂度与练习}
+
+\begin{frame}{维度、值域与转移量}
+\small
+DP 复杂度通常为状态数乘以每个状态的转移数。区间 DP 常见 $O(n^2)$ 状态、$O(n)$ 转移，总计 $O(n^3)$；状压 DP 常见 $O(2^n n)$ 或 $O(2^n n^2)$；树形 DP 常与边数及状态维度相关。优化前先写出状态数和转移数，再判断是否可用前缀和、单调性、数据结构、分治或数学变换减少转移。
+\end{frame}
+
+\begin{frame}{复杂 DP 建模练习}
+\small
+\textbf{练习：}\begin{itemize}\item 对带容量限制的任务选择问题，写出二维 DP 状态和转移。\item 对树上选点且相邻点不能同时选，解释为什么每个结点只需“选/不选”两个状态。\item 对旅行商问题，写出集合状态 $dp[S][v]$ 的语义与转移。\item 对区间合并问题，证明任意最优方案存在最后一次分割点 $k$。\end{itemize}复杂 DP 的建模顺序是：定义状态语义、确定依赖方向、枚举最后决策、证明充分性，再分析规模。
+\end{frame}
+
+\begin{frame}{洛谷例题：P2014}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2014}{P2014：选课}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}课程之间存在先修关系，选择恰好 m 门课程，使获得的学分最大。
+\item \textbf{知识点应用：}先修关系构成森林，状态需要同时记录当前子树根是否被选以及已选课程数，属于树形背包。
+\item \textbf{解题切入：}将课程关系建成树，按子树合并背包状态；先修约束通过父子状态转移体现。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.4.1，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Cormen et al., Introduction to Algorithms, 4th ed., dynamic programming.
+\item OI Wiki：动态规划、区间 DP、树形 DP、状压 DP。
+\end{itemize}
+\end{frame}
+\end{document}

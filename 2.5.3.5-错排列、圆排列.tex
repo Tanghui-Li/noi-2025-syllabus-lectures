@@ -1,0 +1,70 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[错排列、圆排列]{错排列、圆排列}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{错排列}
+\begin{frame}{四封信都装进错误的信封}
+错排列要求每个位置的元素都不同于原编号。记 $D_n$ 为其数量。$D_0=1,D_1=0$，空排列符合所有限制。
+\end{frame}
+\begin{frame}{观察元素 1 的去向}
+把排列视为映射 $\pi$，令 $\pi(1)=j\ne1$。有 $n-1$ 种选择。若 $\pi(j)=1$，1 与 j 形成二循环，删去它们得到 $D_{n-2}$ 种方案。否则 1 位于长度至少 3 的循环中。
+\end{frame}
+\begin{frame}{第二类的双射}
+设 $i$ 为满足 $\pi(i)=1$ 的唯一元素，$i\ne j$。删去 1，并改为 $\pi(i)=j$，其余保持。所得是剩余 $n-1$ 个元素的错排。反向在指向 j 的边上插入 1 唯一恢复原排列。故\[D_n=(n-1)(D_{n-1}+D_{n-2}).\]
+\end{frame}
+\begin{frame}{恰有 m 个不动点}
+\href{https://www.luogu.com.cn/problem/P4071}{P4071 排列计数}：先选出 $m$ 个固定位置，剩余必须全部错排，答案 $\binom nmD_{n-m}$。递推可以按题设模数预处理；若模数为质数且 $n$ 小于模数，可用阶乘及逆元快速求组合数。
+\end{frame}
+\begin{frame}{由不动点计数得到恒等式}
+5 元素排列恰有 2 个不动点：先选择固定位置，再对剩余 3 个位置错排，得 $\binom52D_3=10\cdot2=20$。
+\par\medskip
+把所有排列按不动点数分类，得到 $n!=\sum_{k=0}^n\binom nkD_{n-k}$。此分类互斥且覆盖所有排列。
+\end{frame}
+
+\section{圆排列}
+\begin{frame}{四人围成圆桌}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,1){A};\node[v](b)at(1,0){B};\node[v](c)at(0,-1){C};\node[v](d)at(-1,0){D};\draw[gray](0,0)circle(.65);\node[v](e)at(4,1){B};\node[v](f)at(5,0){C};\node[v](g)at(4,-1){D};\node[v](h)at(3,0){A};\draw[gray](4,0)circle(.65);\node at(2,0){$\sim$};
+\end{tikzpicture}\end{center}若只把旋转视为等价，固定 A 在一个位置后，其余 $n-1$ 人可任意排列，得到 $(n-1)!$（$n\ge1$）。
+\end{frame}
+\begin{frame}{如果翻转也等价？}
+对于 $n\ge3$ 个互异元素，每个旋转等价类与翻转后的另一类配对，答案 $(n-1)!/2$。$n=1,2$ 时单独讨论。若元素存在重复，对称性可能使等价类大小不同，NOI 级 Burnside 引理将处理这种计数。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.3.5，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

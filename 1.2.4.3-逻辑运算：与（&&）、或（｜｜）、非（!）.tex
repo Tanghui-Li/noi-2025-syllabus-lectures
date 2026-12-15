@@ -1,0 +1,98 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[逻辑运算：与（\&\&）、或（…]{逻辑运算：与（\&\&）、或（｜｜）、非（!）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{逻辑运算}
+\begin{frame}{用多个条件表示一个判断}
+判断整数 $x$ 是否为正偶数，需要同时满足 $x>0$ 和 $x\bmod2=0$。
+\begin{center}\begin{tabular}{cc|cc}A&B&$A\land B$&$A\lor B$\\\hline 0&0&0&0\\0&1&0&1\\1&0&0&1\\1&1&1&1\end{tabular}\end{center}
+非运算 $\lnot A$ 交换真假。
+\end{frame}
+\begin{frame}{条件的等价变换}
+\[\neg(A\land B)=\neg A\lor\neg B,\qquad
+\neg(A\lor B)=\neg A\land\neg B.\]
+例如“不在合法区间”可表示为 \texttt{i < 0 || i >= n}；也可以写作 \texttt{!(i >= 0 \&\& i < n)}。
+\end{frame}
+\section{短路}
+\begin{frame}{逻辑真值与短路}
+\begin{itemize}
+\item 与：两个条件都真时为真；或：至少一个真时为真；非：交换真与假。
+\item \texttt{a \&\& b} 在 a 为假时不求值 b；\texttt{a \textbar\textbar{} b} 在 a 为真时不求值 b。
+\item 因此 i\textgreater{}=0 \&\& i\textless{}n \&\& a[i]==x 可以先检查下标，再访问数组。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{逐项检查整除条件}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// x and y have type int.
+bool divides = x != 0 &&
+               (x == -1 || y % x == 0);
+\end{lstlisting}
+左侧为假时不求余；除数为 $-1$ 时直接为真，也避开最小有符号整数除以 $-1$ 的不可表示商。
+\end{frame}
+\begin{frame}[fragile]{短路求值与条件保护}
+\small
+\begin{lstlisting}[style=cpp]
+if (0 <= i && i < n && a[i] != 0) {
+    // 此处访问 a[i] 安全
+}
+\end{lstlisting}
+\begin{itemize}
+\item \texttt{\&\&} 从左到右求值，遇到假即停止；\texttt{||} 遇到真即停止。
+\item 短路求值可以把前置条件写在前面，保护可能越界或产生非法运算的表达式。
+\item 位运算 \texttt{\&}、\texttt{|} 不具有短路语义；不要把它们当作逻辑运算符使用。
+\end{itemize}
+\begin{block}{检查}
+若右侧表达式可能除以零、访问数组或解引用指针，应先确认左侧条件确实能阻止非法执行。
+\end{block}
+\end{frame}
+\begin{frame}{条件顺序保护数组访问}
+寻找首个非零元素，使用条件 \texttt{i<n \&\& a[i]==0} 继续扫描。
+\par\medskip
+当 i=n 时左操作数为 false，右侧不求值；反过来可能先访问越界元素。
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+用短路求值写出一个不会在 b=0 时执行 a\%b 的条件表达式。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.4.3，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

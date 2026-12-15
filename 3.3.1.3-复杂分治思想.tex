@@ -1,0 +1,145 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[复杂分治思想]{复杂分治思想}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{分治的递归结构}
+\small
+\textbf{分治}把规模为 $n$ 的问题划分为若干规模更小的子问题，递归求解，再合并子问题答案。一个完整分治算法需要说明：子问题覆盖原问题、子问题规模下降、子问题之间如何组合，以及合并阶段如何处理跨子问题贡献。常见递推式为 $T(n)=aT(n/b)+f(n)$，其中 $a$ 为子问题数量、$n/b$ 为子问题规模、$f(n)$ 为划分与合并成本。
+\end{frame}
+\begin{frame}{递归树与主定理}
+\small
+\begin{itemize}
+\item 设 $T(n)=aT(n/b)+f(n)$，$a\ge1,b>1$ 为常数，$p=\log_b a$。
+\item 若存在 $\varepsilon>0$ 使 $f(n)=O(n^{p-\varepsilon})$，则 $T(n)=\Theta(n^p)$。
+\item 若 $f(n)=\Theta(n^p)$，则 $T(n)=\Theta(n^p\log n)$。
+\item 若 $f(n)=\Omega(n^{p+\varepsilon})$ 且对充分大的 $n$ 有 $af(n/b)\le c f(n)$（常数 $c<1$），则 $T(n)=\Theta(f(n))$。
+\item 例如 $2T(n/2)+n$ 为 $\Theta(n\log n)$；$2T(n/2)+n^2$ 为 $\Theta(n^2)$。
+\end{itemize}
+\end{frame}
+
+\section{原理}
+\begin{frame}{CDQ：跨区间贡献}
+\small
+CDQ 分治将对象按某一维排序，递归处理左半和右半，并在合并阶段计算左半对象对右半对象的影响。以偏序为例，若点 $i$ 对点 $j$ 的贡献要求 $x_i\le x_j$、$y_i\le y_j$，先按 $x$ 排序，递归分治后用按 $y$ 的扫描与树状数组统计 $z$ 维。合并结束要撤销插入，保证递归子问题之间互不污染。
+\end{frame}
+\begin{frame}{时间维度如何进入 CDQ}
+按时间依次加入点 (1,2)、(3,1)，再查询此前 $x\le2,y\le3$ 的点数。
+\par\medskip
+CDQ 划分时间区间，只统计左半更新对右半查询的贡献；按 x 排序扫描，并用树状数组查询 y 前缀，答案为 1。
+\par\medskip
+处理完这一层应撤销加入的点，保证不同递归层不互相污染。
+\end{frame}
+
+\begin{frame}{分治优化动态规划}
+\small
+\begin{itemize}
+\item 经典分治优化用于分层转移 $F_t(i)=\min_{j<i}\{F_{t-1}(j)+w(j,i)\}$，计算当前层之前，上一层必须全部已知。
+\item 若最优决策 $opt_t(i)$ 随 $i$ 单调不减，则先求中点的最优决策 $k$，左半候选范围限制到不超过 $k$，右半限制到不小于 $k$。
+\item 若每次候选计算为 $O(1)$，单层 $O(n\log n)$。必须处理合法候选范围与并列最优的取法。
+\item 同层依赖 $dp[i]=\min_{j<i}(dp[j]+w(j,i))$ 时不能直接套用这个中点顺序；需另行组织依赖，例如 CDQ 或其他优化。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{树上分治的基本思想}
+\small
+树上分治常选择一个结点作为当前子问题的分隔点，将树拆成若干规模受控的连通部分。若每次递归后最大子问题规模至多为原来的常数比例，递归深度为 $O(\log n)$。点分治选择重心：删除重心后，每个连通块大小不超过 $n/2$。通过统计经过重心的路径贡献，可以把全树路径问题分解为局部统计。
+\end{frame}
+\begin{frame}{分治正确性证明模板}
+\small
+分治证明通常使用归纳法：\begin{enumerate}\item 基础情形：规模足够小时，算法直接给出正确答案。\item 归纳假设：所有规模更小的子问题都被正确求解。\item 覆盖性：任意合法解要么完全位于某个子问题，要么跨越子问题边界。\item 合并完备性：算法准确计算跨边界解，且每个解被计数恰好一次。\end{enumerate}对带排序的分治，还要说明排序顺序与递归划分保持的偏序条件。
+\end{frame}
+\section{应用}
+\begin{frame}{实现中的边界与状态清理}
+\small
+复杂分治容易出错的地方包括：排序相同键值的稳定处理、递归区间端点、合并时的双指针边界、临时数据结构清空、重复贡献和整数溢出。若使用树状数组或平衡树，建议封装插入、查询和撤销过程。递归空间为 $O(\log n)$ 或与递归深度相关；若每层复制整个数组，可能额外引入 $O(n\log n)$ 空间或时间。
+\end{frame}
+\begin{frame}{分治方法选择}
+\small
+\textbf{练习：}\begin{itemize}\item 对三维偏序，写出排序、分治和合并各自负责的维度。\item 对分治优化 DP，给出决策单调性的数学定义，并说明它如何缩小搜索区间。\item 对点分治，证明重心删除后每个连通块不超过一半。\item 对任一分治题，列出基础情形、子问题覆盖和跨区间贡献三项证明。\end{itemize}复杂分治的关键是找到一个能把全局约束转化为局部递归和可控合并的结构。
+\end{frame}
+
+\begin{frame}{CDQ 分治的跨区间贡献}
+\begin{itemize}
+\item 在三维偏序中先按第一维排序；递归求左右两段内部答案，合并时只处理左段对右段的贡献。
+\item 按第二维扫描，满足第二维条件的左点插入树状数组；右点查询第三维前缀计数。
+\item 合并后撤销本层插入，避免污染其他递归区间。相同坐标需统一处理严格或非严格不等式以及重复点。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{复杂分治的递归状态}
+\small
+\begin{itemize}
+\item 复杂分治常在递归区间中选择中点、重心或其他划分点，把跨越左右子问题的贡献在合并阶段处理。
+\item 证明时分别覆盖左侧内部、右侧内部和跨越分界线的解；若只处理前两类，合并阶段可能漏掉关键贡献。
+\item 复杂度需同时计算递归子问题总规模和每层合并代价；若每层总工作为 $O(n\log n)$、层数为 $O(\log n)$，总时间可能为 $O(n\log^2 n)$。
+\end{itemize}
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P3810}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3810}{P3810：三维偏序／陌上花开}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定 n 个三维点，统计每个点被多少个坐标均不大于它的其他点支配。
+\item \textbf{知识点应用：}CDQ 分治将第一维排序后，递归处理第二维的跨区间贡献，并用树状数组维护第三维前缀计数。
+\item \textbf{解题切入：}排序并去重相同点，分治左右两半；归并时按第二维加入左侧点、查询右侧点的第三维前缀和。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.1.3，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item OI Wiki：CDQ 分治、分治优化、点分治。
+\item Cormen et al., Introduction to Algorithms, 4th ed., divide-and-conquer chapters.
+\end{itemize}
+\end{frame}
+\end{document}

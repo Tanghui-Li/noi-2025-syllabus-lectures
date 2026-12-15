@@ -1,0 +1,312 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+
+\title[k-d树]{k-d树}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{多维点集与空间划分}
+\begin{frame}{从一维有序结构到多维空间}
+  给定平面上的 $n$ 个点 $p_i=(x_i,y_i)$，需要支持：
+  \begin{itemize}
+    \item 查询离给定点 $q$ 最近的点；
+    \item 查询矩形区域内有多少点；
+    \item 插入新点或删除已有点（动态版本需要额外维护）。
+  \end{itemize}
+  一维平衡树可以按一个键值排序；二维点同时具有两个坐标，单一排序无法完整表达空间邻近关系。
+  \begin{block}{k-d 树}
+    k-d 树（k-dimensional tree）是一种按坐标维度交替划分 $k$ 维空间的二叉树，用于组织多维点集。
+  \end{block}
+\end{frame}
+
+\begin{frame}{交替选择划分维度}
+  在二维情形中，结点可以按 $x$ 坐标或 $y$ 坐标划分：
+  \begin{itemize}
+    \item 按 $x$ 划分：左子树点的 $x$ 坐标不大于分割点，右子树点不小于分割点。
+    \item 按 $y$ 划分：类似地按纵坐标分成两部分。
+    \item 常见构建方式在深度奇偶之间交替选择 $x$、$y$ 维度。
+  \end{itemize}
+  \textbf{中位数}是排序后位于中间位置的元素。每次选取当前维度的中位数作为结点，可以让左右子树的点数尽量接近。
+\end{frame}
+
+\begin{frame}{包围盒}
+  每棵子树维护一个\textbf{轴对齐包围盒}（AABB）：各坐标维度分别记录最小值和最大值。
+  二维包围盒为
+  \[
+    [x_{\min},x_{\max}]\times[y_{\min},y_{\max}].
+  \]
+  它包含该子树中的所有点。
+  \begin{itemize}
+    \item 若查询矩形与包围盒不相交，可以直接跳过整棵子树。
+    \item 若包围盒完全位于查询矩形中，可以直接计入该子树的点数（若维护了子树大小）。
+    \item 最近点查询可以计算查询点到包围盒的最小可能距离。
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{最近邻查询的剪枝}
+  给定查询点 $q=(q_x,q_y)$，欧氏距离平方为
+  \[
+    d^2(p,q)=(p_x-q_x)^2+(p_y-q_y)^2.
+  \]
+  对包围盒计算 $q$ 到矩形的最短距离平方 $LB$：每个维度若落在区间外，就取到最近边界的距离；若落在区间内，该维度贡献为 $0$。
+  若当前最优距离为 $best$ 且 $LB\ge best$，该子树不可能产生更近的点，可以剪枝。
+  \begin{block}{分支限界}
+    分支限界是利用一个子问题的乐观下界或上界，判断它是否可能改进当前答案，从而跳过该子问题。
+  \end{block}
+\end{frame}
+
+\begin{frame}{构建过程}
+  对当前点区间 $[l,r)$：
+  \begin{enumerate}
+    \item 根据当前深度选择划分维度 $dim$。
+    \item 选出该维度的中位数位置 $mid$。
+    \item 将中位数点存入当前结点。
+    \item 递归构建左右两部分点集。
+    \item 合并当前点与左右子树的包围盒。
+  \end{enumerate}
+  C++ 的 \texttt{nth\_element} 会将第 $mid$ 个元素放到其完全排序后应处的位置，并保证左右两侧满足分区关系；它不要求把整个区间排序。
+  使用它可避免每层完整排序。
+\end{frame}
+
+\begin{frame}[fragile]{C++：点与结点结构}
+\begin{lstlisting}
+struct Point { long long x,y; };
+struct Node {
+    Point p;
+    int lc=-1, rc=-1;
+    long long minx,maxx,miny,maxy;
+    int size=1;
+};
+vector<Point> pts;
+vector<Node> tr;
+\end{lstlisting}
+  每个结点保存一个实际点、左右子树编号，以及整棵子树的轴对齐包围盒。
+\end{frame}
+
+\begin{frame}[fragile]{C++：合并包围盒}
+\begin{lstlisting}
+void pull(int u) {
+    auto &a=tr[u];
+    a.minx=a.maxx=a.p.x;
+    a.miny=a.maxy=a.p.y; a.size=1;
+    for(int v:{a.lc,a.rc}) if(v!=-1) {
+        a.minx=min(a.minx,tr[v].minx);
+        a.maxx=max(a.maxx,tr[v].maxx);
+        a.miny=min(a.miny,tr[v].miny);
+        a.maxy=max(a.maxy,tr[v].maxy);
+        a.size+=tr[v].size;
+    }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{C++：按中位数递归构建}
+\begin{lstlisting}
+int build(int l,int r,int dim) { // [l,r)
+    if(l>=r) return -1;
+    int mid=(l+r)/2;
+    nth_element(pts.begin()+l,pts.begin()+mid,pts.begin()+r,
+      [dim](const Point& a,const Point& b) {
+        return dim==0 ? a.x<b.x : a.y<b.y;
+      });
+    int u=tr.size(); tr.push_back(Node{});
+    tr[u].p=pts[mid];
+    int lc=build(l,mid,dim^1);
+    int rc=build(mid+1,r,dim^1);
+    tr[u].lc=lc; tr[u].rc=rc;
+    pull(u); return u;
+}
+\end{lstlisting}
+  这里的 \texttt{dim\^1} 在两个维度之间切换；$dim=0$ 表示 $x$ 维，$dim=1$ 表示 $y$ 维。
+\end{frame}
+
+\begin{frame}{包围盒到查询点的距离}
+  对一维区间 $[L,R]$，查询坐标为 $q$，定义
+  \[
+    \delta(q,[L,R])=\begin{cases}
+      L-q,&q<L,\\
+      0,&L\le q\le R,\\
+      q-R,&q>R.
+    \end{cases}
+  \]
+  二维包围盒的距离下界为
+  \[
+    LB=\delta(q_x,[x_{\min},x_{\max}])^2+
+       \delta(q_y,[y_{\min},y_{\max}])^2.
+  \]
+  这是查询点到该子树任意点的距离平方的下界，可用于安全剪枝。
+\end{frame}
+\begin{frame}{用下界决定搜索顺序}
+查询点 (5,1)，包围盒 $[0,2]\times[0,3]$。x 方向至少距离 3，y 已在区间内，因此最小平方距离为 9。
+\par\medskip
+若当前最优平方距离为 4，则该子树不可能改善答案。
+\par\medskip
+若需返回所有同距最近点，等于最优时不能直接剪枝。
+\end{frame}
+
+
+\begin{frame}[fragile]{最近邻查询：递归框架}
+\begin{lstlisting}
+long long dist2(Point a,Point b) {
+    long long dx=a.x-b.x, dy=a.y-b.y;
+    return dx*dx+dy*dy;
+}
+long long boxDist(int u,Point q) {
+    auto d=[](long long x,long long L,long long R) {
+        if(x<L) return L-x;
+        if(x>R) return x-R;
+        return 0LL;
+    };
+    long long dx=d(q.x,tr[u].minx,tr[u].maxx);
+    long long dy=d(q.y,tr[u].miny,tr[u].maxy);
+    return dx*dx+dy*dy;
+}
+void query(int u,Point q,long long &best) {
+    if(u==-1 || boxDist(u,q)>=best) return;
+    best=min(best,dist2(tr[u].p,q));
+    int a=tr[u].lc,b=tr[u].rc;
+    if(a!=-1 && b!=-1 && boxDist(a,q)>boxDist(b,q)) swap(a,b);
+    query(a,q,best); query(b,q,best);
+}
+\end{lstlisting}
+\vspace{-0.2em}
+\end{frame}
+\begin{frame}{剪枝的正确性与矩形计数}
+设查询点到当前已找到点的最小距离平方为 $best$。由于包围盒包含子树全部点，其距离下界 $LB$ 满足
+\[
+ LB\le \min_{p\text{ 属于子树}}\|q-p\|^2.
+\]
+当 $LB\ge best$ 时，子树中不可能出现更小距离；仅求最小值时可直接剪枝。
+\begin{itemize}
+\item 查询矩形与包围盒不相交：返回 $0$。
+\item 查询矩形完全包含包围盒：返回子树大小。
+\item 否则判断当前点，并递归两个儿子。
+\end{itemize}
+前面的距离代码假设坐标绝对值不超过 $10^9$，距离平方至多 $8\cdot10^{18}$，初始 best 取 LLONG\_MAX。
+\end{frame}
+
+\begin{frame}{复杂度与性能特点}
+  对平衡构建的静态 k-d 树：
+  \begin{itemize}
+    \item 构建：使用中位数划分时，常见实现为 $O(n\log n)$。
+    \item 空间：$O(n)$，每个点对应一个结点。
+    \item 最近邻与区域查询：数据分布良好时通常显著少于遍历全部点；最坏情况仍可能达到 $O(n)$。
+  \end{itemize}
+  查询效率取决于包围盒是否足够紧，以及查询区域与点集的分布。
+  动态插入、删除可能使树失衡，常见方案是局部重建或周期性重建。
+\end{frame}
+
+\begin{frame}{练习与应用}
+  \begin{enumerate}
+    \item 将二维最近邻查询扩展到 $k$ 维空间，写出包围盒距离下界。
+    \item 如何用包围盒剪枝统计矩形区域中的点数？
+    \item 若所有点几乎共线，交替按坐标中位数划分可能出现什么问题？
+    \item 比较 k-d 树与网格划分、R 树在空间查询中的适用条件。
+  \end{enumerate}
+  常见应用包括最近邻搜索、空间范围查询、计算几何与部分机器学习中的邻近点检索。
+\end{frame}
+
+
+
+\section{专题推演}
+\begin{frame}{KD-Tree 的包围盒剪枝}
+\small
+\begin{itemize}
+\item KD-Tree 递归按某一维坐标划分点集，结点保存子树点集的轴对齐包围盒（每一维的最小值和最大值）。
+\item 查询最近点时，先计算查询点到包围盒的最小可能距离；若该下界不小于当前最优距离，整棵子树都可剪掉。
+\item 交替维度或按方差较大的维度划分可改善树形；平均表现依赖数据分布，最坏情况下仍可能退化到 $O(n)$；数据分布极不均匀时，需考虑重建或平衡策略。
+\end{itemize}
+\end{frame}
+
+\section{推导与实例}
+\begin{frame}{包围盒给出的距离下界}
+\begin{itemize}
+\item 查询点 q=(4,5)，子树的所有点均在矩形 [0,2]\ensuremath{\times}[1,3] 内。
+\item q 到该矩形的最短距离平方为 (4-2)²+(5-3)²=8；任何内部点到 q 的距离平方都至少为 8。
+\item 若当前已找到距离平方为 6 的点，就可跳过整个子树。对均匀分布常有效，最坏查询仍可能访问全部结点。
+\end{itemize}
+\end{frame}
+
+
+\section{洛谷例题}
+\begin{frame}{洛谷例题：P4148}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4148}{P4148：简单题}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在二维平面上动态插入点，并查询一个矩形区域内所有点权之和。
+\item \textbf{知识点应用：}KD-Tree 按维度递归划分空间，并在每个结点维护子树点集的坐标包围盒与权值和；这是二维动态数点与矩形求和的典型应用。
+\item \textbf{解题切入：}查询矩形与包围盒完全包含时直接返回子树和，完全不相交时剪枝，否则递归处理；插入点时沿划分维度下降并更新包围盒与子树和。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P4169}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4169}{P4169：天使玩偶／SJY 摆棋子}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}动态加入二维平面上的点，并询问给定点到已有点的最小曼哈顿距离。
+\item \textbf{知识点应用：}KD-Tree 用子树包围盒估计查询点到整个子树的最小距离，以此决定是否继续搜索。
+\item \textbf{解题切入：}先访问更可能包含最近点的子树，再用当前最优距离剪枝另一侧；也可研究 CDQ 分治解法。
+\end{itemize}
+\end{frame}
+
+
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+  \textbf{大纲依据}
+  \begin{itemize}
+    \item《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》
+    \item CCF NOI科学委员会全体审定，日期：2025年4月15日。
+    \item 对应位置：2.3.2 数据结构。 知识点：复杂树；难度系数 9；项目编号 3.2.2.4。
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{说明}
+  \begin{itemize}
+    \item 本讲义围绕对应知识点独立组织教学内容。
+    \item 术语、算法、代码与例题以本讲正文中的定义和约定为准。
+    \item 参考资料及延伸阅读列于本页或正文相应位置。
+  \end{itemize}
+\end{frame}
+\end{document}

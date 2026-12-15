@@ -1,0 +1,127 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[前缀和]{前缀和}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{问题与推导}
+
+\begin{frame}{大量区间求和}
+\small
+给定一个长度为 $n$ 的静态数组 $a_1,\ldots,a_n$，回答 $q$ 个查询：每次给出 $1\le l\le r\le n$，求 $\sum_{i=l}^r a_i$。
+\begin{itemize}\item 直接逐项累加：最坏每次 $O(n)$，总计 $O(nq)$。\item 相邻查询可能反复计算相同的元素和。\end{itemize}
+能否一次预处理，之后每个查询只做常数次运算？
+\end{frame}
+
+\begin{frame}{前缀和与相消}
+\small
+定义 $S_0=0,\quad S_i=\sum_{j=1}^{i}a_j$，于是 $S_i=S_{i-1}+a_i$。
+\[S_r-S_{l-1}=\sum_{j=1}^r a_j-\sum_{j=1}^{l-1}a_j=\sum_{j=l}^r a_j.\]
+两个前缀的公共部分恰好抵消；$S_0$ 对应空前缀，使 $l=1$ 也使用同一公式。
+\end{frame}
+
+\begin{frame}{手算一组查询}
+\small
+\begin{center}\begin{tabular}{c|rrrrr} $i$&0&1&2&3&4\\\hline $a_i$&--&2&5&$-1$&4\\ $S_i$&0&2&7&6&10\end{tabular}\end{center}
+\[\operatorname{sum}(2,4)=10-2=8,\quad \operatorname{sum}(3,3)=6-7=-1.\]
+前缀和可以下降；公式不要求元素非负。
+\end{frame}
+
+\section{实现与分析}
+
+\begin{frame}[fragile]{预处理与查询}
+\small
+\begin{lstlisting}[style=cpp]
+vector<long long> prefix(const vector<int>& a){
+  vector<long long> s(a.size()+1,0);
+  for(size_t i=0;i<a.size();++i) s[i+1]=s[i]+a[i];
+  return s;
+}
+long long query(const vector<long long>& s,int l,int r){
+  return s[r]-s[l-1]; // l,r: 1-based, inclusive
+}
+\end{lstlisting}
+原数组在 C++ 中从下标 0 开始；查询端点采用题目中的一基编号。
+\end{frame}
+
+\begin{frame}{时间与空间}
+\small
+\begin{itemize}\item 预处理 $O(n)$，每次查询 $O(1)$；总时间 $O(n+q)$，额外空间 $O(n)$。\item 若 $|a_i|\le M$，前缀和绝对值至多 $nM$，据此选择整数类型。\item 若数组频繁修改，普通前缀和更新可能需要 $O(n)$；可进一步学习树状数组。\item 最小值不能通过两个前缀最小值相减恢复。\end{itemize}
+\end{frame}
+
+\section{二维推广}
+
+\begin{frame}{矩形和的容斥}
+\small
+定义 $S_{i,j}=\sum_{x=1}^{i}\sum_{y=1}^{j}a_{x,y}$，第 0 行和第 0 列均为零。
+\[S_{i,j}=a_{i,j}+S_{i-1,j}+S_{i,j-1}-S_{i-1,j-1}.\]
+矩形 $[u,d]\times[l,r]$ 的和为
+\[S_{d,r}-S_{u-1,r}-S_{d,l-1}+S_{u-1,l-1}.\]
+预处理 $O(nm)$，单次矩形查询 $O(1)$。
+\end{frame}
+\begin{frame}{前缀和还可以统计区间数量}
+若要查询区间中偶数的数量，将每个元素替换为指示变量 $b_i=[a_i\text{ 为偶数}]$。
+\par\medskip
+数组 [3,8,2,5,4] 对应 [0,1,1,0,1]，前缀和 [0,0,1,2,2,3]。1-based 区间 [2,4] 的答案为 $S_4-S_1=2$。
+\end{frame}
+
+
+\begin{frame}{练习}
+\small
+给定矩阵 $\begin{pmatrix}1&2&3\\4&5&6\end{pmatrix}$，手算二维前缀表并求右侧 $2\times2$ 矩形的和。\par
+进一步：枚举所有固定高度 $h$、宽度 $w$ 的子矩形，如何求最大元素和？
+\end{frame}
+
+\section{例题}
+
+\begin{frame}{洛谷例题：P2004}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2004}{P2004：领地选择}
+\end{block}
+\begin{itemize}
+\item 题目任务：在矩阵中选择固定大小子矩形，使元素和最大。
+\item 知识点应用：二维前缀和可以在常数时间计算任意矩形区域的和。
+\item 解题切入：预处理二维前缀和后枚举矩形左上角。
+\end{itemize}
+
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.4.1，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

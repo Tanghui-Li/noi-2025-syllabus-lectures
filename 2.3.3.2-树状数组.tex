@@ -1,0 +1,106 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[树状数组]{树状数组}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{动态区间和}
+\begin{frame}{前缀和遇到单点修改}
+维护数组，支持两类操作：$a_i\gets a_i+x$，查询 $\sum_{i=l}^{r}a_i$。
+\begin{center}\begin{tabular}{c|cc} & 单点加 & 区间和\\\hline 原数组 & $O(1)$ & $O(n)$\\前缀和 & $O(n)$ & $O(1)$\end{tabular}\end{center}
+希望两种操作都达到 $O(\log n)$。树状数组（Fenwick Tree）将前缀划分成少数二进制长度的区间。
+\end{frame}
+\begin{frame}{lowbit 与区间长度}
+对正整数 $i$，$\operatorname{lowbit}(i)=i\mathbin{\&}(-i)$，取二进制最低非零位的权值。
+\begin{center}\begin{tabular}{c|c|c} $i$ & 二进制 & lowbit\\\hline 6&0110&2\\7&0111&1\\8&1000&8\\12&1100&4\end{tabular}\end{center}
+使用无符号整数时，该位运算按模 $2^w$ 定义。竞赛中正的普通数组下标也可直接使用此式。
+\end{frame}
+\begin{frame}{每个结点维护一个右端对齐区间}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\foreach \i in {1,...,8}{\node[b] at(.85*\i,0){\i};}
+\foreach \l/\r/\y/\t in {1/8/1.9/8,1/4/1.3/4,5/6/1.3/6,1/2/.7/2,3/3/.7/3,5/5/.7/5,7/7/.7/7}{\draw[blue,thick] ({.85*\l-.38},\y)--({.85*\r+.38},\y);\node[above] at({.425*(\l+\r)},\y){$t_{\t}$};}
+\end{tikzpicture}\end{center}\[t_i=\sum_{j=i-\operatorname{lowbit}(i)+1}^{i}a_j.\]
+例如 $t_6=a_5+a_6$，$t_8=a_1+\cdots+a_8$。
+\end{frame}
+\section{查询与更新}
+\begin{frame}{前缀查询：不断取走最后一块}
+求 $[1,7]$ 的和。取 $t_7$ 后剩余 $[1,6]$，取 $t_6$ 后剩余 $[1,4]$，取 $t_4$ 后结束。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\foreach \i in {1,...,7}{\node[b] at(.9*\i,0){\i};}\draw[thick,blue] (.52,.7)--(3.98,.7) node[midway,above]{$t_4$};\draw[thick,blue] (4.12,.7)--(5.78,.7) node[midway,above]{$t_6$};\node[above]at(6.3,.4){$t_7$};
+\end{tikzpicture}\end{center}每次执行 $i\gets i-\operatorname{lowbit}(i)$，清除最低置位。至多 $O(\log n)$ 次。
+\end{frame}
+\begin{frame}{单点加：沿包含关系向上}
+修改 $a_3$ 时需要更新 $t_3,t_4,t_8$（若 $n=8$）。父结点 $i+\operatorname{lowbit}(i)$ 的区间包含当前区间。
+\begin{block}{为什么不会遗漏？}树状数组区间是按二进制边界对齐的区间族，任意两块不相交或一块包含另一块。对固定下标 $x$，包含它的块构成一条链；从 $i=x$ 开始，每次加 lowbit 恰到最近的严格包含块。\end{block}
+每一步最低置位至少向高位移动一位，总次数 $O(\log n)$。
+\end{frame}
+\begin{frame}{树状数组中的两个操作路径}
+长度 8 的树状数组，查询前缀 7 访问结点 7、6、4，对应不交区间 [7,7]、[5,6]、[1,4]。
+\par\medskip
+单点更新 3 访问结点 3、4、8，它们维护的区间均包含 3。
+\par\medskip
+查询不断删除末块，更新不断进入包含当前块的更大块。
+\end{frame}
+
+\begin{frame}[fragile]{树状数组完整实现（1-based）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct BIT {
+    int n; vector<long long> t;
+    BIT(int n):n(n),t(n+1,0){}
+    void add(int i,long long x){
+        for(;i<=n;i+=i&-i) t[i]+=x;
+    }
+    long long sum(int i){
+        long long s=0;
+        for(;i>0;i-=i&-i) s+=t[i];
+        return s;
+    }
+    long long range(int l,int r){
+        return sum(r)-sum(l-1);
+    }
+};
+\end{lstlisting}
+更新参数必须满足 $1\le i\le n$。初始化可逐点调用 add，代价 $O(n\log n)$。
+\end{frame}
+\section{应用}
+\begin{frame}{P3374 与 P3368}
+\href{https://www.luogu.com.cn/problem/P3374}{P3374 树状数组 1}：单点加、区间和，直接使用上述接口。
+\medskip
+\href{https://www.luogu.com.cn/problem/P3368}{P3368 树状数组 2}：区间加、单点查询。
+令 $d_i=a_i-a_{i-1}$，则 $a_i=\sum_{j\le i}d_j$。在 $[l,r]$ 加 $x$，只需在 $d_l$ 加 $x$、在 $d_{r+1}$ 减 $x$（若 $r<n$）。用 BIT 保存差分，单点查询转化为前缀和。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.3.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

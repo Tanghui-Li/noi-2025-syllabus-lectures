@@ -1,0 +1,110 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[双向广度优先搜索]{双向广度优先搜索}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{两端搜索}
+\begin{frame}{从起点和终点各走一段}
+\small
+在无权图中，分别从 $s$ 正向和 $t$ 反向作 BFS。记两侧距离为 $d_s,d_t$。
+\begin{center}\begin{tikzpicture}[x=1.1cm]\foreach \x/\t in {0/s,1/a,2/b,3/c,4/d,5/t}{\node[circle,draw] (v\x) at (\x,0) {$\t$};}\foreach \x/\y in {0/1,1/2,2/3,3/4,4/5}{\draw[->] (v\x)--(v\y);}\draw[blue,thick] (0,-.65)--(2,-.65);\draw[red,thick] (3,-.65)--(5,-.65);\end{tikzpicture}\end{center}
+两边都到达同一点 $v$ 时，可连接成长度 $d_s(v)+d_t(v)$ 的路径（或游走）。有向图必须从终点沿反图搜索。
+\end{frame}
+\begin{frame}{为什么首次完整层相交即可停止？}
+\small
+设扩展前两侧已发现集合分别是距离不超过 $a,b$ 的球，且不相交。若最短路长度 $D\le a+b$，其上必有同时落入两球的顶点，矛盾。因此 $D>a+b$。
+一侧完整扩展一层后若发生相交，则出现长度至多 $a+b+1$ 的路径，故 $D=a+b+1$。这与选哪一侧扩展无关，但必须保证完整层语义。
+\end{frame}
+\section{实现}
+\begin{frame}[fragile]{扩展一侧完整层}
+\small
+两侧已发现的顶点构成各自距离不超过当前层深的球；初始距离为 $-1$，仅各自起点为 0。
+\begin{lstlisting}[style=cpp]
+// g: outgoing edges for this side (reverse on t side).
+int expand(vector<int>& q,vector<int>& d,
+           const vector<int>& other,
+           const vector<vector<int>>& g){
+  vector<int> next; int best=INF;
+  for(int u:q) for(int v:g[u]) if(d[v]<0){
+    d[v]=d[u]+1; next.push_back(v);
+    if(other[v]>=0) best=min(best,d[v]+other[v]);
+  }
+  q.swap(next); return best;
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}[fragile]{主循环与终止}
+\small
+首次完整层扩展发生相交前，两球不相交，故最短距离大于旧层深之和。扩展一层后找到的路径长度至多为新层深之和，因此已最优。
+\begin{lstlisting}[style=cpp]
+if(s==t) return 0;
+vector<int> qs{s},qt{t}; ds[s]=dt[t]=0;
+while(!qs.empty() && !qt.empty()){
+  int ans;
+  if(qs.size()<=qt.size()) ans=expand(qs,ds,dt,g);
+  else ans=expand(qt,dt,ds,rg);
+  if(ans!=INF) return ans;
+}
+return -1;
+\end{lstlisting}
+\end{frame}
+\begin{frame}{有向图的反向搜索}
+有边 1 到 2、2 到 3、4 到 3。由 1 正向搜索，由 3 在反图搜索，第一层分别发现 2 和 2、4。
+\par\medskip
+交点 2 给出路径 1 到 2 到 3。若在终点仍沿原图正向扩展，就不能表示通往终点的路径。
+\end{frame}
+
+\begin{frame}{复杂度取决于实际状态空间}
+\small
+有限显式图中，两侧每个顶点至多发现一次，每条边至多被两侧分别扫描一次，所以总时间 $O(n+m)$，额外空间 $O(n)$（反图另计）。
+在近似均匀、分支因子为 $b$ 的隐式搜索树中，若两边各走约 $D/2$ 层，候选数量可能从 $b^D$ 降至约 $2b^{D/2}$；这只是平衡分支的规模模型。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1032}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1032}{P1032：字串变换}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在给定字符串替换规则下，求不超过 10 步的最少变换次数；否则输出 \texttt{NO ANSWER!}。
+\item \textbf{知识点应用：}可从起点和终点两端进行 BFS，使用反向规则扩展终点侧。
+\item \textbf{解题切入：}按层扩展较小前沿。若两侧已完整发现深度 $a,b$ 的球仍不相交且 $a+b\ge10$，即可判定无解；若某侧前沿为空也可停止。
+\end{itemize}
+\end{frame}
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.6.4，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

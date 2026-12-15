@@ -1,0 +1,81 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[树的孩子兄弟表示法]{树的孩子兄弟表示法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{表示}
+\begin{frame}{从孩子列表到两个链接}
+沿用六结点树：1 的孩子为 2、3；2 的孩子为 4、5；3 的孩子为 6。
+\begin{center}\begin{tabular}{c|rrrrrr}结点&1&2&3&4&5&6\\\hline first&2&4&6&0&0&0\\next&0&3&0&5&0&0\end{tabular}\end{center}
+\texttt{first} 保存第一个孩子，\texttt{next} 保存下一个兄弟；0 为空链接。
+\end{frame}
+\begin{frame}{为何可以恢复原有结构}
+从任意结点 $u$ 的 first 出发，不断访问 next，就能唯一得到 $u$ 的有序孩子列表。原树的每个非根结点恰好出现在一个列表中。\par 在二叉结构中，first 是左链接、next 是右链接，但右链接连接原树的兄弟而非孩子。
+\end{frame}
+\begin{frame}{兄弟链不属于原树的父子边}
+原树根 1 有孩子 2、3、4，2 的孩子为 5。孩子兄弟表示中 first[1]=2，next[2]=3，next[3]=4，first[2]=5。
+\par\medskip
+恢复 1 的孩子列表时，从 first[1] 沿 next 依次得到 2、3、4；原树中 3 不是 2 的孩子。
+\par\medskip
+访问原树时须明确哪类链接表示孩子。
+\end{frame}
+
+\section{遍历}
+\begin{frame}[fragile]{生成原树的前序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void preorder(int u) {
+    cout << u << ' ';
+    for (int v=first[u]; v; v=next[v])
+        preorder(v);
+}
+\end{lstlisting}
+从 1 开始得到 1、2、4、5、3、6。每个非根结点恰被循环访问一次，因此总时间 $O(n)$。
+\end{frame}
+\begin{frame}[fragile]{常数时间向孩子列表追加结点}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void appendChild(int u, int v) {
+    next[v]=0;
+    if (first[u]==0) first[u]=v;
+    else next[last[u]]=v;
+    last[u]=v;
+}
+\end{lstlisting}
+维护 \texttt{last[u]} 为最后一个孩子。要求新结点尚未连接到其他孩子列表。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.2.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

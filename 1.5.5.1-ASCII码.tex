@@ -1,0 +1,149 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[ASCII码]{ASCII码}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item ASCII 是美国信息交换标准代码，使用 7 位编码表示 128 个字符。
+\item 编码范围包括控制字符、数字、英文字母和标点。
+\item 字符字面量在 C++ 中可转换为对应整数编码值。
+\item 扩展字符集和 Unicode/UTF-8 处理更广泛的字符，不等同于 7 位 ASCII。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{研究对象}
+\small
+\begin{block}{本讲问题}
+ASCII 为早期计算机文本交换定义字符编码。理解编码值可以解释字符比较、数字字符转换和基础文本处理。
+\end{block}
+
+
+\end{frame}
+\section{性质与推导}
+\begin{frame}{性质与公式}
+\small
+\begin{itemize}
+\item 数字字符 '0' 到 '9' 的编码连续，因此 c-'0' 可得到对应数字。
+\item 大写英文字母和小写英文字母各自连续排列。
+\item 比较 ASCII 字符可用于简单字典序判断。
+\item UTF-8 中文字符可能由多个字节组成，不能把一个 char 等同于一个完整 Unicode 字符。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{字符编码表的使用}
+\begin{itemize}
+\item ASCII 用 7 位表示 128 个编码，含可打印字符和控制字符。
+\item '0' 到 '9' 编码连续，'A' 到 'Z' 与 'a' 到 'z' 分别连续。
+\item ASCII 中 'A'=65、'a'=97，差为 32；对于字母转换也可用标准库 toupper/tolower，处理非 ASCII 文本需考虑编码。
+\end{itemize}
+\end{frame}
+\begin{frame}{ASCII 的位模式}
+ASCII 中 A 为 65，a 为 97，两者相差 32。数字字符 0 至 9 对应 48 至 57。
+\par\medskip
+把字符串 A9 编为 ASCII 字节得到十六进制 41 39；数字 9 的整数编码却是 09。
+\par\medskip
+字符的编码与所表达的数字是不同层面的表示。
+\end{frame}
+
+\begin{frame}{计算示例}
+\small
+\begin{itemize}
+\item 字符 'A' 的 ASCII 值为 65，字符 'a' 为 97，二者相差 32；字符 '7' 的编码为 55。
+\end{itemize}
+
+\end{frame}
+\section{应用}
+\begin{frame}[fragile]{计算实现}
+\begin{lstlisting}[style=cpp]
+char c='7';
+int digit=c-'0';
+cout<<int(c)<<" "<<digit<<"\n";
+char upper='A'; char lower=upper+('a'-'A');
+\end{lstlisting}
+\end{frame}
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 字符编码值与字符所代表的数值不同。
+\item ASCII 只覆盖基本拉丁字符集，不能表示中文。
+\item UTF-8 中一个 Unicode 字符可能占多个 char 字节。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+输出数字字符 0—9 的编码值，并将输入的大写英文字母转换为小写。
+\end{block}
+
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{ASCII 编码与字符运算}
+\small
+\begin{itemize}
+\item ASCII 使用 7 位编码表示 128 个字符，包括控制字符、数字、英文字母和标点；现代字节通常为 8 位，ASCII 字符占一个字节。
+\item ASCII 中数字字符 '0' 到 '9' 连续，因此 \texttt{c-'0'} 可把数字字符转为对应整数；大写和小写英文字母也分别连续。
+\item Unicode 是字符编码标准，UTF-8 是其常见变长编码方式；一个 UTF-8 字符不一定只占一个字节。
+\end{itemize}
+\begin{block}{输入处理}
+若题目只涉及英文字符和数字，按字节处理通常足够；涉及中文文本时，不能把一个 \texttt{char} 等同于一个完整汉字。
+\end{block}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P5733}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5733}{P5733：自动修正}
+\end{block}
+\begin{itemize}
+\item 题目任务：根据规则把输入字符串中的英文字母转换为大写。
+\item 知识点应用：ASCII 大小写字母编码关系可用于字符转换。
+\item 解题切入：遍历字符串并对小写字母进行转换。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.5.1，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

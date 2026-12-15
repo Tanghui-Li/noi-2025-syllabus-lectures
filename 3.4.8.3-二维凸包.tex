@@ -1,0 +1,127 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[二维凸包]{二维凸包}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{凸性与边界}
+\begin{frame}{怎样用最短围栏包围点集？}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[thick,blue,fill=blue!8] (0,0)--(3,0)--(4,2)--(1,3)--cycle;\foreach \x/\y in {0/0,3/0,4/2,1/3,1/1,2/1.5,2.5/2}{\fill (\x,\y) circle (2pt);}
+\end{tikzpicture}\end{center}凸包是包含点集的最小凸集。对非退化点集，围栏的最短长度为凸包周长；内点无需成为边界顶点。
+\end{frame}
+\begin{frame}{左转与凸链}
+将点按 $(x,y)$ 字典序排序。下凸链从左向右走，连续三点应严格左转（只保留极点）。若 $o(A,B,C)\le0$，则 $B$ 位于弦 $AC$ 上或其上方的内侧，不能成为新下链的必要拐点。
+\end{frame}
+\begin{frame}{观察一次弹栈}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\coordinate (a) at (0,0);\coordinate (b) at (1.5,1.4);\coordinate (c) at (3,0);\draw[thick,orange] (a)--(b)--(c);\draw[thick,blue] (a)--(c);\node[below] at (a){A};\node[above] at (b){B};\node[below] at (c){C};\fill (a) circle (2pt);\fill (b) circle (2pt);\fill (c) circle (2pt);
+\end{tikzpicture}\end{center}新点 C 使 A、B、C 右转，弹出 B；继续检查前面一条边，直至恢复左转。
+\end{frame}
+\section{单调链实现}
+\begin{frame}[fragile]{分别构造下链与上链}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<P> chain(const vector<P>& p){
+  vector<P> h;
+  for(P c:p){
+    while(h.size()>=2 && orient(h[h.size()-2],h.back(),c)<=0)
+      h.pop_back();
+    h.push_back(c);
+  }
+  return h;
+}
+\end{lstlisting}
+输入点按正向或反向字典序排列。orient 与上一讲一致。
+\end{frame}
+\begin{frame}[fragile]{排序、去重与拼接}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<P> hull(vector<P> p){
+  sort(p.begin(),p.end(),[](P a,P b){
+    return tie(a.x,a.y)<tie(b.x,b.y);});
+  p.erase(unique(p.begin(),p.end(),[](P a,P b){
+    return a.x==b.x && a.y==b.y;}),p.end());
+  if(p.size()<=1) return p;
+  auto lo=chain(p);reverse(p.begin(),p.end());
+  auto hi=chain(p);
+  lo.pop_back();hi.pop_back();
+  lo.insert(lo.end(),hi.begin(),hi.end());return lo;
+}
+\end{lstlisting}
+全共线时只返回两个端点；结果逆时针且首尾不重复。
+\end{frame}
+\begin{frame}{复杂度和不变量}
+每次加入新点后，栈保存已扫描点的下凸链。弹出的点位于新弦的内侧或与弦共线，不再需要作为极点。每个点各入栈、出栈至多一次；构造上下链为 $O(n)$，排序为 $O(n\log n)$。
+\end{frame}
+\begin{frame}{共线边界点的两种输出要求}
+点集 (0,0)、(1,0)、(2,0)、(2,2)、(0,2)。若只保留极端顶点，(1,0) 应被弹出；若要求输出全部边界点，则需保留它。
+\par\medskip
+Andrew 算法可通过选择叉积小于等于零或严格小于零的弹栈条件控制，但全共线情形须另外避免上下链重复。
+\end{frame}
+
+\begin{frame}{复杂度与旋转卡壳}
+\small
+排序耗时 $O(n\log n)$。每个点在上下链构造中最多入栈、出栈常数次，因此扫描为 $O(n)$，总复杂度 $O(n\log n)$。凸包可用于最远点对、直径、最小宽度和碰撞边界。\textbf{旋转卡壳}维护两条互相平行的支撑线；当一条支撑线沿凸包边旋转时，另一条支撑线的接触顶点沿凸包边界单调移动。利用这一对踵点的单调性，可在线性时间内求凸多边形直径等问题。
+\end{frame}
+\begin{frame}{周长及退化情形}
+对凸包顶点依次求相邻欧氏距离并闭合。单点周长为 0，两点退化凸包按往返距离为线段长度的两倍。若题目要求保留全部共线边界点，需另行设计共线处理并避免重复。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P2742}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2742}{P2742：二维凸包／圈奶牛}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定平面上的点，求能包围所有点的最短围栏长度。
+\item \textbf{知识点应用：}最短围栏的边界就是点集的二维凸包；Andrew 或 Graham 算法可构造凸包顶点序列。
+\item \textbf{解题切入：}按坐标排序，利用叉积维护上下凸壳，再累加相邻凸包顶点间的欧氏距离。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.8.3，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Andrew, Another efficient algorithm for convex hulls in two dimensions, Information Processing Letters, 1979.
+\item de Berg et al., Computational Geometry: Algorithms and Applications, 3rd ed., 2008.
+\end{itemize}
+\end{frame}
+\end{document}

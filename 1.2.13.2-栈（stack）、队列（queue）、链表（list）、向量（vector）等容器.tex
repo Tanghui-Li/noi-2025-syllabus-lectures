@@ -1,0 +1,140 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[栈（stack）、队列（q…]{栈（stack）、队列（queue）、链表（list）、向量（vector）等容器}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{四种访问方式}
+\begin{frame}{相同的数据，不同的访问顺序}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {栈};
+\node[b] at (0.0,0.0) {3};
+\node[b] at (0.94,0.0) {8};
+\node[b,fill=blue!15] at (1.88,0.0) {5};
+\node[anchor=east] at (-.65,-0.85) {队列};
+\node[b,fill=blue!15] at (0.0,-0.85) {3};
+\node[b] at (0.94,-0.85) {8};
+\node[b] at (1.88,-0.85) {5};
+\node[anchor=east] at (-.65,-1.7) {数组};
+\node[b] at (0.0,-1.7) {3};
+\node[b,fill=blue!15] at (0.94,-1.7) {8};
+\node[b] at (1.88,-1.7) {5};
+\end{tikzpicture}\end{center}栈先取 5，队列先取 3；vector 可直接访问第二个元素；list 按链接移动。
+\end{frame}
+\begin{frame}[fragile]{栈与队列的接口}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+stack<int> s; s.push(3); s.push(8);
+queue<int> q; q.push(3); q.push(8);
+if(!s.empty()){cout<<s.top();s.pop();}
+if(!q.empty()){cout<<q.front();q.pop();}
+\end{lstlisting}
+pop 只删除元素，不返回其值。栈与队列是容器适配器。
+\end{frame}
+\begin{frame}[fragile]{vector 与 list}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> a{3,8}; a.push_back(5);
+list<int> b{3,8};
+auto it=b.begin(); ++it;
+b.insert(it,5); // 3 5 8
+b.erase(it); // 3 5
+\end{lstlisting}
+vector 支持常数时间随机访问；list 已知位置时常数时间插入和删除，定位可能需要线性时间。
+\end{frame}
+\begin{frame}{选择容器要看操作序列}
+连续读取第 i 个元素时，vector 支持常数时间下标访问，list 需沿链接寻找。
+\par\medskip
+若已持有 list 结点的迭代器，局部插入为常数时间；vector 中间插入可能移动后续元素。选择容器时应把定位与修改的代价分别计算。
+\end{frame}
+
+\section{应用}
+\begin{frame}[fragile]{括号匹配}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool ok(const string& str) {
+  stack<char> s;
+  for(char c:str) {
+    if(c=='(') s.push(c);
+    else if(c==')') {
+      if(s.empty()) return false;
+      s.pop();
+    }
+  }
+  return s.empty();
+}
+\end{lstlisting}
+每个右括号匹配最近未匹配的左括号。
+\end{frame}
+\begin{frame}[fragile]{固定容量 FIFO 缓存}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+queue<int> q; set<int> in; int misses=0;
+for(int x:words) {
+  if(in.count(x)) continue;
+  ++misses;
+  if(cap==0) continue;
+  if(q.size()==cap){in.erase(q.front());q.pop();}
+  q.push(x); in.insert(x);
+}
+\end{lstlisting}
+命中不改变队列顺序；缺失时淘汰最早进入的元素。set 的查找将在提高级介绍。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1739}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1739}{P1739：表达式括号匹配}
+\end{block}
+\begin{itemize}
+\item 题目任务：判断表达式中的括号是否匹配。
+\item 知识点应用：栈保存尚未匹配的左括号，按后进先出顺序匹配。
+\item 解题切入：扫描字符串，遇到左括号入栈，遇到右括号检查栈顶。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{洛谷例题：P1540}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1540}{P1540：机器翻译}
+\end{block}
+\begin{itemize}
+\item 题目任务：模拟容量有限的缓存队列，统计缺失单词次数。
+\item 知识点应用：队列保存最近使用的单词顺序。
+\item 解题切入：维护队列与查找结构，按题目规则淘汰最早元素。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.13.2，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,111 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[字典树（Trie）]{字典树（Trie）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{字符串集合}
+\begin{frame}{怎样避免反复比较公共前缀？}
+词典有 \texttt{an}, \texttt{ant}, \texttt{and}, \texttt{bat}。要判断一个词是否出现，还要统计以给定字符串开头的词数。
+逐一比较会重复扫描前缀。把相同前缀只存一次，便得到一棵字典树。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](r)at(3,0){0};\node[v](a)at(1.7,-.8){1};\node[v](b)at(4.3,-.8){4};\node[v,fill=blue!15](n)at(1.7,-1.6){2};\node[v](ba)at(4.3,-1.6){5};\node[v,fill=blue!15](t)at(.7,-2.4){3};\node[v,fill=blue!15](d)at(2.7,-2.4){7};\node[v,fill=blue!15](bt)at(4.3,-2.4){6};\foreach \u/\v/\c in {r/a/a,r/b/b,a/n/n,b/ba/a,n/t/t,n/d/d,ba/bt/t}{\draw[->](\u)--node[above,sloped]{\c}(\v);}
+\end{tikzpicture}\end{center}根表示空串，蓝色结点表示完整词结束。
+\end{frame}
+\begin{frame}{结点保存什么信息？}
+从根到一个结点的边标签连接起来，得到唯一前缀 $p$。
+\begin{itemize}\item $ch[u][c]$：沿字符 $c$ 的子结点；\item $end[u]$：恰好等于 $p$ 的已插入字符串数；\item $cnt[u]$：以 $p$ 为前缀的已插入字符串数。\end{itemize}
+例如前一页中 \texttt{an} 对应结点的 $end=1,cnt=3$。只存在路径不代表完整词存在。
+\end{frame}
+\section{插入与查询}
+\begin{frame}[fragile]{结点和插入（小写字母）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Node {
+    int ch[26]={}, end=0, cnt=0;
+};
+vector<Node> tr(1);
+void insert(const string& s){
+    int u=0; ++tr[u].cnt;
+    for(char c:s){
+        int k=c-'a';
+        if(!tr[u].ch[k]){
+            tr[u].ch[k]=tr.size();
+            tr.emplace_back();
+        }
+        u=tr[u].ch[k]; ++tr[u].cnt;
+    }
+    ++tr[u].end;
+}
+\end{lstlisting}
+根编号 0，子指针 0 表示不存在。输入限定在 a--z。
+\end{frame}
+\begin{frame}[fragile]{路径查询和两种计数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int walk(const string& s){
+    int u=0;
+    for(char c:s){
+        u=tr[u].ch[c-'a'];
+        if(!u) return -1;
+    }
+    return u;
+}
+int count_word(const string& s){
+    int u=walk(s); return u<0?0:tr[u].end;
+}
+int count_prefix(const string& s){
+    int u=walk(s); return u<0?0:tr[u].cnt;
+}
+\end{lstlisting}
+查询长度 $L$ 的字符串用时 $O(L)$。插入的总字符数为 $S$ 时，最多产生 $S+1$ 个结点，稠密子指针占 $O(26(S+1))$ 空间。
+\end{frame}
+\begin{frame}{删除一个字符串后仍保留共享前缀}
+依次插入 a、ab、ab、ac。a 结点的前缀计数为 4、终止计数为 1；ab 结点两种计数均为 2。
+\par\medskip
+删除一次 ab，沿路径 a、ab 的前缀计数各减 1，ab 的终止计数减 1。只有前缀计数为零的分支才可回收。
+\end{frame}
+
+\section{点名例题}
+\begin{frame}{P2580：三个查询结果}
+\href{https://www.luogu.com.cn/problem/P2580}{P2580 于是他错误的点名开始了}：名单中的名字第一次出现输出 OK，重复点名输出 REPEAT，不在名单输出 WRONG。
+\begin{center}\begin{tabular}{c|ccc} 名单 & \texttt{an} & \texttt{ant} & \texttt{bat}\\\hline 查询 & \texttt{a} & \texttt{ant} & \texttt{ant}\\结果 & WRONG & OK & REPEAT\end{tabular}\end{center}
+用 \texttt{walk} 定位结点后检查 end，再用一个 seen 标记记录是否已经点过名。
+\end{frame}
+\begin{frame}{从 Trie 到更复杂的字符串算法}
+Trie 适合固定起点的前缀匹配。若希望在长文本的每个位置同时匹配词典中的模式，可以进一步学习 AC 自动机（3.3.2.3）。
+\begin{block}{课堂思考}如何删除一次插入的字符串？怎样维护 $end$ 与 $cnt$，使重复字符串的计数仍正确？\end{block}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.3.4，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

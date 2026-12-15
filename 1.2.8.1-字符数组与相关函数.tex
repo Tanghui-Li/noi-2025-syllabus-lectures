@@ -1,0 +1,133 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[字符数组与相关函数]{字符数组与相关函数}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{字符数组的表示}
+\begin{frame}{字符串在数组中的位置}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {下标};
+\node[b] at (0.0,0.0) {0};
+\node[b] at (0.94,0.0) {1};
+\node[b] at (1.88,0.0) {2};
+\node[b] at (2.82,0.0) {3};
+\node[b] at (3.76,0.0) {4};
+\node[b] at (4.699999999999999,0.0) {5};
+\node[anchor=east] at (-.65,-0.85) {内容};
+\node[b] at (0.0,-0.85) {a};
+\node[b] at (0.94,-0.85) {b};
+\node[b] at (1.88,-0.85) {c};
+\node[b,fill=blue!15] at (2.82,-0.85) {\textbackslash 0};
+\node[b] at (3.76,-0.85) {0};
+\node[b] at (4.699999999999999,-0.85) {0};
+\end{tikzpicture}\end{center}\texttt{char s[6]="abc";} 的容量为 6，字符串长度为 3。其余元素零初始化。
+\end{frame}
+\begin{frame}{结束标记与缓冲区}
+\begin{itemize}
+\item char s[5]="cat" 含 c、a、t、空字符和一个零初始化位置。
+\item strlen 统计第一个空字符之前的字符数；sizeof(s) 得到整个数组占用字节数。
+\item strcpy 和 strcat 要求目标数组容量足够，且输入必须有合法的结束标记。
+\end{itemize}
+\end{frame}
+\section{读取与操作}
+\begin{frame}[fragile]{读取完整的一行}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+char s[100];
+if (std::cin.getline(s, sizeof(s))) {
+  std::cout << std::strlen(s) << '\n';
+}
+\end{lstlisting}
+最多容纳 99 个普通字符及终止符。超长输入会使流进入失败状态。strlen 需包含 cstring。
+\end{frame}
+\begin{frame}[fragile]{复制、拼接与比较}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+char a[16] = "abc", b[] = "xyz";
+std::strcat(a, b);
+char c[16];
+std::strcpy(c, a);
+int r = std::strcmp(a, c);
+\end{lstlisting}
+拼接后 a 为 abcxyz，r 为 0。复制需要 $m+1$ 字节，拼接需要 $n+m+1$ 字节，源和目标不能重叠。
+\end{frame}
+\begin{frame}{拼接之前计算容量}
+C 字符串 abc 和 de 的长度为 3、2；拼接结果 abcde 至少需要 $3+2+1=6$ 个 char，包括末尾空字符。
+\par\medskip
+容量 5 无法容纳，容量 6 恰好容纳。
+\end{frame}
+
+\begin{frame}{行为与限制}
+\small
+\begin{block}{分析}
+遍历长度为 L 的 C 字符串为 O(L)；复制和比较也通常为 O(L)。
+\end{block}
+
+
+\end{frame}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 数组容量必须包含末尾空字符。
+\item 不受限制的 \%s 或 cin 读入可能导致缓冲区溢出。
+\item 字符数组未正确以 \textbackslash\{\}0 结尾时，字符串函数可能越界读取。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+统计输入 C 字符串中英文字母、数字和其他字符的数量。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5015}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5015}{P5015：标题统计}
+\end{block}
+\begin{itemize}
+\item 题目任务：统计标题中的字母与数字字符数，忽略空格和行末换行。
+\item 知识点应用：字符串长度和字符数组终止符是基础概念。
+\item 解题切入：使用 getline 读取整行，再遍历字符。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.8.1，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

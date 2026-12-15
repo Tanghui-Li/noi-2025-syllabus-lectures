@@ -1,0 +1,159 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[并查集]{并查集}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{从关系到集合}
+\begin{frame}{亲戚关系}
+有 $n$ 个人，依次发生两类事件：
+\begin{itemize}\item 告知 $x,y$ 具有亲戚关系（关系取传递闭包）；\item 询问 $x,y$ 是否属于同一亲戚群体。\end{itemize}
+假设目前已知 $1\sim2,\ 2\sim3,\ 4\sim5$。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (a) at (0,0){1};\node[v] (b) at (1,0){2};\node[v] (c) at (2,0){3};\node[v] (d) at (4,0){4};\node[v] (e) at (5,0){5};\draw (a)--(b)--(c);\draw(d)--(e);
+\end{tikzpicture}\end{center}若再告知 $3\sim4$，下一次询问 $1\sim5$ 的答案是什么？
+\end{frame}
+\begin{frame}{从图搜索到集合划分}
+把关系视为无向边，每次询问可以用 BFS/DFS 检查连通性，单次最坏 $O(n+m)$。
+\begin{block}{观察}只增加关系时，连通分量只能合并。我们只需要维护当前集合划分，而无需保留所有边。\end{block}
+并查集（Disjoint Set Union, DSU）提供：
+\begin{itemize}\item \texttt{find(x)}：返回集合的代表元；\item \texttt{unite(x,y)}：合并两个元素所属的集合。\end{itemize}
+\end{frame}
+\section{森林表示}
+\begin{frame}{让每棵树代表一个集合}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (r) at (1,0){2};\node[v] (a) at (0,-1){1};\node[v] (b) at (2,-1){3};\draw[->](a)--(r);\draw[->](b)--(r);\draw[->](r) edge[loop above](r);\node[v](s) at(4,0){5};\node[v](c) at(4,-1){4};\draw[->](c)--(s);\draw[->](s) edge[loop above](s);
+\end{tikzpicture}\end{center}\begin{itemize}\item 每个元素存储父指针 $p[x]$，根满足 $p[x]=x$；\item 沿父指针一定到达唯一根；两个元素同集合当且仅当根相同。\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{初始化与朴素查询}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> p(n+1);
+for (int i=1;i<=n;++i) p[i]=i;
+int find_root(int x) {
+    while (p[x]!=x) x=p[x];
+    return x;
+}
+\end{lstlisting}
+每个元素起初单独成树。查询沿父指针走到根，代价与路径长度成正比。
+\end{frame}
+\begin{frame}{合并只改变一个根的父指针}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a) at(0,0){2};\node[v](b)at(0,-1){1};\node[v](c)at(2,0){5};\node[v](d)at(2,-1){4};\draw[->](b)--(a);\draw[->](d)--(c);\node at(3.2,-.5){$\Rightarrow$};\node[v](e)at(5,0){5};\node[v](f)at(4,-1){2};\node[v](g)at(6,-1){4};\node[v](h)at(4,-2){1};\draw[->,very thick,blue](f)--(e);\draw[->](h)--(f);\draw[->](g)--(e);
+\end{tikzpicture}\end{center}合并前先找两个根。若相同，不修改；否则令其中一个根指向另一个根。两棵不相交的树变成一棵树，不会形成环。
+\end{frame}
+\begin{frame}[fragile]{朴素合并}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool unite(int x,int y) {
+    x=find_root(x); y=find_root(y);
+    if (x==y) return false;
+    p[x]=y;
+    return true;
+}
+\end{lstlisting}
+返回值表示是否真的减少了一个连通分量。
+\end{frame}
+\begin{frame}{退化成链}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\foreach \i in {1,...,5}{\node[v](n\i)at(1.3*\i,0){\i};}\foreach \i/\j in {1/2,2/3,3/4,4/5}{\draw[->](n\i)--(n\j);}
+\end{tikzpicture}\end{center}按次序合并 $(1,2),(2,3),\ldots,(n-1,n)$，得到长度 $n-1$ 的父指针链。随后重复查询 1，每次需要 $\Theta(n)$ 时间。如何缩短路径？
+\end{frame}
+\section{两种优化}
+\begin{frame}{按秩合并}
+维护根的秩 $r$，初值为 0。合并时将低秩根挂到高秩根；秩相同才令新根秩加 1。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,0){A};\node[v](b)at(0,-1){B};\node[v](c)at(0,-2){C};\draw[->](b)--(a);\draw[->](c)--(b);\node[v](h)at(-1,-1){H};\draw[->](h)--(a);\node[above]at(a.north){$r=2$};\node[v](d)at(2,0){D};\node[v](e)at(2,-1){E};\draw[->](e)--(d);\node[above]at(d.north){$r=1$};\draw[->,blue,very thick](d)--(a);
+\end{tikzpicture}\end{center}合并后 $r(A)$ 保持 2。这里秩是高度的上界。
+\end{frame}
+\begin{frame}{为什么秩最多为 $\lfloor\log_2 n\rfloor$？}
+证明：秩为 $r$ 的根至少代表 $2^r$ 个元素。
+\begin{itemize}\item 初始 $r=0$，集合大小 1；\item 不同秩合并时，高秩根保持秩，集合只增大；\item 两个秩同为 $r$ 的根合并，至少有 $2^r+2^r=2^{r+1}$ 个元素。\end{itemize}
+不压缩路径时，沿父指针秩严格增加，树高至多 $\lfloor\log_2 n\rfloor$。
+\end{frame}
+\begin{frame}{路径压缩：查到根后顺便更新}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,0){1};\node[v](b)at(1,0){2};\node[v](c)at(2,0){3};\node[v](d)at(3,0){4};\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\node at(4,0){$\Rightarrow$};\node[v](r)at(6,0){4};\foreach \x/\i in {5/1,6/2,7/3}{\node[v](m\i)at(\x,-1){\i};\draw[->,blue](m\i)--(r);}
+\end{tikzpicture}\end{center}只改变指向同一根的路径，不改变任何集合。压缩后秩仍是高度上界，不需要重新计算秩。
+\end{frame}
+\begin{frame}[fragile]{完整的并查集类（1-based）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct DSU {
+    vector<int> p,r;
+    DSU(int n):p(n+1),r(n+1,0){
+        iota(p.begin(),p.end(),0);
+    }
+    int find(int x){
+        return p[x]==x?x:p[x]=find(p[x]);
+    }
+    bool unite(int x,int y){
+        x=find(x); y=find(y);
+        if(x==y) return false;
+        if(r[x]<r[y]) swap(x,y);
+        p[y]=x;
+        if(r[x]==r[y]) ++r[x];
+        return true;
+    }
+};
+\end{lstlisting}
+需要 \texttt{<vector>}、\texttt{<numeric>}、\texttt{<algorithm>} 及 \texttt{std} 名字空间。
+\end{frame}
+\begin{frame}{复杂度与按大小合并}
+按秩合并配合路径压缩，初始化 $O(n)$，随后 $m$ 次操作总时间 $O(m\alpha(n))$（经典摊还上界，$\alpha$ 为反 Ackermann 函数），空间 $O(n)$。
+\begin{block}{另一种合并策略}维护根的集合大小 $sz$，把较小集合挂到较大集合，并更新 $sz$。不压缩时，每次某结点深度增加，其所在集合大小至少翻倍。\end{block}
+仅增加关系的连通性问题适用；一般删边或拆分集合需要其他结构。
+\end{frame}
+\begin{frame}{同时维护连通分量大小}
+初始化每个集合大小为 1。合并根 x、y 时，若 x=y 直接返回；否则把较小集合挂到较大集合，例如 $p[x]=y$，并令 $sz[y]\gets sz[x]+sz[y]$。\par\medskip 查询元素 u 所在集合大小时，读取 $sz[find(u)]$；非根上的旧 sz 不再表示真实集合大小。合并成功时分量数减 1，可同时维护全图连通分量数。
+\end{frame}
+
+\section{例题与应用}
+\begin{frame}[fragile]{P3367：处理在线操作}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int n,m; cin>>n>>m;
+DSU d(n);
+while(m--){
+    int z,x,y; cin>>z>>x>>y;
+    if(z==1) d.unite(x,y);
+    else cout<<(d.find(x)==d.find(y)?"Y":"N")<<'\n';
+}
+\end{lstlisting}
+\href{https://www.luogu.com.cn/problem/P3367}{P3367 并查集}：直接使用前一节的类。\href{https://www.luogu.com.cn/problem/P1551}{P1551 亲戚} 则先处理全部关系，再处理询问。
+\end{frame}
+\begin{frame}{P1955：相等与不等约束}
+\href{https://www.luogu.com.cn/problem/P1955}{P1955 程序自动分析}：给定 $x_i=x_j$ 或 $x_i\ne x_j$ 的约束，判断是否可以同时满足。
+\begin{enumerate}\item 对出现的变量编号离散化；\item 合并所有相等关系；\item 检查每条不等关系的两个代表元是否相同。\end{enumerate}
+若没有矛盾，给每个等价类分配不同整数，即构造出一个解。为什么不能一边读入一边立即判断不等约束？
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.2.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

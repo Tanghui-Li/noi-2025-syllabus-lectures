@@ -1,0 +1,88 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[布尔型：bool]{布尔型：bool}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{逻辑状态}
+\begin{frame}{扫描数组时是否已找到 7？}
+\begin{center}\begin{tabular}{c|rrrrr}已读元素&无&3&7&2&7\\\hline found&0&0&1&1&1\end{tabular}\end{center}
+布尔类型只有 true、false 两个取值，默认输出 1、0，也可使用 boolalpha 输出文本。
+\end{frame}
+\begin{frame}[fragile]{是否存在与是否全部满足}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool found=false, allPositive=true;
+for(int x:a){
+    found=found || (x==7);
+    allPositive=allPositive && (x>0);
+}
+cout<<found<<' '<<allPositive;
+\end{lstlisting}
+空数组中不存在 7；所有元素均为正的全称条件为真。
+\end{frame}
+\begin{frame}{空集合的布尔初值}
+判断 $[2,4,7]$ 是否存在奇数、是否全部偶数。初值为 false、true，处理 7 后为 true、false。
+\par\medskip
+空数组中没有奇数，但全称命题“全部为偶数”成立，恰与初值一致。
+\end{frame}
+
+\section{条件求值}
+\begin{frame}[fragile]{整数与布尔值}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool a=0,b=-3;
+cout<<a<<' '<<b<<'\n'; // 0 1
+int x=true;           // 1
+if(b) cout<<"yes\n";
+\end{lstlisting}
+零转为假，非零整数转为真；比较的结果也是布尔值。
+\end{frame}
+\begin{frame}[fragile]{先检查范围再访问}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+if(i>=0 && i<n && a[i]>0)
+    cout<<"valid\n";
+\end{lstlisting}
+内置逻辑与从左到右短路求值。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+编写程序判断一个整数是否同时为正数、偶数且小于 100。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.2.4，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

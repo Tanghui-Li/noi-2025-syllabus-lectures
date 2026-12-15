@@ -1,0 +1,119 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[字符串匹配：KMP算法]{字符串匹配：KMP算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{前缀函数}
+\begin{frame}{失配后可以保留什么？}
+\small
+设模式串 $P=\texttt{ababaca}$。已经匹配了前五个字符 \texttt{ababa}，接下来需要匹配 c，但文本下一字符是 b。
+\begin{center}\begin{tabular}{c|cccccc}
+已读文本& a&b&a&b&a&b\\模式前缀&a&b&a&b&a&c\\回退后&&&a&b&a&b
+\end{tabular}\end{center}
+\texttt{ababa} 的最长相等真前后缀是 \texttt{aba}。保留这三个字符，重新用模式的第四个字符匹配当前 b，不必回退文本。
+\end{frame}
+\begin{frame}{前缀函数与 border 链}
+\small
+$\pi[i]$ 为 $P[0..i]$ 最长真前后缀长度。
+\begin{center}\begin{tabular}{c|rrrrrrr}
+$i$&0&1&2&3&4&5&6\\$P[i]$&a&b&a&b&a&c&a\\$\pi[i]$&0&0&1&2&3&0&1
+\end{tabular}\end{center}
+若长度为 $j$ 的前缀是当前串最长 border，则所有更短的 border 恰为该前缀的 border。于是可沿 $j\gets\pi[j-1]$ 依次枚举，无需尝试其他长度。
+\end{frame}
+\begin{frame}[fragile]{前缀函数的完整实现}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> prefix(const string& p) {
+  int m=p.size(); vector<int> pi(m);
+  for(int i=1;i<m;++i){
+    int j=pi[i-1];
+    while(j && p[i]!=p[j]) j=pi[j-1];
+    if(p[i]==p[j]) ++j;
+    pi[i]=j;
+  }
+  return pi;
+}
+\end{lstlisting}
+$\pi[i]$ 是前缀 $p[0..i]$ 的最长相等真前后缀长度。
+\end{frame}
+\section{匹配与证明}
+\begin{frame}{扫描文本的不变量}
+\small
+处理字符 $S[i]$ 之前，$j$ 是已处理文本后缀与模式真前缀相等的最大长度。若下一字符失配，则任何更短的合法候选都必须是当前前缀的 border；沿 border 链回退不会漏掉候选。
+匹配成功使 $j$ 增一；当 $j=m$ 时报告起点 $i-m+1$，再回退到最长真 border，以保留重叠匹配。
+\end{frame}
+\begin{frame}{一次匹配后如何继续找重叠出现}
+模式 aba 的前缀函数为 [0,0,1]，文本 ababa 在位置 0、2 均匹配。
+\par\medskip
+首次匹配结束时长度为 3，应报告位置 0，再回退到前缀函数给出的长度 1。继续读取 b、a，便报告第二次匹配位置 2。
+\end{frame}
+
+\begin{frame}[fragile]{扫描文本并报告所有匹配}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// p is nonempty; pi = prefix(p)
+int j=0, m=p.size();
+for(int i=0;i<(int)s.size();++i){
+  while(j && s[i]!=p[j]) j=pi[j-1];
+  if(s[i]==p[j]) ++j;
+  if(j==m){
+    cout << i-m+1 << '\n'; // 0-based position
+    j=pi[j-1];
+  }
+}
+\end{lstlisting}
+匹配后回退而非清零，保留可能重叠的下一次匹配。
+\end{frame}
+\begin{frame}{为何总回退次数为线性？}
+\small
+在构造 $\pi$ 和扫描文本的过程中，$j$ 每处理一个字符最多增加 1，每次回退则至少减 1。因为 $j$ 始终非负，总下降次数不超过总上升次数。
+构造前缀函数 $O(m)$，扫描文本 $O(n)$，额外空间 $O(m)$。报告位置若要求 1-based，应输出 $i-m+2$。
+练习：在文本 \texttt{aaaaa} 中找 \texttt{aaa}，应得到三个匹配位置。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3375}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3375}{P3375：KMP}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}查找模式串在文本串中的全部出现位置。
+\item \textbf{知识点应用：}前缀函数记录最长 border，失配时复用已匹配信息。
+\item \textbf{解题切入：}先构造 pi，再扫描文本并在完整匹配后回退到 pi[m-1]。
+\end{itemize}
+\end{frame}
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.5.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

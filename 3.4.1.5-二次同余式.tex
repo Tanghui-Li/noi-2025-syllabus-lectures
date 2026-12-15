@@ -1,0 +1,129 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[二次同余式]{二次同余式}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{素数模数}
+\begin{frame}{模意义下的二次方程}
+\small
+\textbf{二次同余式}通常指求解\[ax^2+bx+c\equiv0\pmod m.\]两个整数同余模 $m$，表示它们之差能被 $m$ 整除。与实数方程不同，模方程可能无解、一个解或多个解；解通常按模 $m$ 的剩余类计数。求解策略取决于 $m$ 是素数、素数幂还是一般合数。
+\end{frame}
+\begin{frame}{一次同余的求解}
+\small
+一次同余 $ax\equiv b\pmod m$ 有解当且仅当 $d=\gcd(a,m)$ 整除 $b$。若有解，将等式除以 $d$，得到模 $m/d$ 下系数与模数互素的方程，再用扩展欧几里得求逆元。原模数下恰有 $d$ 个不同解。这个条件也用于处理二次方程退化或配方时的系数不可逆情形。
+\end{frame}
+\begin{frame}{配方与判别式}
+\small
+设 $p$ 为奇素数且 $p\nmid 2a$。两边乘以 $4a$ 并配方：\[(2ax+b)^2\equiv b^2-4ac\pmod p.\]令判别式 $\Delta=b^2-4ac$。原方程有解，当且仅当 $\Delta$ 是模 $p$ 的二次剩余；若 $y^2\equiv\Delta$，则\[x\equiv(-b+y)(2a)^{-1}\pmod p.\]若 $a\equiv0$，方程退化为一次同余，需要另行处理。
+\end{frame}
+\begin{frame}{模素数下求解}
+\small
+求 $x^2-5x+6\equiv0\pmod{11}$。因式分解为 $(x-2)(x-3)\equiv0\pmod{11}$，所以 $x\equiv2$ 或 $x\equiv3$。也可用判别式 $\Delta=25-24=1$，平方根为 $\pm1$，代入 $x=(5\pm1)/2$ 得到 $3$ 和 $2$。该例说明整数因式分解能直接给出模解，但一般模方程未必能在整数范围内因式分解。
+\end{frame}
+\begin{frame}{配方化为平方同余}
+\begin{itemize}
+\item 解 2x²+3x+1\ensuremath{\equiv}0 (mod 7)。乘以 4a=8 后可写成 (2ax+b)²\ensuremath{\equiv}b²-4ac\ensuremath{\equiv}1。
+\item 4x+3\ensuremath{\equiv}1 或 -1 (mod 7)，利用 4 的逆元 2 得 x\ensuremath{\equiv}3 或 6。
+\item 代回原方程检验；配方要求 2a 在模数下可逆，否则需单独处理。
+\end{itemize}
+\end{frame}
+\section{素数幂}
+\begin{frame}{逐级提升的公式}
+设 $p$ 为素数，$f\in\mathbb Z[X]$，$f(x_0)\equiv0\pmod{p^k}$，$k\ge1$。所有可能提升为 $x=x_0+tp^k$，$0\le t<p$。
+\[f(x)\equiv f(x_0)+tp^kf'(x_0)\pmod{p^{k+1}}.\]
+因为 $2k\ge k+1$，二次及更高次项消失。除以 $p^k$ 得
+\[tf'(x_0)\equiv-f(x_0)/p^k\pmod p.\]
+导数非零时 $t$ 唯一；导数为零时，右端为零则全部 $p$ 个 $t$ 可行，否则均不可行。
+\end{frame}
+\begin{frame}{导数为零时不一定唯一提升}
+求 $x^2\equiv0\pmod9$。模 3 根为 0，令 $x=0+3t$，$t=0,1,2$，平方均被 9 整除，得到三个根 0、3、6。
+\par\medskip
+反例：$x^2\equiv3\pmod9$ 的模 3 根同样为 0，但所有提升都不满足原式。
+\par\medskip
+导数为零时须检查提升方程的常数项。
+\end{frame}
+
+\begin{frame}{手算：从模 7 提升到模 49}
+求 $x^2\equiv2\pmod{49}$。模 7 的一个根是 $x_0=3$。取 $f(x)=x^2-2$，有 $f(3)=7$、$f'(3)=6$。
+\[6t\equiv-1\pmod7\quad\Longrightarrow\quad t=1.\]
+因此 $x=3+7=10$，另一个根提升为 $-10\equiv39$。
+检验：$10^2=100\equiv2\pmod{49}$。两个模 7 的根均为简单根，故没有其他模 49 的根。
+\end{frame}
+\section{合数模数}
+\begin{frame}{中国剩余定理}
+\small
+若 $m=m_1m_2$ 且 $\gcd(m_1,m_2)=1$，则\[x\equiv a\pmod{m_1},\quad x\equiv b\pmod{m_2}\]有唯一模 $m$ 的解，这称为中国剩余定理（CRT）。因此可把模 $m$ 的二次同余拆成模各个互素素数幂的子问题，分别求解后合并。若模数分解后含相同素因子幂，不能直接把这些模数当作互素模数合并。
+\end{frame}
+\begin{frame}{手算：模 15 的四个根}
+$x^2\equiv1\pmod{15}$ 等价于 $x\equiv\pm1\pmod3$ 且 $x\equiv\pm1\pmod5$。
+\[x\equiv10u+6v\pmod{15},\quad u,v\in\{-1,1\}.\]
+四种组合给出 $1,4,11,14$。每组局部根由 CRT 唯一对应一个全局根，故全局根数为各局部根数的乘积。
+\end{frame}
+\begin{frame}{完整求解流程}
+\small
+处理 $ax^2+bx+c\equiv0\pmod m$ 时：\begin{enumerate}\item 检查 $a$ 是否可逆；不可逆时先分析退化和公因子。\item 若 $m$ 为奇素数且 $a$ 可逆，用判别式和模平方根。\item 若 $m$ 为素数幂，分析简单根条件并考虑 Hensel 提升。\item 若 $m$ 分解为互素因子，分别求解后用 CRT 合并。\end{enumerate}模 $2^k$ 的平方根有专门结构，不能直接套用奇素数公式。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 求 $x^2\equiv4\pmod{13}$ 的全部解。\item 求 $3x\equiv6\pmod{12}$ 的解，并解释解的个数。\item 对 $x^2-1\equiv0\pmod{15}$，分别在模 $3$、模 $5$ 下求解，再用 CRT 合并。\item 说明判别式方法中为什么需要 $2a$ 可逆。\end{itemize}二次同余式的核心是把方程结构与模数分解结合起来，分别处理素数、素数幂和合数模数。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5491}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5491}{P5491：二次剩余}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求解同余方程 x² 同余于 a 模 p。
+\item \textbf{知识点应用：}本题直接要求解二次同余式；需要区分无解情形，并在有解时求出模 p 的平方根。
+\item \textbf{解题切入：}判断二次剩余后使用上一讲的 Tonelli--Shanks 算法求根，非零剩余时输出两个相反数解，零剩余时仅输出零。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.1.5，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Ireland and Rosen, A Classical Introduction to Modern Number Theory, 2nd ed., 1990.
+\item Niven, Zuckerman, Montgomery, An Introduction to the Theory of Numbers, 5th ed., 1991.
+\end{itemize}
+\end{frame}
+\end{document}

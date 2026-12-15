@@ -1,0 +1,87 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[整除、因数、倍数、指数、质…]{整除、因数、倍数、指数、质（素）数、合数}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{整除}
+\begin{frame}{24 有多少个正因数？}
+整数 $a\ne0$ 整除 $b$，记为 $a\mid b$，当且仅当存在整数 $k$ 使 $b=ak$。此时 $a$ 是 $b$ 的因数，$b$ 是 $a$ 的倍数。24 的正因数可以配对：$(1,24),(2,12),(3,8),(4,6)$。
+\end{frame}
+\begin{frame}{为什么只枚举到平方根？}
+若 $d\mid n$，则 $n/d$ 也是因数，两者至少一个不超过 $\sqrt n$。平方数的中间一对相等，只计一次。
+\end{frame}
+\begin{frame}{完全平方数只计一次}
+36 的因数成对出现：(1,36)、(2,18)、(3,12)、(4,9)、(6,6)。
+\par\medskip
+最后一对只有一个不同元素，因此正因数共 9 个。试除循环中若 $d=n/d$，只计一次；使用 $d\le n/d$ 可避免 $d^2$ 溢出。
+\end{frame}
+
+\begin{frame}[fragile]{枚举正因数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> divisors(int n){
+    vector<int> d;
+    for(int i=1;i<=n/i;++i) if(n%i==0){
+        d.push_back(i);
+        if(i!=n/i) d.push_back(n/i);
+    }
+    sort(d.begin(),d.end()); return d;
+}
+\end{lstlisting}
+$n>0$；枚举部分 $O(\sqrt n)$，排序 $O(\tau(n)\log\tau(n))$。
+\end{frame}
+\section{质数与指数}
+\begin{frame}{质数、合数与幂}
+大于 1 的整数若仅有正因数 1 和自身，则为质数；否则为合数。1 两者都不是。$a^k$ 表示 $k$ 个 $a$ 相乘，$k=0$ 时取 1（$a\ne0$）。例如 $2^3\cdot3=24$，指数将在唯一分解定理中继续使用。
+\end{frame}
+\begin{frame}[fragile]{试除法判定质数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool prime(int n){
+    if(n<2) return false;
+    for(int d=2;d<=n/d;++d)
+        if(n%d==0) return false;
+    return true;
+}
+\end{lstlisting}
+任一合数至少有一个不超过平方根的非平凡因数。最坏 $O(\sqrt n)$。
+\end{frame}
+\begin{frame}{多次判定怎么办？}
+\href{https://www.luogu.com.cn/problem/P5736}{P5736 质数筛}：对一批输入判断质数。若值域较小而查询很多，可先筛出所有质数；若只有少量较大的整数，试除法更直接。后续讲授筛法。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.3.1，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,119 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[算法模板库中的常用函数]{算法模板库中的常用函数}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{变换与查询}
+\begin{frame}[fragile]{排序及去重}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> a{4,2,4,1,2};
+sort(a.begin(),a.end());
+a.erase(unique(a.begin(),a.end()),a.end());
+// 1 2 4
+\end{lstlisting}
+unique 只合并相邻等价元素并返回新逻辑末尾。需要 erase 才改变容器长度。
+\end{frame}
+\begin{frame}{在有序区间查找边界}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {位置};
+\node[b] at (0.0,0.0) {0};
+\node[b,fill=blue!15] at (0.94,0.0) {1};
+\node[b] at (1.88,0.0) {2};
+\node[b] at (2.82,0.0) {3};
+\node[b,fill=blue!15] at (3.76,0.0) {4};
+\node[b] at (4.699999999999999,0.0) {5};
+\node[anchor=east] at (-.65,-0.85) {a};
+\node[b] at (0.0,-0.85) {1};
+\node[b,fill=blue!15] at (0.94,-0.85) {2};
+\node[b,fill=blue!15] at (1.88,-0.85) {2};
+\node[b,fill=blue!15] at (2.82,-0.85) {2};
+\node[b] at (3.76,-0.85) {5};
+\node[b] at (4.699999999999999,-0.85) {end};
+\end{tikzpicture}\end{center}查找 2：lower\_bound 返回位置 1；upper\_bound 返回位置 4。两位置之差为出现次数。
+\end{frame}
+\begin{frame}[fragile]{二分查询与计数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+auto l=lower_bound(a.begin(),a.end(),x);
+auto r=upper_bound(a.begin(),a.end(),x);
+cout<<r-l;
+bool found=(l!=a.end() && *l==x);
+\end{lstlisting}
+使用同一个排序关系。vector 的随机访问使二分定位耗时为对数级。
+\end{frame}
+\begin{frame}{压缩重复值并保持映射}
+数组 [8,2,8,5]，排序去重后为 [2,5,8]。对原元素分别执行 lower\_bound，得到零基编号 [2,0,2,1]。
+\par\medskip
+编号保持原值的大小关系及相等关系，适合值域压缩；它不保持差值或距离。
+\end{frame}
+
+\section{排列与数值}
+\begin{frame}[fragile]{按字典序枚举不同排列}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+sort(a.begin(),a.end());
+do {
+  for(int x:a) cout<<x<<' ';
+  cout<<'\n';
+} while(next_permutation(a.begin(),a.end()));
+\end{lstlisting}
+相同元素的交换不会生成新排列；从最小字典序开始才遍历全部。每次推进最坏线性时间。
+\end{frame}
+\begin{frame}[fragile]{归约与前缀和}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long s=accumulate(a.begin(),a.end(),0LL);
+vector<long long> pref(a.size()+1);
+for(size_t i=0;i<a.size();++i)
+  pref[i+1]=pref[i]+a[i];
+reverse(a.begin(),a.end());
+\end{lstlisting}
+accumulate 的初值类型决定累计类型。头文件 numeric 提供 accumulate。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1177}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1177}{P1177：排序}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}将整数序列按非降序排列。
+\item \textbf{知识点应用：}sort 是算法模板库中最常用的排序函数之一。
+\item \textbf{解题切入：}传入半开区间，必要时提供自定义比较器。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.2.2.7，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

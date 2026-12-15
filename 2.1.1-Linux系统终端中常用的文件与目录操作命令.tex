@@ -1,0 +1,149 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[Linux系统终端中常用的文件…]{Linux系统终端中常用的文件与目录操作命令}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{路径与浏览}
+\begin{frame}{目录、路径和工作目录}
+\begin{itemize}
+\item 根目录 / 是 Linux 文件树的起点；绝对路径从 / 开始。
+\item 相对路径从当前工作目录开始；. 表示当前目录，.. 表示父目录，\textasciitilde{} 通常展开为家目录。
+\item 含空格的路径用引号包围；Linux 文件名通常区分大小写。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{查看与切换目录}
+\begin{lstlisting}[style=bash]
+pwd
+ls
+ls -la
+cd ~
+cd Documents
+cd ..
+\end{lstlisting}
+ls -l 显示详细信息；-a 包含以点开头的隐藏文件。
+\end{frame}
+\section{管理文件}
+\begin{frame}[fragile]{建立隔离的练习目录}
+\begin{lstlisting}[style=bash]
+mkdir -p ~/oi-demo/data
+cd ~/oi-demo
+printf '2 3\n' > data/a.in
+cp data/a.in data/b.in
+mv data/b.in data/sample.in
+ls -l data
+\end{lstlisting}
+mkdir -p 自动创建缺少的父目录；cp 复制，mv 移动或重命名。
+\end{frame}
+\begin{frame}[fragile]{目录复制与删除}
+\begin{lstlisting}[style=bash]
+cd ~/oi-demo
+cp -r data backup
+ls backup
+rm -i backup/sample.in
+rmdir empty_dir
+\end{lstlisting}
+最后一条仅在 empty\_dir 存在且为空时成功。rm -i 在删除前询问；递归删除前务必核对路径。
+\end{frame}
+\section{检索与权限}
+\begin{frame}[fragile]{读取与搜索文本}
+\begin{lstlisting}[style=bash]
+cat data/a.in
+head -n 3 data/a.in
+wc -l data/a.in
+find . -name '*.cpp'
+grep -n 'TODO' main.cpp
+\end{lstlisting}
+find 按文件属性搜索，grep 按文本内容搜索；最后两条可在已有源码的目录中执行。
+\end{frame}
+\begin{frame}[fragile]{权限与执行}
+\begin{lstlisting}[style=bash]
+ls -l main
+chmod u+x main
+./main < data/a.in > result.out
+cat result.out
+\end{lstlisting}
+u+x 给文件所有者增加执行权限；重定向 \textgreater{} 会覆盖原文件。这里假设已编译得到 main。
+\end{frame}
+\section{组合命令}
+\begin{frame}[fragile]{管道和错误输出}
+\begin{lstlisting}[style=bash]
+find . -name '*.cpp' | wc -l
+./main < data/a.in > result.out 2> error.log
+diff -u expected.out result.out
+\end{lstlisting}
+管道连接前一命令的输出与后一命令的输入；2\textgreater{} 单独重定向错误输出。diff 对比两个文本文件。
+\end{frame}
+\begin{frame}{区分目录查询与文件内容查询}
+执行 \texttt{pwd} 确认位置，\texttt{find . -name '*.cpp'} 查找文件名，\texttt{grep -n 'main' main.cpp} 查找内容及行号。
+\par\medskip
+前者遍历目录项，后者扫描文件内容。两者可结合用于定位大型练习目录中的代码。
+\end{frame}
+
+\section{上机操作}
+\begin{frame}{从空目录到测试目录}
+\begin{itemize}
+\item 在家目录创建新的 practice，建立 src 与 data。
+\item 复制一份源文件到 src，将样例输入放进 data。
+\item 使用 find 验证源文件的位置，使用 ls -l 核对文件大小与权限；最后清理自己创建的临时文件。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}[fragile]{从当前目录到安全的文件操作}
+\small
+\begin{lstlisting}[style=bash]
+pwd
+find . -maxdepth 2 -type f -name '*.cpp'
+mkdir -p ~/oi/task1/{src,data,build}
+cp main.cpp ~/oi/task1/src/
+\end{lstlisting}
+\begin{itemize}
+\item \texttt{pwd} 确认当前目录；相对路径均以该目录为起点。\texttt{find} 可按名称、类型和目录深度筛选文件。
+\item \texttt{mkdir -p} 可一次创建多级目录；花括号展开由 shell 完成，生成多个路径。
+\item 删除操作前先用 \texttt{pwd} 和 \texttt{ls} 核实目标；对递归删除尤其要确认路径没有多余空格或通配符误匹配。
+\end{itemize}
+\begin{block}{练习}
+在个人目录建立独立练习区，分别存放源文件、输入样例和输出结果；使用 \texttt{find} 验证目录结构。
+\end{block}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.1.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item GNU Coreutils：\url{https://www.gnu.org/software/coreutils/manual/}；Bash：\url{https://www.gnu.org/software/bash/manual/}。
+\end{itemize}
+\end{frame}
+
+\end{document}

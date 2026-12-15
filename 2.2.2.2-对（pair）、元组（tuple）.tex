@@ -1,0 +1,91 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[对（pair）、元组（tupl…]{对（pair）、元组（tuple）}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{记录的表示}
+\begin{frame}[fragile]{两个字段与三个字段}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+pair<int,string> p{3,"Ada"};
+cout<<p.first<<' '<<p.second;
+tuple<int,int,int> t{5,2,1};
+cout<<get<0>(t);
+\end{lstlisting}
+pair 和 tuple 可保存类型不同的固定数量字段。get 的索引是编译期常量。
+\end{frame}
+\begin{frame}[fragile]{结构化绑定}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+pair<int,int> p{3,7};
+auto [x,y]=p; x=9;
+auto& [u,v]=p; u=5;
+cout<<p.first<<' '<<x; // 5 9
+\end{lstlisting}
+第一组绑定对应副本，第二组对应原对象。
+\end{frame}
+\section{字典序}
+\begin{frame}{从第一关键字比较到最后}
+对 $(2,5),(1,9),(2,3)$ 排序，先比较第一分量；相同再比较第二分量。结果为 $(1,9),(2,3),(2,5)$。tuple 按字段顺序继续比较。
+\end{frame}
+\begin{frame}[fragile]{按距离选取优先队列状态}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+using State=pair<long long,int>;
+priority_queue<State,vector<State>,greater<State>> q;
+q.emplace(7,2);q.emplace(3,5);q.emplace(3,1);
+auto [d,u]=q.top(); // 3,1
+q.pop();
+\end{lstlisting}
+距离最小优先，同距离时顶点编号最小优先。Dijkstra 算法可使用这个接口。
+\end{frame}
+\begin{frame}[fragile]{使用 tie 组织比较键}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Edge {int u,v,w;};
+auto cmp=[](const Edge& a,const Edge& b){
+  return tie(a.w,a.u,a.v)<tie(b.w,b.u,b.v);
+};
+\end{lstlisting}
+同一种记录可根据问题选取不同的字段顺序。
+\end{frame}
+\begin{frame}{元组可以表达三层决策顺序}
+路径状态用 (距离,边数,顶点编号) 表示。字典序先比较距离，相同再比较边数，最后比较编号。
+\par\medskip
+例如 (5,3,2) 小于 (5,4,1)，也小于 (6,1,1)。在 Dijkstra 中用元组排序状态时，仍需定义真正的优化目标及相应松弛条件。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.2.2.2，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

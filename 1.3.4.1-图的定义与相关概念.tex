@@ -1,0 +1,75 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[图的定义与相关概念]{图的定义与相关概念}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{图的建模}
+\begin{frame}{道路网络的抽象}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,1){1};\node[v](b)at(2,1){2};\node[v](c)at(2,-.4){3};\node[v](d)at(0,-.4){4};\node[v](e)at(4,.3){5};\draw(a)--(b)--(c)--(a);\draw(a)--(d);
+\end{tikzpicture}\end{center}图 $G=(V,E)$：$V=\{1,2,3,4,5\}$，$E=\{12,13,14,23\}$。顶点表达对象，边表达关系。5 是孤立点。
+\end{frame}
+\begin{frame}{有向边与权重}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,0){1};\node[v](b)at(2,0){2};\node[v](c)at(4,0){3};\draw[->](a)--node[above]{5}(b);\draw[->](b)--node[above]{2}(c);
+\end{tikzpicture}\end{center}有向边从起点指向终点；无向边两端对称。权重可表达代价、距离。简单图没有自环和重边。
+\end{frame}
+\section{性质}
+\begin{frame}{度数如何计算？}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,1){1};\node[v](b)at(2,1){2};\node[v](c)at(2,-.4){3};\node[v](d)at(0,-.4){4};\node[v](e)at(4,.3){5};\draw(a)--(b)--(c)--(a);\draw(a)--(d);
+\end{tikzpicture}\end{center}无向图中，自环贡献 2 个关联端点。上图度数依次 3,2,2,1,0，和为 $2|E|=8$。有向图入度、出度分别求和，均为 $|E|$。
+\end{frame}
+\begin{frame}{用度数检查无向图}
+边 $(1,2),(2,3),(3,1),(1,4)$ 的度数序列为 3、2、2、1，和为 8。
+\par\medskip
+每条无向边贡献两个端点的度数，因此 $\sum_v\deg(v)=2m$；自环贡献 2。由此奇数度顶点的数量必为偶数。
+\end{frame}
+
+\begin{frame}{游走、路径与环}
+游走允许重复顶点和边，简单路径不重复顶点，简单环首尾相同而其他顶点互异。例如 $4,1,2,3$ 为简单路径，$1,2,3,1$ 为简单环。带权图可用边权之和作为长度。
+\end{frame}
+\begin{frame}{连通分量}
+无向图的可达关系将顶点划分成连通分量：上图为 $\{1,2,3,4\}$ 和 $\{5\}$。有向图的可达关系不必对称，互相可达形成强连通关系。树是特殊的连通无环图。
+\end{frame}
+\begin{frame}{如何选择边的类型？}
+先修课程关系用有向边；好友关系用无向边；求道路距离时保存权重；多条道路可能需要保留重边。建模结束后再选择邻接矩阵或邻接表。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.4.1，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

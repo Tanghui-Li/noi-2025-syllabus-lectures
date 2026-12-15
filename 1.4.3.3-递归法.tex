@@ -1,0 +1,86 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[递归法]{递归法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{递归如何求解}
+\begin{frame}{把问题交给更小的同类问题}
+计算 $1+\cdots+n$。定义 $f(0)=0$、$f(n)=n+f(n-1)$。当前调用等待规模更小的调用完成，再加上当前项。
+\end{frame}
+\begin{frame}{展开与返回}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b](a)at(0,0){$f(3)$};\node[b](b)at(2,0){$f(2)$};\node[b](c)at(4,0){$f(1)$};\node[b](d)at(6,0){$f(0)$};\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[<- ,blue](a.south)to[bend right=30]node[below]{3}(b.south);\draw[<- ,blue](b.south)to[bend right=30]node[below]{1}(c.south);\draw[<- ,blue](c.south)to[bend right=30]node[below]{0}(d.south);
+\end{tikzpicture}\end{center}到达基例后返回 0、1、3、6。调用栈记录尚未完成的计算。
+\end{frame}
+\begin{frame}[fragile]{递归实现}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long sum(int n){
+    if(n==0) return 0;
+    return n+sum(n-1);
+}
+\end{lstlisting}
+要求 $n\ge0$。每次递归规模减少 1，因此必然终止；时间、栈空间均为 $O(n+1)$。
+\end{frame}
+\section{多分支递归}
+\begin{frame}{数组最大值的递归树}
+将非空区间 $[l,r)$ 分为两半，分别求最大值。长度 1 时返回唯一元素。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b](a)at(3,1){$[0,4)$};\node[b](b)at(1.5,0){$[0,2)$};\node[b](c)at(4.5,0){$[2,4)$};\draw(a)--(b) (a)--(c);\foreach \x/\j in {.5/0,2/1,4/2,5.5/3}{\node[b](n\j)at(\x,-1){$a_\j$};}\draw(b)--(n0) (b)--(n1) (c)--(n2) (c)--(n3);
+\end{tikzpicture}\end{center}递归树有 $n$ 个叶子及 $n-1$ 个内部结点。
+\end{frame}
+\begin{frame}[fragile]{分半计算最大值}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int max_range(int l,int r){ // l<r
+    if(r-l==1) return a[l];
+    int m=l+(r-l)/2;
+    return max(max_range(l,m),max_range(m,r));
+}
+\end{lstlisting}
+归纳证明两半答案正确且覆盖原区间。时间 $O(n)$，调用栈 $O(1+\log n)$。
+\end{frame}
+\begin{frame}{递归、递推和记忆化}
+若不同分支反复求解相同状态，如朴素斐波那契递归，调用次数会指数增长。可按依赖递推，或记录已经求出的结果。若子问题相互独立且能有效合并，则形成分治算法。
+\end{frame}
+\begin{frame}{归并式递归的边界}
+处理半开区间 $[l,r)$ 时，若 $r-l\le1$ 则直接返回，否则按 $m=l+(r-l)/2$（整数除法）分成 $[l,m)$ 与 $[m,r)$。
+\par\medskip
+当长度至少为 2 时，两段严格更短，因此递归必然终止；空区间也被基础情形覆盖。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.3.3，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

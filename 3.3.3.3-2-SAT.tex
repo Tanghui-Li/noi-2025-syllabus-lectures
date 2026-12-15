@@ -1,0 +1,140 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[2-SAT]{2-SAT}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{每个约束只含两个文字}
+\small
+\textbf{2-SAT} 是一类布尔可满足性问题：有布尔变量 $x_1,\ldots,x_n$，每个子句是两个\textbf{文字}的析取，例如 $(x_i\lor\neg x_j)$。文字是变量本身或其否定。目标是判断是否存在一种真假赋值，使所有子句同时为真。它适合表达“两个选择中至少一个成立”的约束。
+\end{frame}
+\begin{frame}{析取转化为蕴含}
+\small
+子句 $(a\lor b)$ 等价于两个蕴含：\[\neg a\Rightarrow b,\qquad \neg b\Rightarrow a.\]若 $a$ 为假，则 $b$ 必须为真；若 $b$ 为假，则 $a$ 必须为真。把每个文字作为有向图顶点，每条蕴含关系作为有向边，得到\textbf{蕴含图}。图上的可达关系表达逻辑约束的传递结果。
+\end{frame}
+\section{原理}
+\begin{frame}{强连通分量}
+\small
+有向图中若顶点 $u,v$ 互相可达，则它们属于同一个\textbf{强连通分量}（SCC）。强连通分量是极大的互相可达顶点集合。可用 Tarjan 或 Kosaraju 算法在线性时间内求出。若某变量 $x$ 与 $\neg x$ 位于同一 SCC，则 $x\Rightarrow\neg x$ 且 $\neg x\Rightarrow x$，两者必须同真同假，和互为否定矛盾，因此无解。
+\end{frame}
+\begin{frame}{SCC 条件的充分性}
+\small
+记 $r(a)$ 为文字 $a$ 所属 SCC 的拓扑序编号（边从小编号指向大编号）。若互补文字不在同一 SCC，令 $a$ 为真当且仅当 $r(a)>r(\neg a)$。
+
+对任意蕴含边 $a\to b$，必有互补边 $\neg b\to\neg a$。若 $a$ 真而 $b$ 假，则
+\[r(\neg a)<r(a)\le r(b)<r(\neg b)\le r(\neg a),\]
+矛盾。因此所有蕴含均成立，得到满足赋值。
+\end{frame}
+\begin{frame}{用两条子句强制一个变量}
+约束 $(x\lor y)\land(x\lor\neg y)$。若 x 为假，则第一句要求 y 真，第二句要求 y 假，矛盾；所以 x 必为真。
+\par\medskip
+蕴含图中 $\neg x\to y$、$\neg x\to\neg y$，并有 $y\to x$、$\neg y\to x$。
+\par\medskip
+蕴含路径 $\neg x\leadsto x$ 表示取假会导致矛盾。
+\end{frame}
+
+\begin{frame}{Kosaraju 构造赋值}
+\small
+先在原图 DFS，记录退出顺序；再按退出时间从大到小在反图 DFS，并按发现 SCC 的顺序从 $0$ 开始编号。
+
+此编号是凝聚图从源到汇的拓扑序。因此当 $comp[x_i]\ne comp[\neg x_i]$ 时，可令
+\[x_i=(comp[x_i]>comp[\neg x_i]).\]
+例如单子句 $(x\lor x)$ 产生 $\neg x\to x$，故 $comp[\neg x]<comp[x]$，令 $x$ 为真。
+\end{frame}
+\section{应用}
+\begin{frame}{选择约束如何写成 2-SAT}
+\small
+常见变量建模：$x_i=0/1$ 表示第 $i$ 个对象选择方案 A/B。\begin{itemize}\item “$a$ 和 $b$ 至少选一个”：$(a\lor b)$。\item “$a$ 与 $b$ 不能同时选”：$(\neg a\lor\neg b)$。\item “选 $a$ 必须选 $b$”：$(\neg a\lor b)$。\item “$a,b$ 必须同真同假”：$(\neg a\lor b)\land(a\lor\neg b)$。\end{itemize}每个约束都要先转换为子句，再转为两条蕴含边。
+\end{frame}
+\begin{frame}{线性求解}
+\small
+每个子句产生两条有向边，顶点数为 $2n$，边数为 $2m$。构图 $O(n+m)$，SCC 求解 $O(n+m)$，赋值恢复也为线性时间。若出现 $x_i$ 与 $\neg x_i$ 同属一个 SCC，则无解；否则缩点 DAG 的拓扑顺序保证可以选择一致的真值。注意一个变量必须使用一对独立顶点表示正文字和负文字，编号映射应保持互补关系。
+\end{frame}
+\begin{frame}{建模练习}
+\small
+\textbf{练习：}\begin{itemize}\item 每个活动有两个时间段，任意两个冲突时间段不能同时选，建立 2-SAT 模型。\item 约束“$x$ 为真时 $y$ 必须为假”应产生哪两条蕴含边？\item 给出一个使 $x$ 与 $\neg x$ 同属 SCC 的不可满足实例。\item 解释为什么 SCC 缩点图一定是 DAG。\end{itemize}2-SAT 的核心是把二文字子句转成蕴含图，再利用强连通分量检测逻辑矛盾并恢复赋值。
+\end{frame}
+
+\begin{frame}{把互斥约束写成蕴含}
+\begin{itemize}
+\item 布尔变量 x,y 不能同时为真，对应子句 (非 x 或 非 y)。
+\item 若 x 为真，则 y 必须为假；若 y 为真，则 x 必须为假，因此建立 x→非 y 与 y→非 x 两条边。
+\item 若某变量的正反文字位于同一强连通分量，则两个值互相强迫，公式不可满足。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{2-SAT 的蕴含图建模}
+\small
+\begin{itemize}
+\item 每个布尔变量 $x_i$ 有两个文字节点 $x_i$ 和 $\neg x_i$；子句 $(a\lor b)$ 等价于蕴含 $\neg a\to b$ 和 $\neg b\to a$。
+\item 建立蕴含图并求强连通分量；若某变量 $x_i$ 与 $\neg x_i$ 位于同一 SCC，则互相推出矛盾，公式不可满足。
+\item 若所有变量的两种文字不在同一 SCC，则存在满足赋值；具体赋值可依据 SCC 拓扑顺序构造。
+\end{itemize}
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P4782}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4782}{P4782：2-SAT}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定若干个关于布尔变量的二文字子句，判断是否存在满足全部子句的赋值。
+\item \textbf{知识点应用：}每个文字建立一个点；子句约束转化为蕴含边，强连通分量用于判断变量与其否定是否矛盾。
+\item \textbf{解题切入：}建蕴含图并求 SCC；若任意变量 x 与 ¬x 位于同一 SCC，则无解，否则按 SCC 拓扑序构造赋值。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.3，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Aspvall, Plass, Tarjan, A linear-time algorithm for testing the truth of certain quantified Boolean formulas, Information Processing Letters, 1979.
+\item OI Wiki：2-SAT。
+\end{itemize}
+\end{frame}
+\end{document}

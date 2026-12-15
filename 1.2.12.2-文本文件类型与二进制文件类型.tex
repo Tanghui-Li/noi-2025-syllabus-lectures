@@ -1,0 +1,92 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[文本文件类型与二进制文件类型]{文本文件类型与二进制文件类型}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{表示}
+\begin{frame}{整数 1000 的两种表示}
+整数 $1000$ 的十六进制为 $\mathtt{03E8}$。ASCII 兼容编码下文本 1000 有四字节；32 位小端无符号整数格式也有四字节：
+\begin{center}\begin{tabular}{c|cccc}文本&31&30&30&30\\二进制&E8&03&00&00\end{tabular}\end{center}
+每项均为十六进制字节。文本还可带换行等分隔符。
+\end{frame}
+\begin{frame}{文件模式和格式}
+文本流可用格式化读写；二进制模式保留字节流，避免平台相关的换行转换。二进制格式须约定字段宽度、字节序与编码。对象表示可能含填充字节，指针值也不是可移植文件数据。
+\end{frame}
+\section{读写}
+\begin{frame}[fragile]{写入固定小端格式}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// Assume 8-bit bytes and uint32_t is available.
+void write32(ostream& out,uint32_t x){
+    for(int k=0;k<4;++k){
+        unsigned char b=(x>>(8*k))&255u;
+        out.write(reinterpret_cast<const char*>(&b),1);
+    }
+}
+\end{lstlisting}
+以二进制模式打开输出文件，写完检查流状态。
+\end{frame}
+\begin{frame}{字节序影响数值}
+四字节的十六进制表示为 78 56 34 12。按无符号 32 位小端解释为 0x12345678，大端为 0x78563412。
+\par\medskip
+文件格式须约定字段顺序、位宽及字节序；读取时确认获得完整四字节。
+\end{frame}
+
+\begin{frame}[fragile]{按同一格式读回}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool read32(istream& in,uint32_t& x){
+    uint32_t v=0;
+    for(int k=0;k<4;++k){
+        unsigned char b;
+        if(!in.read(reinterpret_cast<char*>(&b),1))
+            return false;
+        v|=uint32_t(b)<<(8*k);
+    }
+    x=v; return true;
+}
+\end{lstlisting}
+读取四个完整字节后才更新结果。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+将整数 2025 分别写入文本文件和二进制文件，比较文件内容与大小。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.12.2，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

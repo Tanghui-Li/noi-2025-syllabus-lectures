@@ -1,0 +1,155 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[母函数]{母函数}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{普通母函数}
+
+\begin{frame}{用形式幂级数编码数列}
+\small
+给定数列 $a_0,a_1,\ldots$，其\textbf{普通母函数}（OGF）定义为\[A(x)=\sum_{n\ge0}a_nx^n.\]这里 $x$ 是形式变量，系数 $a_n$ 编码在 $x^n$ 前。母函数把数列问题转化为代数运算：数列相加对应母函数相加，卷积对应母函数相乘。形式幂级数的操作不要求先讨论数值收敛。
+\end{frame}
+
+\begin{frame}{几何级数与常见序列}
+\small
+几何级数恒等式为 $1+x+x^2+\cdots=1/(1-x)$，因此常数数列 $a_n=1$ 的母函数是 $1/(1-x)$。数列 $a_n=n$ 的母函数为 $x/(1-x)^2$；$a_n=\binom{n}{k}$ 的母函数为 $x^k/(1-x)^{k+1}$。这些公式可由求导或二项式展开得到。
+\end{frame}
+
+\begin{frame}{乘法对应卷积}
+\small
+若 $A(x)=\sum a_nx^n$、$B(x)=\sum b_nx^n$，则\[A(x)B(x)=\sum_{n\ge0}\left(\sum_{k=0}^{n}a_kb_{n-k}\right)x^n.\]因此乘积的第 $n$ 项系数是两个数列的卷积。组合意义上，若一个对象由两个独立部分组成，总规模为 $n$，则枚举第一部分规模 $k$，第二部分规模 $n-k$，得到相同的卷积公式。
+\end{frame}
+
+
+
+\section{递推与计数}
+
+\begin{frame}{用母函数解线性递推}
+\small
+考虑 Fibonacci 数列 $F_0=0,F_1=1,F_n=F_{n-1}+F_{n-2}$。令 $F(x)=\sum_{n\ge0}F_nx^n$，将递推式乘 $x^n$ 后求和，得到 $F(x)=x+xF(x)+x^2F(x)$，于是\[F(x)=\frac{x}{1-x-x^2}.\]对分母因式分解或作部分分式展开，可进一步得到显式通项。
+\end{frame}
+
+\begin{frame}{选择与重复选择}
+\small
+若一种物品可选 $0,1,2,\ldots$ 次，每次贡献权重 $x^w$，其母函数为 $1+x^w+x^{2w}+\cdots=1/(1-x^w)$。若只能选一次，则为 $1+x^w$。多种独立物品的选择母函数相乘；所求总重量为 $N$ 的方案数，就是乘积中 $x^N$ 的系数。这是完全背包与生成函数之间的联系。
+\end{frame}
+
+\begin{frame}{从选择模型到系数}
+\begin{itemize}
+\item 从面值 1、2、3 的硬币中各取任意多个，方案数由三个几何级数的乘积编码。
+\item x\textasciicircum{}5 的系数统计所有满足 a+2b+3c=5 的非负整数三元组；当 c=0 时 3 种，c=1 时 2 种，共 5 种。
+\item 若每种硬币最多取一次，则对应因子改为 1+x\textasciicircum{}w；取系数即可区分两种计数模型。
+\end{itemize}
+\end{frame}
+
+\section{指数母函数}
+
+\begin{frame}{有上界的选择与多项式乘法}
+\small
+面额 1、2、3 的硬币各最多使用 2、1、1 枚。生成函数为
+\[(1+x+x^2)(1+x^2)(1+x^3).\]
+求凑出金额 4 的方案数，提取 $[x^4]$，得到 2：$1+3$ 与 $1+1+2$。
+逐因子相乘并截断到 $x^T$，等价于只维护金额不超过 $T$ 的背包 DP。截断安全性依赖所有指数非负。
+\end{frame}
+\begin{frame}{有界母函数的截断计算}
+选择重量 2 的物品至多两件、重量 3 的物品至多一件。母函数 $(1+x^2+x^4)(1+x^3)$。
+\par\medskip
+展开得到 $1+x^2+x^3+x^4+x^5+x^7$；重量 5 的系数为 1，重量 6 为 0。
+\par\medskip
+若只关心容量 C，可以在每次乘法后丢弃次数超过 C 的项。
+\end{frame}
+
+\begin{frame}{指数母函数}
+\small
+\textbf{指数母函数}（EGF）定义为 $A(x)=\sum_{n\ge0}a_nx^n/n!$，常用于标号对象计数。两个标号对象集合的有序组合通常对应 EGF 的乘法；集合构造对应指数运算等组合规则。普通母函数适合无标号组合与整数分拆，指数母函数适合对象带有可区分标签的计数。
+\end{frame}
+
+\begin{frame}{指数母函数的乘法与标号分配}
+设 $a_k,b_k$ 为在指定 $k$ 个标签上构造两类对象的方法数。在 $n$ 个标签上构造有序二元组，先分出 $k$ 个标签给第一类，再分别构造：
+\[
+ c_n=\sum_{k=0}^n\binom nk a_k b_{n-k}.
+\]
+因此
+\[
+ \sum_{n\ge0}c_n\frac{x^n}{n!}
+ =\left(\sum_{k\ge0}a_k\frac{x^k}{k!}\right)
+  \left(\sum_{j\ge0}b_j\frac{x^j}{j!}\right).
+\]
+对由非空标号对象组成的无序集合，若单个对象的 EGF 为 $A(x)$ 且 $A(0)=0$，其 EGF 为 $\exp(A(x))$；因为 $k$ 个分量的排列顺序不重要，需除以 $k!$。
+\end{frame}
+
+\section{计算与练习}
+
+\begin{frame}{系数提取与多项式运算}
+\small
+竞赛中母函数常用于：整数拆分、组合计数、线性递推、背包计数和卷积。若只需要次数不超过 $N$ 的系数，可把幂级数截断到 $x^N$；多项式乘法可用朴素卷积 $O(N^2)$，也可在合适条件下用 FFT/NTT 加速。若使用模数，需保证除法涉及的整数在模数下可逆。
+\end{frame}
+
+\begin{frame}{建模练习}
+\small
+\textbf{练习：}\begin{itemize}\item 写出 $a_n=1, n, \binom n2$ 的普通母函数。\item 用母函数求 Fibonacci 数列的有理函数表达式。\item 求 $1/(1-x^2)(1-x^3)$ 中 $x^N$ 的系数所表示的计数问题。\item 解释为什么母函数乘法的系数是卷积。\end{itemize}母函数的核心是把数列映射为形式幂级数，再利用代数运算表达组合结构。
+\end{frame}
+
+\begin{frame}{洛谷例题：P5395}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5395}{P5395：第二类斯特林数·行}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定 n，求第二类斯特林数 S(n,0)…S(n,n)。
+\item \textbf{知识点应用：}利用指数型母函数和二项式反演，将整行斯特林数表示为两个系数序列的卷积，再用 NTT 计算。
+\item \textbf{解题切入：}从组合意义建立 $m^n$ 的展开式，反演得到卷积形式，最后进行多项式乘法。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.2.3，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Wilf, generatingfunctionology, 3rd ed., 2005.
+\item Stanley, Enumerative Combinatorics, Vol. 1, 2nd ed., 2012.
+\end{itemize}
+\end{frame}
+\end{document}

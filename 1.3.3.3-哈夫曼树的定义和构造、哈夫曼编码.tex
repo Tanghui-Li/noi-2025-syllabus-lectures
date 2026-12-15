@@ -1,0 +1,190 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[哈夫曼树的定义和构造、哈夫…]{哈夫曼树的定义和构造、哈夫曼编码}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{编码问题}
+
+\begin{frame}{要维护的信息}
+\small
+\begin{block}{本讲问题}
+哈夫曼树为带权符号构造最优前缀编码，使高频符号使用较短编码，降低加权平均编码长度。
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{结构及操作}
+\small
+\begin{itemize}
+\item 带权路径长度是每个叶结点权值乘以根到该叶路径长度后求和。
+\item 前缀编码要求任何一个符号的编码都不是另一个符号编码的前缀。
+\item 哈夫曼树是通过反复合并权值最小的两个结点构造的二叉树。
+\item 编码时向左边记 0、向右边记 1；具体左右约定可互换。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{操作规则}
+\small
+\begin{itemize}
+\item 把每个符号作为一个叶结点，权值为出现频率。
+\item 每次取出权值最小的两个结点，创建权值为两者之和的新父结点。
+\item 将新结点放回集合，直到只剩一个根。
+\item 从根到叶的路径标签构成该符号的编码。
+\end{itemize}
+
+\end{frame}
+
+\section{贪心构造}
+
+\begin{frame}{一次操作的过程}
+\small
+\begin{itemize}
+\item 权值为 5、7、10、15：先合并 5 和 7 得 12，再合并 10 和 12 得 22，最后合并 15 和 22 得 37。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{权值合并与带权路径长度}
+\begin{itemize}
+\item 权值 5、7、10、15：先合并 5+7=12，再合并 10+12=22，再合并 15+22=37。
+\item 每次合并使两棵子树中所有叶结点深度增加 1，所以带权路径长度等于 12+22+37=71。
+\item 左边标 0、右边标 1，根到叶的路径给出前缀编码；任何叶的编码都不是另一叶编码的前缀。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{哈夫曼树的合并代价}
+\small
+\begin{itemize}
+\item 权值为 $2,3,7,9$ 的四个叶子，每次取最小的两棵树合并：先合并 $2+3=5$，再合并 $5+7=12$，最后合并 $9+12=21$。
+\item 总带权路径长度等于每次合并权值之和：$5+12+21=38$；等价于每个叶子权值乘其深度后求和。
+\item 小根堆支持反复取出最小两项并插入和，时间复杂度 $O(n\log n)$。
+\end{itemize}
+\begin{block}{编码性质}
+哈夫曼编码是前缀码：任何字符编码都不是另一个字符编码的前缀，因此可以从左到右唯一解码。
+\end{block}
+\end{frame}
+
+\begin{frame}{为何合并两个最小权值}
+\small
+\begin{itemize}
+\item 设所有叶权非负。最优前缀树可取为满二叉树：若内部结点只有一个孩子，可压缩这条边。
+\item 最深处存在一对兄弟叶。交换叶的权值不会改变树形；将两个最小权值移到这两个最深位置，带权路径长度不会增加。
+\item 收缩这对叶得到权值为两者之和的新叶。原树代价等于收缩树代价加两权之和；收缩树必须最优。
+\item 对叶数归纳，即得反复合并两最小权值的最优性。
+\end{itemize}
+\end{frame}
+
+\section{实现与应用}
+
+\begin{frame}{四种字符的编码代价}
+\small
+频次为 $A:2,B:3,C:7,D:8$，每次合并最轻的两棵树：
+\[2+3=5,\quad5+7=12,\quad8+12=20.\]
+\begin{center}\begin{tikzpicture}[level distance=.75cm,sibling distance=2.2cm,level 2/.style={sibling distance=1.4cm},level 3/.style={sibling distance=.8cm}]
+\node{20} child{node{D:8}} child{node{12} child{node{5} child{node{A:2}} child{node{B:3}}} child{node{C:7}}};
+\end{tikzpicture}\end{center}
+带权路径长为 $8+2\cdot7+3\cdot(2+3)=37$，亦等于合并权值之和 $5+12+20$。
+\end{frame}
+\begin{frame}{相同频率时的多种最优树}
+四个字符频率均为 1，任意两两合并再合并两棵树均得到 4 个深度为 2 的叶子，总代价 8。
+\par\medskip
+因此哈夫曼树不一定唯一；不同的同权选取或左右子树交换可能产生不同码字，但最优带权路径长度相同。
+\end{frame}
+
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+// weights is a nonempty vector<long long>
+long long cost=0;
+while(weights.size()>1){
+  sort(weights.begin(),weights.end());
+  long long w=weights[0]+weights[1];
+  cost+=w;
+  weights.erase(weights.begin(),weights.begin()+2);
+  weights.push_back(w);
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{操作代价}
+\small
+\begin{block}{分析}
+每轮排序的直接实现需要 $O(n^2\log n)$ 时间；每轮线性选出最小两项则为 $O(n^2)$；树有 n 个叶结点时总共有 2n−1 个结点。
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{边界与维护}
+\small
+\begin{itemize}
+\item 每次必须取当前最小的两个权值。
+\item 编码长度等于根到叶的边数。
+\item 单个符号时需要约定编码形式；实际编码还需保存树或码表。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+给定 4 个字符及其频率，手工构造哈夫曼树，计算每个字符的编码和加权路径长度。
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{洛谷例题：P1090}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1090}{P1090：合并果子}
+\end{block}
+\begin{itemize}
+\item 题目任务：每次合并两堆果子，代价为两堆重量之和，求最小总代价。
+\item 知识点应用：哈夫曼算法每次合并当前最小的两堆。
+\item 解题切入：反复选出两个最小值并将和放回；本讲采用排序实现。
+\end{itemize}
+
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.3.3，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

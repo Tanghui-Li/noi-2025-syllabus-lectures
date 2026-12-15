@@ -1,0 +1,152 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[离线处理思想]{离线处理思想}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{在线与离线}
+\small
+\textbf{在线算法}按输入顺序处理操作，当前答案必须在读取后续操作前给出。\textbf{离线算法}先读入全部询问，再按某种顺序重排、分组或整体处理，最后恢复原顺序输出。离线化的收益来自共享计算、扫描维护或把多个询问组织成统一过程。能否离线首先取决于题目语义：若后续操作依赖前一答案，通常不能直接重排。
+\end{frame}
+\section{原理}
+\begin{frame}{排序与扫描线}
+\small
+\textbf{扫描线}把一个维度作为有序时间轴，按事件坐标排序，并维护当前活动集合。二维矩形覆盖、区间计数等问题常将几何边界转成事件。处理同坐标事件时，必须规定事件顺序，例如先加入还是先查询，以准确实现开区间、闭区间约定。排序复杂度通常为 $O((n+q)\log(n+q))$，之后的维护成本取决于所用数据结构。
+\end{frame}
+\begin{frame}{莫队算法}
+\small
+\textbf{莫队算法}用于静态数组上的离线区间询问。若当前区间从 $[L,R]$ 扩展或缩小一个端点时，答案能在 $O(1)$ 或较低代价更新，就可重排询问以减少指针移动。令左端点块长 $B$，先按 $\lfloor l/B\rfloor$ 排序，再按右端点排序；常用奇偶块交替排序以减少右端点往返。典型移动量约为 $O((n+q)\sqrt n)$，需结合 $n,q$ 与单步更新成本估算。
+\end{frame}
+\begin{frame}{CDQ 分治与时间维度}
+\small
+\textbf{CDQ 分治}按某一维排序后递归处理左右两半，在合并阶段统计左半对右半的贡献。典型三维偏序先按第一维排序，递归处理第二维，再用树状数组统计第三维贡献。关键是保证每一对满足偏序关系的点恰好在某一层被计数，并在合并后撤销临时数据结构修改。复杂度常为 $O(n\log^2 n)$，具体取决于合并结构。
+\end{frame}
+\begin{frame}{整体二分与并行二分答案}
+\small
+\textbf{整体二分}同时处理一批询问的答案值域：取中点，将操作按“答案是否不超过中点”分流，并在递归过程中维护对应的计数或可行性。它适用于询问可随答案阈值单调判定、且所有询问能共享一次扫描状态的问题。典型例子是带修改的区间第 $k$ 小。每层对操作排序或扫描，递归深度为 $O(\log V)$，其中 $V$ 是答案值域大小。
+\end{frame}
+\begin{frame}{回滚数据结构}
+\small
+\textbf{回滚}是记录数据结构每次修改前的必要信息，以便撤销到某个历史状态。它常与分治时间轴结合：把每条边或操作映射到其生效时间区间，递归处理时间区间时加入覆盖当前节点的操作，退出节点时回滚。回滚并查集通常不使用路径压缩，因为路径压缩会产生大量难以撤销的修改；按大小合并可保证树高 $O(\log n)$。
+\end{frame}
+\section{应用}
+\begin{frame}{离线化的正确性条件}
+\small
+一个离线方案需要说明三件事：\begin{enumerate}\item \textbf{可重排性：}改变处理顺序不改变每个询问所指向的逻辑状态。\item \textbf{状态不变量：}扫描或递归到当前位置时，维护结构准确表示当前应处理的对象集合。\item \textbf{答案归位：}每个询问保留原编号，最终按原顺序输出。\end{enumerate}若修改和查询具有先后依赖，应把时间作为显式维度，而不是简单排序查询。
+\end{frame}
+\begin{frame}{方法选择与练习}
+\small
+\textbf{练习：}\begin{itemize}\item 静态数组多次区间不同数计数：比较莫队与离线扫描。\item 三维偏序计数：写出 CDQ 的排序维度和树状数组维护量。\item 带单点修改的区间第 $k$ 小：解释整体二分如何分流修改和询问。\item 动态连通性离线询问：说明时间区间分治与回滚并查集如何配合。\end{itemize}选择离线方法时，先确认输入依赖，再识别可共享的处理顺序，最后证明状态维护和答案恢复正确。
+\end{frame}
+
+\begin{frame}{离线数点的事件排序}
+\begin{itemize}
+\item 查询有多少点满足坐标 x\textless{}=X、y\textless{}=Y。将点与查询一起按 x 或 X 排序，遇到点时将它的 y 加入树状数组。
+\item 查询事件读取 y\textless{}=Y 的前缀频数；同一 x 的点事件必须排在对应查询之前，才能计入边界。
+\item 保存原查询编号，最后按原顺序输出；所有查询事先已知是可重排事件的前提。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{离线处理的排序与恢复}
+\small
+\begin{itemize}
+\item 离线算法先读入全部查询，按某个关键字排序或分组，再按适合的顺序统一处理；查询答案最后写回原编号。
+\item 例如区间统计可按右端点排序，扫描数组时维护当前前缀结构；当扫描位置到达查询右端点时回答该查询。
+\item 离线处理改变了处理顺序，因此必须证明查询之间不存在必须实时观察前一答案的依赖；若有在线约束，离线排序可能不适用。
+\end{itemize}
+\end{frame}
+
+\section{莫队分析与演算}
+\begin{frame}{莫队的移动量估计}
+\small
+\begin{itemize}
+\item 长度为 $n$ 的静态数组，$q$ 个询问。块长 $B$；在每个左端点块内按右端点单调排序。
+\item 右端点在每个块内最多移动 $O(n)$，块间切换也最多 $O(n)$，因此合计 $O(n\lceil n/B\rceil)$。
+\item 左端点在同一块内每次移动 $O(B)$，全部询问为 $O(qB+n)$（按块顺序跨块）。
+\item 总移动量 $O(qB+n^2/B+n)$。若 $q>0$，取 $B$ 为约 $n/\sqrt q$ 并限制在 $[1,n]$；当 $q=\Theta(n)$ 时得到常见的根号块长。
+\end{itemize}
+\end{frame}
+\begin{frame}{用移动规则维护区间不同数个数}
+当前区间 [1,3] 值为 2、1、2，频次 freq[2]=2、freq[1]=1，不同值 2 个。右端加入 3 时 freq[3] 从 0 变 1，答案加 1。
+\par\medskip
+左端删去一个 2 时 freq[2] 从 2 变 1，答案不变。只有 0 与 1 之间的变化才影响计数。
+\end{frame}
+
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P1494}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1494}{P1494：小 Z 的袜子}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多次询问区间内随机抽取两只袜子颜色相同的概率。
+\item \textbf{知识点应用：}所有询问可提前读入并重排；莫队按区间端点移动，维护当前区间各颜色频次及同色配对数。
+\item \textbf{解题切入：}将询问按左端点块和右端点排序，逐步扩展或收缩区间，最后还原原询问顺序。维护 $C=\sum_x\binom{f_x}{2}$；插入颜色 $x$ 时先加 $f_x$ 再增加频次，删除时先减少频次再减 $f_x$。长度 $L\ge2$ 的答案为 $C/\binom L2$，用最大公因数约分；长度为 1 时输出 $0/1$。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P1903}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1903}{P1903：数颜色／维护队列}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}支持单点修改，并查询区间内不同颜色的数量。
+\item \textbf{知识点应用：}带修莫队把询问表示为 (l,r,t)，其中 t 是询问前已发生的修改次数，将时间维也纳入离线排序。
+\item \textbf{解题切入：}移动左右端点维护颜色频次；时间前进或回退时应用或撤销修改，并修正当前区间统计。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.1.2，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item OI Wiki：莫队、CDQ 分治、整体二分、回滚并查集。
+\item 《算法竞赛进阶指南》，离线算法相关章节。
+\end{itemize}
+\end{frame}
+\end{document}

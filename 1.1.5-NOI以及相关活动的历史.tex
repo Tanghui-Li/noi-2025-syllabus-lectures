@@ -1,0 +1,86 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[NOI以及相关活动的历史]{NOI以及相关活动的历史}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{历史}
+\begin{frame}{NOI 赛事起源与大纲修订}
+\small
+\begin{itemize}
+\item \textbf{1984 年：}CCF 创建面向中学生的“全国青少年程序设计竞赛”，是 NOI 活动的起点。
+\item \textbf{1989 年：}联合国教科文组织发起国际信息学奥林匹克（IOI）；CCF 从国内赛事中选拔优秀选手组成国家队参赛，并从这一年起将国内赛事更名为“全国青少年信息学奥林匹克竞赛”（NOI）。
+\item \textbf{2021 年：}首次发布 NOI 大纲；\textbf{2023 年、2025 年：}先后修订，逐步明确系列竞赛的知识范围。
+\end{itemize}
+\begin{block}{历史阅读方法}
+区分赛事创办、名称更改、系列活动增加和大纲修订。不同事件属于不同层次，不能把“NOI 创办年份”与“NOIP 开始举办年份”混为一谈。
+\end{block}
+\end{frame}
+\begin{frame}{NOI 系列活动的扩展}
+\small
+\begin{itemize}
+\item \textbf{1995 年：}全国青少年信息学奥林匹克联赛（NOIP）和冬令营开始举办，分别形成省级同步竞赛与集中培训交流活动。
+\item \textbf{2000 年：}中国承办国际信息学奥林匹克（IOI），由 CCF 组织实施。
+\item \textbf{2007 年：}亚洲和太平洋地区信息学奥林匹克（APIO）创办，为亚太地区选手提供国际交流和竞赛机会。
+\item \textbf{2019 年：}CCF 创办非专业级软件能力认证 CSP-J/S，面向更广泛的中学生群体评价算法与编程能力。
+\end{itemize}
+\begin{block}{系列活动的层次}
+NOI 是全国最高水平赛事；NOIP 是省级同步联赛；冬令营、夏令营侧重培训交流；APIO、IOI 属于区域性和国际性赛事；CSP-J/S 面向非专业级能力认证。
+\end{block}
+\end{frame}
+\section{赛事体系}
+\begin{frame}{主要活动及定位}
+\begin{itemize}
+\item CSP-J/S 是 CCF 非专业级软件能力认证，分别对应入门组和提高组。
+\item NOIP 是全国青少年信息学奥林匹克联赛；NOI 是全国竞赛。
+\item IOI 是国际信息学奥林匹克竞赛；CTS 是 IOI 中国队选拔。
+\end{itemize}
+\end{frame}
+\begin{frame}{从历史到赛事体系}
+将历史活动按年度与性质区分：全国竞赛、选拔、国际竞赛、训练与认证。
+\par\medskip
+查阅某届 NOI 时，应分别定位其赛事通知、省级选拔文件与报名要求。用历史资料理解活动的沿革，用该届文件确定实际参赛路径。
+\end{frame}
+
+\begin{frame}{大纲的三个层次}
+\begin{itemize}
+\item 入门级知识对应 CSP-J；提高级知识对应 CSP-S、NOIP。
+\item NOI 级涵盖 NOI 及以上活动；高级别包含低级别知识。
+\item 难度系数表示学习难度，具体参赛、选拔安排查阅对应年度通知。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.5，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}。
+\item NOI 官方资料：《全国青少年信息学奥林匹克竞赛系列活动简介》。\url{https://www.noi.cn/gynoi/jj/}
+\end{itemize}
+\end{frame}
+\end{document}

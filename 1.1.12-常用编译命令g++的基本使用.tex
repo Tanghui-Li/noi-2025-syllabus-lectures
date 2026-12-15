@@ -1,0 +1,77 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[常用编译命令g++的基本使用]{常用编译命令g++的基本使用}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{编译}
+\begin{frame}{从源文件生成程序}
+\begin{itemize}
+\item g++ 是 GNU C++ 编译器驱动程序；它组织编译、汇编与链接等步骤。
+\item 打开终端进入 main.cpp 所在目录；g++ --version 查看版本。
+\item -o 指定生成文件的名字；若省略，Linux 上通常生成 a.out。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{指定标准与输出文件}
+\begin{lstlisting}[style=bash,basicstyle=\ttfamily\scriptsize]
+g++ -std=c++17 -Wall main.cpp -o main
+./main
+\end{lstlisting}
+\texttt{-std} 选择语言标准；\texttt{-Wall} 启用一组常用警告；\texttt{-o} 指定输出文件。
+\end{frame}
+\section{测试}
+\begin{frame}[fragile]{使用文件重复测试}
+\begin{lstlisting}[style=bash,basicstyle=\ttfamily\scriptsize]
+g++ -std=c++17 main.cpp -o main && \
+    ./main < sample.in > actual.out && \
+    diff -u sample.out actual.out
+\end{lstlisting}
+\texttt{\&\&} 保证前一条命令成功后才执行下一条，防止误运行上一次的可执行文件。\texttt{diff} 比较两个文本文件。
+\end{frame}
+\begin{frame}{保留两个构建版本}
+分别执行 \texttt{g++ -std=c++17 -g main.cpp -o debug} 与 \texttt{g++ -std=c++17 -O2 main.cpp -o fast}。
+\par\medskip
+提供相同输入并比较输出，前者便于调试，后者便于观察优化后的性能。
+\end{frame}
+
+\begin{frame}{遇到编译错误}
+\begin{itemize}
+\item 先找到第一条有意义的错误及对应行号，再修改源文件。
+\item 编译失败后不要运行旧的可执行文件；修复并重新编译。
+\item 高阶编译选项将在提高级的 g++ 专题中展开。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.12，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+\end{document}

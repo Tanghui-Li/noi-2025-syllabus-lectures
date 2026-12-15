@@ -1,0 +1,94 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[取整]{取整}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{定义}
+\begin{frame}{数轴上的三个整数化操作}
+\begin{center}\begin{tabular}{r|rrr}$x$&$\lfloor x\rfloor$&$\lceil x\rceil$&向零截断\\\hline $2.7$&2&3&2\\$-2.7$&$-3$&$-2$&$-2$\\$-2$&$-2$&$-2$&$-2$\end{tabular}\end{center}
+向下取整取不超过 $x$ 的最大整数；向上取整取不小于 $x$ 的最小整数。
+\end{frame}
+\begin{frame}{C++ 的有符号整数除法}
+当 $b>0$ 时，令 $q=a/b,r=a\bmod b$（C++ 语义）。有 $a=bq+r$，$|r|<b$，且非零余数与 $a$ 同号。
+\[\left\lfloor\frac ab\right\rfloor=q-[r<0],\qquad\left\lceil\frac ab\right\rceil=q+[r>0].\]
+因为 $a/b$ 的真实商位于 $q+r/b$，而 $r/b$ 的绝对值小于 1。
+\end{frame}
+\section{实现与应用}
+\begin{frame}[fragile]{整数取整函数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// b > 0
+long long floorDiv(long long a, long long b) {
+    return a / b - (a % b < 0);
+}
+long long ceilDiv(long long a, long long b) {
+    return a / b + (a % b > 0);
+}
+\end{lstlisting}
+例如 $-7/3$ 的向下商为 $-3$、向上商为 $-2$。在 $a\ge0$ 时，向上取整等价于 $a/b+[a\bmod b\ne0]$。
+\end{frame}
+\begin{frame}{从取整得到整除分组}
+23 个物品每盒最多 5 个，盒数为 $\lceil23/5\rceil=5$。若只计算装满的盒数则为 $\lfloor23/5\rfloor=4$。
+\par\medskip
+对非负 a、正 b，可用 $a/b+[a\bmod b\ne0]$ 计算向上取整，避免 a+b-1 的溢出。
+\end{frame}
+
+\begin{frame}{从时间倒推最晚出发时刻}
+若路程为 101 米、速度为每分钟 20 米，则行走时间为 $\lceil101/20\rceil=6$ 分钟。加上 10 分钟准备时间，从 8:00 倒推至 7:44。\par 将小时与分钟统一成从午夜开始的分钟数，跨天时对 1440 取数学余数。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+编写函数 ceilDiv(a,b)，在 a\ensuremath{\ge}0、b\textgreater{}0 条件下计算向上取整的整数商。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5707}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5707}{P5707：上学迟到}
+\end{block}
+\begin{itemize}
+\item 题目任务：根据路程和速度计算最晚出发时间。
+\item 知识点应用：行走时间需要按题意向上取整为完整分钟。
+\item 解题切入：用整数上取整计算所需分钟，再从出发截止时间倒推。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.3.2，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,122 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[强连通分量]{强连通分量}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{分量与缩点}
+\begin{frame}{互相可达构成等价关系}
+定义 $u\sim v$ 当且仅当 $u$ 能到达 $v$ 且 $v$ 能到达 $u$。允许零长度路径，则关系自反；定义直接给出对称性，路径拼接给出传递性。等价类就是强连通分量。
+\end{frame}
+\begin{frame}{凝聚图为何无环}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (a) at (0,1) {1};\node[v] (b) at (1.5,1) {2};\node[v] (c) at (3.5,1) {3};\node[v] (d) at (5,1) {4};\node[v] (e) at (6.5,1) {5};\draw[->,bend left] (a) to (b);\draw[->,bend left] (b) to (a);\draw[->] (b)--(c);\draw[->,bend left] (c) to (d);\draw[->,bend left] (d) to (c);\draw[->] (d)--(e);\node[b] (x) at (.75,-.5) {1,2};\node[b] (y) at (4.25,-.5) {3,4};\node[b] (z) at (6.5,-.5) {5};\draw[->] (x)--(y);\draw[->] (y)--(z);
+\end{tikzpicture}\end{center}若分量之间形成有向环，环上分量互相可达，本应属于同一等价类。
+\end{frame}
+\section{Tarjan 的栈}
+\begin{frame}{Tarjan SCC 的 low 值}
+\small
+\begin{itemize}
+\item DFS 访问顶点时赋予递增时间戳 $dfn[u]$，并把顶点压入栈；$low[u]$ 记录从当前 DFS 子树沿零条或多条树边及至多一条通向栈内顶点的边能到达的最小时间戳。
+\item 若 $low[u]=dfn[u]$，则 $u$ 是一个 SCC 的根；不断弹栈直到弹出 $u$，弹出的顶点构成一个强连通分量。
+\item 对已访问邻点，仅当其仍在栈中时用其 dfn 更新 low；已出栈顶点属于已确定分量，不应参与当前 low 值更新。
+\end{itemize}
+\end{frame}
+\begin{frame}{为什么不能用已经出栈的结点更新 low}
+DFS 先完成单独的强连通分量 B，之后访问 A，存在 A 到 B 的边但没有 B 到 A 的路径。
+\par\medskip
+若用已经出栈的 B 的 dfn 更新 A 的 low，可能错误阻止 A 成为新的分量根。只在目标仍位于当前 Tarjan 栈中时考虑相应返向联系。
+\end{frame}
+
+\begin{frame}{从 1 开始的 DFS 演算}
+取前图中的边 $1\to2,2\to1,2\to3,3\to4,4\to3,4\to5$，按此顺序访问。
+\begin{center}\begin{tabular}{c|c|c}结束搜索的点&最终 low&弹出\\\hline 5&5&5\\4&3&无\\3&3&4,3\\2&1&无\\1&1&2,1\end{tabular}\end{center}
+弹出顺序与凝聚图的逆拓扑序一致。
+\end{frame}
+\begin{frame}[fragile]{Tarjan：访问与回溯}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// dfn initially 0; timer=0; in[] initially false
+void dfs(int u){
+  dfn[u]=low[u]=++timer; st.push(u); in[u]=true;
+  for(int v:g[u]){
+    if(!dfn[v]) { dfs(v); low[u]=min(low[u],low[v]); }
+    else if(in[v]) low[u]=min(low[u],dfn[v]);
+  }
+  if(low[u]==dfn[u]){
+    ++cnt; int v;
+    do { v=st.top();st.pop();in[v]=false;comp[v]=cnt; }
+    while(v!=u);
+  }
+}
+\end{lstlisting}
+对每个未访问顶点调用 DFS；栈中仅保留尚未分配强连通分量的顶点。
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+Tarjan 时间 O(n+m)，空间 O(n+m)。
+\end{block}
+
+\end{frame}
+\section{凝聚图上的 DP}
+\begin{frame}{缩点后如何计算最大权路径}
+若分量中每个顶点的权非负，允许重复经过顶点但每点仅计权一次，则进入分量后可以访问其全部顶点并到达任意出口。
+令 $W[C]=\sum_{u\in C}w[u]$，按拓扑序在凝聚图上转移 $f[D]=\max(f[D],f[C]+W[D])$。初始化 $f[C]=W[C]$，取最大值。
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 只有仍在栈中的已访问点才能更新 low；
+\item 缩点边可去重；
+\item 多组测试要重置栈与时间戳。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3387}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3387}{P3387：缩点}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求强连通分量并缩点，在凝聚 DAG 上求最大权路径。
+\item \textbf{知识点应用：}Tarjan 求 SCC，缩点后得到 DAG 并进行动态规划。
+\item \textbf{解题切入：}计算分量权值，建立缩点图，再按拓扑序转移。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.8，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

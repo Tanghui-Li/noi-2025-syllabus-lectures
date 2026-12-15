@@ -1,0 +1,130 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[二分法]{二分法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{问题与单调性}
+
+\begin{frame}{在有序数组中寻找边界}
+\small
+给定非降序数组 $a[0\ldots n-1]$，求第一个满足 $a[i]\ge x$ 的位置；若不存在，返回 $n$。
+\[a[i]<x\quad\underbrace{\phantom{aaaa}}_{\text{假}}\quad a[i]\ge x\quad\underbrace{\phantom{aaaa}}_{\text{真}}\]
+谓词 $P(i)=[a[i]\ge x]$ 的真假序列是若干假、随后若干真。问题可归结为寻找第一个真位置。
+\end{frame}
+
+\begin{frame}{区间不变量与更新}
+\small
+把虚拟位置 $n$ 视为真，维护答案 $b\in[l,r]$，初值 $l=0,r=n$。
+\begin{itemize}\item $[0,l)$ 内的位置均为假，$[r,n]$ 内的位置均为真。\item 若 $P(m)$ 为真，答案不超过 $m$，令 $r=m$。\item 否则答案严格大于 $m$，令 $l=m+1$。\end{itemize}
+当 $l<r$ 时取 $m=l+\lfloor(r-l)/2\rfloor$，必有 $m<n$；长度严格减少，终止时 $b=l=r$。
+\end{frame}
+
+\begin{frame}{查找 4 的手算过程}
+\small
+数组 $[1,3,3,5,8]$。
+\begin{center}\begin{tabular}{ccccl} $l$&$r$&$m$&$a[m]$&更新\\\hline0&5&2&3&$l=3$\\3&5&4&8&$r=4$\\3&4&3&5&$r=3$\end{tabular}\end{center}
+返回位置 3（从 0 编号），对应元素 5。若查找首个等于 $x$ 的位置，还需检查返回位置是否小于 $n$ 且值等于 $x$。
+\end{frame}
+
+\section{实现与推广}
+
+\begin{frame}[fragile]{lower bound 实现}
+\small
+\begin{lstlisting}[style=cpp]
+int first_ge(const vector<int>& a,int x){
+  int l=0,r=(int)a.size();
+  while(l<r){
+    int m=l+(r-l)/2;
+    if(a[m]>=x) r=m;
+    else l=m+1;
+  }
+  return l;
+}
+\end{lstlisting}
+每轮候选区间长度至多约减半，时间 $O(\log(n+1))$（空数组直接返回），额外空间 $O(1)$。
+\end{frame}
+
+\begin{frame}{从查找元素到二分答案}
+\small
+若要求满足约束的最大整数参数 $d$，先证明可行性呈“真后假”的单调结构。以进击的奶牛为例：固定最小间距 $d$，若能放下指定数量的奶牛，则所有更小的间距也可行。\par
+可搜索第一个不可行的整数，再减 1；也可用对称的不变量直接求最后一个可行值。固定 $d$ 后，将奶牛依次放在最早可用的位置。归纳可证贪心的第 $i$ 个位置不晚于任意合法方案的第 $i$ 个位置，故该判定是充要的。坐标排序后，单次判定 $O(n)$。明确答案域与端点。
+\end{frame}
+\begin{frame}{上界与下界组成计数}
+有序数组 [1,2,2,2,5] 中，首个不小于 2 的下标为 1，首个大于 2 的下标为 4。
+\par\medskip
+两者之差 3 即出现次数。对目标 4，两边界均为 4，差为 0。二分边界允许返回尾后下标 n。
+\end{frame}
+
+
+\begin{frame}{练习}
+\small
+\begin{itemize}\item 将代码改为寻找第一个严格大于 $x$ 的位置。\item 对空数组、全部相等的数组、目标大于最大值分别手算结果。\item 解释为什么在无序数组中，上述区间更新可能丢掉正确答案。\end{itemize}
+\end{frame}
+
+\section{例题}
+
+\begin{frame}{洛谷例题：P2249}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2249}{P2249：查找}
+\end{block}
+\begin{itemize}
+\item 题目任务：在非降序数组中查询每个目标值第一次出现的位置。
+\item 知识点应用：lower\_bound 正好返回第一个不小于目标值的位置。
+\item 解题切入：对每个查询得到 0 基下标 $i$；若 $i<n$ 且 $a_i=x$，输出 $i+1$，否则输出 $-1$。
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{洛谷例题：P1824}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1824}{P1824：进击的奶牛}
+\end{block}
+\begin{itemize}
+\item 题目任务：选择位置使最小两点距离最大。
+\item 知识点应用：答案具有单调可行性，可二分最小距离。
+\item 解题切入：固定距离 d，贪心检查能否放置足够多头奶牛。
+\end{itemize}
+
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.3.4，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

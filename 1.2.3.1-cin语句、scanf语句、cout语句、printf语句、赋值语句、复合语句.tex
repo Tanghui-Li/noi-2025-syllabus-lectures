@@ -1,0 +1,131 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[cin语句、scanf语句…]{cin语句、scanf语句、cout语句、printf语句、赋值语句、复合语句}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{输入与赋值}
+\begin{frame}[fragile]{A+B 的完整程序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+#include <iostream>
+int main() {
+  int a, b;
+  if (!(std::cin >> a >> b)) return 0;
+  int sum = a + b;
+  std::cout << sum << '\n';
+}
+\end{lstlisting}
+输入 12 8，输出 20。假设输入及结果均在整数范围内。
+\end{frame}
+\begin{frame}{从输入到输出}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b] (a) at (-3,0) {12 8};\node[b] (b) at (0,.5) {a=12};\node[b] (c) at (0,-.5) {b=8};\node[b] (d) at (3,0) {20};\draw[->] (a)--(b);\draw[->] (a)--(c);\draw[->] (b)--(d);\draw[->] (c)--(d);
+\end{tikzpicture}\end{center}格式化输入给对象赋值；花括号围成复合语句。
+\end{frame}
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item cin 是标准输入流，cout 是标准输出流；scanf、printf 是 C 风格格式化输入输出函数。
+\item 赋值语句把表达式的值写入对象；复合语句用花括号把多条语句组成一个整体。
+\item 表达式语句以分号结束；流运算符 \textgreater{}\textgreater{} 和 \textless{}\textless{} 分别用于输入和输出。
+\end{itemize}
+
+\end{frame}
+\section{输出格式}
+\begin{frame}{输入输出与格式}
+\begin{itemize}
+\item cin \textgreater{}\textgreater{} a \textgreater{}\textgreater{} b 依次读取两个值；cout \textless{}\textless{} a \textless{}\textless{} ' ' \textless{}\textless{} b \textless{}\textless{} '\textbackslash{}\textbackslash{}n' 按顺序输出。
+\item scanf 的 \%d 对应 int*，\%lld 对应 long long*；取地址符 \& 使函数能够写入变量。
+\item printf 的格式说明符必须匹配实参类型。输入输出流与 C 标准 I/O 混用时注意同步设置。
+\end{itemize}
+\end{frame}
+\begin{frame}{运算精度与输出格式}
+输入 7、2，输出商的两位小数。\texttt{double q=7.0/2;} 得 3.5；\texttt{cout << fixed << setprecision(2) << q;} 输出 3.50。
+\par\medskip
+若先执行整数除法 7/2，再转换为 double，则输出 3.00。
+\end{frame}
+
+\begin{frame}[fragile]{scanf 与 printf 的类型匹配}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long n; double x;
+if (std::scanf("%lld%lf", &n, &x) == 2)
+  std::printf("%lld %.2f\n", n, x);
+\end{lstlisting}
+scanf 返回成功赋值的项数。格式必须与对象类型匹配。
+\end{frame}
+\begin{frame}[fragile]{输入输出与缓冲}
+\small
+\begin{lstlisting}[style=cpp]
+int a, b;
+if (!(cin >> a >> b)) return 0;
+cout << a + b << '\n';
+printf("%d\n", a + b);
+\end{lstlisting}
+\begin{itemize}
+\item \texttt{cin} 和 \texttt{cout} 是流式输入输出；\texttt{scanf} 和 \texttt{printf} 使用格式字符串。
+\item \texttt{\textbackslash{}n} 只输出换行字符；\texttt{endl} 还会刷新输出缓冲区，频繁刷新可能降低性能。
+\item 输入失败时流状态会变为失败状态；读取循环可写成 \texttt{while (cin >> x)}。
+\end{itemize}
+\begin{block}{混用规则}
+同步关闭后通常不应混用 C 与 C++ 标准输入输出；格式字符串中的占位符必须与实参类型匹配。
+\end{block}
+\end{frame}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item printf 输出 long long 使用 \%lld。
+\item cin 与 getline 混用时，前一次读取留下的换行符可能被 getline 读走。
+\item 复合语句的花括号决定变量作用域和控制语句范围。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1001}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1001}{P1001：A+B Problem}
+\end{block}
+\begin{itemize}
+\item 题目任务：读入两个整数并输出和。
+\item 知识点应用：输入、赋值、算术表达式和输出构成完整程序。
+\item 解题切入：读取 a、b，计算 a+b 并输出。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.3.1，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

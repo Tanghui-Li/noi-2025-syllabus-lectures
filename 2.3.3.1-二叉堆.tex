@@ -1,0 +1,150 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[二叉堆]{二叉堆}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{堆的结构}
+\begin{frame}{最小值需要反复取出}
+优先队列需要快速插入和删除最小值。小根二叉堆用完全二叉树表示，要求每个父亲的键不大于孩子。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {堆数组};
+\node[b,fill=blue!15] at (0.0,0.0) {2};
+\node[b] at (0.94,0.0) {4};
+\node[b] at (1.88,0.0) {3};
+\node[b] at (2.82,0.0) {8};
+\node[b] at (3.76,0.0) {7};
+\node[b] at (4.699999999999999,0.0) {5};
+\end{tikzpicture}\end{center}根为最小值；同层或兄弟之间不要求有序。
+\end{frame}
+\begin{frame}{插入后沿父链上滤}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {插入 1};
+\node[b] at (0.0,0.0) {2};
+\node[b] at (0.94,0.0) {4};
+\node[b] at (1.88,0.0) {3};
+\node[b] at (2.82,0.0) {8};
+\node[b] at (3.76,0.0) {7};
+\node[b] at (4.699999999999999,0.0) {5};
+\node[b,fill=blue!15] at (5.64,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {与 3 换};
+\node[b] at (0.0,-0.85) {2};
+\node[b] at (0.94,-0.85) {4};
+\node[b,fill=blue!15] at (1.88,-0.85) {1};
+\node[b] at (2.82,-0.85) {8};
+\node[b] at (3.76,-0.85) {7};
+\node[b] at (4.699999999999999,-0.85) {5};
+\node[b] at (5.64,-0.85) {3};
+\node[anchor=east] at (-.65,-1.7) {与 2 换};
+\node[b,fill=blue!15] at (0.0,-1.7) {1};
+\node[b] at (0.94,-1.7) {4};
+\node[b] at (1.88,-1.7) {2};
+\node[b] at (2.82,-1.7) {8};
+\node[b] at (3.76,-1.7) {7};
+\node[b] at (4.699999999999999,-1.7) {5};
+\node[b] at (5.64,-1.7) {3};
+\end{tikzpicture}\end{center}新增位置保持完全性；只有新结点到根的路径可能违反堆序。
+\end{frame}
+\begin{frame}[fragile]{上滤与下滤（1-based）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void up(int i){
+    while(i>1 && a[i]<a[i/2]){
+        swap(a[i],a[i/2]); i/=2;
+    }
+}
+void down(int i){
+    while(i<=n/2){
+        int j=2*i;
+        if(j<n && a[j+1]<a[j]) ++j;
+        if(a[i]<=a[j]) break;
+        swap(a[i],a[j]); i=j;
+    }
+}
+\end{lstlisting}
+a 为预分配数组、n 为堆大小；下滤必须选择更小孩子。
+\end{frame}
+\section{操作与复杂度}
+\begin{frame}{删除最小值}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {初始};
+\node[b,fill=blue!15] at (0.0,0.0) {1};
+\node[b] at (0.94,0.0) {4};
+\node[b] at (1.88,0.0) {2};
+\node[b] at (2.82,0.0) {8};
+\node[b] at (3.76,0.0) {7};
+\node[b] at (4.699999999999999,0.0) {5};
+\node[b] at (5.64,0.0) {3};
+\node[anchor=east] at (-.65,-0.85) {末项替根};
+\node[b,fill=blue!15] at (0.0,-0.85) {3};
+\node[b] at (0.94,-0.85) {4};
+\node[b] at (1.88,-0.85) {2};
+\node[b] at (2.82,-0.85) {8};
+\node[b] at (3.76,-0.85) {7};
+\node[b] at (4.699999999999999,-0.85) {5};
+\node[anchor=east] at (-.65,-1.7) {下滤};
+\node[b] at (0.0,-1.7) {2};
+\node[b] at (0.94,-1.7) {4};
+\node[b,fill=blue!15] at (1.88,-1.7) {3};
+\node[b] at (2.82,-1.7) {8};
+\node[b] at (3.76,-1.7) {7};
+\node[b] at (4.699999999999999,-1.7) {5};
+\end{tikzpicture}\end{center}用末尾结点补根，减少堆大小，再下滤；仅根到某个叶子的路径可能违反堆序。
+\end{frame}
+\begin{frame}[fragile]{插入、删除、建堆}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void push(int x){a[++n]=x;up(n);}
+int top(){return a[1];} // n>0
+void pop(){a[1]=a[n--];if(n)down(1);}
+void build(){
+    for(int i=n/2;i>=1;--i) down(i);
+}
+\end{lstlisting}
+push 需确保容量；top 和 pop 要求非空。
+\end{frame}
+\begin{frame}{线性建堆为什么是 $O(n)$？}
+从最后一个非叶结点向前下滤。处理 $i$ 时其两个子树已是堆，故一次下滤恢复该子树。高度至少 $h$ 的结点最多 $\lfloor n/2^h\rfloor$ 个，所有下滤路径总长度至多 $\sum_{h\ge1}\lfloor n/2^h\rfloor<n$。
+\end{frame}
+\begin{frame}{自底向上建小根堆}
+1-based 数组为 [7,5,8,2,4,6]。从结点 3 下滤，6 与 8 交换；结点 2 下滤，2 与 5 交换；结点 1 下滤，与 2 再与 4 交换。
+\par\medskip
+最终数组 [2,4,6,5,7,8] 满足每个父键不大于孩子键。检查各父子对即可验证堆序。
+\end{frame}
+
+\begin{frame}{P3378：堆}
+\href{https://www.luogu.com.cn/problem/P3378}{P3378}：插入、查询最小值、删除最小值分别调用 push、top、pop。单次插入和删除最坏 $O(\log n)$，查询 $O(1)$，空间 $O(n)$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.3.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

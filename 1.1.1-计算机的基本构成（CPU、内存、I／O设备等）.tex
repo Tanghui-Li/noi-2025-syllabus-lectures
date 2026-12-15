@@ -1,0 +1,91 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[计算机的基本构成（CPU、…]{计算机的基本构成（CPU、内存、I／O设备等）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{运行过程}
+\begin{frame}{计算机怎样算出 2+3？}
+\begin{center}\begin{tabular}{c|c|c}
+阶段 & 信息 & 主要部件\\\hline
+输入 & 字符 2、3 & 键盘、输入缓冲区\\
+处理 & 整数 2 与 3 & CPU、内存\\
+输出 & 字符 5 & 终端、显示器
+\end{tabular}\end{center}
+程序文件原先保存在外存。操作系统启动程序后，CPU 执行指令，程序读入字符、转换数值并输出结果。
+\end{frame}
+\begin{frame}{CPU 内部的分工}
+\begin{itemize}
+\item 控制器读取并解释指令；算术逻辑单元执行加减、比较及逻辑运算。
+\item 寄存器是 CPU 内部容量小、访问快的存储位置；程序计数器记录下一条指令的位置。
+\item 执行一条加法指令时，可从寄存器取出操作数，将运算结果写回寄存器。
+\end{itemize}
+\end{frame}
+\section{存储层次}
+\begin{frame}{从寄存器到外存}
+\begin{itemize}
+\item 缓存是位于处理器与主存之间的高速存储，保存最近或相邻的数据。
+\item 主存容量较大，通常断电后失去内容；外存保存程序、文档和长期数据。
+\item 1 KiB = 1024 字节；若 int 为 4 字节，100 万个 int 的元素本身约占 3.81 MiB。
+\end{itemize}
+\end{frame}
+\begin{frame}{从程序执行看缓存与内存}
+\small
+\begin{itemize}
+\item CPU 访问寄存器通常比访问主存快；缓存利用程序的时间局部性（近期访问的数据可能再次访问）和空间局部性（相邻地址可能随后访问）。
+\item 顺序扫描连续数组通常比随机访问大量分散结点更容易利用缓存；因此相同渐近复杂度的算法也可能有明显实际速度差异。
+\item I/O 设备通过控制器和操作系统驱动与程序交互；磁盘、网络和键盘的速度远低于 CPU 运算，程序常需缓冲和批量读写。
+\end{itemize}
+\end{frame}
+\begin{frame}{连续读与跳跃读}
+设缓存行容纳 16 个 int，数组按缓存行对齐。连续读取 64 个元素涉及 4 个缓存行；读取下标 $0,16,32,\ldots,1008$ 涉及 64 个缓存行。
+\par\medskip
+两者读入元素数相同，但空间局部性不同；实际耗时还受预取、缓存容量影响。
+\end{frame}
+
+\begin{frame}{容量与运行资源}
+若 \texttt{int} 占 4 B，数组 $a[10^6]$ 的元素占 $4\times10^6$ B，约 3.81 MiB。
+\begin{itemize}\item 磁盘上的可执行文件大小反映文件占用；\item 运行时内存还包含数组、栈、程序映射及库；\item CPU 使用率反映一段时间内处理器的忙碌程度。\end{itemize}
+\end{frame}
+\section{观察}
+\begin{frame}{实机观察}
+\begin{itemize}
+\item 在任务管理器或系统监视器观察 CPU 使用率、内存占用。
+\item 打开多个应用，观察内存使用变化；关闭应用，观察内存回收。
+\item 在文件属性中查看可执行文件的磁盘大小，比较运行时的内存占用。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,197 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[快速傅里叶变换]{快速傅里叶变换}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{卷积与变换}
+
+\begin{frame}{多项式乘法与卷积}
+\small
+给定 $A(x)=\sum_{i=0}^{n-1}a_ix^i$ 和 $B(x)=\sum_{j=0}^{m-1}b_jx^j$，乘积系数为卷积：\[c_k=\sum_{i+j=k}a_ib_j.\]直接计算需要 $O(nm)$ 次乘加。\textbf{离散傅里叶变换}（DFT）把系数序列映射为多项式在一组特殊复数点上的取值；\textbf{快速傅里叶变换}（FFT）用分治加速 DFT 到 $O(N\log N)$。
+\end{frame}
+
+\begin{frame}{多项式卷积的计算过程}
+\begin{itemize}
+\item A=1+2x，B=3+4x，普通乘法的系数为 [3,10,8]。
+\item 补零到长度 4，取四次单位根 1,i,-1,-i 分别求值；对应位置相乘得到乘积多项式在这些点的值。
+\item 逆离散 Fourier 变换将值还原为系数；补零长度至少为两个长度之和减 1，避免循环卷积混叠。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{单位根}
+\small
+$N$ 次单位根是满足 $\omega^N=1$ 的复数。取原始 $N$ 次单位根 $\omega_N=e^{2\pi i/N}$，其幂 $1,\omega_N,\ldots,\omega_N^{N-1}$ 两两不同。关键性质：$\omega_N^{k+N/2}=-\omega_N^k$（$N$ 为偶数）；以及\[\sum_{j=0}^{N-1}\omega_N^{jk}=\begin{cases}N,&N\mid k,\\0,&N\nmid k.\end{cases}\]后一性质称为单位根正交性。
+\end{frame}
+
+\begin{frame}{DFT 与逆 DFT}
+\small
+对长度为 $N$ 的系数序列，定义\[A_k=\sum_{j=0}^{N-1}a_j\omega_N^{jk},\quad 0\le k<N.\]逆变换为\[a_j=\frac1N\sum_{k=0}^{N-1}A_k\omega_N^{-jk}.\]逆变换正确性由单位根正交性得到：把 DFT 代入后，除目标下标外的项全部求和为零。
+\end{frame}
+
+\begin{frame}{卷积定理}
+\small
+DFT 把循环卷积变成逐点乘法。设 $c_k=\sum_{i+j\equiv k\pmod N}a_ib_j$，则 $DFT(c)_t=DFT(a)_t\cdot DFT(b)_t$。通过补零使目标线性卷积长度不超过 $N$，循环卷积在有效区间内与线性卷积一致。逆 DFT 再恢复系数，因此 FFT 卷积正确。
+\end{frame}
+
+\begin{frame}{FFT 的卷积长度与混叠}
+\small
+\begin{itemize}
+\item 长度 $n,m$ 的多项式相乘，线性卷积长度为 $n+m-1$；FFT 长度 $N$ 必须满足 $N\ge n+m-1$，常取不小于它的 2 的幂。
+\item 若补零长度不足，DFT 逐点相乘得到的是模 $x^N-1$ 的循环卷积，高次项会折回低次项，造成混叠。
+\item 浮点 FFT 的舍入误差随规模和系数大小变化；系数较大时可用 NTT 或拆系数，并检查模数是否支持所需单位根阶数。
+\end{itemize}
+\end{frame}
+\begin{frame}{不足的变换长度会发生什么}
+令 $A=1+2x,B=3+4x$，普通卷积得 $3+10x+8x^2$。若使用长度 2 的 DFT，则只能得到模 $x^2-1$ 的循环卷积 $11+10x$。
+\par\medskip
+最高项绕回常数项，产生混叠。普通卷积长度至少为两输入长度之和减一；基 2 FFT 再向上补至 2 的幂。
+\end{frame}
+
+
+\section{FFT推导}
+
+\begin{frame}{偶数项与奇数项拆分}
+\small
+把多项式写为\[A(x)=A_0(x^2)+xA_1(x^2),\]其中 $A_0$ 收集偶数次项，$A_1$ 收集奇数次项。于是\[A(\omega_N^k)=A_0(\omega_N^{2k})+\omega_N^kA_1(\omega_N^{2k}).\]因为 $\omega_N^2$ 是 $N/2$ 次单位根，两个子问题规模减半；利用 $\omega_N^{k+N/2}=-\omega_N^k$，可用一次蝶形运算同时得到一对结果。
+\end{frame}
+
+\begin{frame}{蝶形运算与位逆序}
+\small
+递归 FFT 将长度 $N$ 的 DFT 拆成两个长度 $N/2$ 的 DFT，递推式 $T(N)=2T(N/2)+O(N)$，故时间复杂度为 $O(N\log N)$。迭代实现通常先按二进制位逆序重排输入，再按长度 $2,4,8,\ldots,N$ 分层执行蝶形。每层把相邻子块合并，旋转因子按单位根幂次递增。
+\end{frame}
+
+\section{实现与应用}
+
+\begin{frame}[fragile]{FFT：位逆序置换}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+using C=complex<double>;
+void bit_reverse(vector<C>& a){
+  int n=a.size(); // positive power of two
+  for(int i=1,j=0;i<n;++i){
+    int b=n>>1;
+    for(;j&b;b>>=1) j^=b;
+    j^=b;
+    if(i<j) swap(a[i],a[j]);
+  }
+}
+\end{lstlisting}
+将下标按二进制位逆序排列，对应递归中先按奇偶下标拆分的访问顺序。
+\end{frame}
+
+\begin{frame}[fragile]{FFT：逐层蝶形合并}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void fft(vector<C>& a,bool inv){
+int n=a.size(); bit_reverse(a);
+const double PI=acos(-1.0);
+for(int len=2;len<=n;len*=2){
+  double ang=(inv? -2:2)*PI/len;
+  C step(cos(ang),sin(ang));
+  for(int i=0;i<n;i+=len){
+    C w(1,0);
+    for(int j=0;j<len/2;++j){
+      C u=a[i+j],v=a[i+j+len/2]*w;
+      a[i+j]=u+v; a[i+j+len/2]=u-v;
+      w*=step;
+    }
+  }
+}
+if(inv) for(C& x:a) x/=n;
+}
+\end{lstlisting}
+正变换和逆变换采用相反的单位根旋转方向；逆变换最后除以 $n$。
+\end{frame}
+
+\begin{frame}{用 FFT 计算多项式乘法}
+\small
+若 $A$ 长度为 $n$、$B$ 长度为 $m$，卷积长度为 $n+m-1$。选取 $N$ 为不小于该长度的二次幂，将两序列补零到 $N$。分别做 FFT 得到 $A_k,B_k$，逐点相乘 $C_k=A_kB_k$，再做逆 FFT，得到卷积系数。补零避免循环卷积的回绕混入目标系数。
+\end{frame}
+
+\begin{frame}[fragile]{用 FFT 求整数卷积}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// a,b nonempty, original sizes m,k
+int n=1; while(n<m+k-1) n*=2;
+vector<C> A(n),B(n);
+for(int i=0;i<m;++i) A[i]=a[i];
+for(int i=0;i<k;++i) B[i]=b[i];
+fft(A,false);fft(B,false);
+for(int i=0;i<n;++i) A[i]*=B[i];
+fft(A,true);
+vector<long long> c(m+k-1);
+for(int i=0;i<m+k-1;++i) c[i]=llround(A[i].real());
+\end{lstlisting}
+浮点误差必须足够小才能四舍五入恢复整数；大系数情形考虑 NTT 或拆系数。
+\end{frame}
+
+\begin{frame}{精度、NTT 与边界}
+\small
+FFT 使用浮点复数，逆变换后需取整，误差可能使大系数结果偏离整数。应分析系数上界、选择足够精度，并在必要时用多模数重构。\textbf{数论变换}（NTT）在有限域中使用单位根替代复数单位根，避免浮点误差；选择素数 $p$、原根 $g$，令 $N\mid p-1$，则 $g^{(p-1)/N}$ 是 $N$ 次本原单位根。复杂度仍为 $O(N\log N)$。
+\end{frame}
+
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 对长度 $4$ 的序列手工写出 DFT 矩阵。\item 解释为什么单位根正交性保证逆变换。\item 计算两个长度为 $3$ 的多项式相乘时所需的最小 FFT 长度。\item 比较复数 FFT 与 NTT 的数值误差和模数条件。\end{itemize}FFT 的核心是利用单位根结构把 DFT 分解成规模减半的子问题，再通过蝶形运算完成合并。
+\end{frame}
+
+\begin{frame}{洛谷例题：P3803}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3803}{P3803：多项式乘法（FFT）}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定两个多项式，输出它们乘积的所有系数。
+\item \textbf{知识点应用：}多项式乘法是系数序列的卷积；FFT 将系数表示转换为点值表示，在频域逐点相乘后逆变换。
+\item \textbf{解题切入：}补零到不小于 n+m-1 的二次幂（n、m 表示输入序列长度），进行正变换、点乘和逆变换。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.4.4，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Cooley and Tukey, An Algorithm for the Machine Calculation of Complex Fourier Series, Mathematics of Computation, 1965.
+\item OI Wiki：快速傅里叶变换与数论变换。
+\end{itemize}
+\end{frame}
+\end{document}

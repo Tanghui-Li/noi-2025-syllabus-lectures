@@ -1,0 +1,96 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[指向结构体的指针]{指向结构体的指针}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{链接与访问}
+\begin{frame}[fragile]{两个结点}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Node {int value; Node* next;};
+Node b{7,nullptr}; Node a{3,&b};
+Node* p=&a;
+cout<<p->value<<' '<<(*p).value;
+p=p->next; cout<<p->value;
+\end{lstlisting}
+箭头运算符等价于先解引用再访问字段。
+\end{frame}
+\begin{frame}{链表的后继指针}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b] (a) at (0,0){3 | next};\node[b] (b) at (3,0){7 | null};\draw[->,thick] (a)--(b);\node (p) at (0,1){head};\draw[->] (p)--(a);
+\end{tikzpicture}\end{center}链表的后继指针指向下一结点；末尾为空。
+\end{frame}
+\begin{frame}[fragile]{遍历}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for(Node* p=&a;p!=nullptr;p=p->next)
+  cout<<p->value<<' ';
+\end{lstlisting}
+输出 3、7。
+\end{frame}
+\section{动态对象}
+\begin{frame}[fragile]{头插与头删}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+Node* head=nullptr;
+head=new Node{3,head};
+head=new Node{7,head};
+if(head) {
+  Node* old=head;
+  head=head->next;
+  delete old;
+}
+\end{lstlisting}
+先保存后继，再释放旧结点。
+\end{frame}
+\begin{frame}{删除前保存后继}
+链表 A 指向 B，B 指向 C。删除 A 时先更新 head 为 B，再释放 A；释放后不可读 A 的 next。
+\par\medskip
+若只有 A 一个结点，更新后的 head 为 nullptr。
+\end{frame}
+
+\begin{frame}[fragile]{释放剩余结点}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+while(head) {
+  Node* next=head->next;
+  delete head;
+  head=next;
+}
+\end{lstlisting}
+每个 new 创建的结点恰好释放一次；指向已释放结点的别名不再有效。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.11.4，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

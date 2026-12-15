@@ -1,0 +1,109 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[高精度的减法]{高精度的减法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{大小与符号}
+\begin{frame}{从 1000-1 开始}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {1000};
+\node[b] at (0.0,0.0) {0};
+\node[b] at (0.94,0.0) {0};
+\node[b] at (1.88,0.0) {0};
+\node[b] at (2.82,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {1};
+\node[b] at (0.0,-0.85) {1};
+\node[b] at (0.94,-0.85) {0};
+\node[b] at (1.88,-0.85) {0};
+\node[b] at (2.82,-0.85) {0};
+\end{tikzpicture}\end{center}与加法相同，最低位在前；但减法可能产生负数。先比较非负操作数的大小，必要时交换并记录负号。
+\end{frame}
+\begin{frame}[fragile]{规范化并比较十进制字符串}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+string norm(string s){
+    auto p=s.find_first_not_of('0');
+    return p==string::npos?"0":s.substr(p);
+}
+bool lessnum(const string& a,const string& b){
+    if(a.size()!=b.size()) return a.size()<b.size();
+    return a<b;
+}
+\end{lstlisting}
+比较前先调用 norm。规范化后位数较少者更小，等长时字典序与数值序一致。
+\end{frame}
+\begin{frame}{连续借位的演算}
+每位 $t=a_i-b_i-c_i$；若 $t<0$，写 $t+10$ 并向高位借 1，否则直接写 $t$。\begin{center}\begin{tabular}{c|rrrr}位&0&1&2&3\\\hline $t$&$-1$&$-1$&$-1$&0\\写下&9&9&9&0\\新借位&1&1&1&0\end{tabular}\end{center}删除高位零，得 999。
+\end{frame}
+\section{实现与证明}
+\begin{frame}[fragile]{完整减法函数（调用 norm、lessnum）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+string sub(string a,string b){
+    a=norm(a); b=norm(b);
+    bool neg=lessnum(a,b);
+    if(neg) swap(a,b);
+    reverse(a.begin(),a.end());
+    reverse(b.begin(),b.end());
+    string c; int borrow=0;
+    for(size_t i=0;i<a.size();++i){
+        int t=a[i]-'0'-borrow;
+        if(i<b.size()) t-=b[i]-'0';
+        borrow=t<0; c+=char('0'+t+10*borrow);
+    }
+    reverse(c.begin(),c.end()); c=norm(c);
+    return neg?"-"+c:c;
+}
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}{借位不变量}
+处理完 $k$ 位：\[\sum_{i<k}(a_i-b_i)10^i=\sum_{i<k}r_i10^i-c_k10^k.\]每轮满足 $a_i-b_i-c_i=r_i-10c_{i+1}$，所以不变量保持。交换后 $A\ge B$，末尾借位必为 0。
+\end{frame}
+\begin{frame}{相等数和负差}
+计算 007 与 7 的差时，先去前导零，再比较规范表示，得到 0。
+\par\medskip
+计算 $23-105$ 时，先算 $105-23=82$，再附负号。
+\par\medskip
+符号由比较决定，借位算法只处理非负差，规范化时保留一个 0。
+\end{frame}
+
+\begin{frame}{例题及边界}
+\href{https://www.luogu.com.cn/problem/P2142}{P2142 高精度减法}：直接输出 sub。时间 $O(n+m)$，辅助空间 $O(n+m)$。练习：$0010-10=0$，$9-1000=-991$。相等时不应产生负零。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.5.2，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

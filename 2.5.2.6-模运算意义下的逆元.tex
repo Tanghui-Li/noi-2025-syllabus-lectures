@@ -1,0 +1,107 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[模运算意义下的逆元]{模运算意义下的逆元}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{模除法}
+\begin{frame}{模 7 下如何解 $3x=1$？}
+\small
+枚举 $3x\bmod7$：$0,3,6,2,5,1,4$。其中 $x=5$ 得到 1，所以 $3^{-1}\equiv5\pmod7$。
+\[3x\equiv2\pmod7\Longrightarrow x\equiv2\cdot5\equiv3\pmod7.\]
+模逆元把除法转化为乘法。模数不必是素数。
+\end{frame}
+\begin{frame}{存在的充要条件}
+\small
+$a$ 在模 $m>1$ 下可逆，当且仅当 $\gcd(a,m)=1$。
+\begin{itemize}
+\item 若 $ax\equiv1\pmod m$，则存在整数 $y$ 使 $ax+my=1$，公因数必须整除 1。
+\item 若 $\gcd(a,m)=1$，裴蜀定理给出整数 $x,y$ 使 $ax+my=1$，故 $x$ 为逆元。
+\end{itemize}
+模 8 下 $a=2$ 的所有倍数均为偶数，无法得到 1。
+\end{frame}
+\section{批量计算}
+\begin{frame}{线性递推从何而来？}
+\small
+素数 $p$ 下，$1\le a<p$，费马小定理给出 $a^{-1}\equiv a^{p-2}\pmod p$，单次快速幂 $O(\log p)$。
+批量计算 $1$ 至 $n<p$ 的逆元时，令 $p=qi+r$，$2\le i<p$。由 $qi+r\equiv0\pmod p$，两边乘 $i^{-1}r^{-1}$ 得
+\[i^{-1}\equiv-q\,r^{-1}\pmod p.\]
+由于 $1\le r<i$，可以按递增顺序求值。
+\end{frame}
+\begin{frame}[fragile]{线性求逆元}
+\small
+假设 $p$ 为素数、$1\le n<p\le 2^{31}-1$。
+\begin{lstlisting}[style=cpp]
+vector<long long> inv(n+1);
+inv[1]=1;
+for(int i=2;i<=n;++i)
+    inv[i]=(p-(p/i)*inv[p%i]%p)%p;
+\end{lstlisting}
+模 7 的逆元依次为 $1,4,5,2,3,6$。总时间与存储均为 $O(n)$。
+\end{frame}
+\begin{frame}{方法选择}
+\small
+\begin{center}\begin{tabular}{c|c|c}
+方法&条件&代价\\\hline
+扩展欧几里得&$\gcd(a,m)=1$&$O(\log m)$\\
+费马小定理&素数模数&$O(\log p)$\\
+线性递推&素数，连续区间&$O(n)$
+\end{tabular}\end{center}
+练习：模 15 下 2 和 6 是否有逆元？用裴蜀等式验证。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3811}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3811}{P3811：乘法逆元}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在质数模数下批量求乘法逆元。
+\item \textbf{知识点应用：}乘法逆元满足 a 乘以 inv[a] 与 1 模 p 同余，可利用费马小定理或线性递推。
+\item \textbf{解题切入：}根据数据范围选择快速幂单独求解或线性预处理。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{整除与逆元的区别}
+模 12 下，5 的逆元为 5，因为 $25\equiv1\pmod{12}$；4 无逆元，因为 $\gcd(4,12)=4$。
+\par\medskip
+若求 $4x\equiv8\pmod{12}$，仍有解，但须先约去 4，得到 $x\equiv2\pmod3$。
+\par\medskip
+求逆元只处理右端为 1 的同余式，不能代替一般同余方程求解。
+\end{frame}
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.2.6，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

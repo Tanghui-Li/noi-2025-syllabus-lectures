@@ -1,0 +1,150 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[匈牙利算法]{匈牙利算法}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{二分图最大匹配}
+\small
+\textbf{匹配}是图中一组两两没有公共端点的边。\textbf{二分图}的顶点分为左部 $L$ 和右部 $R$，边只连接左右两侧。最大匹配要求所选边数最多。匹配中的顶点称为已匹配点，否则称为未匹配点。匈牙利算法通过反复寻找\textbf{增广路}，求二分图最大基数匹配。
+\end{frame}
+\begin{frame}{交替路与增广路}
+\small
+相对于当前匹配，路径上的边若在匹配中与不在匹配中交替出现，则称为\textbf{交替路}。若一条交替路两端都是未匹配点，则称为增广路。沿增广路把未匹配边加入、把匹配边删除，匹配边数增加 $1$。Berge 定理指出：一个匹配是最大匹配，当且仅当不存在增广路。
+\end{frame}
+\section{原理}
+\begin{frame}{DFS 寻找增广路}
+\small
+从左部未匹配点 $u$ 出发，尝试访问其相邻右点 $v$。若 $v$ 尚未匹配，则直接匹配；若 $v$ 已匹配给左点 $u'$，则递归尝试为 $u'$ 寻找新的右点。若递归成功，就把 $v$ 改匹配给 $u$。每次 DFS 使用访问标记防止同一轮重复访问右点。每个左点最多发起一次增广尝试。
+\end{frame}
+\begin{frame}[fragile]{经典 DFS 代码}
+\small
+\begin{lstlisting}[style=cpp]
+bool dfs(int u){
+  for(int v: g[u]){
+    if(vis[v]) continue;
+    vis[v]=true;
+    if(matchR[v]==0 || dfs(matchR[v])){
+      matchR[v]=u;
+      return true;
+    }
+  }
+  return false;
+}
+int ans=0;
+for(int u=1;u<=nL;u++){
+  fill(vis.begin(),vis.end(),false);
+  if(dfs(u)) ++ans;
+}
+\end{lstlisting}此实现用 $0$ 表示右点未匹配。若顶点编号可能为 $0$，应改用独立的哨兵或可选类型。
+\end{frame}
+\section{应用}
+\begin{frame}{每次增广使匹配规模增加一}
+\small
+按左点顺序处理，维护已处理左点诱导的子图上的最大匹配。加入新左点 $u$ 后，最大匹配规模至多增加一。
+\begin{itemize}
+\item 若从 $u$ 找到增广路，翻转边后规模增加一，达到新上界。
+\item 若找不到，则旧匹配在新图中也没有增广路：任何新增增广路必须以 $u$ 为未匹配端点，否则旧图中已存在增广路。
+\end{itemize}
+由 Berge 定理，归纳得处理所有左点后的匹配是最大匹配。
+\end{frame}
+\begin{frame}{为何不能只寻找未匹配邻点}
+左点 A 连接右点 1、2，B 只连接 1。若先匹配 A-1，再处理 B 时右点 1 已占用。
+\par\medskip
+沿交替路 B-1-A-2 翻转后得到 B-1、A-2，两点都被匹配。
+\par\medskip
+增广的关键是允许重新安排旧匹配，而非只接受尚未使用的右点。
+\end{frame}
+
+\begin{frame}{复杂度及模型转换}
+\small
+经典 DFS 版匈牙利算法时间复杂度为 $O(VE)$，更精确地说每个左点最多一次 DFS，每次最多扫描图中边。适用于规模中等的二分图最大基数匹配。常见建模：任务与人员分配、棋盘格覆盖、学生与项目匹配、集合元素的两两配对。若图很大，可使用 Hopcroft--Karp 算法将复杂度改善到 $O(E\sqrt V)$。
+\end{frame}
+\begin{frame}{实现检查与练习}
+\small
+\textbf{练习：}\begin{itemize}\item 对一个三左点、三右点的二分图手工找出增广路。\item 解释为什么每轮 DFS 要清空右点访问标记。\item 给出一个例子说明贪心地为每个左点选择第一个可用右点可能不是最大匹配。\item 将“每个任务至多分配给一个人、每个人至多承担一个任务”建模为二分图匹配。\end{itemize}匈牙利算法的关键不是局部选边，而是允许沿交替路重新安排已有匹配。
+\end{frame}
+
+\begin{frame}{一条增广路如何增加匹配}
+\begin{itemize}
+\item 左点 a,b，右点 x,y；已有 a-x，另有边 a-y、b-x。
+\item 从未匹配 b 出发走 b→x（未匹配边），x→a（已匹配边反向），a→y（未匹配边）。
+\item 翻转路径上边的匹配状态后得到 b-x、a-y 两条匹配边，匹配规模从 1 增至 2。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{匈牙利算法的交替路}
+\small
+\begin{itemize}
+\item 对二分图当前匹配，从左部未匹配点出发，沿未匹配边到右部，再沿匹配边返回左部，寻找交替路。
+\item 若找到通向未匹配右点的增广路，把路径上的匹配边与未匹配边状态全部翻转，匹配数增加 1。
+\item DFS 实现常对右部顶点使用本轮访问标记；每次尝试重新匹配时要避免重复访问同一右点。
+\end{itemize}
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P3386}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3386}{P3386：二分图最大匹配}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定二分图，求最大匹配的边数。
+\item \textbf{知识点应用：}匈牙利算法通过寻找增广路扩大匹配；若找到交替路，就可以翻转匹配边与非匹配边。
+\item \textbf{解题切入：}从左部每个未匹配点出发 DFS 搜索增广路，用访问标记避免重复访问右部点。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.6，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Kuhn, The Hungarian method for the assignment problem, 1955（算法思想的经典来源之一）。
+\item OI Wiki：二分图最大匹配。
+\end{itemize}
+\end{frame}
+\end{document}

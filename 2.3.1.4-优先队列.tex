@@ -1,0 +1,103 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[优先队列]{优先队列}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{优先级}
+\begin{frame}{先到先处理，还是最紧急先处理？}
+任务依次到达，优先级为 2、5、1、4（数值越大越紧急）。普通队列按到达顺序处理；优先队列每次取当前优先级最高的任务。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {到达顺序};
+\node[b,fill=blue!15] at (0.0,0.0) {2};
+\node[b] at (0.94,0.0) {5};
+\node[b] at (1.88,0.0) {1};
+\node[b] at (2.82,0.0) {4};
+\node[anchor=east] at (-.65,-0.85) {优先处理};
+\node[b,fill=blue!15] at (0.0,-0.85) {5};
+\node[b] at (0.94,-0.85) {4};
+\node[b] at (1.88,-0.85) {2};
+\node[b] at (2.82,-0.85) {1};
+\end{tikzpicture}\end{center}第二行是全部任务都已到达时的弹出顺序；动态插入后次序会改变。
+\end{frame}
+\begin{frame}{接口与实现的选择}
+优先队列是抽象数据类型，支持插入、读取极值、删除极值。
+\begin{center}\begin{tabular}{c|ccc} 实现 & 插入 & 读取极值 & 删除极值\\\hline 无序数组 & $O(1)$* & $O(n)$ & $O(n)$\\有序数组 & $O(n)$ & $O(1)$ & $O(1)$**\\二叉堆 & $O(\log n)$ & $O(1)$ & $O(\log n)$\end{tabular}\end{center}
+\footnotesize *数组末尾插入按摊还计；**极值位于数组末尾时。二叉堆的上浮和下沉见 2.3.3.1。
+\end{frame}
+\section{标准库}
+\begin{frame}[fragile]{大小根堆与自定义比较}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+priority_queue<int> big; // max-heap
+priority_queue<int,vector<int>,greater<int>> small;
+for(int x:{2,5,1,4}){ big.push(x); small.push(x); }
+cout<<big.top()<<' '<<small.top(); // 5 1
+
+using P=pair<int,int>;
+// smaller first; then smaller second
+priority_queue<P,vector<P>,greater<P>> tasks;
+\end{lstlisting}
+\texttt{top()} 返回队首优先级最高的元素；\texttt{pop()} 删除，不返回值。比较器规定优先顺序；同优先级通常不保证稳定。
+\end{frame}
+\begin{frame}{同时按优先级与到达时间处理}
+三个任务 (优先级,到达次序) 为 (5,1)、(7,2)、(7,3)。要求优先级大者先，平级先到先处理，则顺序为第 2、3、1 个任务。
+\par\medskip
+比较器应当同时比较优先级与到达序；仅比较优先级无法保证平级稳定性。
+\end{frame}
+
+\section{例题}
+\begin{frame}{合并果子：每轮取两个最小值}
+\href{https://www.luogu.com.cn/problem/P1090}{P1090 合并果子}，初始堆重量 $2,3,7,9$。
+\begin{center}\begin{tabular}{c|c|c} 当前重量集合 & 合并 & 累计代价\\\hline 2,3,7,9&2+3=5&5\\5,7,9&5+7=12&17\\9,12&9+12=21&38\end{tabular}\end{center}
+每次合并产生新的重量，必须继续参与后续比较。哈夫曼树讲稿给出最优性证明。
+\end{frame}
+\begin{frame}[fragile]{P1090：用小根堆实现}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+priority_queue<long long,vector<long long>,
+               greater<long long>> q;
+for(int x:a) q.push(x);
+long long ans=0;
+while(q.size()>1){
+    auto x=q.top(); q.pop();
+    auto y=q.top(); q.pop();
+    ans+=x+y; q.push(x+y);
+}
+cout<<ans;
+\end{lstlisting}
+时间 $O(n\log n)$、空间 $O(n)$。\href{https://www.luogu.com.cn/problem/P3378}{P3378 堆} 可直接练习插入、读取和删除最小值。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.1.4，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

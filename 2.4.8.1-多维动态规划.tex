@@ -1,0 +1,166 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[多维动态规划]{多维动态规划}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{问题}
+\begin{frame}{待解决的问题}
+\small
+\begin{block}{本讲问题}
+子问题同时需要记录多个维度的信息时，DP 状态可由多个下标组成。多维状态表达更完整约束，但状态数量也会增长。
+\end{block}
+
+\end{frame}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 动态规划状态是描述子问题所需的最小信息；
+\item 状态转移从规模更小或阶段更早的状态推导当前状态。
+\end{itemize}
+\end{frame}
+\section{算法}
+\begin{frame}{算法步骤}
+\small
+\begin{itemize}
+\item 先写清每个维度的含义，再确定初值、转移和答案位置。
+\item 若两个维度存在依赖，可滚动其中一个维度；
+\item 遍历顺序必须符合依赖方向。
+\end{itemize}
+\end{frame}
+\begin{frame}{小规模示例}
+\small
+\begin{itemize}
+\item 双人网格路径可用状态记录两人位置；
+\item 由于两人每一步走的总步数相同，可由步数与行坐标推导列坐标，减少一个维度。
+\end{itemize}
+\end{frame}
+\begin{frame}{两维状态的具体例子}
+\begin{itemize}
+\item 在无障碍网格中从 (1,1) 向右或向下走，定义 f[i][j] 为到 (i,j) 的路径数。
+\item f[1][1]=1；其他位置 f[i][j]=f[i-1][j]+f[i][j-1]（越界状态为 0）。
+\item 按行列递增求值；若某格是障碍令该格状态为 0。时间 O(nm)，仅保留上一行可将空间降至 O(m)。
+\end{itemize}
+\end{frame}
+\section{实现与分析}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+状态维数为 d、每维大小约 n 时，朴素空间可能 O(n 的 d 次方)；总时间还需乘以每个状态的转移数。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 状态不能遗漏影响未来决策的信息；
+\item 滚动数组需防止当前层覆盖尚未使用的上一层数据。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{多维状态的依赖关系}
+\small
+\begin{itemize}
+\item 多维 DP 用多个参数描述子问题，例如 $dp[i][j]$ 表示处理前 $i$ 个物品、容量为 $j$ 的最优值。
+\item 每一维都应有明确含义和范围；转移时检查前驱状态是否已计算，以及维度压缩是否改变依赖关系。
+\item 状态数为各维范围的乘积；若有 $d$ 个维度、每维规模约 $n$，朴素状态数可能达到 $n^d$，需尽早估算内存。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{双路径同步状态}
+\small
+\begin{itemize}
+\item 设两人均走到坐标和为 $k$ 的格子，行号为 $i,j$，列号分别为 $k-i,k-j$。
+\item 定义 $F_k(i,j)$ 为两人走到这两个格子时的最大总收益，不可达为 $-\infty$。
+\item 每人最后一步来自上方或左方，因此有四个前驱：$F_{k-1}(i-a,j-b)$，其中 $a,b\in\{0,1\}$。
+\item 取可达前驱最大值，加上两个格子权值；若 $i=j$，两人同格，只加一次。初始 $F_2(1,1)=w_{11}$，终点为 $F_{2n}(n,n)$。
+\end{itemize}
+\end{frame}
+\begin{frame}{多维状态怎样避免重复计分}
+两条路径从 (1,1) 同步走到坐标和为 k 的格子，位置由行号 $r_1,r_2$ 唯一确定列号 $k-r_1,k-r_2$。
+\par\medskip
+若两人同处一格，则本步只加一次该格权值；否则加两格。四种前驱来自两人各向右或向下的组合。
+\end{frame}
+
+\begin{frame}{同步 DP 的遍历与复杂度}
+\small
+\begin{itemize}
+\item 对 $k=2,\ldots,2n$，只枚举满足 $1\le i,j,k-i,k-j\le n$ 的状态。
+\item 每个状态只依赖上一个 $k$，所以可滚动两层，且每一轮先将新层填为 $-\infty$。
+\item 共有 $O(n)$ 层、每层 $O(n^2)$ 个状态，时间 $O(n^3)$、额外空间 $O(n^2)$。
+\end{itemize}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}[fragile]{两条路径的同步转移代码}
+\small
+方阵下标从 1 开始；权值非负，总和可用 long long。
+\begin{lstlisting}[style=cpp]
+const long long NEG=-(1LL<<60);
+vector<vector<long long>> f(n+1,vector<long long>(n+1,NEG));
+f[1][1]=w[1][1];
+for(int k=3;k<=2*n;++k){
+  auto g=vector<vector<long long>>(n+1,vector<long long>(n+1,NEG));
+  for(int i=max(1,k-n);i<=min(n,k-1);++i)
+    for(int j=max(1,k-n);j<=min(n,k-1);++j){
+      long long b=max({f[i][j],f[i-1][j],f[i][j-1],f[i-1][j-1]});
+      if(b!=NEG) g[i][j]=b+w[i][k-i]+(i==j?0:w[j][k-j]);
+    }
+  f.swap(g);
+}
+cout << f[n][n];
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}{洛谷例题：P1004}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1004}{P1004：方格取数}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}安排两条网格路径，使收集到的数字总和最大。
+\item \textbf{知识点应用：}多维状态同时记录两条路径的位置，并处理是否经过同一格子。
+\item \textbf{解题切入：}用步数与行坐标推导列坐标，减少状态维度。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.8.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

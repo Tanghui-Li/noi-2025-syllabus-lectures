@@ -1,0 +1,88 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[引用]{引用}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{引用与对象}
+\begin{frame}[fragile]{引用赋值不改变绑定}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int x=3,y=7;
+int& r=x;
+r=y; y=9;
+cout<<x<<' '<<r<<' '<<y; // 7 7 9
+\end{lstlisting}
+r 始终绑定 x；r=y 把 y 的值赋给 x。
+\end{frame}
+\begin{frame}{引用与指针的对象关系}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b] (x) at (0,0){x};\node[b] (y) at (3,0){y};\node (r) at (0,1){r};\node[b] (p) at (3,1){p};\draw[->,thick] (r)--(x);\draw[->,thick] (p)--(y);\draw[->,dashed,gray] (p)--(x);
+\end{tikzpicture}\end{center}引用是对象别名；指针可改变指向。
+\end{frame}
+\begin{frame}[fragile]{常量引用读取容器}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long sum(const vector<int>& a) {
+  long long s=0;
+  for(int x:a) s+=x;
+  return s;
+}
+\end{lstlisting}
+避免复制整个容器。
+\end{frame}
+\section{生命周期}
+\begin{frame}[fragile]{返回仍然存活的对象}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int& first(vector<int>& a) {
+  return a.front(); // require nonempty a
+}
+vector<int> a{4,7};
+first(a)=9;
+\end{lstlisting}
+返回引用可作为赋值左侧；容器扩容或删除可能使引用失效。
+\end{frame}
+\begin{frame}{引用返回与赋值}
+函数返回仍存在的数组元素的 int 引用，调用者赋值可直接修改元素。数组 [2,5,7] 的下标 1 引用赋值 9 后为 [2,9,7]。
+\par\medskip
+容器重新分配内存或删除对应元素可能使引用失效。
+\end{frame}
+
+\begin{frame}{临时对象与局部对象}
+\texttt{const int\& r=3;} 直接绑定临时量并延长其生命周期至本地引用的生命周期结束。返回局部变量的引用无法延长局部对象的生命周期；引用参数绑定的临时量也不会因函数返回该引用而继续存活。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.11.5，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

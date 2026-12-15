@@ -1,0 +1,178 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[动态规划的常用优化]{动态规划的常用优化}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{问题}
+\begin{frame}{待解决的问题}
+\small
+\begin{block}{本讲问题}
+DP 瓶颈通常来自状态数量或每个状态的转移数量。优化应从转移结构中寻找可复用信息。
+\end{block}
+
+\end{frame}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 常见优化包括滚动数组、前缀和优化区间求和、单调队列优化有界背包、二进制拆分多重背包，
+\item 以及跳过不可达状态。
+\end{itemize}
+\end{frame}
+\section{算法}
+\begin{frame}{算法步骤}
+\small
+\begin{itemize}
+\item 滚动数组删除不再需要的历史层；
+\item 前缀和把区间求和转为两个前缀值之差；
+\item 单调队列维护窗口最优转移候选；
+\item 二进制拆分把有限数量物品转成若干 0/1 物品。
+\end{itemize}
+\end{frame}
+\begin{frame}{小规模示例}
+\small
+\begin{itemize}
+\item 多重背包可按重量模数分组，转化为滑动窗口最大值，再用单调队列在线性时间处理一类物品。
+\end{itemize}
+\end{frame}
+\begin{frame}{有界背包转化为窗口最大值}
+\begin{itemize}
+\item 一类物品重量 $w>0$、价值 $v$、最多 $c$ 件；固定余数 r，把容量写作 j=r+tw。
+\item 新状态 $g[t]=\max_{0\le k\le\min(c,t)}(f[t-k]+kv)$；令 $s=t-k$，窗口为 $[\max(0,t-c),t]$，转移为 $tv+\max_s(f[s]-sv)$。
+\item 窗口随 t 右移，用单调队列维护 f[s]-sv 的最大值，可将该类物品的转移降至 O(W)。
+\end{itemize}
+\end{frame}
+\section{实现与分析}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+前缀和常把区间枚举降为 O(1)；单调队列优化可将一类有界背包从 O(Wm) 降至 O(W)。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 先写出朴素转移，再证明候选可删除或合并；
+\item 本讲不提前展开 NOI 级复杂 DP 模型优化专题。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{滚动数组：空间优化的依据}
+若 $f[i][j]$ 只依赖上一层 $f[i-1][\cdot]$，可使用两个数组保存新旧两层，完成一层后交换。
+\begin{itemize}
+\item 空间从 $O(nm)$ 降为 $O(m)$，时间复杂度不变。
+\item 若直接用同一数组，需要证明更新方向不会覆盖尚未读取的旧状态。例如 0/1 背包倒序。
+\end{itemize}
+\end{frame}
+\begin{frame}{前缀和优化转移}
+考虑计数型转移 $f[i][j]=\sum_{k=0}^{\min(j,c_i)}f[i-1][j-k]$，表示第 $i$ 类可取 $0$ 到 $c_i$ 件。
+
+设 $S(t)=\sum_{u=0}^{t}f[i-1][u]$，约定 $t<0$ 时为 0，则
+\[f[i][j]=S(j)-S(j-c_i-1).\]
+逐项求和每个状态需 $O(c_i+1)$，预处理前缀和后每个状态只需 $O(1)$。
+\end{frame}
+\begin{frame}{单调队列优化滑动窗口最大值}
+若转移写成
+\[f[i]=a_i+\max_{i-k\le j<i} f[j],\]
+并且已知 $f[0]$，可在队列中保存候选下标。队首总是窗口内 $f[j]$ 最大的位置。
+\begin{itemize}
+\item 计算 $f[i]$ 前删除队首过期下标 $j<i-k$。
+\item 得到新值后，从队尾删除所有 $f[j]\le f[i]$ 的下标，再插入 $i$。
+\item 每个下标进队一次、出队至多一次，总时间 $O(n)$，要求 $k\ge1$。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{DP 优化的前提条件}
+\small
+\begin{itemize}
+\item 滚动数组利用状态只依赖有限层的性质压缩空间；单调队列优化需要转移候选具有可维护的单调结构。
+\item 决策单调性、四边形不等式、凸性等性质可支持分治优化、Knuth 优化或斜率优化，但必须证明对应条件。
+\item 优化前先写出朴素转移和状态语义；优化后的数据结构应维护“哪些候选仍可能成为最优”这一不变量。
+\end{itemize}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}[fragile]{多重背包的线性转移}
+\small
+$f[j]$ 表示容量上限为 $j$ 的最大价值，使用旧层 $f$，新层 $g$；$w>0$。
+\begin{lstlisting}[style=cpp]
+vector<long long> g=f;
+for(int r=0;r<w && r<=W;++r){
+  deque<int> q;
+  auto val=[&](int s){return f[r+s*w]-1LL*s*v;};
+  for(int t=0;t<=(W-r)/w;++t){
+    while(!q.empty() && q.front()<t-c) q.pop_front();
+    while(!q.empty() && val(q.back())<=val(t)) q.pop_back();
+    q.push_back(t);
+    g[r+t*w]=val(q.front())+1LL*t*v;
+  }
+}
+f.swap(g);
+\end{lstlisting}
+每个容量下标只进出队一次；单类物品 $O(W)$。
+\end{frame}
+\begin{frame}{同余类中的单调队列演算}
+取 $w=2,v=3,c=2$，观察偶数容量。旧层 $g_t$ 对应容量 $2t$。
+\begin{center}\begin{tabular}{c|rrrr}
+$t$&0&1&2&3\\\hline
+$g_t$&0&2&4&9\\
+$g_t-3t$&0&-1&-2&0\\
+合法 $j$&0&0--1&0--2&1--3\\
+新层&0&3&6&9
+\end{tabular}\end{center}
+转移为 $3t+\max_{\max(0,t-2)\le j\le t}(g_j-3j)$。
+$t=3$ 时先弹出下标 0，再插入键为 0 的下标 3；它支配此前的负键候选。
+\end{frame}
+
+\begin{frame}{洛谷例题：P1776}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1776}{P1776：宝物筛选}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多重背包中每种物品有数量上限，求最大价值。
+\item \textbf{知识点应用：}按重量模数分组，用单调队列优化每类物品的转移。
+\item \textbf{解题切入：}将转移写成滑动窗口最大值，再维护单调队列。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.8.4，难度系数 [8]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

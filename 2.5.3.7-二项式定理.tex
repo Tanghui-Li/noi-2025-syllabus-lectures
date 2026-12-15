@@ -1,0 +1,74 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[二项式定理]{二项式定理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{组合数与系数}
+\begin{frame}{为什么 $(x+y)^3$ 的中间系数是 3？}
+展开 $(x+y)(x+y)(x+y)$ 时，每个因子选 $x$ 或 $y$。产生 $x^2y$ 必须恰有一个因子选 $y$，有三种选择。一般地\[(x+y)^n=\sum_{k=0}^{n}\binom nk x^{n-k}y^k.\]
+\end{frame}
+\begin{frame}{从组合递推到多项式乘法}
+将 $(x+y)^{n-1}$ 乘以 $(x+y)$，$x^{n-k}y^k$ 的系数等于 $\binom{n-1}k+\binom{n-1}{k-1}$。这与按是否选择最后一个元素分类完全相同。
+\end{frame}
+\section{恒等式与应用}
+\begin{frame}{三个常用求和}
+令 $x=y=1$ 得 $\sum_k\binom nk=2^n$；令 $x=1,y=-1$ 得 $\sum_k(-1)^k\binom nk=0$（$n>0$）。\[\sum_k k\binom nk=n2^{n-1}\quad(n\ge1).\]最后一式可先选一个特殊元素，再任选其余元素。
+\end{frame}
+\begin{frame}{对二项式求两次导数}
+由 $(1+x)^n=\sum_k\binom nkx^k$ 两次求导，再乘 $x^2$ 并代入 $x=1$：\[\sum_k k(k-1)\binom nk=n(n-1)2^{n-2}\quad(n\ge2).\]结合一阶公式，\[\sum_k k^2\binom nk=n(n+1)2^{n-2}.\]二阶权重可拆成 $k(k-1)+k$；也可用指定两个不同元素的双重计数解释。
+\end{frame}
+
+\begin{frame}{按模数计算组合数}
+Pascal 递推只使用加法，对任意正模数成立；阶乘逆元法则需保证阶乘在模意义下可逆。\href{https://www.luogu.com.cn/problem/P2822}{P2822 组合数问题}：求 $0\le j\le\min(i,m),i\le n$ 内被给定 $k$ 整除的组合数个数。
+\end{frame}
+\begin{frame}[fragile]{P2822：预处理与查询}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for(int i=0;i<=N;++i){
+    c[i][0]=1%k;
+    for(int j=1;j<=i;++j)
+        c[i][j]=(c[i-1][j]+c[i-1][j-1])%k;
+}
+for(int i=1;i<=N;++i)
+    for(int j=1;j<=N;++j)
+        s[i][j]=s[i-1][j]+s[i][j-1]-s[i-1][j-1]
+                 +(j<=i && c[i][j]==0);
+\end{lstlisting}
+这里按 $k\ge2$（$j=0$ 不贡献）处理，$k=1$ 时直接计数所有合法位置。查询 s[n][min(n,m)]，预处理 $O(N^2)$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.3.7，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,134 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[偶图（二分图）]{偶图（二分图）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{结构}
+\begin{frame}{要维护的信息}
+\small
+\begin{block}{本讲问题}
+若顶点可分成两个集合，且每条边连接不同集合中的顶点，则图具有二部结构，常用于冲突建模。
+\end{block}
+
+\end{frame}
+\begin{frame}{结构及操作}
+\small
+\begin{itemize}
+\item 二分图（偶图）可划分为 L、R 两部分，所有边端点分别来自两侧。
+\item 无向图是二分图当且仅当不含奇环。
+\end{itemize}
+\end{frame}
+\section{操作}
+\begin{frame}{操作规则}
+\small
+\begin{itemize}
+\item 从每个未染色顶点开始 BFS/DFS，赋颜色 0；
+\item 邻点赋相反颜色。
+\item 若发现相邻顶点同色，则图不是二分图。
+\end{itemize}
+\end{frame}
+\begin{frame}{一次操作的过程}
+\small
+\begin{itemize}
+\item 长度为 3 的环要求沿环交替染色，最终会要求起点同时为两种颜色，因此奇环不可二染色。
+\end{itemize}
+\end{frame}
+\begin{frame}{二分图与奇环}
+\begin{itemize}
+\item 若顶点可分为两组，且每条边跨组，则沿任意闭合路径颜色必须交替，环长度为偶数。
+\item 三角形从任一点着色，第三条边必连接同色点，因此不是二分图。
+\item 无向图无奇环当且仅当可二着色；可从各连通分量分别按距离奇偶染色。
+\end{itemize}
+\end{frame}
+\begin{frame}{从奇环构造矛盾}
+设三角形 1-2-3-1，从 1 染色 0，沿 1-2 将 2 染为 1，沿 2-3 将 3 染为 0。边 3-1 两端同色，产生矛盾。
+\par\medskip
+一般奇环沿边交替变色奇数次，回到起点时要求颜色改变，故奇环不可能二染色。
+\end{frame}
+
+\section{实现与代价}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+for(int s=1;s<=n;s++) if(col[s]==-1){
+ queue<int> q; q.push(s); col[s]=0;
+ while(!q.empty()){int u=q.front();q.pop();
+  for(int v:g[u]) if(col[v]==-1) col[v]=col[u]^1,q.push(v);
+  else if(col[v]==col[u]) ok=false;
+ }}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{操作代价}
+\small
+\begin{block}{复杂度结论}
+二染色时间 O(n+m)，空间 O(n+m)。必须遍历所有连通分量。
+\end{block}
+
+\end{frame}
+\begin{frame}{边界与维护}
+\small
+\begin{itemize}
+\item 不能只从顶点 1 开始；
+\item 自环立即冲突；
+\item 二分图判定与最大匹配是不同问题。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{二分图的匹配与染色}
+\small
+\begin{itemize}
+\item 二分图的顶点可划分为 $L$、$R$ 两部分，每条边只连接两侧；等价判定是图中不存在奇环。
+\item BFS/DFS 染色时给起点染色 0，所有邻点染成相反颜色；若遇到相邻顶点颜色相同，则不是二分图。
+\item 匹配是两两不共享端点的边集合；最大匹配是边数最大的匹配。二分图最大匹配可用增广路算法求解。
+\end{itemize}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P1330}
+\small
+\begin{block}{\href{https://www.luogu.com.cn/problem/P1330}{封锁阳光大学}}每条边恰有一个被选择的端点，求最少选择顶点数；无解输出 \texttt{Impossible}。\end{block}
+每条边要求两端颜色相反。若某连通分量存在奇环，无解；否则其二染色方案只有交换两类的区别。设每个分量的两类大小为 $a_i,b_i$，最优答案为
+\[\sum_i\min(a_i,b_i).\]
+孤立点的两类大小为 1 和 0，自然贡献 0。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.4.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

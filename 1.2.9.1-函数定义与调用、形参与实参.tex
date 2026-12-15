@@ -1,0 +1,135 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[函数定义与调用、形参与实参]{函数定义与调用、形参与实参}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{函数的接口}
+\begin{frame}[fragile]{两次计算矩形面积}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int area(int w, int h) {
+  return w * h;
+}
+int main() {
+  int a = area(3, 4);
+  int b = area(5, 2);
+  std::cout << a + b;
+}
+\end{lstlisting}
+两次调用得到 12 和 10，输出 22。
+\end{frame}
+\begin{frame}{一次函数调用的执行过程}
+\begin{itemize}
+\item int max2(int a,int b) 中 a、b 是形参；max2(7,3) 的 7、3 是实参。
+\item 调用时为形参初始化，执行函数体，return 将结果交给调用者。
+\item void 函数不返回值；函数声明应在调用位置之前可见。
+\end{itemize}
+\end{frame}
+\begin{frame}{用契约验证返回值}
+求两个整数最小值的函数应返回其中一个且不大于另一个。对 $(4,7),(7,4),(4,4)$ 都应返回 4。
+\par\medskip
+接口不依赖调用者变量名，计算结果和调用者赋值是两个步骤。
+\end{frame}
+
+\begin{frame}[fragile]{函数调用栈与返回值}
+\small
+\begin{lstlisting}[style=cpp]
+int square(int x) { return x * x; }
+int main() {
+    int a = 3;
+    int b = square(a);
+    cout << b << '\n';
+}
+\end{lstlisting}
+\begin{itemize}
+\item 调用函数时，实参表达式的值用于初始化形参；函数执行到 \texttt{return} 后把结果交还调用处。
+\item 每次调用有自己的局部变量和执行位置；函数返回后，其自动存储期局部对象生命周期结束。
+\item 返回类型应与函数实际结果匹配；非 \texttt{void} 函数应保证所有可能执行路径都有返回值。
+\end{itemize}
+\end{frame}
+\section{声明与应用}
+\begin{frame}[fragile]{先声明，再定义}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int square(int x);
+int main() { std::cout << square(6); }
+int square(int x) { return x * x; }
+\end{lstlisting}
+调用位置能看到函数声明，定义可放在后面。
+\end{frame}
+\begin{frame}[fragile]{计算阶乘的函数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long fact(int n) { // 0 <= n <= 20
+  long long ans = 1;
+  for (int i = 2; i <= n; ++i) ans *= i;
+  return ans;
+}
+\end{lstlisting}
+0! = 1；输入范围保证常见 64 位 long long 可表示结果。
+\end{frame}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 函数返回值类型应与返回表达式兼容。
+\item 非 void 函数的所有有效执行路径都应返回值。
+\item 函数声明与定义的参数类型和顺序必须一致。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+编写 gcd(a,b) 函数，并在主函数中调用它计算多个整数的最大公约数。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5739}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5739}{P5739：计算阶乘}
+\end{block}
+\begin{itemize}
+\item 题目任务：计算给定整数的阶乘。
+\item 知识点应用：可将阶乘定义为函数，展示参数、返回值和函数调用。
+\item 解题切入：编写 factorial 函数并在主程序中输出结果。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.9.1，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

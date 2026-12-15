@@ -1,0 +1,361 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+
+\title[动态树：LCT]{动态树：LCT}
+\date{}
+
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{动态森林与辅助树}
+
+\begin{frame}{动态森林问题}
+  一棵\textbf{森林}是若干棵互不相交的树组成的图。考虑森林中的动态操作：
+  \begin{itemize}
+    \item 连接两棵不同的树（\texttt{link}）；
+    \item 删除一条现有边（\texttt{cut}）；
+    \item 查询两个结点是否连通；
+    \item 查询或修改两个结点之间路径上的信息。
+  \end{itemize}
+  普通树链剖分适合边集固定的树；边不断变化时，原来的重链划分可能失效。
+  \begin{block}{动态树}
+    Link-Cut Tree（简称 LCT）是一种维护动态森林的数据结构，使用伸展树维护森林中的优选路径。
+  \end{block}
+\end{frame}
+
+\begin{frame}{辅助树与实树}
+  \textbf{实树}指题目中真正维护的森林。
+  \textbf{辅助树}是 LCT 内部用于组织结点的二叉搜索树；它的边不一定是实树中的父子边。
+  \begin{itemize}
+    \item 一条实树路径可被拆成若干条优选路径。
+    \item 每条优选路径在一棵辅助伸展树中按路径顺序排列。
+    \item 辅助树的父指针既可能表示辅助树父子关系，也可能表示指向实树路径上方的路径父关系。
+  \end{itemize}
+  \begin{block}{关键区别}
+    辅助树中的左右儿子关系表示优选路径的顺序；辅助树根的父指针可能仍指向实树中的路径父亲。
+  \end{block}
+\end{frame}
+
+\begin{frame}{LCT 的辅助树与原树边}
+\small
+\begin{itemize}
+\item Link-Cut Tree 用若干条辅助 splay 树表示原树中的 preferred path；辅助树的左右儿子关系表示路径序列，父指针还可能表示虚边连接。
+\item \texttt{access(x)} 反复把结点到根路径上的 preferred path 调整为一条辅助树；\texttt{makeroot(x)} 通过 access 和翻转标记把 $x$ 设为原树根。
+\item \texttt{link(x,y)} 前需确认两点不在同一连通分量；\texttt{cut(x,y)} 必须确认它们在原树中确实相邻，否则可能切断错误结构。
+\end{itemize}
+\begin{block}{核心不变量}
+每棵辅助 splay 的中序序列对应一条 preferred path；懒翻转只改变路径方向，不改变原树边集合。
+\end{block}
+\end{frame}
+
+\begin{frame}{伸展树：LCT 的平衡机制}
+  \textbf{伸展树（Splay）}是一种自调整二叉搜索树。它通过旋转把访问结点移到树根附近，不显式维护高度平衡条件。
+  \begin{itemize}
+    \item 一次旋转改变局部父子关系，同时保持中序顺序。
+    \item 连续执行双旋（zig-zig 或 zig-zag）将目标结点伸展到指定位置。
+    \item 伸展树的操作具有摊还 $O(\log n)$ 时间复杂度。
+  \end{itemize}
+  LCT 用伸展树维护每条优选路径，因此可以动态改变哪些实树边属于优选路径。
+\end{frame}
+
+\section{优选路径}
+
+\begin{frame}{优选路径与 access}
+  对一个结点 $x$，其优选儿子是当前被选为优选路径延续方向的儿子；其他儿子对应虚边。
+  \textbf{access}(x) 操作将从实树根到 $x$ 的路径调整为优选路径。
+  \begin{enumerate}
+    \item 从 $x$ 沿路径父指针向上访问。
+    \item 每到一个结点，将原来的优选右子树替换为刚处理的路径段。
+    \item 对访问到的结点执行伸展，维护辅助树聚合信息。
+  \end{enumerate}
+  执行后，$x$ 所在辅助树包含根到 $x$ 的整条路径，且 $x$ 被伸展到辅助树根。
+\end{frame}
+
+\begin{frame}{access 的实树与辅助树}
+\begin{itemize}
+\item 考虑根为 1 的路径 1-2-3 与另一分支 2-4。若优选路径原为 1-2-3，access(4) 将从 4 到根的路径设为优选路径。
+\item 在 splay(2) 后，用新路径部分替换 2 的右子树，原右子树脱离辅助树但保留实树父子关系。
+\item 辅助树的父指针可能同时表示实树虚边；isroot(x) 必须检查 x 是否实际为其父亲的左右儿子。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{makeroot、split 与路径表示}
+  \textbf{makeroot}(x)：先执行 $access(x)$，再翻转辅助树中序顺序，使 $x$ 成为实树根。
+  \textbf{split}(x,y)：先令 $x$ 为实树根，再执行 $access(y)$；此时 $x$ 到 $y$ 的路径恰好由以 $y$ 为根的辅助树表示。
+  \begin{block}{路径聚合}
+    若辅助树每个结点维护点权和，那么执行 $split(x,y)$ 后，辅助树根的聚合值就是实树路径 $x\leadsto y$ 上的权值和。
+  \end{block}
+  路径加法可以通过辅助树的懒标记完成；懒标记是暂存于整棵辅助子树上的统一修改值。
+\end{frame}
+
+\begin{frame}{翻转标记与懒标记}
+  \textbf{翻转标记}表示交换一个辅助树结点的左右儿子，并将翻转状态传给儿子。
+  它用于改变路径方向，而不逐个交换路径上的结点。
+  \textbf{加法标记}表示辅助子树中每个结点的点权都增加 $d$。
+  若辅助子树大小为 $sz$、权值和为 $sum$，则
+  \[
+    sum\gets sum+d\cdot sz,\qquad val\gets val+d.
+  \]
+  在旋转或访问儿子之前，必须先下传尚未处理的翻转与加法标记，保证局部结构和聚合值一致。
+\end{frame}
+
+\section{实现}
+
+\begin{frame}[fragile]{核心数组与聚合信息}
+\begin{lstlisting}
+struct Node {
+    int ch[2]={0,0}, fa=0, sz=1;
+    long long val=0, sum=0, add=0;
+    bool rev=false;
+} t[N];
+bool isRoot(int x) {
+    int f=t[x].fa;
+    return !f || (t[f].ch[0]!=x && t[f].ch[1]!=x);
+}
+void pull(int x) {
+    t[x].sz=1; t[x].sum=t[x].val;
+    for(int k=0;k<2;k++) if(t[x].ch[k]) {
+        int y=t[x].ch[k];
+        t[x].sz+=t[y].sz; t[x].sum+=t[y].sum;
+    }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{翻转与路径加标记}
+\begin{lstlisting}
+void applyRev(int x) {
+    if(!x) return;
+    swap(t[x].ch[0],t[x].ch[1]); t[x].rev^=1;
+}
+void applyAdd(int x,long long d) {
+    if(!x) return;
+    t[x].val+=d;
+    t[x].sum+=d*t[x].sz;
+    t[x].add+=d;
+}
+\end{lstlisting}
+  翻转标记交换左右儿子；加法标记同时更新结点值、子树和及待下传的增量。
+\end{frame}
+
+\begin{frame}[fragile]{下传标记}
+\begin{lstlisting}
+void pushDown(int x) {
+    if(t[x].rev) {
+        applyRev(t[x].ch[0]);
+        applyRev(t[x].ch[1]);
+        t[x].rev=false;
+    }
+    if(t[x].add) {
+        applyAdd(t[x].ch[0],t[x].add);
+        applyAdd(t[x].ch[1],t[x].add);
+        t[x].add=0;
+    }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{辅助树旋转}
+\begin{lstlisting}
+void rotate(int x) {
+    int y=t[x].fa, z=t[y].fa;
+    int k=(t[y].ch[1]==x), w=t[x].ch[k^1];
+    if(!isRoot(y)) t[z].ch[t[z].ch[1]==y]=x;
+    t[x].fa=z;
+    t[x].ch[k^1]=y; t[y].fa=x;
+    t[y].ch[k]=w; if(w) t[w].fa=y;
+    pull(y); pull(x);
+}
+\end{lstlisting}
+  当 $y$ 是辅助树根时，$z$ 是路径父亲，不属于辅助树的左右儿子关系。
+\end{frame}
+
+\begin{frame}[fragile]{伸展操作 splay}
+\begin{lstlisting}
+void splay(int x) {
+    static int st[N]; int top=0, y=x;
+    st[++top]=y;
+    while(!isRoot(y)) st[++top]=y=t[y].fa;
+    while(top) pushDown(st[top--]);
+    while(!isRoot(x)) {
+        int y=t[x].fa, z=t[y].fa;
+        if(!isRoot(y)) {
+            bool same=(t[y].ch[1]==x)==(t[z].ch[1]==y);
+            rotate(same?y:x);
+        }
+        rotate(x);
+    }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{优选路径调整 access}
+\begin{lstlisting}
+void access(int x) {
+    int u=x;
+    for(int y=0;x;x=t[y=x].fa) {
+        splay(x);
+        t[x].ch[1]=y;
+        if(y) t[y].fa=x;
+        pull(x);
+    }
+    splay(u);
+}
+\end{lstlisting}
+  每轮接入刚处理好的路径段，最后伸展原访问结点，统一接口约定。
+\end{frame}
+
+\begin{frame}[fragile]{makeroot 与 findroot}
+\begin{lstlisting}
+void makeroot(int x) {
+    access(x); applyRev(x);
+}
+int findroot(int x) {
+    access(x);
+    while(true) {
+        pushDown(x);
+        if(!t[x].ch[0]) break;
+        x=t[x].ch[0];
+    }
+    splay(x); return x;
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{split 与路径操作}
+\begin{lstlisting}
+void split(int x,int y) {
+    makeroot(x); access(y);
+}
+long long pathSum(int x,int y) {
+    split(x,y); return t[y].sum;
+}
+void pathAdd(int x,int y,long long d) {
+    split(x,y); applyAdd(y,d);
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{link、cut 与连通性}
+\begin{lstlisting}
+bool connected(int x,int y) {
+    return x==y || findroot(x)==findroot(y);
+}
+void link(int x,int y) {
+    makeroot(x);
+    if(findroot(y)!=x) t[x].fa=y;
+}
+void cut(int x,int y) {
+    makeroot(x); access(y);
+    // x、y 必须是原森林中的直接相邻结点
+    if(t[y].ch[0]==x && t[x].ch[1]==0) {
+        t[y].ch[0]=0; t[x].fa=0; pull(y);
+    }
+}
+\end{lstlisting}
+  路径查询、修改要求两点连通；\texttt{link} 只允许连接不同连通分量；\texttt{cut} 的上述检查确保删除的是 $x-y$ 这条直接边。
+\end{frame}
+\begin{frame}{判断 cut 的两点是否真相邻}
+执行 makeroot(x)、access(y)、splay(y) 后，辅助树表示 x 到 y 的路径。若原树 x、y 直接相邻，应有 y 的左孩子为 x 且 x 没有右孩子（已正确下传翻转）。
+\par\medskip
+若路径含其他结点，直接切断 y 的整个左子树会删除错误的原树边。
+\par\medskip
+cut 的前提是存在所指定的原树边。
+\end{frame}
+
+
+\section{复杂度与应用}
+
+\begin{frame}{复杂度与实现边界}
+  LCT 的伸展操作具有摊还复杂度：
+  \begin{itemize}
+    \item \texttt{access}、\texttt{makeroot}、\texttt{findroot}：摊还 $O(\log n)$。
+    \item \texttt{link}、\texttt{cut}、路径查询与路径修改：摊还 $O(\log n)$。
+    \item 空间复杂度：$O(n)$。
+  \end{itemize}
+  \textbf{实现检查：}
+  \begin{itemize}
+    \item 区分辅助树根与实树根。
+    \item 旋转前正确下传所有懒标记。
+    \item 修改左右儿子后维护父指针与聚合值。
+    \item \texttt{cut} 应验证两点确实由一条直接边连接。
+    \item 题目要求的路径信息必须能在辅助树上高效合并。
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{练习与延伸}
+  \begin{enumerate}
+    \item 手工模拟一次 $access(x)$，记录每一步被替换的优选右子树。
+    \item 将路径和维护改为路径最大值，需要怎样修改 \texttt{pull} 和懒标记？
+    \item 为什么 \texttt{makeroot} 必须翻转辅助树中序顺序？
+    \item 设计支持边权的 LCT：边权应如何映射到结点？
+    \item 阅读 Sleator 与 Tarjan 的动态树数据结构工作，理解优选路径与摊还分析。
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{洛谷例题：P3690}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3690}{P3690：动态树}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}维护一个森林，支持连接、断开两点间的边，以及查询两点路径上的异或和。
+\item \textbf{知识点应用：}Link-Cut Tree 用辅助 splay 维护 preferred path，通过 access、makeroot、link、cut 和 split 操作动态表示树路径；本题维护路径异或和。
+\item \textbf{解题切入：}通过 makeroot 与 access 暴露整条路径，并在辅助树聚合中将区间和改为按位异或；本讲的 sum/add 代码用于展示聚合与懒标记接口，不能直接作为本题的异或实现。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+  \textbf{大纲依据}
+  \begin{itemize}
+    \item《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》
+    \item CCF NOI科学委员会全体审定，日期：2025年4月15日。
+    \item 对应位置：2.3.2 数据结构。 知识点：复杂树；难度系数 10；项目编号 3.2.2.2。
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{说明}
+  \begin{itemize}
+    \item 本讲义围绕对应知识点独立组织教学内容。
+    \item 术语、算法、代码与例题以本讲正文中的定义和约定为准。
+    \item 参考资料及延伸阅读列于本页或正文相应位置。
+  \end{itemize}
+\end{frame}
+\end{document}

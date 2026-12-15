@@ -1,0 +1,88 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[排列]{排列}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{逐位选择}
+\begin{frame}{安排三个不同的角色}
+五名同学中选三人分别担任队长、记录员、发言人。选出的三人相同但角色交换，是不同安排。
+\begin{center}\begin{tikzpicture}[every node/.style={draw,minimum width=2.6cm,minimum height=.8cm}]\node (a) at (0,0){队长：5 种};\node (b) at (3,0){记录：4 种};\node (c) at (6,0){发言：3 种};\draw[->](a)--(b);\draw[->](b)--(c);\end{tikzpicture}\end{center}
+乘法原理给出 $5\cdot4\cdot3=60$ 种安排。
+\end{frame}
+\begin{frame}{排列数与全排列}
+从 $n$ 个不同元素取出 $k$ 个，按顺序排成一列（不重复），称为 $k$ 排列。
+\[ A_n^k=n(n-1)\cdots(n-k+1)=\frac{n!}{(n-k)!}. \]
+其中 $0\le k\le n$，$A_n^0=1$；若 $k>n$，排列数为 0。$k=n$ 时称为全排列，共 $n!$ 种。
+\end{frame}
+\section{计算与枚举}
+\begin{frame}[fragile]{按乘积计算排列数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long arrangements(int n,int k){
+    if(k<0 || k>n) return 0;
+    long long ans=1;
+    for(int i=0;i<k;++i) ans*=n-i;
+    return ans;
+}
+\end{lstlisting}
+假设 $n\ge0$ 且结果能用 long long 表示。时间 $O(k)$。直接累乘可避免计算无关的 $n!$。
+\end{frame}
+\begin{frame}[fragile]{按字典序枚举全排列}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> p(n);
+iota(p.begin(),p.end(),1);
+do {
+    for(int x:p) cout<<x<<' ';
+    cout<<'\n';
+} while(next_permutation(p.begin(),p.end()));
+\end{lstlisting}
+从升序出发恰好枚举 $n!$ 个排列（元素互异）。输出全部排列的时间为 $\Theta(nn!)$（$n\ge1$）。
+\end{frame}
+\begin{frame}{固定前缀后的排列数}
+5 个不同元素全排列，若前两位固定为 2、4，剩余三位可任意排列，有 $3!=6$ 种。
+\par\medskip
+按字典序排列时，这 6 种形成连续区间。逐位确定前缀并用阶乘计数，可进一步构造第 k 个排列。
+\end{frame}
+
+\begin{frame}{什么时候需要除掉顺序？}
+仍从五名同学中选三人。如果三人仅作为一个小组，不区分角色，那么一个小组有 $3!$ 种角色分配。
+所以不同小组只有 $A_5^3/3!=10$ 个。这就是组合数的来源，下一讲将研究不计顺序的选择。
+\begin{block}{练习}用 0、1、2、3、4 组成无重复数字的三位数，首位不能为 0，共有多少个？\end{block}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.4.4，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

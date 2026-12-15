@@ -1,0 +1,88 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[桶排序]{桶排序}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{区间分桶}
+\begin{frame}{将数值先分到若干区间}
+例如 $[0,100)$ 的整数：将 $[0,25),[25,50),[50,75),[75,100)$ 各作为一个桶。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {桶 0};
+\node[b] at (0.0,0.0) {12};
+\node[b] at (0.94,0.0) {3};
+\node[b] at (1.88,0.0) {21};
+\node[anchor=east] at (-.65,-0.85) {桶 1};
+\node[b] at (0.0,-0.85) {48};
+\node[b] at (0.94,-0.85) {29};
+\node[anchor=east] at (-.65,-1.7) {桶 2};
+\node[b] at (0.0,-1.7) {60};
+\node[anchor=east] at (-.65,-2.55) {桶 3};
+\node[b] at (0.0,-2.55) {89};
+\node[b] at (0.94,-2.55) {77};
+\end{tikzpicture}\end{center}桶内仍可能有多个不同值；分别排序后按桶号连接即得全局非降序。
+\end{frame}
+\begin{frame}[fragile]{整数区间桶排序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// input a: 0 <= x < M, B>0, M>0
+vector<vector<int>> bucket(B);
+for(int x:a){
+    int k=1LL*x*B/M;
+    bucket[k].push_back(x);
+}
+int pos=0;
+for(auto &v:bucket){
+    sort(v.begin(),v.end());
+    for(int x:v) a[pos++]=x;
+}
+\end{lstlisting}
+保证乘积在 long long 范围内。若使用稳定桶内排序且按原顺序入桶，则整体稳定。
+\end{frame}
+\section{代价模型}
+\begin{frame}{复杂度取决于分布}
+记各桶大小为 $n_i$。插入排序作为桶内算法时，总代价为 $O(n+B+\sum_i n_i^2)$。若 $n$ 个元素独立均匀落入 $B$ 个桶，$E[\sum_i n_i^2]=n+n(n-1)/B$。取 $B=\Theta(n)$，期望 $O(n)$；极端同桶仍可能 $O(n^2)$。
+\end{frame}
+\begin{frame}{桶内代价由最大集中程度决定}
+将 8 个元素分到 4 个桶。若每桶 2 项，插入排序的桶内平方代价和为 $4\cdot2^2=16$；若全进一桶，则为 64。
+\par\medskip
+一般为 $O(n+B+\sum_i n_i^2)$。均匀分布有助于降低桶内代价，最坏情况仍需考虑。
+\end{frame}
+
+\begin{frame}{什么时候应使用计数排序？}
+计数排序为每个离散键记录频次，无须桶内比较；桶排序为键值区间建立桶，须解决桶内排序。\href{https://www.luogu.com.cn/problem/P1059}{P1059 明明的随机数} 的值域很小，直接使用存在标记比区间分桶更合适。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.4.4，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

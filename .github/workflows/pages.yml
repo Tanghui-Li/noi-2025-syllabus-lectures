@@ -1,0 +1,48 @@
+name: 更新讲稿与课程网站
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 保证上一批产物保存后才开始下一批；队列中的旧推送可合并为最新主分支。
+concurrency:
+  group: lecture-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/configure-pages@v5
+      - name: 确定增量编译范围
+        id: plan
+        run: python3 scripts/publish.py prepare
+      - name: 安装 XeLaTeX
+        if: steps.plan.outputs.compile == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-science texlive-fonts-recommended fonts-noto-cjk
+      - name: 编译改动讲稿并准备网站
+        run: python3 scripts/publish.py build
+      - name: 保存最新 PDF 到 gh-pages 分支
+        run: python3 scripts/publish.py store
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+      - name: 部署网站
+        id: deployment
+        uses: actions/deploy-pages@v4

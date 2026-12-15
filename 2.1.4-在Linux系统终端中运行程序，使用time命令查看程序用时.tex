@@ -1,0 +1,109 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[在Linux系统终端中运行程序…]{在Linux系统终端中运行程序，使用time命令查看程序用时}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{运行程序}
+\begin{frame}{在终端启动程序}
+\begin{itemize}
+\item 可执行文件 main 位于当前目录时，用 ./main 启动。
+\item 输入重定向 \textless{} 从文件读入；输出重定向 \textgreater{} 将标准输出写入文件。
+\item 退出状态 0 通常表示正常结束；非 0 表示程序报告错误或异常退出。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{一次可复现的运行}
+\begin{lstlisting}[style=bash]
+g++ -std=c++17 -O2 main.cpp -o main
+./main < sample.in > sample.out
+echo $?
+diff -u expected.out sample.out
+\end{lstlisting}
+echo \$? 应紧接待检查的程序；diff 可比较预期输出。
+\end{frame}
+\section{测量}
+\begin{frame}{real、user 与 sys}
+\begin{itemize}
+\item real 是墙钟经过时间；user 是用户态 CPU 时间；sys 是内核态 CPU 时间。
+\item CPU 时间可能与 real 不同，例如进程等待 I/O 或多线程并行。
+\item shell 内置 time 与外部 /usr/bin/time 的选项可能不同。
+\end{itemize}
+\end{frame}
+\begin{frame}{为什么测量值可能不同}
+两个程序分别执行纯计算和大量文件读写。前者的 user 时间通常占主要部分；后者的 real 时间可能包含等待 I/O 的时间。
+\par\medskip
+多线程程序中各线程 CPU 时间之和可能超过 real。重复测量时固定输入和编译选项，并观察多次结果而非单次读数。
+\end{frame}
+
+\begin{frame}[fragile]{记录用时与峰值内存}
+\begin{lstlisting}[style=bash]
+time ./main < sample.in > sample.out
+/usr/bin/time -v ./main < sample.in > sample.out
+/usr/bin/time -f '%e %U %S %M' ./main < sample.in > /dev/null
+\end{lstlisting}
+GNU time 的 \%e、\%U、\%S 分别对应经过、用户态、内核态时间；\%M 是最大常驻集大小（KiB）。
+\end{frame}
+\section{比较实验}
+\begin{frame}{控制实验条件}
+\begin{itemize}
+\item 固定编译选项、输入与机器；对两种程序分别运行数次。
+\item 例如记录 0.12、0.11、0.15、0.12、0.13 秒，排序后的中位数为 0.12 秒。
+\item 本地测量用于比较实现；正式评测机的用时与限制由比赛环境决定。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}[fragile]{time 的测量口径}
+\small
+\begin{lstlisting}[style=bash]
+/usr/bin/time -v ./main < data.in > data.out
+\end{lstlisting}
+\begin{itemize}
+\item shell 内建的 \texttt{time} 与 \texttt{/usr/bin/time} 可能输出不同；GNU time 的 \texttt{-v} 可显示用户 CPU 时间、系统 CPU 时间、墙钟时间和最大常驻集等信息。
+\item 用户时间是程序在用户态消耗的 CPU 时间；系统时间是内核态消耗；墙钟时间还包含等待和调度时间。
+\item 一次测量受缓存、系统负载、输入规模和编译优化影响；应多次测量并固定测试数据，比较数量级和趋势。
+\end{itemize}
+\begin{block}{实验}
+分别对 $n$ 与 $2n$ 的输入测量时间；若算法理论上为 $O(n^2)$，数据规模翻倍时运行时间通常会呈现接近四倍的趋势，但常数和系统噪声会造成偏差。
+\end{block}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.1.4，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item GNU time：\url{https://www.gnu.org/software/time/}。
+\end{itemize}
+\end{frame}
+
+\end{document}

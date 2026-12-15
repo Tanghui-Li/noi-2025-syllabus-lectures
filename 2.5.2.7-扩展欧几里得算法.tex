@@ -1,0 +1,171 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[扩展欧几里得算法]{扩展欧几里得算法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item 算法求出 d、x、y，使 ax+by=d=gcd(a,b)。
+\item 递归关系来自 a=qb+r，再将 r=a−qb 代回。
+\end{itemize}
+\end{frame}
+\begin{frame}{研究对象}
+\small
+\begin{block}{本讲问题}
+扩展欧几里得在求最大公约数的同时，求出满足线性组合等式的一组系数。
+\end{block}
+
+\end{frame}
+\section{性质与推导}
+\begin{frame}{性质与公式}
+\small
+\begin{itemize}
+\item 递归到 b=0 时返回 d=a、x=1、y=0；
+\item 回溯时更新 x=y1、y=x1−(a/b)y1。
+\item 求 ax 与 c 模 m 同余 先检查 d|c。
+\end{itemize}
+\end{frame}
+\begin{frame}{回代扩欧递推}
+\begin{itemize}
+\item 设递归已求出 bx'+(a mod b)y'=gcd(a,b)。
+\item 代入 a mod b=a-floor(a/b)*b，得到 a*y'+b*(x'-floor(a/b)*y')=gcd(a,b)。
+\item 因此 x=y'、y=x'-floor(a/b)*y'；边界 b=0 时对于 a\textgreater{}0 取 x=1,y=0。
+\end{itemize}
+\end{frame}
+\begin{frame}{计算示例}
+\small
+\begin{itemize}
+\item 求 12x+8y=4，exgcd 可返回 x=1、y=−1；
+\item 右侧变为 12 时，将系数乘 3 得到一组解。
+\end{itemize}
+\end{frame}
+\section{应用}
+\begin{frame}[fragile]{计算实现}
+\begin{lstlisting}[style=cpp]
+long long exgcd(long long a,long long b,long long& x,long long& y){
+ if(!b){x=1;y=0;return a;}
+ long long x1,y1,d=exgcd(b,a%b,x1,y1);
+ x=y1; y=x1-a/b*y1; return d;
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 系数更新式中的商为 a/b；
+\item 递归参数是 (b,a mod b)；
+\item 一般方程需先除以 gcd。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{扩展欧几里得的回代}
+\small
+\begin{itemize}
+\item 普通欧几里得算法给出 $g=\gcd(a,b)$；扩展算法同时求 $x,y$，使 $ax+by=g$。
+\item 递归关系：若 $g=\gcd(b,a\bmod b)$ 且 $bx'+(a\bmod b)y'=g$，则可取 $x=y'$、$y=x'-\lfloor a/b\rfloor y'$。
+\item 例：$30=2\cdot12+6$，$12=2\cdot6+0$，回代得 $6=30-2\cdot12$，故一组系数为 $(1,-2)$。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{扩展欧几里得的递归回代表}
+\footnotesize
+\begin{itemize}
+\item 计算 $\gcd(26,15)$：$26=1\cdot15+11$，$15=1\cdot11+4$，$11=2\cdot4+3$，$4=1\cdot3+1$。
+\item 回代：$1=4-3=4-(11-2\cdot4)=3\cdot4-11=3(15-11)-11=3\cdot15-4\cdot11=7\cdot15-4\cdot26$。
+\item 因此 $26\cdot(-4)+15\cdot7=1$，模 15 下 26 的逆元为 $-4\equiv11$；验证 $26\cdot11\equiv1\pmod{15}$。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{线性丢番图方程的通解}
+\footnotesize
+\begin{itemize}
+\item 对 $ax+by=c$，令 $g=\gcd(a,b)$。若 $g\nmid c$，无整数解；若 $g\mid c$，把 $ax+by=g$ 的一组解乘以 $c/g$ 得到特解 $(x_0,y_0)$。
+\item 所有整数解为 $x=x_0+(b/g)t$、$y=y_0-(a/g)t$，其中 $t\in\mathbb Z$；代回方程可直接验证。
+\item 例如 $26x+15y=7$，由 $26(-4)+15(7)=1$ 得特解 $(-28,49)$，通解为 $x=-28+15t$、$y=49-26t$。
+\end{itemize}
+\begin{block}{与同余方程的联系}
+$ax\equiv b\pmod m$ 等价于存在整数 $y$ 使 $ax-my=b$，因此扩展欧几里得不仅求逆元，也能给出全部解的周期结构。
+\end{block}
+\end{frame}
+\begin{frame}{符号与正解范围}
+\small
+\begin{itemize}
+\item 本讲递归函数要求 $a,b\ge0$ 且至少一个非零；这样 $a/b$ 与向下取整一致，返回的 gcd 非负。
+\item 若原始系数有负数，可先对 $|a|,|b|$ 求系数，再按原系数的符号修正对应的 $x,y$（取绝对值时也需能表示其结果）。
+\item 当 $a,b>0$ 且要求 $x,y>0$ 时，由通解得到 $t\ge\lceil(1-x_0)/(b/g)\rceil$ 和 $t\le\lfloor(y_0-1)/(a/g)\rfloor$。
+\item 上下界相容时可直接计算正整数解个数；没有交集时不存在同时为正的解。
+\end{itemize}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{求 $35x+15y=10$ 的全部整数解}
+\small
+由 $35=2\cdot15+5$ 得 $5=35-2\cdot15$，乘 2 后特解为 $(2,-4)$。
+全部整数解为
+\[x=2+3t,\qquad y=-4-7t,\qquad t\in\mathbb Z.\]
+若要求两者均为正整数，则 $2+3t\ge1$ 给出 $t\ge0$，$-4-7t\ge1$ 给出 $t\le-1$，无正整数解。
+这说明 gcd 整除常数项只保证整数解存在，正整数解还需要求参数区间。
+\end{frame}
+\begin{frame}{洛谷例题：P5656}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5656}{P5656：二元一次不定方程（exgcd）}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求解 ax+by=c 的整数解。
+\item \textbf{知识点应用：}扩展欧几里得求出 gcd(a,b) 的线性组合，再缩放得到特解。
+\item \textbf{解题切入：}先检查 gcd 是否整除 c，再描述通解范围。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{从一组解得到所有解}
+方程 $6x+9y=30$ 的一组整数解为 $(2,2)$，通解 $x=2+3t,y=2-2t$。
+\par\medskip
+若要求正整数，$2+3t\ge1$ 且 $2-2t\ge1$，得到 $t=0$，唯一正整数解为 $(2,2)$。
+\par\medskip
+通解的步长分别为 $b/d,-a/d$。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.2.7，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

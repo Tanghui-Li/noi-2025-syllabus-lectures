@@ -1,0 +1,147 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[后缀数组]{后缀数组}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{后缀的有序表示}
+\begin{frame}{排序后的后缀与相邻公共前缀}
+\begin{center}\begin{tabular}{r|r|l|r}\toprule 排名&起点&后缀&height\\\midrule 0&5&a&0\\1&3&ana&1\\2&1&anana&3\\3&0&banana&0\\4&4&na&0\\5&2&nana&2\\\bottomrule\end{tabular}\end{center}
+ 采用从 0 开始的下标。$sa[k]$ 是排名为 $k$ 的后缀起点，$rk[i]$ 是起点 $i$ 的后缀排名。
+\end{frame}
+\begin{frame}{逐个比较整条后缀的代价}
+一次比较可能读取 $O(n)$ 个字符。直接比较排序最坏需要 $O(n^2\log n)$ 时间。希望用较短片段的排名替代重复字符串比较：先比较长度 1，再把已知排名拼成长度 2、4、8 的排名。
+\end{frame}
+\section{倍增构造}
+\begin{frame}{第一轮：两个长度为 1 的片段}
+对 banana，将字符排名设为 $a=0,b=1,n=2$。越界排名为 $-1$。
+ \begin{center}\begin{tabular}{c|rrrrrr}起点&0&1&2&3&4&5\\\hline 首段&1&0&2&0&2&0\\次段&0&2&0&2&0&$-1$\\新排名&2&1&3&1&3&0\end{tabular}\end{center}
+ 相同二元组得到相同新排名；下一轮使用长度 2 的片段。
+\end{frame}
+\begin{frame}{倍增排序正确性}
+\small
+归纳假设：第 $t$ 轮排名准确反映每个后缀长度 $2^t$ 的前缀字典序。下一轮按 $(rank[i],rank[i+2^t])$ 排序，恰好比较前半段和后半段两个长度 $2^t$ 的片段，因此得到长度 $2^{t+1}$ 的正确顺序。长度达到 $n$ 后，所有不同后缀均被完整区分。基数排序版构建 $O(n\log n)$；Kasai 计算 LCP 为 $O(n)$。
+\end{frame}
+\begin{frame}[fragile]{倍增构造：比较排序版本}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// s is nonempty; 0-based suffix starts
+int n=s.size(); vector<int> sa(n),r(n),nr(n);
+iota(sa.begin(),sa.end(),0);
+for(int i=0;i<n;++i) r[i]=(unsigned char)s[i];
+for(int w=1; w<n; w*=2){
+  auto key=[&](int i){return make_pair(r[i],
+                       i+w<n?r[i+w]:-1);};
+  sort(sa.begin(),sa.end(),[&](int a,int b){
+    return key(a)<key(b);});
+  nr[sa[0]]=0;
+  for(int i=1;i<n;++i) nr[sa[i]]=nr[sa[i-1]]+
+                             (key(sa[i-1])!=key(sa[i]));
+  r.swap(nr); if(r[sa.back()]==n-1) break;
+}
+\end{lstlisting}
+每轮比较排序耗时 $O(n\log n)$；计数排序可将每轮降到 $O(n)$。单字符时初始 SA 即答案。
+\end{frame}
+\begin{frame}{基数排序优化}
+\small
+若每轮用比较排序，单轮 $O(n\log n)$，总复杂度 $O(n\log^2 n)$。利用关键字是整数排名，可对第二关键字和第一关键字做两次计数排序（基数排序），每轮 $O(n)$，总复杂度 $O(n\log n)$。实现时要正确处理越界位置、相同二元组和新排名编号。字符初始排名应按字符集压缩。
+\end{frame}
+\section{最长公共前缀}
+\begin{frame}{Kasai 的关键下界}
+若后缀 $i$ 与其字典序前驱 $j$ 共享长度 $h>0$ 的前缀，则去掉首字符后，$i+1$ 与 $j+1$ 仍共享长度 $h-1$ 的前缀（当 $h>1$ 时两者均非空）。后缀 $i+1$ 的直接前驱位于两者字典序区间内，故也至少共享这一前缀。
+\end{frame}
+\begin{frame}[fragile]{Kasai：线性构造 LCP}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> rk(n),h(n);
+for(int i=0;i<n;++i) rk[sa[i]]=i;
+int k=0;
+for(int i=0;i<n;++i){
+  if(rk[i]==0){k=0;continue;}
+  int j=sa[rk[i]-1];
+  while(i+k<n && j+k<n && s[i+k]==s[j+k]) ++k;
+  h[rk[i]]=k;
+  if(k) --k;
+}
+\end{lstlisting}
+相邻后缀的已知公共前缀每次最多减少一个字符，累计扩展次数为 $O(n)$。
+\end{frame}
+\begin{frame}{任意后缀间 LCP 化为 RMQ}
+有序后缀中，以同一字符串为前缀的后缀必连续。因此若 $a=rk[i]<b=rk[j]$，则
+ \[LCP(i,j)=\min_{k=a+1}^b height[k].\]
+ banana 的 ana 与 anana 的 LCP 为 3；a 与 anana 的 LCP 为 $\min(1,3)=1$。若 $i=j$，返回 $n-i$。
+\end{frame}
+\begin{frame}{用后缀数组找重复子串}
+banana 的零基 SA 为 [5,3,1,0,4,2]，相邻 LCP 为 [0,1,3,0,0,2]（首项设 0）。
+\par\medskip
+最大 LCP 为 3，对应后缀 ana 与 anana，共同前缀 ana。
+\par\medskip
+任意重复子串至少对应两个后缀，其相同前缀的后缀集合在字典序中连续，所以最长重复子串长度等于最大 LCP。
+\end{frame}
+
+\begin{frame}{不同子串计数}
+第 $k$ 个后缀的全部非空前缀共有 $n-sa[k]$ 个，其中与之前后缀重复的最长前缀长度为 $height[k]$（同前缀后缀连续）。因此不同子串数
+ \[\sum_k(n-sa[k]-height[k])=\frac{n(n+1)}2-\sum_kheight[k].\]
+ banana 为 $21-6=15$。最长重复子串长度为 $\max height[k]$。
+\end{frame}
+\begin{frame}{用后缀数组定位模式串}
+所有以 $P$ 为前缀的后缀在 SA 中连续。用两个二分边界分别寻找首个与 $P$ 比较不小于的后缀、首个比较大于的后缀（比较时只检查至 $|P|$，已完整匹配 $P$ 视为相等）。由两边界之差得到出现次数，每次查询耗时 $O(|P|\log n)$。在 banana 中，模式 ana 对应排名 1、2。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3809}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3809}{P3809：后缀排序（SA）}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}将字符串的所有非空后缀按字典序排序，并输出其起始位置。
+\item \textbf{知识点应用：}后缀数组直接给出后缀的字典序次序；倍增或基数排序可高效构造。
+\item \textbf{解题切入：}先按首字符排序，再倍增长度为 $2^k$ 的前缀排名，按两个关键字排序并更新等价类。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.2.4，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Manber and Myers, Suffix Arrays: A New Method for On-Line String Searches, SIAM Journal on Computing, 1993.
+\item OI Wiki：后缀数组。
+\end{itemize}
+\end{frame}
+\end{document}

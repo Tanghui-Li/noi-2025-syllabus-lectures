@@ -1,0 +1,113 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[后缀树]{后缀树}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{后缀树的结构}
+\begin{frame}{为 aba 添加唯一终止符}
+令 $S=\texttt{aba\$}$，共四个非空后缀：aba\$、ba\$、a\$、\$。先将所有后缀插入 Trie，再压缩所有只有一个孩子的非根、非终止结点。终止符使各后缀在不同叶子结束。
+\end{frame}
+\begin{frame}{压缩后的树}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (r) at (0,2){$\epsilon$};\node[v] (a) at (0,.8){a};\node[v] (l3) at (-3,.5){3};\node[v] (l1) at (3,.5){1};\node[v] (l2) at (-1.3,-.7){2};\node[v] (l0) at (1.3,-.7){0};\draw[->] (r)--(l3) node[midway,above left]{\$};\draw[->] (r)--(a) node[midway,left]{a};\draw[->] (r)--(l1) node[midway,above right]{ba\$};\draw[->] (a)--(l2) node[midway,left]{\$};\draw[->] (a)--(l0) node[midway,right]{ba\$};
+\end{tikzpicture}\end{center}叶子内数字为后缀起点，边标签只需保存原串的区间。路径标签为 a 的内部结点有两片叶子。
+\end{frame}
+\begin{frame}{为什么结点数是线性的}
+设带终止符的串长为 $N$，则有 $N$ 片叶子。每个内部结点至少有两个孩子（若只有一个后缀，根可为例外）。设内部结点数为 $I$，边数为 $N+I-1\ge2I$，故 $I\le N-1$（$N\ge2$）。总计至多 $2N-1$ 个结点。每条边只存区间端点。
+\end{frame}
+\section{后缀链接与构造}
+\begin{frame}{后缀链接的准确含义}
+若非根内部结点的路径标签为 $cx$，由于它至少有两个不同后继字符，串 $x$ 也至少有这两个后继字符：将原来的两次出现起点各右移一位。因此 $x$ 对应显式分叉结点（若 $x$ 为空则为根）。后缀链接恰好指向路径标签为 $x$ 的结点。
+\end{frame}
+\begin{frame}{逐字符扩展与 Ukkonen 思想}
+\small
+在线构建后缀树的一种经典方法是 Ukkonen 算法。处理每个新字符时，把它追加到当前文本，并为所有尚未结束的后缀扩展树结构。通过活动点（当前扩展位置）、剩余后缀数和后缀链接复用工作；叶子边的右端点可共享一个随文本增长的全局端点，从而避免逐条更新。该算法在合适的边转移表示下可达到线性时间。
+\end{frame}
+\begin{frame}{线性时间的前提}
+\small
+Ukkonen 算法的线性时间依赖于每个扩展规则的摊还分析，以及字符转移操作的复杂度。若使用平衡树存储孩子边，单次转移为 $O(\log |\Sigma|)$，整体复杂度可能变为 $O(n\log |\Sigma|)$；若字符集固定且使用数组，转移可为 $O(1)$，但空间常数较大。实现必须统一终止符、活动点和共享叶子端点的边界约定。
+\end{frame}
+\begin{frame}{由 SA 与 LCP 构造拓扑}
+按 SA 顺序插入叶子。栈维护上一个后缀的根到叶路径。插入新叶子时，令 $h$ 为相邻 LCP；弹出字符串深度大于 $h$ 的结点。若栈顶深度小于 $h$，在最后弹出的路径边上拆出深度为 $h$ 的内部结点；再把新叶子接在该深度的结点下。
+\end{frame}
+\begin{frame}{构造的演算与代价}
+aba\$ 的 SA 为 $(3,2,0,1)$，LCP 为 $(0,0,1,0)$。插入后缀 a\$ 后，下一后缀 aba\$ 与其共享长度 1，于是拆出 a 结点。最后插入 ba\$ 时回到根。
+ 每个新结点入栈至多一次、出栈至多一次，已知 SA 和 LCP 时构造拓扑为 $O(N)$。
+\end{frame}
+\section{查询}
+\begin{frame}{子串查询与叶子计数}
+沿边标签逐字符匹配模式 $P$。若全部匹配完毕，到达的显式结点或边内部位置的下方叶子，即对应所有出现起点。aba\$ 中 a 出现两次，对应叶子 0、2。统计子树叶子数即可计数；固定字符集下单次匹配时间 $O(|P|)$。
+\end{frame}
+\begin{frame}{压缩边内部也代表子串}
+在 aba 加终止符的后缀树中，根到叶子可能有一条标签为 \texttt{ba\$} 的边。查找 b 时在这条边内部结束，匹配成功。
+\par\medskip
+无需为每个子串额外创建结点；该位置下方的叶子数即 b 的出现次数。
+\par\medskip
+查询时沿边逐字符比较，总比较长度与模式长度同阶（另计出边定位）。
+\end{frame}
+
+\begin{frame}{子串出现与最长公共子串}
+\small
+若从根沿模式串 $P$ 的字符路径能够走完 $P$，则 $P$ 是原串的子串。到达的结点或边位置所对应的子树叶子，给出所有出现位置。两个字符串的最长公共子串可通过构造广义后缀树：将两个串用不同终止符连接，寻找同时包含两类来源叶子的最长公共前缀。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P6152}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P6152}{P6152：后缀树节点数}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多次询问一个子串所构成的后缀树的结点数。
+\item \textbf{知识点应用：}题目直接以子串后缀树的节点数为目标；一种重要转化是反转字符串后利用后缀自动机的结构统计节点。
+\item \textbf{解题切入：}先理解后缀树中叶子与分叉节点的含义，再研究区间后缀树节点与反串 SAM 状态之间的对应。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.2.5，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Ukkonen, On-line construction of suffix trees, Algorithmica, 1995.
+\item Gusfield, Algorithms on Strings, Trees, and Sequences, 1997.
+\end{itemize}
+\end{frame}
+\end{document}

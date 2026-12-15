@@ -1,0 +1,102 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[映射（map）、多重映射（mu…]{映射（map）、多重映射（multimap）}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{从值到频次}
+\begin{frame}{值域很大时如何计数？}
+序列 $4,2,4,7$ 的频次为 $2\mapsto1,4\mapsto2,7\mapsto1$。如果键可能达到 $10^9$，直接开等长数组浪费空间。map 只为实际出现的键保存记录，并按键序遍历。
+\end{frame}
+\begin{frame}[fragile]{插入与查询的区别}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+map<int,int> cnt;
+for(int x:{4,2,4,7}) ++cnt[x];
+auto it=cnt.find(3);
+if(it==cnt.end()) cout<<0;
+cout<<cnt.size(); // 3
+cout<<cnt[3];    // 0, inserts key 3
+\end{lstlisting}
+operator[] 在键不存在时插入，并值初始化映射值；只查询用 find。
+\end{frame}
+\begin{frame}{统计前缀和出现次数}
+数组 [1,-1,1] 的前缀和为 0、1、0、1。子段和为 0 当且仅当两个前缀值相等。
+\par\medskip
+依次查询此前相同前缀的出现次数再插入当前前缀，贡献为 0、1、1，答案 2。map 可在值域很大时存储这些频次。
+\end{frame}
+
+\begin{frame}[fragile]{计算有序数对}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+map<long long,long long> cnt;
+for(long long x:a) ++cnt[x];
+long long ans=0;
+for(long long x:a){
+  auto it=cnt.find(x-c);
+  if(it!=cnt.end()) ans+=it->second;
+}
+\end{lstlisting}
+统计 $a_i-a_j=c$ 的有序数对；若题目要求下标不同且 $c=0$，再减去 $n$。假设差值和答案可表示。
+\end{frame}
+\section{一个键的多个值}
+\begin{frame}[fragile]{multimap 保存同分记录}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+multimap<int,string> m;
+m.emplace(90,"Lin");m.emplace(90,"Wang");
+m.emplace(85,"Zhao");
+auto [l,r]=m.equal_range(90);
+for(auto it=l;it!=r;++it) cout<<it->second;
+\end{lstlisting}
+键不能通过迭代器直接修改；equal\_range 返回等价键的半开区间。
+\end{frame}
+\begin{frame}{如何选择映射结构}
+map 的查找、插入通常为 $O(\log n)$，有序遍历方便区间定位；unordered\_map 提供平均常数时间查找但不保持键序。若需要同一个键对应多个值，也可以使用 map 到 vector 的映射。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1102}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1102}{P1102：A-B 数对}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}统计满足 a\_i-a\_j=c 的数对数量。
+\item \textbf{知识点应用：}可用 map 统计值的出现次数，将查找转化为键值频次查询。
+\item \textbf{解题切入：}先统计频次，再对每个值 x 累加其与 x-c 的配对数，注意重复计数规则。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.2.2.5，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

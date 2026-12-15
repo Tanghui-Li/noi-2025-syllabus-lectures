@@ -1,0 +1,133 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[代数（初中部分）]{代数（初中部分）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item 代数式由数字、字母和运算符组成；字母可以表示未知数或变量。
+\item 方程是含未知数的等式；解是使等式成立的未知数取值。
+\item 不等式描述数量之间的大小关系。
+\item 一次方程中未知数的最高次数为 1。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{研究对象}
+\small
+\begin{block}{本讲问题}
+代数使用字母表示数和数量关系，通过表达式、方程和不等式描述问题。竞赛建模常需要把文字条件转化为代数关系。
+\end{block}
+
+
+\end{frame}
+\section{性质与推导}
+\begin{frame}{性质与公式}
+\small
+\begin{itemize}
+\item 设未知量并明确其含义。
+\item 把题目中的数量关系翻译为等式或不等式。
+\item 通过等价变形求解，变形时注意分母非零和不等号方向。
+\item 将结果代回原条件验证。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{方程、不等式与函数}
+\begin{itemize}
+\item 解 3x+2=14 得 x=4；对等式两边执行相同可逆操作保持解集。
+\item 若 -2x\textless{}6，除以负数时不等号反向，得到 x\textgreater{}-3。
+\item 一次函数 y=kx+b 的图像为直线；k 表示斜率，b 为纵截距。
+\end{itemize}
+\end{frame}
+\begin{frame}{代数变形中的增根}
+求 $\sqrt{x+2}=x$。定义域与右端非负性要求 $x\ge0$，平方得到 $x^2-x-2=0$，候选为 2、-1。
+\par\medskip
+只有 2 满足原式。等价变形需要保留适用条件；平方之后应代回检验。
+\end{frame}
+
+\begin{frame}{计算示例}
+\small
+\begin{itemize}
+\item 一个数的 3 倍比它大 8，设该数为 x，则 3x=x+8，解得 x=4。
+\end{itemize}
+
+\end{frame}
+\section{应用}
+\begin{frame}[fragile]{计算实现}
+\begin{lstlisting}[style=cpp]
+double x=(double)(8)/(3-1);
+cout<<x<<"\n";
+// 程序实现前先明确方程模型。
+\end{lstlisting}
+\end{frame}
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 设元时明确变量单位和范围。
+\item 等式两边同乘含未知数的表达式前要考虑其是否为零。
+\item 计算结果应代回原题检查。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+把“甲比乙多 5，二者总和为 23”转化为方程并求解。
+\end{block}
+
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{代数式变形的等价条件}
+\small
+\begin{itemize}
+\item 等式两边同时加、减同一数，或同时乘以非零数，得到等价方程；除以含未知数的表达式前必须讨论该表达式是否为零。
+\item 因式分解 $x^2-5x+6=(x-2)(x-3)$，所以方程 $x^2-5x+6=0$ 的根为 2、3。
+\item 平方、开方和约分可能引入增根或丢失解；变形后应代回原方程检查。
+\end{itemize}
+\begin{block}{竞赛应用}
+代数化简常用于推导递推式、比较复杂度、证明不等式和简化几何计算。
+\end{block}
+\end{frame}
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.2.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+
+\end{document}

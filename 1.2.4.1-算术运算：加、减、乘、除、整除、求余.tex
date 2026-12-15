@@ -1,0 +1,156 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[算术运算：加、减、乘、除、…]{算术运算：加、减、乘、除、整除、求余}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{语义}
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item 加法 +、减法 -、乘法 *、除法 / 是基本算术运算；整数类型的 / 执行整数除法。
+\item 求余 \% 返回整数除法后的余数，要求操作数为整数。
+\item 一元正负号改变表达式符号；括号可改变默认运算次序。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{使用场景}
+\small
+\begin{block}{本讲问题}
+算术运算把数值输入转化为计算结果。整数除法、求余和运算优先级会直接影响竞赛程序的正确性。
+\end{block}
+
+
+\end{frame}
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 乘除和求余优先级高于加减；同一优先级的多数二元算术运算按从左向右结合。
+\item 整数除法向零截断，例如 7/3=2、-7/3=-2。
+\item 对正整数 a、b，a=bq+r，其中 q=a/b、r=a\%b 且 0\ensuremath{\le}r\textless{}b。
+\item 先确认中间结果的类型和范围，再进行乘法或累加。
+\end{itemize}
+
+\end{frame}
+\section{程序示例}
+\begin{frame}{整数除法和余数}
+\begin{itemize}
+\item 7/3 为 2，7\%3 为 1；C++ 整数除法向零截断。
+\item -7/3 为 -2，-7\%3 为 -1；总有 a=(a/b)*b+a\%b（除法有定义时）。
+\item 至少一个操作数为浮点类型时，7.0/3 为近似 2.33333；除数不能为零（整数除法）。
+\end{itemize}
+\end{frame}
+\begin{frame}{用商余关系拆分时间}
+3675 秒：$3675=3600\times1+75$，$75=60\times1+15$，结果 1 时 1 分 15 秒。
+\par\medskip
+依次用整除求商、取余求剩余量，可推广至混合进制单位转换。
+\end{frame}
+
+\begin{frame}{四种符号组合}
+\small
+\begin{center}\begin{tabular}{r|r|r|r}
+$a$&$b$&商&余数\\\hline
+7&3&2&1\\-7&3&-2&-1\\7&-3&-2&1\\-7&-3&2&-1
+\end{tabular}\end{center}
+非零余数与被除数同号。除数为 0 或有符号最小值除以 $-1$ 且商无法表示时，整数除法与求余均为未定义行为。
+循环下标需要非负余数时，先计算 $r=x\%n$，仅在 $r<0$ 时令 $r\gets r+n$（$n>0$）。
+\end{frame}
+\begin{frame}{读程序与预测结果}
+\small
+\begin{itemize}
+\item 将 367 分解为小时、分钟和秒：小时为 367/3600，剩余秒数为 367\%3600，再用除法和求余得到分钟与秒。
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+int total=367;
+int h=total/3600;
+int rem=total%3600;
+int m=rem/60, s=rem%60;
+cout<<h<<":"<<m<<":"<<s;
+\end{lstlisting}
+\end{frame}
+\section{使用细节}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 整数除法会丢弃小数部分。
+\item 除数不能为 0；最小有符号整数除以 -1 可能溢出。
+\item 乘法可能在赋值前发生溢出。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+输入秒数，将其转换为小时、分钟和秒；再给出负数输入时应如何定义处理规则。
+\end{block}
+
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{整除、余数与负数}
+\small
+\begin{itemize}
+\item 对整数除法，C++ 向零截断：$7/3=2$，$-7/3=-2$；余数满足 $a=(a/b)b+a\%b$。
+\item 因此 $-7\%3=-1$。若算法要求非负模值，应规范化：\texttt{r=a\%m; if(r<0) r+=m;}，其中 $m>0$。
+\item 乘法先发生再赋值；若结果可能超出 32 位范围，应先把操作数提升到 \texttt{long long}。
+\end{itemize}
+\begin{block}{计算}
+367 秒转换为时分秒：$h=367/3600=0$，余下 367 秒；$m=367/60=6$，$s=367\%60=7$，结果为 0:6:7。
+\end{block}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P5706}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5706}{P5706：再分肥宅水}
+\end{block}
+\begin{itemize}
+\item 题目任务：按人数平均分配饮料并计算瓶数。
+\item 知识点应用：实数除法、格式化输出和数量取整相结合。
+\item 解题切入：明确每人分得体积与所需瓶数的计算方式。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.4.1，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

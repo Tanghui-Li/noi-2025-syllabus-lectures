@@ -1,0 +1,169 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[点、线、面之间位置关系的判定]{点、线、面之间位置关系的判定}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{向量与位置}
+\begin{frame}{叉积为何表示方向}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\coordinate (A) at (0,0);\coordinate (B) at (3,0);\coordinate (C) at (1.7,1.6);\coordinate (D) at (2,-1);\draw[->,thick] (A)--(B) node[right]{B};\draw[->,blue] (A)--(C) node[above]{C};\draw[->,orange] (A)--(D) node[below]{D};\node[left] at (A){A};\draw[dashed] (C)--(1.7,0);
+\end{tikzpicture}\end{center}定义 $o(A,B,C)=(B-A)\times(C-A)$。横轴向右、纵轴向上时，正值为左侧，负值为右侧，零为共线。绝对值为平行四边形面积。
+\end{frame}
+\begin{frame}{点在线上、左右侧与距离}
+\small
+有向直线由点 $P$ 和方向向量 $d$ 表示。点 $Q$ 相对直线的左右侧由 $d\times(Q-P)$ 的符号判定；为零表示共线。点到直线的距离为\[dist(Q,\ell)=\frac{|d\times(Q-P)|}{|d|}.\]若只需比较距离，可比较叉积绝对值平方与 $|d|^2$ 的乘积，避免开平方。
+\end{frame}
+\begin{frame}[fragile]{精确的整数方向判定}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct P {long long x,y;};
+using I=__int128_t;
+I orient(P a,P b,P c){
+  return (I(b.x)-a.x)*(I(c.y)-a.y)
+       - (I(b.y)-a.y)*(I(c.x)-a.x);
+}
+int sgn(I x){return (x>0)-(x<0);}
+\end{lstlisting}
+GNU C++ 扩展的 128 位整数；例如坐标绝对值不超过 $10^{18}$ 时足够。先扩宽再相减。
+\end{frame}
+\section{线段与多边形}
+\begin{frame}{线段相交的四种形态}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[thick,blue] (0,0)--(2,1.3);\draw[thick,orange] (0,1.3)--(2,0);\node at (1,-.4){内部相交};\draw[thick,blue] (3,0)--(4,1);\draw[thick,orange] (4,1)--(5,0);\node at (4,-.4){端点接触};\draw[thick,blue] (0,-1.5)--(1.6,-1.5);\draw[thick,orange] (.8,-1.5)--(2,-1.5);\node at (1,-1.9){共线重叠};\draw[thick,blue] (3,-1.5)--(3.8,-1.5);\draw[thick,orange] (4.2,-1.5)--(5,-1.5);\node at (4,-1.9){共线分离};
+\end{tikzpicture}\end{center}统一使用闭包围盒相交和两组方向符号条件。
+\end{frame}
+\begin{frame}{跨立实验}
+\small
+设 $o(A,B,C)=(B-A)\times(C-A)$。两条闭线段相交当且仅当：
+\begin{itemize}
+\item 两条线段在 $x$、$y$ 轴上的闭投影区间均相交；
+\item $o(A,B,C)$ 与 $o(A,B,D)$ 异号或至少一个为零；
+\item $o(C,D,A)$ 与 $o(C,D,B)$ 异号或至少一个为零。
+\end{itemize}
+用符号比较实现后两项，无需将两个叉积相乘。上述条件也覆盖共线重叠及端点接触。
+\end{frame}
+\begin{frame}[fragile]{闭线段相交：完整判定}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool overlap(long long a,long long b,long long c,long long d){
+  return max(min(a,b),min(c,d))<=min(max(a,b),max(c,d));
+}
+bool intersect(P a,P b,P c,P d){
+  if(!overlap(a.x,b.x,c.x,d.x)||!overlap(a.y,b.y,c.y,d.y))
+    return false;
+  return sgn(orient(a,b,c))*sgn(orient(a,b,d))<=0
+      && sgn(orient(c,d,a))*sgn(orient(c,d,b))<=0;
+}
+\end{lstlisting}
+乘积仅由 -1、0、1 组成，也适用于退化为点的闭线段。
+\end{frame}
+\begin{frame}{共线时必须进一步检查投影}
+A=(0,0)、B=(2,0)、C=(3,0)、D=(5,0)。四个方向叉积均为零，但两条线段不相交。
+\par\medskip
+共线情形需要判断投影区间是否重叠，此处 [0,2] 与 [3,5] 不交。
+\par\medskip
+若 C 改为 (2,0)，闭线段在端点相交。严格相交与闭区间相交的条件不同。
+\end{frame}
+
+\begin{frame}{点在三角形内的分类}
+设非退化三角形 $ABC$ 为逆时针顺序。计算 $o(A,B,P),o(B,C,P),o(C,A,P)$。三个值均正为严格内部；均非负且至少一个为零则在边界（先检查是否与顶点重合）；有负值为外部。若三角形顺时针，则反转方向。
+\end{frame}
+\begin{frame}{射线法与边界处理}
+\small
+判断点 $P$ 是否在简单多边形内，可使用射线法：从 $P$ 向固定方向作射线，统计它与多边形边界的交点数；奇数为内部，偶数为外部。若 $P$ 恰在边上，应先用共线和投影区间判断并单独返回边界状态。实现时要采用半开区间规则，避免射线穿过多边形顶点时重复计数。
+\end{frame}
+\section{直线与空间几何}
+\begin{frame}{平行、重合与交点}
+\small
+两条直线 $P+td$ 与 $Q+se$：若 $d\times e\ne0$，则相交于唯一点，参数\[t=\frac{(Q-P)\times e}{d\times e}.\]若 $d\times e=0$，则平行；再检查 $(Q-P)\times d$ 是否为零，以区分重合与平行。计算交点时会产生有理数或浮点数，整数判定应尽量先用叉积完成。
+\end{frame}
+\begin{frame}{三维直线与平面}
+\small
+平面可由一点 $P$ 和非零法向量 $n$ 表示：$n\cdot(X-P)=0$。点 $Q$ 的侧别取决于 $n\cdot(Q-P)$ 的符号。
+
+对直线 $X=Q+td$（$d\ne0$），代入平面方程得
+\[t=\frac{n\cdot(P-Q)}{n\cdot d}.\]
+若分母非零，则有唯一交点；若分母为零，直线平行于平面，且当分子也为零时整条直线位于平面内。
+\end{frame}
+\begin{frame}{三维两平面与两直线}
+\small
+\begin{itemize}
+\item 两平面法向量叉积非零时，相交于一条方向为 $n_1\times n_2$ 的直线；否则由一点是否位于另一平面上区分重合与平行。
+\item 两条直线方向 $d,e$ 不平行时，用混合积 $(Q-P)\cdot(d\times e)$ 判定是否共面；为零时相交，否则为异面直线。
+\item 若 $d\times e=0$，再用 $(Q-P)\times d$ 是否为零判断是否重合。
+\end{itemize}
+\end{frame}
+\begin{frame}{整数几何与浮点几何}
+\small
+整数坐标的方向、共线、相交判定通常可用精确整数叉积完成。浮点坐标需考虑误差，比较零时使用与尺度相关的容差，但固定绝对 epsilon 可能在不同坐标量级下失效。若交点只用于排序，优先设计无需除法的比较式。对大坐标，使用 128 位整数或任意精度整数计算叉积。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1355}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1355}{P1355：神秘大三角}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}判断一个给定点位于三角形内部、外部、边界还是顶点。
+\item \textbf{知识点应用：}利用有向面积、叉积符号和共线判定，确定点与三角形边界的相对位置。
+\item \textbf{解题切入：}对三条边分别判断点是否位于同侧，并单独处理共线和顶点重合。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：U130828}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/U130828}{U130828：计算几何 1}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定多条线段，多次询问两条线段是否相交。
+\item \textbf{知识点应用：}线段相交判定需要跨立实验和方向判定，处理端点共线、投影区间相交等边界情况。
+\item \textbf{解题切入：}先用包围盒快速排除，再用两组叉积符号判断两线段是否跨立。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.8.1，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item de Berg et al., Computational Geometry: Algorithms and Applications, 3rd ed., 2008.
+\item OI Wiki：计算几何基础。
+\end{itemize}
+\end{frame}
+\end{document}

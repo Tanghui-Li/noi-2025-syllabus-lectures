@@ -1,0 +1,213 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[平衡树：AVL、Treap、S…]{平衡树：AVL、Treap、Splay等}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{结构}
+\begin{frame}{要维护的信息}
+\small
+\begin{block}{本讲问题}
+动态有序集合需要在插入删除后仍保持较短搜索路径。平衡树通过限制树高或摊还调整维持高效操作。
+\end{block}
+
+\end{frame}
+\begin{frame}{结构及操作}
+\small
+\begin{itemize}
+\item AVL 树限制左右子树高度差；
+\item Treap 同时满足 BST 键序和随机优先级堆序；
+\item Splay 通过旋转把最近访问结点伸展到根。
+\end{itemize}
+\end{frame}
+\section{操作}
+\begin{frame}{操作规则}
+\small
+\begin{itemize}
+\item AVL 插入删除后更新高度并旋转；
+\item Treap 按键搜索、按随机优先级旋转；
+\item Splay 使用 zig、zig-zig、zig-zag。
+\item 维护子树大小可支持排名和第 k 小。
+\end{itemize}
+\end{frame}
+\begin{frame}{一次操作的过程}
+\small
+\begin{itemize}
+\item 在可重集合中插入 x、查询排名和前驱：搜索路径累计左子树大小；
+\item 删除目标结点时合并左右子树或旋转目标结点。
+\end{itemize}
+\end{frame}
+\begin{frame}{旋转保持二叉搜索树顺序}
+\begin{itemize}
+\item 以结点 x 的右孩子 y 为轴左旋：将 y 提为局部根，x 成为 y 的左孩子，原 y 的左子树变为 x 的右子树。
+\item 中序遍历仍依次经过 x 的左子树、x、中间子树、y、y 的右子树，因此键的顺序不变。
+\item AVL 利用高度差选旋转；Treap 利用随机优先级维护堆序；Splay 把访问结点旋转至根。
+\end{itemize}
+\end{frame}
+\begin{frame}{三种平衡机制的区别}
+\begin{itemize}
+\item AVL 对每个结点要求左右高度差绝对值不超过 1；违反时根据失衡方向做单旋或双旋。
+\item Treap 的键满足搜索树顺序，独立随机优先级满足堆序；旋转或分裂合并恢复不变量。
+\item Splay 根据结点与父、祖父的位置选择 zig、zig-zig 或 zig-zag；单次可能线性，但序列摊还为对数级。
+\end{itemize}
+\end{frame}
+\section{实现与代价}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+// Treap node stores key, priority, size, count and children.
+void pull(int p){
+  sz[p]=sz[ch[p][0]]+sz[ch[p][1]]+cnt[p];
+}
+// After rotation: pull(oldRoot), then pull(newRoot).
+\end{lstlisting}
+\end{frame}
+\begin{frame}{操作代价}
+\small
+\begin{block}{复杂度结论}
+AVL 基本操作最坏 O(log n)，随机 Treap 期望 O(log n)；Splay 单次最坏 O(n)，但操作序列摊还 O(log n)。
+\end{block}
+
+\end{frame}
+\begin{frame}{边界与维护}
+\small
+\begin{itemize}
+\item 旋转后需自底向上更新子树大小；
+\item 随机优先级应独立于键；
+\item 重复键统一用计数或稳定次序处理。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{三种平衡方法的区别}
+\begin{itemize}
+\item AVL：每个结点左右子树高度差至多 1。插入或删除后沿祖先更新高度；失衡处用单旋或双旋修复，最坏高度 $O(\log n)$。
+\item Treap：键值满足二叉搜索树顺序，独立随机优先级满足堆序。旋转保持中序序列，期望高度 $O(\log n)$。
+\item Splay：访问结点后反复旋转到根；单次可能线性，但一系列操作具有对数摊还复杂度。
+\end{itemize}
+\end{frame}
+\begin{frame}{旋转为什么不破坏搜索顺序}
+\centering
+\begin{tikzpicture}[every node/.style={draw,circle,inner sep=2pt},level distance=9mm,sibling distance=15mm]
+\node (y) at (0,0) {$y$};\node (x) at (-.65,-.9) {$x$};\node (c) at (.75,-.9) {$C$};\node (a) at (-1.3,-1.8) {$A$};\node (b) at (0,-1.8) {$B$};
+\draw (y)--(x)--(a) (x)--(b) (y)--(c);
+\node (xx) at (4,0) {$x$};\node (aa) at (3.25,-.9) {$A$};\node (yy) at (4.65,-.9) {$y$};\node (bb) at (4,-1.8) {$B$};\node (cc) at (5.3,-1.8) {$C$};
+\draw (xx)--(aa) (xx)--(yy)--(bb) (yy)--(cc);
+\draw[->,thick] (1.5,-.6)--(2.7,-.6) node[midway,above,draw=none,rectangle] {右旋};
+\end{tikzpicture}
+
+中序遍历在旋转前后均为 $A,x,B,y,C$，因此键值的有序性不变。
+\end{frame}
+\begin{frame}[fragile]{Treap 插入：旋转修复堆序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// node 0 is empty; smaller priority means higher
+void insert(int &p,int key){
+  if(!p){p=newnode(key);return;}
+  if(key==val[p]) {++cnt[p];pull(p);return;}
+  int d=key>val[p];
+  insert(ch[p][d],key);
+  if(pri[ch[p][d]]<pri[p]) rotate(p,d);
+  pull(p);
+}
+\end{lstlisting}
+\texttt{rotate(p,d)} 将方向 $d$ 的孩子旋转为新的子树根，并更新两结点维护信息；\texttt{newnode} 分配结点并生成随机优先级。
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{平衡树旋转的局部保持}
+\small
+\begin{itemize}
+\item 旋转改变局部父子关系，但保持中序遍历序列不变，因此不破坏二叉搜索树的键值顺序。
+\item AVL 树通过维护高度差不超过 1 保证高度 $O(\log n)$；Treap 以随机优先级维护堆序，期望高度 $O(\log n)$；Splay 通过伸展操作获得均摊复杂度。
+\item 旋转后必须更新受影响结点的子树大小、高度、区间和等附加信息，更新顺序通常先子结点再父结点。
+\end{itemize}
+\begin{block}{核验}
+每次旋转后检查中序序列不变、父子指针互相一致、平衡信息正确；只检查搜索树顺序不足以发现维护字段错误。
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Treap 旋转}
+\small
+插入时保证每次递归使用稳定的结点存储（例如预分配数组），旋转后先更新下降的旧根，再更新上升的新根。
+\begin{lstlisting}[style=cpp]
+// d identifies the child promoted to the root.
+void rotate(int &p,int d){
+  int q=ch[p][d];
+  ch[p][d]=ch[q][d^1];
+  ch[q][d^1]=p;
+  pull(p); pull(q); p=q;
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}[fragile]{严格排名与第 k 小}
+\small
+\begin{lstlisting}[style=cpp]
+int rankLess(int p,int x){
+  if(!p) return 0;
+  if(x<=val[p]) return rankLess(ch[p][0],x);
+  return sz[ch[p][0]]+cnt[p]+rankLess(ch[p][1],x);
+}
+int kth(int p,int k){ // 1 <= k <= sz[p]
+  int l=sz[ch[p][0]];
+  if(k<=l) return kth(ch[p][0],k);
+  if(k<=l+cnt[p]) return val[p];
+  return kth(ch[p][1],k-l-cnt[p]);
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{重复键如何进入排名查询}
+平衡树保存键 2、4、4、7。严格排名 $rank(4)=1+\#\{x<4\}=2$；第 2、3 小均为 4。
+\par\medskip
+结点保存重复次数 cnt 与子树大小 size，$size=cnt+size_L+size_R$。若 k 落入左子树之后的 cnt 个位置，直接返回当前键。
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P3369}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3369}{P3369：普通平衡树}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}维护可重集合，支持插入、删除、排名、第 k 小、前驱和后继。
+\item \textbf{知识点应用：}AVL、Treap 或 Splay 可在动态修改后维护有序统计信息。
+\item \textbf{解题切入：}以 Treap 或 Splay 实现，并维护子树大小与重复键计数。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.3.6，难度系数 [8]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

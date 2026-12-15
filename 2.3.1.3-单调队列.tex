@@ -1,0 +1,116 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[单调队列]{单调队列}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{滑动窗口}
+\begin{frame}{相邻窗口重复计算}
+求序列 $4,2,5,1,3,0$ 中每个长度为 3 的连续区间的最小值。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {窗口 1};
+\node[b,fill=blue!15] at (0.0,0.0) {4};
+\node[b,fill=blue!15] at (0.94,0.0) {2};
+\node[b,fill=blue!15] at (1.88,0.0) {5};
+\node[b] at (2.82,0.0) {1};
+\node[b] at (3.76,0.0) {3};
+\node[b] at (4.699999999999999,0.0) {0};
+\node[anchor=east] at (-.65,-0.85) {窗口 2};
+\node[b] at (0.0,-0.85) {4};
+\node[b,fill=blue!15] at (0.94,-0.85) {2};
+\node[b,fill=blue!15] at (1.88,-0.85) {5};
+\node[b,fill=blue!15] at (2.82,-0.85) {1};
+\node[b] at (3.76,-0.85) {3};
+\node[b] at (4.699999999999999,-0.85) {0};
+\node[anchor=east] at (-.65,-1.7) {窗口 3};
+\node[b] at (0.0,-1.7) {4};
+\node[b] at (0.94,-1.7) {2};
+\node[b,fill=blue!15] at (1.88,-1.7) {5};
+\node[b,fill=blue!15] at (2.82,-1.7) {1};
+\node[b,fill=blue!15] at (3.76,-1.7) {3};
+\node[b] at (4.699999999999999,-1.7) {0};
+\end{tikzpicture}\end{center}答案依次为 $2,1,1,0$。直接扫描每个窗口需要 $O(nk)$。哪些旧元素已不可能成为答案？
+\end{frame}
+\begin{frame}{候选支配关系}
+设下标 $i<j$ 且 $a_i\ge a_j$。当 $j$ 已进入窗口时：
+\begin{itemize}\item 若未来窗口还包含 $i$，它必然也包含 $j$；\item $a_j$ 不大于 $a_i$，且 $j$ 比 $i$ 更晚离开。\end{itemize}
+所以保留 $j$ 就足够，$i$ 可以永久删除。
+\begin{block}{单调队列}保留尚未过期、且未被更新元素支配的下标；下标递增，对应值严格递增。\end{block}
+\end{frame}
+\begin{frame}{相等元素的两种保留规则}
+求窗口最小值时，若新元素与队尾值相同，可以删旧留新：新元素更晚离开窗口。也可以保留两者，但队列需允许相等。
+\par\medskip
+若要求最早的最小值下标，就必须保留旧元素，直到它过期。值相同并不代表所有查询目标下都等价。
+\end{frame}
+
+\section{维护候选}
+\begin{frame}{逐个加入元素}
+使用 0-based 下标，窗口长 $k=3$。
+\begin{center}\begin{tabular}{c|c|c|c} $i$ & $a_i$ & 候选下标:值 & 输出\\\hline 0&4&0:4&--\\1&2&1:2&--\\2&5&1:2,2:5&2\\3&1&3:1&1\\4&3&3:1,4:3&1\\5&0&5:0&0\end{tabular}\end{center}
+每次先从队首删除 $j\le i-k$，再从队尾删除 $a_j\ge a_i$ 的候选，最后加入 $i$。
+\end{frame}
+\begin{frame}{正确性不变量}
+所有队内下标都在当前窗口中，且下标与对应值严格递增。每个被淘汰而仍在窗口内的下标，都被某个更晚、值更小或相等的下标支配；若支配者随后被淘汰，此关系可传递。
+因此窗口最小值等于队首对应的值。等值时保留更新的下标，可使队列更短。
+\end{frame}
+\begin{frame}[fragile]{完整的滑动窗口最小值函数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> window_min(const vector<int>& a,int k){
+    deque<int> q; vector<int> ans;
+    for(int i=0;i<(int)a.size();++i){
+        while(!q.empty() && q.front()<=i-k)
+            q.pop_front();
+        while(!q.empty() && a[q.back()]>=a[i])
+            q.pop_back();
+        q.push_back(i);
+        if(i>=k-1) ans.push_back(a[q.front()]);
+    }
+    return ans;
+}
+\end{lstlisting}
+假设 $1\le k\le n$。使用头文件 \texttt{<deque>}、\texttt{<vector>}。
+\end{frame}
+\begin{frame}{为什么是线性时间？}
+每个下标只加入一次，此后最多删除一次（从队首过期或从队尾被支配）。因此两层 while 的全部循环次数加起来至多为 $n$，总时间 $O(n)$。队列最多包含 $k$ 个元素，辅助空间 $O(k)$（不计输出）。
+\end{frame}
+\section{应用}
+\begin{frame}{P1886：滑动窗口}
+\href{https://www.luogu.com.cn/problem/P1886}{P1886 滑动窗口} 同时要求最小值与最大值。将队尾比较改为 $a_j\le a_i$，得到值严格递减的队列，队首给出最大值。
+\begin{block}{思考}若窗口长度变化，但左右端点都只向右移动，哪些步骤仍然适用？\end{block}
+可进一步用于形如 $f_i=w_i+\min_{i-k\le j<i}f_j$ 的 DP。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.1.3，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

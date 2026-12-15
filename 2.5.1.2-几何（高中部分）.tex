@@ -1,0 +1,125 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[几何（高中部分）]{几何（高中部分）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item 点由坐标表示；
+\item 向量表示具有方向和大小的量。
+\item 两点距离由勾股定理给出，三角形面积可由底乘高的一半计算。
+\end{itemize}
+\end{frame}
+\begin{frame}{研究对象}
+\small
+\begin{block}{本讲问题}
+几何问题可用长度、角度、面积和坐标描述。相似、全等、圆和三角函数为程序中的几何建模提供基础。
+\end{block}
+
+\end{frame}
+\section{性质与推导}
+\begin{frame}{性质与公式}
+\small
+\begin{itemize}
+\item 坐标化把几何关系转为代数方程；
+\item 相似三角形建立对应边比例；
+\item 三角函数连接角度与边长。
+\end{itemize}
+\end{frame}
+\begin{frame}{解析几何与空间几何}
+\begin{itemize}
+\item 平面直线 $ax+by+c=0$，点 $(x_0,y_0)$ 到直线的距离为 $\frac{|ax_0+by_0+c|}{\sqrt{a^2+b^2}}$。
+\item 圆心 $(a,b)$、半径 $r>0$ 的圆方程为 $(x-a)^2+(y-b)^2=r^2$。
+\item 三维两点距离是三个坐标差平方和的平方根；球与平面距离可用坐标公式研究。
+\end{itemize}
+\end{frame}
+\begin{frame}{计算示例}
+\small
+\begin{itemize}
+\item 点 A(x1,y1)、B(x2,y2) 的距离为 sqrt((x1−x2) 的平方+(y1−y2) 的平方)；
+\item 整数坐标时可先比较距离平方。
+\end{itemize}
+\end{frame}
+\section{应用}
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 坐标差平方可能溢出 int；
+\item 浮点误差影响边界判断；
+\item 角度制与弧度制不能混用。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{向量、叉积与几何判定}
+\small
+\begin{itemize}
+\item 向量 $\overrightarrow{AB}=(x_B-x_A,y_B-y_A)$；点积 $a\cdot b=a_xb_x+a_yb_y$，可用于判断夹角锐钝。
+\item 二维叉积 $a\times b=a_xb_y-a_yb_x$；正负号表示从 $a$ 转向 $b$ 的方向，绝对值是平行四边形面积。
+\item 三点 $A,B,C$ 的叉积 $(B-A)\times(C-A)$ 大于 0 表示逆时针，小于 0 表示顺时针，等于 0 表示共线。
+\end{itemize}
+\begin{block}{数值精度}
+整数坐标可用足够宽的整数类型计算叉积；若坐标范围大，乘积可能超过 32 位，需用 64 位或更宽整数。
+\end{block}
+\end{frame}
+\begin{frame}{余弦定理与点积的联系}
+三角形两边长度为 3、4，夹角余弦为 $1/2$，第三边平方为 $9+16-2\cdot3\cdot4/2=13$。
+\par\medskip
+在坐标系中取向量 u、v，则 $\|u-v\|^2=\|u\|^2+\|v\|^2-2u\cdot v$。这是同一公式的向量写法。
+\end{frame}
+
+
+\begin{frame}{坐标几何中的点到直线距离}
+\footnotesize
+\begin{itemize}
+\item 点 $P(x_0,y_0)$ 到直线 $Ax+By+C=0$ 的距离为 $|Ax_0+By_0+C|/\sqrt{A^2+B^2}$。
+\item 该公式来自法向量 $(A,B)$ 的投影；若只比较多个点到同一直线的距离，可比较分子绝对值，避免重复开平方。
+\item 当 $A=B=0$ 时并未定义一条有效直线；浮点坐标比较需设置与数据尺度相适应的误差阈值。
+\end{itemize}
+\end{frame}
+
+
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.1.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+
+\end{document}

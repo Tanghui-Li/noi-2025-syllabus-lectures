@@ -1,0 +1,221 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+
+\title[二项堆]{二项堆}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{二项树与二项堆}
+\begin{frame}{二项堆的目标}
+  二项堆（Binomial Heap）是一种由多棵特殊树组成的可合并优先队列。
+  它支持插入、合并、查找最小值、删除最小值和降低键值等操作。
+  \begin{block}{基本思想}
+    用一棵二项树表示大小为 $2^k$ 的元素集合；一个堆由不同阶数的二项树组成，每种阶数最多一棵。
+  \end{block}
+  通过把两棵同阶二项树链接成一棵更高阶的二项树，实现类似二进制进位的合并过程。
+\end{frame}
+
+\begin{frame}{二项树 $B_k$ 的递归定义}
+  \begin{itemize}
+    \item $B_0$ 只有一个结点。
+    \item $B_k$ 由两棵 $B_{k-1}$ 链接而成：一棵树的根成为另一棵树根的最左儿子。
+  \end{itemize}
+  由定义可归纳得到：
+  \[
+    |B_k|=2^k,\qquad height(B_k)=k.
+  \]
+  $B_k$ 的根有 $k$ 个儿子，分别是 $B_{k-1},B_{k-2},\ldots,B_0$ 的根。
+  \begin{block}{二项树的结构}
+    阶数 $k$ 同时决定结点数 $2^k$ 和根的度数 $k$。
+  \end{block}
+\end{frame}
+
+\begin{frame}{二项堆的表示}
+  一个二项堆由若干棵二项树组成，并满足：
+  \begin{itemize}
+    \item 每棵树满足小根堆序：父结点键值不大于儿子。
+    \item 根链表按树的阶数递增排列。
+    \item 每种阶数最多出现一棵二项树。
+  \end{itemize}
+  若堆有 $n$ 个结点，其二项树阶数集合对应 $n$ 的二进制表示。
+  因为 $n$ 的二进制位数为 $O(\log n)$，根链表长度最多为 $O(\log n)$。
+\end{frame}
+
+\begin{frame}{链接两棵同阶二项树}
+  给定两棵阶数均为 $k$ 的二项树：
+  \begin{enumerate}
+    \item 比较两棵树的根键值。
+    \item 将根键值较大的那棵树接到较小根的儿子链表中。
+    \item 新树的阶数变为 $k+1$。
+  \end{enumerate}
+  因为只把一棵树整体挂到另一棵树的根下，堆序性质得以保持。
+  链接操作只需修改常数个指针，时间为 $O(1)$。
+\end{frame}
+
+\begin{frame}{合并：二进制进位}
+  合并两个二项堆时，先将两条根链表按阶数归并。
+  对相同阶数的树执行链接，类似二进制加法中的进位：
+  \begin{itemize}
+    \item 一个阶数出现一棵：保留；
+    \item 一个阶数出现两棵：链接成下一阶的一棵；
+    \item 可能出现三棵：保留其中一棵，并链接另外两棵。
+  \end{itemize}
+  处理完所有阶数后，每种阶数最多保留一棵，重新得到合法二项堆。
+\end{frame}
+
+\begin{frame}{用二进制进位理解合并}
+\begin{itemize}
+\item 堆 A 有阶数 0、2 的树，大小为 1+4=5；堆 B 有阶数 0、1 的树，大小为 1+2=3。
+\item 两棵 0 阶树链接产生 1 阶树，和 B 的 1 阶树链接成 2 阶，再和 A 的 2 阶树链接成 3 阶。
+\item 最终只有一棵 3 阶树，共 8 个结点；链接操作总数与二进制位数同阶。
+\end{itemize}
+\end{frame}
+\begin{frame}{插入与删除最小值}
+  \textbf{插入：}将新元素视为一棵 $B_0$，与原堆合并。
+  \textbf{删除最小值：}
+  \begin{enumerate}
+    \item 扫描根链表，找到键值最小的根并移除它。
+    \item 被移除根的各棵儿子子树分别是一棵二项树。
+    \item 将这些儿子树组成新的根链表，按阶数递增排列。
+    \item 将新根链表与原堆剩余部分合并。
+  \end{enumerate}
+  被删除根的儿子阶数依次为 $k-1,\ldots,0$，所以可以整理成合法根链表。
+\end{frame}
+\begin{frame}{进位式插入的摊还复杂度}
+使用按阶数访问的根表，插入时只处理从第 $0$ 阶开始的连续进位，遇到空阶即结束。设插入前有 $r$ 个根，本次发生 $c$ 次链接，插入后有 $r+1-c$ 个根。
+\[
+ \Phi=r,\qquad \Delta\Phi=1-c.
+\]
+以每次链接的代价为 $1$，实际代价为 $1+c$，摊还代价为
+\[
+ (1+c)+(1-c)=2=O(1).
+\]
+若每次调用扫描全部根的通用合并，仍需 $O(\log n)$ 时间。
+\end{frame}
+\begin{frame}{二项堆合并中的三棵同阶树}
+若处理第 k 阶时，两个堆各有一棵 $B_k$，且低阶合并又产生一棵 $B_k$，共有三棵。
+\par\medskip
+保留一棵在第 k 阶，将另两棵链接成 $B_{k+1}$ 继续进位。
+\par\medskip
+对应二进制加法 $1+1+1=1+2$。不能将三棵同时链接为一棵二项树。
+\end{frame}
+
+
+\begin{frame}{降低键值}
+  \textbf{降低键值（decrease-key）}是将某个结点的键值改小。
+  修改后若它小于父结点，就与父结点交换键值；重复向上，直到堆序恢复或到达根。
+  每棵二项树高度为 $O(\log n)$，所以降低键值为 $O(\log n)$。
+  若需按元素编号定位，交换时须同时交换键值与元素编号，并更新编号到结点的映射。
+\end{frame}
+
+\begin{frame}{复杂度汇总}
+  对含 $n$ 个元素的二项堆：
+  \begin{itemize}
+    \item 合并：$O(\log n)$。
+    \item 插入：$O(\log n)$。
+    \item 查找最小值：扫描 $O(\log n)$ 个根，时间 $O(\log n)$。
+    \item 删除最小值：$O(\log n)$。
+    \item 降低键值：$O(\log n)$。
+    \item 空间：$O(n)$。
+  \end{itemize}
+  若额外维护最小根指针，查找最小值可做到 $O(1)$，但合并时需要更新该指针。
+\end{frame}
+
+\begin{frame}{与左偏树的比较}
+  \begin{center}
+  \begin{tabular}{lcccc}
+    \hline
+    结构 & 合并 & 插入 & 查找最小值 & 删除最小值\\
+    \hline
+    左偏树 & $O(\log n)$ & $O(\log n)$ & $O(1)$ & $O(\log n)$\\
+    二项堆 & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ & $O(\log n)$\\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{0.5em}
+  左偏树通过右路径长度保证合并高效；二项堆通过二项树阶数和二进制进位组织合并。
+\end{frame}
+
+\begin{frame}{练习与延伸阅读}
+  \begin{enumerate}
+    \item 证明二项树 $B_k$ 有 $2^k$ 个结点。
+    \item 写出 $n=13$ 时二项堆中可能出现的树阶数。
+    \item 手工合并两个根链表，分析出现三棵同阶树时的处理顺序。
+    \item 为什么二项堆的根链表长度为 $O(\log n)$？
+  \end{enumerate}
+  延伸阅读：J. Vuillemin, \emph{A Data Structure for Manipulating Priority Queues}, Communications of the ACM, 1978。
+\end{frame}
+
+
+
+\section{洛谷例题}
+\begin{frame}{洛谷例题：P3377}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3377}{P3377：可并堆}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}初始有多个小根堆，支持合并两个堆，以及删除并输出指定堆的最小值。
+\item \textbf{知识点应用：}题目要求的 meld 与 extract-min 正是二项堆的基本操作；二项堆通过合并根链表和按阶数合并二项树实现。题目不限定必须使用哪一种可并堆。
+\item \textbf{解题切入：}维护不同阶数的二项树；合并时归并根链表并处理同阶树，删除最小根后将其子树拆成新堆再合并。
+\end{itemize}
+\end{frame}
+
+
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+  \textbf{大纲依据}
+  \begin{itemize}
+    \item《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》
+    \item CCF NOI科学委员会全体审定，日期：2025年4月15日。
+    \item 对应位置：2.3.2 数据结构。 知识点：可合并堆；难度系数 10；项目编号 3.2.3.2。
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{说明}
+  \begin{itemize}
+    \item 本讲义围绕对应知识点独立组织教学内容。
+    \item 术语、算法、代码与例题以本讲正文中的定义和约定为准。
+    \item 参考资料及延伸阅读列于本页或正文相应位置。
+  \end{itemize}
+\end{frame}
+\end{document}

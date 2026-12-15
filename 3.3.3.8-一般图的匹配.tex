@@ -1,0 +1,131 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[一般图的匹配]{一般图的匹配}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{不要求二分结构的匹配}
+\small
+一般图匹配不要求顶点能分成左右两部。匹配仍是一组两两没有公共端点的边；目标通常是最大基数匹配，即使匹配边数最多。二分图增广路算法直接推广会遇到\textbf{奇环}：奇数长度环无法像偶环一样简单地按交替边分割。Edmonds 的\textbf{花朵算法}（Blossom Algorithm）通过收缩奇环恢复增广路搜索。
+\end{frame}
+\begin{frame}{交替树与增广路}
+\small
+从未匹配根开始，沿非匹配边从偶层点向外扩展，再沿匹配边进入下一层，形成交替树。偶层点表示从根到该点的交替路径长度为偶数，奇层点为奇数。若从两个不同交替树的偶层点之间发现一条边，可以连接两棵树得到增广路；若从同一棵树的两个偶层点之间发现边，则可能形成奇环。
+\end{frame}
+\begin{frame}{奇环为什么妨碍搜索}
+\small
+在二分图中，任意环长度为偶数，因此交替树中两个偶层点之间的边不会形成奇环冲突。一般图中，两个偶层点可能通过一条边相连，形成奇数长度的交替环。若直接继续 BFS，层次奇偶性会发生冲突，可能错误判断可达性。花朵算法将这个奇环暂时视为一个超级点，保留其内部可展开结构。
+\end{frame}
+\section{原理}
+\begin{frame}{花朵与收缩}
+\small
+\textbf{花朵}是由一个公共基点和一条奇数长度交替环组成的结构。基点称为 base。收缩时，把花朵中的所有顶点视为一个超级点，外部边连接到超级点。搜索在缩点图中继续；若找到增广路，再根据记录的环结构把路径展开，恢复在原图中的交替路径。收缩保留了“进入花朵后可以沿环调整匹配”的可行性信息。
+\end{frame}
+\begin{frame}{找 LCA 并收缩花朵}
+\small
+当扫描到一条连接两个偶层顶点 $u,v$ 的未匹配边时，沿交替树父指针交替向上，寻找两者最近公共祖先（LCA），它就是花朵基点。把两条从 $u,v$ 到 base 的路径及边 $(u,v)$ 合并成奇环。把环上顶点的 base 标记改为同一个代表，并将尚未访问的环内顶点加入搜索队列。实现中需维护并查式的代表信息及用于路径翻转的父指针。
+\end{frame}
+\begin{frame}{收缩保持增广路存在性}
+\small
+设 $B$ 是相对于当前匹配 $M$、由交替树偶层点形成的花，其基点通过交替树的偶长茎与未匹配根相连。环上除基点外的顶点均由环内匹配边覆盖。
+
+Edmonds 收缩引理：在上述条件下，原图存在 $M$-增广路，当且仅当缩花后的图存在相对于诱导匹配的增广路。展开时依据基点、环边与外部边的匹配状态选择合法的交替方向。
+
+这是针对交替树中形成的花的定理；证明需使用茎路径和环的奇偶结构。
+\end{frame}
+\section{应用}
+\begin{frame}{三角形花朵怎样展开？}
+\small
+\begin{center}\begin{tikzpicture}[every node/.style={circle,draw,minimum size=7mm}]
+\node (b) at (0,0){$b$};\node (u) at (1.8,1){$u$};\node (v) at (1.8,-1){$v$};\node (t) at (4,1){$t$};
+\draw (b)--(u) (b)--(v) (u)--(t);\draw[very thick,blue] (u)--(v);
+\end{tikzpicture}\end{center}
+令 $b,t$ 未匹配，$uv$ 为匹配边。将三角形收缩为一个未匹配点后，边 $ut$ 形成增广路。
+原图可展开为 $b\to v\to u\to t$，边类型依次为非匹配、匹配、非匹配。翻转后匹配从 $\{uv\}$ 变成 $\{bv,ut\}$。这个例子说明为何展开需要保留环内的交替方向。
+\end{frame}
+\begin{frame}{奇环不能二染色但可以匹配}
+五边形环 1-2-3-4-5-1 的最大匹配规模为 2，例如边 1-2、3-4，剩 5 未匹配。
+\par\medskip
+若额外加顶点 6 与 5 相连，便可匹配三条边得到完美匹配。
+\par\medskip
+花朵收缩时，奇环内部保留一个可与外部增广路衔接的位置，展开时再选择相容的内部交替边。
+\end{frame}
+
+\begin{frame}{Edmonds 最大匹配框架}
+\small
+对每个未匹配顶点作为根执行 BFS：\begin{enumerate}\item 从根开始，按交替层次扩展非匹配边。\item 遇到未访问顶点，设置父指针；若该点未匹配，则找到增广路并翻转匹配。\item 遇到已访问的偶层点，单根 BFS 中识别并收缩花朵；若采用多根交替森林，则不同树的偶层点可连接增广。\item 搜索失败则当前根无法增广，尝试下一个未匹配根。\end{enumerate}每次成功增广使匹配规模增加一。
+\end{frame}
+\begin{frame}{复杂度与实现细节}
+\small
+经典一般图最大基数匹配 Blossom 算法常见实现复杂度为 $O(n^3)$。需要维护：当前匹配 $match$、交替树父指针 $p$、顶点 base、访问标记、队列，以及找花朵时的路径标记。实现中最容易出错的是 LCA 寻找、花朵路径收缩、父指针重写和增广路径翻转。应使用小图穷举或随机对拍验证。
+\end{frame}
+\begin{frame}{与二分图匹配比较}
+\small
+\textbf{练习：}\begin{itemize}\item 构造一个含三角形的图，说明二分图增广搜索的奇偶层次为何冲突。\item 在交替树中标出一朵花的基点、环内顶点和匹配边。\item 解释收缩后如何保存展开路径所需的信息。\item 对 $n\le 10$ 的小图枚举所有匹配，与 Blossom 实现对拍。\end{itemize}一般图匹配的关键突破是：遇到奇环时不放弃搜索，而是将其收缩为一个可继续处理的整体。
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P6113}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P6113}{P6113：一般图最大匹配}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定一般无向图，求最大匹配。
+\item \textbf{知识点应用：}一般图存在奇环，二分图增广路算法中的层次结构会失效；带花树算法通过收缩奇环继续搜索增广路。
+\item \textbf{解题切入：}从未匹配点开始交替 BFS；遇到奇环时收缩为花，找到增广路后再展开。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.8，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Edmonds, Paths, Trees, and Flowers, Canadian Journal of Mathematics, 1965.
+\item Galil, Efficient algorithms for finding maximum matching in graphs, ACM Computing Surveys, 1986.
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,86 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[费马小定理]{费马小定理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{定理}
+\begin{frame}{素数模数的特殊性}
+若 $p$ 为素数，$a\not\equiv0\pmod p$，则
+\[a^{p-1}\equiv1\pmod p.\]
+等价的全体整数形式为 $a^p\equiv a\pmod p$；零剩余类也满足后者。
+\end{frame}
+\begin{frame}{证明：排列非零剩余类}
+$a,2a,\ldots,(p-1)a$ 模 $p$ 两两不同且均非零，因为 $a$ 可逆。故它们恰为 $1,\ldots,p-1$ 的一个排列。
+\[a^{p-1}(p-1)!\equiv(p-1)!\pmod p.\]
+阶乘非零且可逆，消去即得结论。
+\end{frame}
+\begin{frame}{费马小定理如何用于逆元}
+模 11 下求 7 的逆元。由 $7^{10}\equiv1$ 得 $7^{-1}\equiv7^9$。
+\par\medskip
+直接核对 $7\cdot8=56\equiv1\pmod{11}$，故逆元为 8。
+\par\medskip
+素数模数下每个非零剩余均有逆元；底数为零时不能套用此公式。
+\end{frame}
+
+\section{应用}
+\begin{frame}{大指数与模除法}
+例如 $3^{100}\bmod7=3^4\bmod7=4$，因为 $100\bmod6=4$。
+当 $a\not\equiv0\pmod p$，$a^{-1}\equiv a^{p-2}\pmod p$。利用快速幂，求一个逆元需要 $O(\log p)$ 次乘法。\par 批量求 $1,\ldots,n$（$n<p$）的逆元可用线性递推，见模逆元一讲。
+\end{frame}
+\begin{frame}{逆元与模除法的边界}
+\footnotesize
+\begin{itemize}
+\item 模 7 下 $3^{-1}=5$，所以 $4/3$ 应计算为 $4\cdot5\equiv6\pmod7$，不是把整数除法直接套到模运算中。
+\item 模 8 下 2 没有逆元，因为 $\gcd(2,8)=2$；方程 $2x\equiv4\pmod8$ 仍有解，但不能通过乘以 $2^{-1}$ 求解。
+\item 组合数取模时若分母含有模数的因子，阶乘逆元法可能失效；应根据模数性质选择 Lucas 定理、质因数计数或其他方法。
+\end{itemize}
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3811}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3811}{P3811：乘法逆元}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}对多个整数求模意义下的乘法逆元。
+\item \textbf{知识点应用：}在质数模数下可用费马小定理将逆元写为 a 的 p−2 次幂。
+\item \textbf{解题切入：}单次逆元可用快速幂；本题需要连续求 1 到 n 的逆元，宜用下一讲的线性递推。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.2.3，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

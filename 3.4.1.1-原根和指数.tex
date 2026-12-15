@@ -1,0 +1,116 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[原根和指数]{原根和指数}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{阶与生成元}
+\begin{frame}{模乘法中的循环结构}
+\small
+设 $m\ge2$，且整数 $a$ 与 $m$ 互素。模 $m$ 的可逆剩余类在乘法下构成一个有限群。元素 $a$ 的\textbf{阶}是最小正整数 $k$，使 $a^k\equiv1\pmod m$。若存在一个元素的阶等于群中元素总数 $\varphi(m)$，它称为模 $m$ 的\textbf{原根}。这里 $\varphi(m)$ 是小于 $m$ 且与 $m$ 互素的正整数个数。
+\end{frame}
+\begin{frame}{模 7 的原根}
+\small
+模 $7$ 的可逆剩余类有 $\varphi(7)=6$ 个。取 $g=3$：\[3^1\equiv3,\;3^2\equiv2,\;3^3\equiv6,\;3^4\equiv4,\;3^5\equiv5,\;3^6\equiv1\pmod7.\]前六个幂遍历所有非零剩余类，因此 $3$ 是模 $7$ 的原根。若要求解 $3^x\equiv5\pmod7$，可直接查得 $x\equiv5\pmod6$。
+\end{frame}
+\begin{frame}{欧拉定理与阶的整除性}
+\small
+\textbf{欧拉定理}：若 $\gcd(a,m)=1$，则 $a^{\varphi(m)}\equiv1\pmod m$。因此 $ord_m(a)$ 一定整除 $\varphi(m)$。若 $g$ 是模 $m$ 的原根，则 $g^0,g^1,\ldots,g^{\varphi(m)-1}$ 两两不同，并遍历所有可逆剩余类。原根把乘法群中的元素表示为同一个生成元的幂。
+\end{frame}
+\begin{frame}{为什么模 8 没有原根？}
+模 8 的单位为 $1,3,5,7$，每个元素的平方均模 8 等于 1。因此它们的阶至多 2，而 $\varphi(8)=4$；没有阶为 4 的元素。
+原根存在性是乘法群是否为循环群的问题。
+\end{frame}
+\begin{frame}{哪些模数存在原根}
+\small
+在本讲 $m\ge2$ 的约定下，模 $m$ 存在原根，当且仅当 $m=2,4,p^k,2p^k$，其中 $p$ 是奇素数、$k\ge1$。因此并非每个模数都有原根。若 $p$ 为奇素数，则模 $p$ 的非零剩余类乘法群是阶为 $p-1$ 的循环群，必存在原根。
+\end{frame}
+\section{检验与枚举}
+\begin{frame}{原根的通用检验条件}
+令 $D=\varphi(m)$，且 $\gcd(g,m)=1$。由欧拉定理 $d=\operatorname{ord}_m(g)\mid D$。若 $d<D$，取 $D/d$ 的任一素因子 $q$，则 $d\mid D/q$，故 $g^{D/q}\equiv1$。
+因此只需检验每个 $q\mid D$ 的素因子是否满足 $g^{D/q}\not\equiv1\pmod m$。
+\end{frame}
+\begin{frame}{已知一个原根，怎样找出全部原根}
+若 $g$ 的阶为 $D$，则 $(g^k)^t\equiv1$ 当且仅当 $D\mid kt$，最小正 $t$ 为 $D/\gcd(D,k)$。
+故 $g^k$ 是原根当且仅当 $\gcd(k,D)=1$。在 $1\le k\le D$ 中枚举这些指数，再按题意排序输出。
+\end{frame}
+\begin{frame}{由一个原根枚举所有生成元}
+模 7 下 3 的阶为 6。$ord(3^k)=6/\gcd(6,k)$，所以与 6 互素的 k 才产生原根。
+\par\medskip
+$k=1,5$ 对应原根 3、5，其余指数生成真子群。
+\par\medskip
+一般循环群阶为 m，生成元数量为 $\varphi(m)$。
+\end{frame}
+
+\begin{frame}{快速幂与因子分解}
+\small
+\textbf{快速幂}用二进制展开指数：反复平方底数，若当前指数位为 $1$ 则把该幂乘入答案，复杂度 $O(\log e)$。原根检验依赖 $p-1$ 的素因子分解；对较大整数，试除法可能较慢，需结合筛法、Pollard--Rho 等整数分解算法。模数非素数时，原根判定与素数情形不同，不能直接使用 $p-1$ 的检验公式。
+\end{frame}
+\section{指数}
+\begin{frame}{离散对数与指数表示}
+\small
+若 $g$ 是模 $p$ 的原根，则对每个非零剩余类 $a$，存在唯一 $k\in[0,p-2]$ 使 $g^k\equiv a\pmod p$。这个 $k$ 称为 $a$ 关于 $g$ 的\textbf{离散对数}或指数，记作 $ind_g(a)$。于是乘法关系转化为指数加法：$ind_g(ab)\equiv ind_g(a)+ind_g(b)\pmod{p-1}$。
+\end{frame}
+\begin{frame}{知识点联系}
+\small
+\textbf{练习：}\begin{itemize}\item 计算模 $11$ 的一个原根，并列出其幂表。\item 证明若 $g$ 的阶为 $n$，则 $g^k$ 的阶为 $n/\gcd(n,k)$。\item 说明为什么只检查 $p-1$ 的不同素因子即可判定模素数的原根。\item 用原根把一个乘法同余式改写为指数同余式。\end{itemize}原根的价值在于把有限循环乘法群表示成指数的加法结构。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P6091}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P6091}{P6091：原根}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定多个整数，求其所有原根并按题目要求输出。
+\item \textbf{知识点应用：}原根的定义依赖模乘法群中元素的阶；判断原根需要分解欧拉函数并检测阶是否达到 \ensuremath{\varphi}(n)。
+\item \textbf{解题切入：}计算 \ensuremath{\varphi}(n) 及其素因子，对候选数检查 $g^{\varphi(n)/q}$ 不恒等于 1 的条件。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.1.1，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Ireland and Rosen, A Classical Introduction to Modern Number Theory, 2nd ed., 1990.
+\item OI Wiki：原根与阶。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,95 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[树的表示与存储]{树的表示与存储}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{三种表示}
+\begin{frame}{给定一棵树}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(2,1){1};\node[v](b)at(.6,0){2};\node[v](c)at(3.4,0){3};\node[v](d)at(0,-1){4};\node[v](e)at(1.2,-1){5};\node[v](f)at(3.4,-1){6};\draw(a)--(b)--(d);\draw(b)--(e);\draw(a)--(c)--(f);
+\end{tikzpicture}\end{center}输入无向边 $(1,2),(1,3),(2,4),(2,5),(3,6)$。指定根 1，怎样保存父子关系？
+\end{frame}
+\begin{frame}{父数组与孩子表}
+\begin{center}\begin{tabular}{c|rrrrrr}u&1&2&3&4&5&6\\\hline parent[u]&0&1&1&2&2&3\end{tabular}\end{center}孩子列表为 $1:[2,3],2:[4,5],3:[6]$，其余为空。父数组适合向上走，孩子表适合向下走。
+\end{frame}
+\begin{frame}[fragile]{从父数组生成孩子表}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<vector<int>> children(n+1);
+for(int u=1;u<=n;++u)
+    if(parent[u]) children[parent[u]].push_back(u);
+\end{lstlisting}
+根的父亲编号为 0。每个非根结点加入一次。
+\end{frame}
+\begin{frame}[fragile]{无向邻接表}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<vector<int>> g(n+1);
+for(int i=1;i<n;++i){
+    int u,v; cin>>u>>v;
+    g[u].push_back(v);
+    g[v].push_back(u);
+}
+\end{lstlisting}
+无向边记录两次，共 $2(n-1)$ 个邻接项。尚未定根时优先使用这种表示。
+\end{frame}
+\section{定根}
+\begin{frame}[fragile]{从任意 root 开始 BFS}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> parent(n+1),depth(n+1);
+queue<int> q; q.push(root);
+while(!q.empty()){
+    int u=q.front(); q.pop();
+    for(int v:g[u]) if(v!=parent[u]){
+        parent[v]=u; depth[v]=depth[u]+1;
+        q.push(v);
+    }
+}
+\end{lstlisting}
+根深度为 0。树的路径唯一性保证每点仅访问一次；一般图还需访问标记。
+\end{frame}
+\begin{frame}{代价与表示选择}
+三种表示空间均为 $O(n)$。父数组查父亲为 $O(1)$；孩子表枚举下一层耗时与孩子数成正比；邻接表可以 $O(n)$ 完成定根。对需要换根的题目，应保存原始无向边。
+\end{frame}
+\begin{frame}{如何从边表恢复父数组}
+边为 $(1,2),(1,3),(2,4),(2,5),(3,6)$。从 4 开始 BFS，依次发现 2、1、5、3、6（按编号访问邻居）。
+\par\medskip
+父数组按 1 至 6 的顺序为 2、4、1、0、2、3。给定任意根，遍历一次即可获得定根表示。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.2.2，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

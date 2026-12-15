@@ -1,0 +1,99 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[矩阵的运算：加法、减法、乘法与…]{矩阵的运算：加法、减法、乘法与转置}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{矩阵运算}
+\begin{frame}{加减与转置}
+设 $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$，$B=\begin{pmatrix}2&0\\1&5\end{pmatrix}$。
+\[A+B=\begin{pmatrix}3&2\\4&9\end{pmatrix},\qquad A^T=\begin{pmatrix}1&3\\2&4\end{pmatrix}.\]
+加减要求同型，逐项计算；转置交换行和列。
+\end{frame}
+\begin{frame}{矩阵乘法：一行乘一列}
+\[\begin{pmatrix}1&\color{blue}2\\3&4\end{pmatrix}
+\begin{pmatrix}2&\color{blue}0\\1&\color{blue}5\end{pmatrix}
+=\begin{pmatrix}4&\color{blue}10\\10&20\end{pmatrix}.\]
+例如 $c_{12}=1\cdot0+2\cdot5=10$。
+若 $A$ 为 $m\times k$，$B$ 为 $k\times n$，则 $c_{ij}=\sum_{t=1}^ka_{it}b_{tj}$。
+\end{frame}
+\begin{frame}{为什么矩阵乘法满足结合律}
+对维度匹配的 $A,B,C$，
+\[\begin{aligned}((AB)C)_{ij}&=\sum_k\left(\sum_t a_{it}b_{tk}\right)c_{kj}\\&=\sum_t a_{it}\left(\sum_k b_{tk}c_{kj}\right)\\&=(A(BC))_{ij}.\end{aligned}\]
+同时 $(AB)^T=B^TA^T$。一般 $AB\ne BA$；两个乘积甚至可能维数不同。
+\end{frame}
+\section{实现与应用}
+\begin{frame}[fragile]{矩形矩阵的模乘}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+using Mat = std::vector<std::vector<long long>>;
+Mat mul(const Mat& a, const Mat& b, long long mod) {
+  int m=a.size(), k=b.size(), n=b[0].size();
+  Mat c(m, std::vector<long long>(n));
+  for(int i=0;i<m;++i)
+    for(int t=0;t<k;++t)
+      for(int j=0;j<n;++j)
+        c[i][j]=(c[i][j]+a[i][t]*b[t][j])%mod;
+  return c;
+}
+\end{lstlisting}
+假设矩阵非空、维数匹配，元素在 $[0,mod)$，$1\le mod\le10^9$。时间 $O(mkn)$。
+\end{frame}
+\begin{frame}{定长游走计数}
+若 $M$ 是图的邻接矩阵，则 $(M^2)_{ij}=\sum_kM_{ik}M_{kj}$ 统计 $i\to k\to j$ 的两步游走数。
+
+由归纳，$(M^t)_{ij}$ 统计长度恰为 $t$ 的游走数。结合律使二进制快速幂可以应用于矩阵，时间 $O(n^3\log t)$。
+\end{frame}
+\begin{frame}{为什么矩阵乘法的下标对应中间点}
+图有边 1 到 2、1 到 3、2 到 4、3 到 4，则 $(A^2)_{14}=A_{12}A_{24}+A_{13}A_{34}=2$。
+\par\medskip
+矩阵乘法按中间顶点分解游走，归纳得到 $(A^k)_{uv}$ 统计长度恰为 k 的游走（允许重复顶点）。
+\end{frame}
+
+\section{例题}
+\begin{frame}{洛谷例题：P3390}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3390}{P3390：矩阵快速幂}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}计算方阵的高次幂。
+\item \textbf{知识点应用：}矩阵加法、乘法和结合律构成矩阵快速幂的运算基础。
+\item \textbf{解题切入：}实现矩阵乘法，再用二进制快速幂求矩阵幂。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.4.4，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,108 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[双端队列]{双端队列}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{结构}
+\begin{frame}{长度为 8 的循环缓冲区}
+当前 $h=6,s=4$，逻辑顺序为下标 $6,7,0,1$。
+\begin{center}\begin{tabular}{c|cccccccc}下标&0&1&2&3&4&5&6&7\\\hline 元素&c&d&-&-&-&-&a&b\end{tabular}\end{center}
+第 $i$ 个逻辑元素在 $(h+i)\bmod C$；尾后位置为 $(h+s)\bmod C$。$s=0$ 表示空，$s=C$ 表示满。
+\end{frame}
+\begin{frame}{四种操作的下标变化}
+\begin{tabular}{l|l}操作&变化\\\hline 头部插入 &$h\gets(h+C-1)\bmod C$，写入，$s+1$\\尾部插入 &写入 $(h+s)\bmod C$，$s+1$\\头部删除 &$h\gets(h+1)\bmod C$，$s-1$\\尾部删除 &$s-1$\end{tabular}
+插入要求未满，删除要求非空。
+\end{frame}
+\begin{frame}{同一环形缓冲区的两端演算}
+容量 5，head=0、size=0。尾插 A、B 后，头插 C，使 head=4、逻辑序列为 C,A,B；尾删 B 后序列 C,A。
+\par\medskip
+此时有效位置为 4、0。头尾位置由 head 与 size 计算，不需要移动中间元素。
+\end{frame}
+
+\section{实现与应用}
+\begin{frame}[fragile]{固定容量的循环 deque}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Deque {
+    int a[8], h=0, s=0;
+    bool push_front(int x) {
+        if(s==8) return false;
+        h=(h+7)%8; a[h]=x; ++s; return true;
+    }
+    bool push_back(int x) {
+        if(s==8) return false;
+        a[(h+s)%8]=x; ++s; return true;
+    }
+    bool pop_front() {
+        if(!s) return false;
+        h=(h+1)%8; --s; return true;
+    }
+    bool pop_back() { if(!s) return false; --s; return true; }
+};
+\end{lstlisting}
+固定容量下每次操作 $O(1)$；标准库 \texttt{deque} 自动管理空间。
+\end{frame}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+deque<int> q;
+q.push_front(3); q.push_back(8);
+int x=q.front(); q.pop_front();
+int y=q.back(); q.pop_back();
+\end{lstlisting}
+\end{frame}
+\begin{frame}{双端队列的窗口操作}
+\small
+\begin{itemize}
+\item 双端队列支持队首和队尾插入、删除；滑动窗口中可从队首删除过期下标，从队尾删除不可能成为答案的下标。
+\item 求长度为 $k$ 的窗口最大值时，维护下标递增、对应值单调递减的队列；新元素入队前删除队尾所有不大于它的元素。
+\item 每个下标最多入队和出队一次，因此总时间 $O(n)$，而不是每个窗口重新扫描 $k$ 个元素。
+\end{itemize}
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1886}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1886}{P1886：滑动窗口}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求每个长度为 k 的窗口最小值和最大值。
+\item \textbf{知识点应用：}双端队列支持从两端维护候选元素，窗口过期元素从队首删除。
+\item \textbf{解题切入：}用下标保存候选，按窗口左端点更新队首。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.1.2，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,142 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[群及其基本性质]{群及其基本性质}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{定义}
+\begin{frame}{运算与对称性}
+\small
+\textbf{群}是一个集合 $G$ 配备二元运算 $\circ$ 后形成的代数结构，满足封闭性、结合律、存在单位元和每个元素存在逆元。群用于描述可逆变换及对称操作。例：整数在加法下构成群；非零实数在乘法下构成群；平面旋转在复合运算下构成群。
+\end{frame}
+\begin{frame}{群的四条基本性质}
+\small
+对任意 $a,b,c\in G$：\begin{itemize}\item 封闭：$a\circ b\in G$。\item 结合：$(a\circ b)\circ c=a\circ(b\circ c)$。\item 单位元：存在 $e$ 使 $e\circ a=a\circ e=a$。\item 逆元：每个 $a$ 存在 $a^{-1}$，使 $a\circ a^{-1}=a^{-1}\circ a=e$。\end{itemize}若运算还满足交换律，则称为阿贝尔群（交换群）。群的运算不要求是数值乘法。
+\end{frame}
+\section{性质与推导}
+\begin{frame}{单位元与逆元唯一}
+\small
+群的单位元唯一：若 $e,e'$ 都是单位元，则 $e=e\circ e'=e'$。逆元也唯一：若 $b,c$ 都是 $a$ 的逆元，则 $b=b\circ e=b\circ(a\circ c)=(b\circ a)\circ c=e\circ c=c$。此外 $(ab)^{-1}=b^{-1}a^{-1}$，逆元顺序反转；消去律成立，因为可以在等式两边乘以逆元。
+\end{frame}
+\begin{frame}{群内部的群结构}
+\small
+非空子集 $H\subseteq G$ 若在同一运算下自身构成群，则称为\textbf{子群}。常用子群判定：非空 $H$ 满足任意 $a,b\in H$ 都有 $ab^{-1}\in H$，即可判定 $H$ 为子群。例：整数加法群 $\mathbb Z$ 中，所有 $k\mathbb Z$ 都是子群。子群可以用来描述某些操作生成的可达状态。
+\end{frame}
+\begin{frame}{由一个元素生成}
+\small
+群 $G$ 若存在 $g\in G$，使所有元素都能写成 $g^k$，则称为\textbf{循环群}，$g$ 称为生成元。有限循环群的阶为 $n$ 时，同构于模 $n$ 加法群 $\mathbb Z_n$。元素 $g^k$ 的阶为 $n/\gcd(n,k)$。循环群的子群仍为循环群，且每个正因子 $d\mid n$ 对应唯一一个阶为 $d$ 的子群。
+\end{frame}
+\section{应用}
+\begin{frame}{拉格朗日定理}
+\small
+有限群 $G$ 的子群 $H$ 的阶 $|H|$ 整除 $|G|$。证明思路是把 $G$ 划分为若干左陪集 $gH=\{gh:h\in H\}$；每个陪集与 $H$ 等势，且不同陪集不相交，因此 $|G|$ 是 $|H|$ 的整数倍。由此，群中任意元素的阶都整除群的阶。该定理为原根、循环群和模乘法群的阶分析提供依据。
+\end{frame}
+\begin{frame}{模整数加法群}
+\small
+集合 $\mathbb Z_8=\{0,1,\ldots,7\}$ 在模 $8$ 加法下构成群，单位元为 $0$，元素 $a$ 的逆元为 $-a\bmod8$。元素 $2$ 生成子群 $\{0,2,4,6\}$，阶为 $4$；元素 $1$ 生成整个群，阶为 $8$。这说明元素阶可以通过反复应用群运算得到。
+\end{frame}
+\begin{frame}{群论在算法中的作用}
+\small
+群结构可用于：模运算中的可逆元素、原根与离散对数、置换复合、对称计数、快速幂和群作用。\textbf{练习：}\begin{itemize}\item 证明单位元和逆元唯一。\item 求 $\mathbb Z_{12}$ 中元素 $8$ 的阶。\item 列出 $\mathbb Z_{12}$ 的所有子群。\item 解释为什么模 $m$ 的可逆剩余类在乘法下构成群。\end{itemize}学习群论时，先辨认集合与运算，再逐条验证群公理。
+\end{frame}
+
+\begin{frame}{有限群的元素阶}
+\begin{itemize}
+\item 在模 6 加法群中，从 2 不断相加得到 0,2,4,0，最小正周期为 3，即元素 2 的阶。
+\item 这三个元素组成子群 H；另一个陪集为 1+H=\{1,3,5\}。
+\item 各左陪集大小相同且划分原群，因此子群阶整除群阶，这就是拉格朗日定理的计数核心。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{群的四个公理与例子}
+\small
+\begin{itemize}
+\item 群是集合 $G$ 配备二元运算，满足封闭性、结合律、存在单位元以及每个元素存在逆元。
+\item 整数在加法下构成群，单位元为 0，元素 $a$ 的逆元为 $-a$；非零有理数在乘法下构成群，单位元为 1。
+\item 群不要求交换；若运算还满足交换律，则称为阿贝尔群。矩阵可逆矩阵在乘法下构成一般非交换群。
+\end{itemize}
+\end{frame}
+
+\section{群作用}
+\begin{frame}{群作用与轨道—稳定子定理}
+\small
+\begin{itemize}
+\item 群 $G$ 作用在集合 $X$ 上，要求 $ex=x$、$(gh)x=g(hx)$。设 $G_x=\{g:gx=x\}$，轨道为 $Gx=\{gx:g\in G\}$。
+\item 映射 $gG_x\mapsto gx$ 良定义且双射：$gx=hx$ 当且仅当 $h^{-1}g\in G_x$。
+\item 有限群中，每个左陪集大小为 $|G_x|$，因此 $|Gx|=|G|/|G_x|$。这为 Burnside 引理的双重计数提供基础。
+\end{itemize}
+\end{frame}
+\begin{frame}{轨道大小与稳定子的手算}
+循环群 $C_4$ 作用于四颗珠子的染色，染色为 ABAB。旋转 0 步或 2 步保持它，稳定子大小为 2。
+\par\medskip
+轨道只有 ABAB、BABA 两个染色，满足 $|Orb|=|G|/|Stab|=4/2=2$。
+\par\medskip
+这一关系解释为何对称性不同的对象不能统一除以群大小。
+\end{frame}
+
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P4980}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4980}{P4980：Pólya 定理}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定一个环形顶点集合，为顶点染色；只把旋转后相同的方案视为同一种，求本质不同的染色数。
+\item \textbf{知识点应用：}旋转操作构成循环群；群作用把染色方案划分为轨道，固定点计数用于求轨道数。
+\item \textbf{解题切入：}列出每个旋转置换的循环分解，统计该置换下不变的染色，再对群元素取平均。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.2.1，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Dummit and Foote, Abstract Algebra, 3rd ed., 2004.
+\item Ireland and Rosen, A Classical Introduction to Modern Number Theory, 2nd ed., 1990.
+\end{itemize}
+\end{frame}
+\end{document}

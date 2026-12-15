@@ -1,0 +1,136 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[栈]{栈}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{访问顺序}
+\begin{frame}{括号如何配对？}
+给定 \texttt{([()])}。遇到右括号时，应该与哪个尚未配对的左括号匹配？\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b](n0)at(0,0){(};\node[b](n1)at(1,0){[};\node[b](n2)at(2,0){(};\node[b](n3)at(3,0){)};\node[b](n4)at(4,0){]};\node[b](n5)at(5,0){)};\draw[blue] (n2.north) to[bend left=40](n3.north);\draw[blue] (n1.north)to[bend left=45](n4.north);\draw[blue](n0.north)to[bend left=50](n5.north);
+\end{tikzpicture}\end{center}最近出现而尚未匹配的左括号必须最先处理。这就是后进先出（LIFO）。
+\end{frame}
+\begin{frame}{栈的抽象操作}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {push(2)};
+\node[b,fill=blue!15] at (0.0,0.0) {2};
+\node[anchor=east] at (-.65,-0.85) {push(5)};
+\node[b] at (0.0,-0.85) {2};
+\node[b,fill=blue!15] at (0.94,-0.85) {5};
+\node[anchor=east] at (-.65,-1.7) {push(7)};
+\node[b] at (0.0,-1.7) {2};
+\node[b] at (0.94,-1.7) {5};
+\node[b,fill=blue!15] at (1.88,-1.7) {7};
+\node[anchor=east] at (-.65,-2.55) {pop()};
+\node[b] at (0.0,-2.55) {2};
+\node[b,fill=blue!15] at (0.94,-2.55) {5};
+\end{tikzpicture}\end{center}左侧为栈底，右侧为栈顶。\texttt{top()} 查看栈顶，\texttt{pop()} 删除栈顶；删除前应确保栈非空。
+\end{frame}
+\section{实现}
+\begin{frame}{用数组记录栈}
+令 $s$ 为栈内元素数，合法元素下标为 $0,\ldots,s-1$。
+\begin{itemize}\item 入栈：把新元素放在 $a[s]$，再令 $s\gets s+1$。\item 出栈：令 $s\gets s-1$。\item 栈顶：$a[s-1]$。\end{itemize}\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {$s=3$};
+\node[b] at (0.0,0.0) {2};
+\node[b] at (0.94,0.0) {5};
+\node[b,fill=blue!15] at (1.88,0.0) {7};
+\node[b] at (2.82,0.0) {};
+\node[b] at (3.76,0.0) {};
+\node[anchor=east] at (-.65,-0.85) {$s=2$};
+\node[b] at (0.0,-0.85) {2};
+\node[b,fill=blue!15] at (0.94,-0.85) {5};
+\node[b] at (1.88,-0.85) {};
+\node[b] at (2.82,-0.85) {};
+\node[b] at (3.76,-0.85) {};
+\end{tikzpicture}\end{center}
+\end{frame}
+\begin{frame}[fragile]{数组栈与标准库}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// capacity N, initially s=0
+int a[N], s=0;
+void push(int x){ a[s++]=x; } // s<N
+void pop(){ --s; }           // s>0
+int top(){ return a[s-1]; }  // s>0
+
+// Standard library (<stack>)
+stack<int> st;
+st.push(2); st.push(5);
+if(!st.empty()) {
+    int x=st.top(); st.pop();
+}
+\end{lstlisting}
+固定容量实现须保证容量足够。标准库的 \texttt{pop()} 返回类型为 void。
+\end{frame}
+\section{括号匹配}
+\begin{frame}{扫描时保持什么信息？}
+栈中从底到顶恰为已经读过、尚未匹配的左括号。
+\begin{center}\begin{tabular}{c|cccccc}读入 & ( & [ & ( & ) & ] & )\\\hline 栈 & ( & ([ & ([( & ([ & ( & 空\end{tabular}\end{center}
+读到右括号时必须匹配栈顶，否则嵌套关系已经被破坏。全部字符处理完且栈为空，才是合法序列。
+\end{frame}
+\begin{frame}{栈如何计算后缀表达式}
+表达式 $5\ 2\ -\ 3\ \times$：依次压入 5、2，遇减号弹出右操作数 2 再弹出左操作数 5，压入 3；读入 3 后执行乘法，结果为 9。
+\par\medskip
+减法与除法必须区分弹出顺序。合法后缀表达式结束时栈中恰有一个值。
+\end{frame}
+
+\begin{frame}[fragile]{多种括号的完整判断}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool valid(const string& s){
+    stack<char> st;
+    for(char c:s){
+        if(c=='(' || c=='[' || c=='{') st.push(c);
+        else if(c==')'||c==']'||c=='}'){
+            if(st.empty()) return false;
+            char x=st.top(); st.pop();
+            if(!((x=='('&&c==')')||
+                 (x=='['&&c==']')||
+                 (x=='{'&&c=='}'))) return false;
+        }
+    }
+    return st.empty();
+}
+\end{lstlisting}
+时间 $O(n)$，最多保存 $n$ 个左括号。其他字符按本题约定忽略。
+\end{frame}
+\begin{frame}{例题与延伸}
+\href{https://www.luogu.com.cn/problem/P1739}{P1739 表达式括号匹配}：只需保留圆括号分支，按题意处理结束符。
+\begin{block}{课堂思考}如果只有一种括号，能否只用一个整数而不用栈？遇到多种括号时，为什么整数不够？\end{block}
+栈还用于递归调用、表达式求值以及显式模拟 DFS。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.3.1.2，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

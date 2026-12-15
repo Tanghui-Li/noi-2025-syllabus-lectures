@@ -1,0 +1,141 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[半平面交]{半平面交}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{从凸多边形到约束}
+\begin{frame}{公共区域是所有边约束的交}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[thick,blue,fill=blue!8] (0,0) rectangle (3,2);\draw[thick,orange,fill=orange!12,fill opacity=.6] (1,-.5)--(4,1)--(1,2.5)--cycle;\draw[thick,green!55!black,fill=green!40,fill opacity=.35] (1,0)--(2,0)--(3,.5)--(3,1.5)--(2,2)--(1,2)--cycle;
+\end{tikzpicture}\end{center}逆时针凸多边形的内部在每条有向边左侧。公共部分为所有闭半平面的交集，仍为凸集。
+\end{frame}
+\begin{frame}{用有向直线表示约束}
+\small
+用起点 $P$ 和方向向量 $d$ 表示直线。点 $X$ 位于有向直线左侧，当且仅当 $d\times(X-P)\ge0$；右侧则符号相反。每个半平面可转化为一个叉积不等式。边界是否包含取决于使用 $\ge$ 还是 $>$；竞赛实现通常处理闭半平面并单独考虑退化情况。
+\end{frame}
+\section{逐边裁剪}
+\begin{frame}{在一个正方形上加入 $x+y\le3$}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[thick,blue] (0,0) rectangle (2,2);\fill[blue!12] (0,0)--(2,0)--(2,1)--(1,2)--(0,2)--cycle;\draw[thick,orange] (2.6,.4)--(.4,2.6);\node[right] at (2,1){$(2,1)$};\node[above] at (1,2){$(1,2)$};
+\end{tikzpicture}\end{center}交点将右上角裁去。原面积 4，去掉直角三角形面积 $1/2$，剩余 $7/2$。
+\end{frame}
+\begin{frame}{已知凸多边形时的逐边裁剪}
+设当前凸多边形的一条边为 $A\to B$，新约束为 $h(X)=d\times(X-P)\ge0$。若两端点分居边界两侧，交点为
+\[
+ X=A+\frac{h(A)}{h(A)-h(B)}(B-A).
+\]
+依次处理各边：两端均在内部保留 $B$；由内到外保留交点；由外到内保留交点和 $B$；两端均在外部则跳过。
+\par
+以一个输入凸多边形为初始区域，逐条加入其他多边形的边，即可求公共区域。最坏时间为 $O(n^2)$，其中 $n$ 是总边数。一般半平面交中，有效边不足三条也可能对应无界交集；不能仅凭边数判空。
+\end{frame}
+\begin{frame}{裁剪为什么保持凸性}
+原凸集与闭半平面均为凸集，交集仍凸。遍历原边并保留满足不等式的边段；沿新直线连接两个交点，即得到交集的边界。若交集为空或退化为点或线段，面积为 0。
+\end{frame}
+\begin{frame}[fragile]{裁剪的核心循环}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<P> clip(const vector<P>& p,P a,P d){
+  vector<P> q;
+  for(int i=0,n=p.size();i<n;++i){
+    P x=p[i],y=p[(i+1)%n];
+    double u=cross(d,x-a),v=cross(d,y-a);
+    if(u>=0) q.push_back(x);
+    if((u>0 && v<0)||(u<0 && v>0))
+      q.push_back(x+(y-x)*(u/(u-v)));
+  }
+  return q;
+}
+\end{lstlisting}
+P 为支持向量运算的浮点点类型；本例展示精确符号下的逻辑。实际浮点数据需统一容差，必要时合并相邻重复点。
+\end{frame}
+\section{极角排序的加速}
+\begin{frame}{两条直线的交点}
+\small
+直线 $P+td$ 与 $Q+se$，若 $d\times e\ne0$，交点参数为\[t=\frac{(Q-P)\times e}{d\times e},\qquad X=P+td.\]平行线没有唯一交点。若方向相同，需先比较半平面约束的严格程度；若方向相反，可能对应相对的边界限制。浮点实现应处理近似平行和容差。
+\end{frame}
+\begin{frame}{按极角排序}
+\small
+将所有边界直线按方向向量的极角排序，使方向相近的约束相邻。对方向相同的平行直线，只保留更严格的半平面约束。极角比较可先按半平面分类，再用叉积比较，避免直接调用反三角函数。排序后，交点沿边界的顺序具有单调性，可使用双端队列维护当前有效半平面。
+\end{frame}
+\begin{frame}{同方向平行线怎样取舍}
+两条直线方向相同，均将左侧保留。设第一条起点为 $P$、第二条起点为 $Q$，共同方向为 $d$。若 $d\times(Q-P)>0$，第二条边界在第一条内部，第二个约束更严格，应保留第二条。
+\end{frame}
+\begin{frame}{相反方向平行约束的可行性}
+约束 $x\ge1,x\le3$ 的交为无限竖条，两条边界线平行且方向相反。若第二式改为 $x\le0$，交为空。
+\par\medskip
+仅比较两直线的交点无法处理这两种情况。
+\par\medskip
+平行约束应先判断相对位置与方向；使用包围盒裁剪时还需说明原问题是否有界。
+\end{frame}
+
+\begin{frame}{双端队列维护交点}
+\small
+处理新半平面 $h$ 时：若队尾最后两条直线的交点不在 $h$ 内，则弹出队尾；若队首前两条直线的交点不在 $h$ 内，则弹出队首。然后把 $h$ 加入队尾。所有直线处理完后，再检查队首和队尾形成的闭合交点，必要时继续弹出。队列中相邻直线的交点构成候选多边形顶点。
+\end{frame}
+\begin{frame}{复杂度与退化情况}
+\small
+排序耗时 $O(n\log n)$，双端队列处理为 $O(n)$，总复杂度 $O(n\log n)$。需要处理：重复方向、平行边界、交点不存在、交集为空、交集无界、交集退化为线段或点。许多竞赛模板假设最终交集有界且具有正面积；若题目没有这些保证，应补充边界判定。任意固定包围框只能求出框内交集，不能证明原交集有界。
+\end{frame}
+\begin{frame}{选择算法}
+已知初始有界凸多边形且总边数不大时，逐边裁剪实现直接，最坏二次时间。一般大量半平面、且要求有界正面积交集时，可采用极角排序加双端队列的 $O(n\log n)$ 方法，但须明确平行线和不可行条件。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P4196}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4196}{P4196：半平面交／凸多边形}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定多个凸多边形，求它们交集的面积。
+\item \textbf{知识点应用：}每个凸多边形可表示为若干半平面的交；全部多边形的公共部分就是所有边界半平面的交集。
+\item \textbf{解题切入：}将有向边转为半平面，按极角排序，用双端队列维护有效边并求相邻交点，最后计算面积。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.8.4，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item de Berg et al., Computational Geometry: Algorithms and Applications, 3rd ed., 2008.
+\item OI Wiki：半平面交。
+\end{itemize}
+\end{frame}
+\end{document}

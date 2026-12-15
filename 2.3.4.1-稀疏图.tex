@@ -1,0 +1,82 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[稀疏图]{稀疏图}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{规模}
+\begin{frame}{结构及操作}
+\small
+\begin{itemize}
+\item 简单有向图最多 n(n−1) 条边；
+\item 若 m 显著小于 n 的平方，通常称为稀疏图。
+\item 邻接表为每个顶点保存实际出边。
+\end{itemize}
+\end{frame}
+\begin{frame}{存储规模的实际差别}
+\begin{itemize}
+\item n=100000、m=200000 的无向图若使用 int 邻接矩阵，仅矩阵需约 40 GB（十进制）。
+\item 邻接表存约 400000 条邻接项及每点表头；适合枚举各点相邻边。
+\item 稀疏通常指 m 远小于 n²；遍历邻接表总计 O(n+m)。
+\end{itemize}
+\end{frame}
+\begin{frame}{边数参数如何改变算法选择}
+设 n=10000、m=20000，无权邻接矩阵若每项 4 字节，约需 400 MB；无向邻接表只含 40000 条邻接记录及结点开销。
+\par\medskip
+BFS 使用邻接矩阵需扫描 $n^2$ 个位置，邻接表则扫描 $n+2m$ 量级。稀疏性要结合实际算法访问模式考虑。
+\end{frame}
+
+\begin{frame}{稀疏不是一个固定比例}
+简单无向图最多有 $n(n-1)/2$ 条边。常用的渐近稀疏模型为 $m=O(n)$；也可根据具体问题把 $m\ll n^2$ 的图称为稀疏图。
+在 $n=10^5,m=2\cdot10^5$ 的例子中，若每条邻接项保存两个 4 B 整数（终点与边权），无向图的 $2m$ 项约占 3.2 MB，另有容器开销。
+\end{frame}
+\section{算法}
+\begin{frame}{同一算法的不同存储代价}
+\begin{center}\begin{tabular}{l|ll}操作&邻接矩阵&邻接表\\\hline 枚举全部边&$O(n^2)$&$O(n+m)$\\判断一条边&$O(1)$&$O(\deg u)$\\BFS 全图&$O(n^2)$&$O(n+m)$\end{tabular}\end{center}
+稀疏图中优先使用邻接表；频繁查边时可按需求排序每个邻接列表或附加哈希索引。
+\end{frame}
+\begin{frame}{边界与维护}
+\small
+\begin{itemize}
+\item 无向边要在两个端点各存一次；
+\item 平行边不能随意覆盖；
+\item 边权和方向需与题意一致。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.4.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

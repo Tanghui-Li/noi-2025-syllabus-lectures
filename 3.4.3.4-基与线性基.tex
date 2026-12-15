@@ -1,0 +1,155 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[基与线性基]{基与线性基}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{基与坐标}
+\begin{frame}{基的含义}
+\small
+向量空间 $V$ 的一组向量若线性无关且张成 $V$，则称为\textbf{基}。基提供一组坐标轴：每个向量都能唯一表示为基向量的线性组合。若空间维数为 $n$，任何一组基都恰好含有 $n$ 个向量。算法中“线性基”还常特指二进制异或向量空间的一组极大线性无关向量。
+\end{frame}
+\begin{frame}{基的存在与坐标}
+\small
+在有限维空间中，可以从任意生成集删除冗余向量，直到剩余向量线性无关，得到一组基；也可以从线性无关组不断加入不在其张成空间中的向量，直到生成整个空间。若基为 $b_1,\ldots,b_n$，则任意 $v\in V$ 存在唯一坐标 $c_i$，使 $v=\sum_i c_ib_i$。坐标唯一性来自基向量线性无关。
+\end{frame}
+\begin{frame}{把整数看成二进制向量}
+\small
+对 $0\le x<2^W$，把整数的二进制位看成 $W$ 维向量，向量加法为按位异或（XOR），标量为 $\mathbb F_2$ 中的 $0,1$，分别将向量映为零向量或自身。这构成 $\mathbb F_2$ 上的 $W$ 维向量空间。给定若干整数，所有子集异或和构成它们的线性张成空间。
+\end{frame}
+\section{插入与查询}
+\begin{frame}{插入一个数}
+\small
+\textbf{异或线性基}维护一组按最高有效位组织的线性无关向量。插入 $x$ 时，从高位向低位扫描：若当前位为 $0$ 则继续；若该位已有基向量 $b[i]$，令 $x\gets x\oplus b[i]$ 消去该位；若该位没有基向量，则令 $b[i]=x$ 并结束。若最终 $x=0$，说明它可由已有基向量表示，不增加秩。
+\end{frame}
+\begin{frame}{手工插入异或线性基}
+\begin{itemize}
+\item 依次插入 6(110)、5(101)、3(011)。先保存最高位为 2 的基向量 6。
+\item 5 与 6 异或得到 3(011)，保存最高位为 1 的基向量 3；再插入 3 会被消成 0，所以秩为 2。
+\item 全部可表示值为 0、6、3、5，共 2² 个；从高位向低位贪心尝试异或，可得到最大异或值 6。
+\end{itemize}
+\end{frame}
+\begin{frame}{秩与表示唯一性}
+\small
+插入过程中，每次 XOR 已有基向量只是在保持张成空间不变的前提下消去当前最高位。若最终找到空主元位并放入 $x$，新向量的最高位是此前空缺的主元位；任何旧基的非零组合，其最高位必为参与组合的最高主元位。因此新向量不在旧张成空间中，秩增加一。若最终变成 $0$，则原向量属于旧张成空间。每次插入最多扫描 $W$ 位，时间 $O(W)$，空间 $O(W)$。
+\end{frame}
+\begin{frame}{最大异或和}
+\small
+给定线性基，求张成空间中的最大异或值：从高位向低位尝试，若 $ans\oplus b[i]>ans$，就令 $ans\gets ans\oplus b[i]$。因为 $b[i]$ 的最高有效位为 $i$，它不会改变更高位，贪心选择正确。若基的秩为 $r$，张成空间中恰有 $2^r$ 个不同向量。
+\end{frame}
+\begin{frame}[fragile]{异或线性基：插入与最大值}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// unsigned 64-bit values; bits 0..63
+unsigned long long b[64]={};
+void insert(unsigned long long x){
+  for(int i=63;i>=0;--i) if((x>>i)&1ULL){
+    if(!b[i]){b[i]=x;return;}
+    x^=b[i];
+  }
+}
+unsigned long long maximum(){
+  unsigned long long ans=0;
+  for(int i=63;i>=0;--i) ans=max(ans,ans^b[i]);
+  return ans;
+}
+\end{lstlisting}
+最高位各异，因此从高位到低位贪心，每次改善的更高位不受后续操作影响。
+\end{frame}
+\section{有序枚举}
+\begin{frame}{消去其他向量的主元列}
+依次从低位到高位处理每个非零 $b[i]$。若更高主元的 $b[j]$ 在第 $i$ 位为 1，则令 $b[j]\gets b[j]\oplus b[i]$。
+例如原基 $6=(110)_2$、$3=(011)_2$，化简后为 $5=(101)_2$、$3=(011)_2$。
+新基仍张成原空间，且每个主元列仅在对应基向量中为 1。
+\end{frame}
+\begin{frame}{第 k 小为何可以按二进制枚举}
+按主元从低到高排列规范基 $v_0,\ldots,v_{r-1}$。对 $0\le k<2^r$，定义
+\[x(k)=\bigoplus_{j:k_j=1}v_j.\]
+若 $k<\ell$，最高不同系数位为 $j$，在对应主元位上 $x(k)$ 为 0，$x(\ell)$ 为 1，更高位相同。因此 $x(k)<x(\ell)$。
+例如基 $3,5$ 依次生成 $0,3,5,6$。
+\end{frame}
+\begin{frame}[fragile]{规范化与第 k 小}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<unsigned long long> v;
+for(int i=0;i<64;++i) if(b[i]) {
+    for(int j=i+1;j<64;++j)
+        if((b[j]>>i)&1ULL) b[j]^=b[i];
+    v.push_back(b[i]);
+}
+// k is zero-based and in range.
+unsigned long long ans=0;
+for(int i=0;i<(int)v.size();++i)
+    if((k>>i)&1ULL) ans^=v[i];
+\end{lstlisting}
+当秩为 64 时，所有 64 位无符号 $k$ 都有效；不要用左移 64 位计算上界。
+\end{frame}
+\begin{frame}{线性基的表示数不等于输入子集数}
+输入为 3、5、6，且 $3\oplus5=6$。秩为 2，张成空间只有 0、3、5、6 四个异或值。
+\par\medskip
+原集合有 $2^3=8$ 个子集，每个值恰出现两次，因为线性映射的核维数为 1。
+\par\medskip
+一般 n 个向量、秩 r 时，每个可达值有 $2^{n-r}$ 种子集表示。
+\end{frame}
+
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 将整数 $3,5,6$ 插入 3 位异或线性基，判断秩。\item 求集合 $\{1,2,4,7\}$ 的最大子集异或和。\item 证明秩为 $r$ 的异或线性基产生 $2^r$ 个不同异或值。\item 解释为什么异或线性基不能直接替代普通实数向量空间的高斯消元。\end{itemize}线性基的核心是维护一组独立生成元；异或场景下每个坐标只有 $0,1$ 两种系数。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3812}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3812}{P3812：线性基}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定若干整数，求其所有子集异或和中的最大值。
+\item \textbf{知识点应用：}线性基是异或向量空间的一组生成基；插入过程维护线性无关性和张成空间不变性。
+\item \textbf{解题切入：}逐个插入二进制向量，构造线性基后从高位到低位贪心尝试增大答案。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.3.4，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Strang, Introduction to Linear Algebra, 5th ed., 2016.
+\item OI Wiki：线性基。
+\end{itemize}
+\end{frame}
+\end{document}

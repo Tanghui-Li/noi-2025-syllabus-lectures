@@ -1,0 +1,121 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[一般图形面积的计算]{一般图形面积的计算}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{多边形面积}
+\begin{frame}{有向三角形的叠加}
+对三角形 $ABC$，两倍有向面积为
+ \[(B-A)\times(C-A)=A\times B+B\times C+C\times A.\]
+ 将简单多边形三角剖分：每条内部边在相邻三角形中的方向相反，叉积贡献抵消；只剩边界边。因此
+ \[2S_{\rm signed}=\sum_i P_i\times P_{i+1}.\]
+\end{frame}
+\begin{frame}{凹多边形手算}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[thick,fill=blue!10] (0,0) node[below left]{$A(0,0)$}--(4,0) node[below right]{$B(4,0)$}--(4,3) node[above right]{$C(4,3)$}--(2,1) node[above]{$D(2,1)$}--(0,3) node[above left]{$E(0,3)$}--cycle;
+\end{tikzpicture}\end{center}叉积依次为 $0,12,-2,6,0$；面积为 $|16|/2=8$。凹入部分产生负的边贡献。
+\end{frame}
+\begin{frame}[fragile]{整数坐标的两倍有向面积}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+using I=__int128_t;
+I area2(const vector<P>& p){
+  I s=0; int n=p.size();
+  for(int i=0;i<n;++i){
+    P a=p[i],b=p[(i+1)%n];
+    s+=I(a.x)*b.y-I(a.y)*b.x;
+  }
+  return s;
+}
+\end{lstlisting}
+要求累加结果可由 I 表示。取绝对值再除以 2；整数坐标可精确输出整数或半整数。
+\end{frame}
+\begin{frame}{平移不改变鞋带公式的值}
+把每个顶点平移同一向量 t。叉积增量为 $t\times(p_{i+1}-p_i)$。沿闭合多边形求和，$\sum_i(p_{i+1}-p_i)=0$，增量消失。
+\par\medskip
+所以鞋带公式与坐标原点无关。若坐标绝对值很大，可适当平移后计算以减小中间量（仍需检查整数范围）。
+\end{frame}
+
+\begin{frame}{适用条件与方向}
+顶点按简单多边形边界顺序给出时，逆时针为正、顺时针为负。自交边界的叉积求和是代数有向面积，可能出现抵消；若题意为几何并集面积，必须按实际区域定义计算。
+\end{frame}
+\section{其他边界表示}
+\begin{frame}{矩形并：从求和改为覆盖长度}
+两个矩形 $[0,3]\times[0,2]$ 与 $[2,4]\times[1,3]$。沿横轴分为 $[0,2),[2,3),[3,4)$，各段覆盖长度为 2、3、2，故总面积 $2\cdot2+1\cdot3+1\cdot2=9$。多个矩形可按左右边界生成事件。
+\end{frame}
+\begin{frame}{扫描线中的覆盖长度}
+\small
+离散化纵坐标为 $y_0<\cdots<y_k$，线段树结点表示半开区间 $[y_l,y_r)$。令 $c$ 为完整覆盖该结点的活动区间数。
+\[
+L=\begin{cases}
+y_r-y_l,&c>0,\\
+0,&c=0,\ r=l+1,\\
+L_{left}+L_{right},&\text{其他情况}.
+\end{cases}
+\]
+同一横坐标的事件先累计前一段面积，再统一更新覆盖次数。$n$ 个矩形有 $2n$ 个事件，时间 $O(n\log n)$。
+\end{frame}
+\begin{frame}{面积积分}
+\small
+若区域由曲线 $y=f(x)$ 与 $y=g(x)$ 围成，且 $f(x)\ge g(x)$，则面积为\[S=\int_a^b(f(x)-g(x))dx.\]圆半径为 $r$ 的面积为 $\pi r^2$，可由极坐标或积分推导。算法实现中若边界由复杂曲线给出，可能需要解析积分或数值积分；需明确精度要求和误差上界。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1183}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1183}{P1183：多边形的面积}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}按逆时针顺序给出简单多边形顶点，求多边形面积；题目边与坐标轴平行。
+\item \textbf{知识点应用：}鞋带公式把有向多边形面积表示为相邻顶点叉积之和的一半。
+\item \textbf{解题切入：}将最后一个顶点与第一个顶点连接，累加 $x_i y_{i+1}-x_{i+1} y_i$，再取绝对值的一半。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.8.2，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item de Berg et al., Computational Geometry: Algorithms and Applications, 3rd ed., 2008.
+\item Apostol, Calculus, Vol. 1, 2nd ed., 1967.
+\end{itemize}
+\end{frame}
+\end{document}

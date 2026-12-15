@@ -1,0 +1,223 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[网络流]{网络流}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{流量与残量网络}
+
+\begin{frame}{容量网络中的流量分配}
+\small
+\textbf{流网络}是带源点 $s$、汇点 $t$ 和非负边容量 $c(u,v)$ 的有向图。流量 $f(u,v)$ 满足容量约束 $0\le f(u,v)\le c(u,v)$，并在除源汇外的每个顶点满足流量守恒：流入总量等于流出总量。流的值是源点流出的净流量。\textbf{最大流问题}要求使流值最大。
+\end{frame}
+
+\begin{frame}{残量网络与反向边}
+\small
+给定当前流 $f$，边 $(u,v)$ 的正向剩余容量为 $c(u,v)-f(u,v)$；同时可以沿反向边 $(v,u)$ 撤销最多 $f(u,v)$ 的已有流量。由这些可继续调整的容量构成\textbf{残量网络}。反向边是算法能够修正先前选择的关键：一次增广可能改变已有流量路径，而不只是不断添加新路径。
+\end{frame}
+
+\begin{frame}{残量边为什么不可省略}
+\begin{itemize}
+\item 设原图有 s→a、s→b、a→b、a→t、b→t 五条单位容量边。先沿 s→a→b→t 送 1 单位流。
+\item 此时 s→b→a→t 是残量路径；中间的 b→a 为反向边，撤销 a→b 上的 1 单位流。
+\item 最终流量为 2，等价于分别沿 s→a→t 和 s→b→t 送流。
+\end{itemize}
+\end{frame}
+\begin{frame}{一次残量反向增广的演算}
+容量均为 1 的边：s 到 a、s 到 b、a 到 b、a 到 t、b 到 t。先沿 s-a-b-t 增广 1。
+\par\medskip
+此时残量网络出现 b 到 a 的反向边，可沿 s-b-a-t 再增广 1，撤回 a 到 b 上的旧流。
+\par\medskip
+最终两条路径 s-a-t、s-b-t 同时有流，总流量 2。
+\end{frame}
+
+
+\begin{frame}{增广路与最大流最小割}
+\small
+\textbf{增广路}是残量网络中从 $s$ 到 $t$ 的路径，其瓶颈容量为路径上最小残量。沿路径增加瓶颈流量可提高流值。\textbf{割}是把顶点划分为 $S,T$ 两部分且 $s\in S,t\in T$；割容量为从 $S$ 指向 $T$ 的边容量之和。最大流最小割定理：最大流值等于最小割容量；当残量网络中不存在增广路时，当前流为最大流。
+\end{frame}
+
+\section{Dinic}
+
+\begin{frame}{Dinic 的分层网络}
+\small
+Dinic 算法先用 BFS 在残量网络中计算从源点出发的最短距离，称为层次 $level[v]$。只保留满足 $level[v]=level[u]+1$ 的残量边，得到\textbf{分层网络}。随后 DFS 沿分层边寻找增广流，直到无法继续，得到阻塞流：分层网络中不存在从源到汇的剩余增广路。再重新 BFS，直到汇点不可达。
+\end{frame}
+
+\begin{frame}{当前弧优化}
+\small
+DFS 中维护每个顶点当前正在检查的边编号 $cur[u]$，称为\textbf{当前弧}。若某条边已无法继续产生增广流，后续 DFS 不必重新检查它。每次 DFS 从当前弧继续，避免重复扫描无效边。实现常用边数组存储正反向边，正反边编号互为异或 $1$，便于更新 $e^\text{cap}\mathrel{-}=f$、$e^\text{rev.cap}\mathrel{+}=f$。
+\end{frame}
+
+\begin{frame}{Dinic 的正确性与复杂度}
+\small
+BFS 层次严格沿残量边递增，因此分层网络中的路径是残量网络中的最短增广路。阻塞流完成后，当前最短距离层次上的所有增广路都被消除；下一轮最短增广路长度严格增加。算法最终在不存在增广路时终止，由最大流最小割定理得到最大流。一般整数容量网络中，Dinic 常见上界为 $O(V^2E)$；二分图匹配网络等特殊结构有更好的界。
+\end{frame}
+
+\begin{frame}[fragile]{残量边的存储}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct E {int to,rev; long long cap;};
+vector<vector<E>> g;
+void add(int u,int v,long long c){
+  // assume u != v; self-loops can be discarded for max flow
+  E a{v,(int)g[v].size(),c};
+  E b{u,(int)g[u].size(),0};
+  g[u].push_back(a);g[v].push_back(b);
+}
+\end{lstlisting}
+每条原始有向边拥有自己的反向残量边。允许平行边；若有自环，最大流建模时可直接忽略。
+\end{frame}
+
+\begin{frame}[fragile]{分层与当前弧}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+bool bfs(int s,int t){
+  fill(level.begin(),level.end(),-1);
+  queue<int> q; q.push(s);level[s]=0;
+  while(!q.empty()){
+    int u=q.front();q.pop();
+    for(auto &e:g[u]) if(e.cap>0 && level[e.to]<0){
+      level[e.to]=level[u]+1;q.push(e.to);
+    }
+  }
+  return level[t]>=0;
+}
+\end{lstlisting}
+\texttt{level} 与 \texttt{cur} 的长度均为顶点数。
+\end{frame}
+
+\begin{frame}[fragile]{沿层次图发送流量}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long dfs(int u,int t,long long lim){
+  if(u==t || lim==0) return lim;
+  for(int &i=cur[u];i<(int)g[u].size();++i){
+    E &e=g[u][i];
+    if(e.cap>0 && level[e.to]==level[u]+1){
+      long long f=dfs(e.to,t,min(lim,e.cap));
+      if(f){e.cap-=f;g[e.to][e.rev].cap+=f;return f;}
+    }
+  }
+  return 0;
+}
+\end{lstlisting}
+引用 $i$ 会记录当前弧的位置；若当前弧仍可送流，成功返回时不提前跳过它。
+\end{frame}
+
+\begin{frame}[fragile]{主循环与最小割}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long maxflow(int s,int t){ // s != t
+  long long ans=0,f;
+  while(bfs(s,t)){
+    fill(cur.begin(),cur.end(),0);
+    while((f=dfs(s,t,INF))>0) ans+=f;
+  }
+  return ans;
+}
+\end{lstlisting}
+取足够大的 \texttt{INF}；最终 BFS 从源点可达的顶点构成一个最小割的源点侧。
+\end{frame}
+
+\section{最大流建模}
+
+\begin{frame}{最大流建模中的容量语义}
+\small
+\begin{itemize}
+\item 源点代表资源供给端，汇点代表需求接收端；中间边容量表达资源、任务、通道或选择的上限。
+\item 二分图匹配可设源到左部容量 1、左到右的可选边容量 1、右部到汇容量 1；最大流值等于最大匹配边数。
+\item 多个约束同时作用时，可通过拆点和容量边表达顶点容量；建模后应检查每单位流是否对应一个合法方案，反向边是否能撤销先前选择。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{洛谷例题：P3376}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3376}{P3376：最大流}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定有向网络、源点和汇点，求最大流量。
+\item \textbf{知识点应用：}最大流通过残量网络上的增广路不断增加流量；Dinic 用 BFS 分层图和 DFS 当前弧优化增广。
+\item \textbf{解题切入：}建立反向边维护残量，重复构造层次图并在层次图上发送阻塞流。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{洛谷例题：P2762}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2762}{P2762：太空飞行计划问题}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}选择若干实验以获得收益，同时需要购买实验所需设备，求最大净收益并输出方案。
+\item \textbf{知识点应用：}将实验收益和设备成本建模为最大权闭合子图，再转化为 s-t 最小割／最大流。
+\item \textbf{解题切入：}源点连接正收益实验，负收益设备连接汇点，实验到所需设备连无限容量边；最小割给出最优选择。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{为何最小割给出最大净收益}
+设实验收益总和为 $P$，源点侧代表选择的实验和购买的设备。将依赖边容量设为大于 $P$ 的数。因为把所有实验和设备留在汇点侧的割容量为 $P$，最小割不会切断依赖边，故选择的每项实验均配有所需设备。
+\[\operatorname{cap}(S,T)=\sum_{i\notin S}p_i+\sum_{j\in S}c_j=P-\text{净收益}.\]
+因此最大净收益为 $P-\operatorname{mincut}$。最大流结束后，从源点沿正残量边可达的顶点给出一组最优选择。
+\end{frame}
+
+\section{费用流}
+
+\begin{frame}{最小费用最大流}
+\small
+若每条边还有单位费用 $w(u,v)$，目标是在最大流值下使总费用最小，得到\textbf{最小费用最大流}。残量网络的反向边费用为负数。可反复寻找单位费用最短增广路；存在负边时可用 Bellman--Ford（重复松弛所有边，最多进行 $V-1$ 轮，可处理负边），或维护顶点势能 $h[v]$，把边费用改写为约化费用 $w_h(u,v)=w(u,v)+h[u]-h[v]$，使可达残量边的约化费用非负后用 Dijkstra（适用于非负边权的单源最短路算法）。每轮更新势能以保持该性质。逐次最短路法从零流开始时要求初始残量网络无负费用环（或先求给定流值的最小费用流）；一般负环可能需额外消环。
+\end{frame}
+
+\section{实现细节}
+
+\begin{frame}{建模与实现检查}
+\small
+\textbf{建模：}二分图匹配可把左部连源、右部连汇，容量均设为 $1$；顶点不相交路径、任务分配等也可通过容量表达限制。\textbf{练习：}\begin{itemize}\item 证明反向边允许撤销已有流量。\item 手工执行一次 BFS 分层与 DFS 增广。\item 从最终残量网络恢复一个最小割。\item 说明为什么无向边建模时需要正确设置两条方向边的初始容量。\end{itemize}实现中最重要的是残量边配对、容量更新、当前弧和整数范围。
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.4，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Ahuja, Magnanti, Orlin, Network Flows: Theory, Algorithms, and Applications, 1993.
+\item OI Wiki：网络流、最大流、Dinic。
+\end{itemize}
+\end{frame}
+\end{document}

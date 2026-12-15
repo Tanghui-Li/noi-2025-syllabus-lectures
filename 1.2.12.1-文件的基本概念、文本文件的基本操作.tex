@@ -1,0 +1,100 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[文件的基本概念、文本文件的…]{文件的基本概念、文本文件的基本操作}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{文件与流}
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item 文件是由文件系统管理的持久化数据对象。
+\item ifstream 用于输入文件，ofstream 用于输出文件，fstream 可读写。
+\item 文件流打开失败时会进入失败状态；is\_open 或流状态可用于检查。
+\item 缓冲区暂存输入输出数据，关闭文件时会刷新相关缓冲。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{文本流的打开与读取}
+\begin{itemize}
+\item ifstream in("data.txt") 打开输入文件；若 !in，说明打开失败或流状态异常。
+\item while (getline(in,line)) 每次读取一行，条件失败时停止。
+\item ofstream out("result.txt") 打开输出文件，默认会截断已有内容；离开作用域时自动关闭。
+\end{itemize}
+\end{frame}
+\section{读写}
+\begin{frame}[fragile]{从文件读取整数并求和}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+#include <fstream>
+int main() {
+    std::ifstream in("data.txt");
+    if (!in) return 1;
+    long long x, sum = 0;
+    while (true) {
+        in >> std::ws;
+        if (in.bad()) return 2;
+        if (in.eof()) break;
+        if (!(in >> x)) return 2;
+        sum += x;
+    }
+    std::ofstream out("result.txt");
+    if (!out) return 1;
+    out << sum << '\n';
+    return out ? 0 : 1;
+}
+\end{lstlisting}
+假定所有输入整数及其部分和均可由 \texttt{long long} 表示。
+\end{frame}
+\begin{frame}{流状态与逐行读取}
+\texttt{while (getline(in,line))} 适合逐行处理文本；\texttt{while (in >> x)} 适合按字段读取整数。读取失败可能是文件结束，也可能是格式错误或 I/O 故障。\par
+相对路径由工作目录决定；输出流默认截断文件，追加模式使用 \texttt{ios::app}。
+\end{frame}
+\begin{frame}{整数输入与整行输入}
+文本首行整数 3，次行 hello world。格式化输入读整数后通常留下换行符，getline 可能先读到空行。
+\par\medskip
+若协议规定丢弃首行余下内容，先 ignore 到换行再 getline。
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+创建一个文本文件，写入若干整数，再由程序读取并计算总和。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.12.1，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,129 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[代数（高中部分）]{代数（高中部分）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item 函数描述输入与输出的对应关系；
+\item 多项式由若干幂函数项组成；
+\item 数列按整数下标排列；
+\item 不等式描述数值之间的大小约束。
+\end{itemize}
+\end{frame}
+\begin{frame}{研究对象}
+\small
+\begin{block}{本讲问题}
+高中代数为竞赛中的方程求解、函数分析、数列与不等式提供工具。程序设计常把数学表达式转化为离散计算或数值搜索。
+\end{block}
+
+\end{frame}
+\section{性质与推导}
+\begin{frame}{性质与公式}
+\small
+\begin{itemize}
+\item 常见工具包括因式分解、配方、韦达定理、函数单调性、数列递推和不等式放缩。
+\item 使用时先明确定义域、取值范围与等号条件。
+\end{itemize}
+\end{frame}
+\begin{frame}{数列、函数和方程}
+\begin{itemize}
+\item 等差数列 $a_k=a_1+(k-1)d$，前 n 项和 $S_n=n(a_1+a_n)/2$。
+\item 等比数列 $a_k=a_1q^{k-1}$，当 $q\ne1$ 时 $S_n=a_1(1-q^n)/(1-q)$；当 $q=1$ 时 $S_n=na_1$。
+\item 对数 $\log_b x$ 是满足 $b^y=x$ 的指数 y，要求 $b>0,b\ne1,x>0$。
+\item 连续函数若在区间端点异号，则区间内至少有根；若还严格单调，根唯一。
+\end{itemize}
+\end{frame}
+\begin{frame}{用递推理解等比数列求和}
+设 $S=1+q+\cdots+q^{n-1}$。乘 q 再相减，得到 $(q-1)S=q^n-1$。
+\par\medskip
+当 $q\ne1$ 时 $S=(q^n-1)/(q-1)$；$q=1$ 时 $S=n$。模意义下只有分母可逆才能直接除，亦可通过分治同时求幂与和。
+\end{frame}
+
+\begin{frame}{计算示例}
+\small
+\begin{itemize}
+\item 一元三次方程可利用连续函数在端点异号时存在根，再在单调区间内二分逼近。
+\item 二次函数可通过配方确定对称轴，并分别分析轴两侧的单调性。
+\end{itemize}
+\end{frame}
+\section{应用}
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 除法前检查分母；
+\item 平方根和对数需满足定义域；
+\item 浮点比较使用误差阈值。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{函数、数列与不等式建模}
+\small
+\begin{itemize}
+\item 函数把每个定义域输入映射到唯一输出；复合函数把一个函数的输出作为另一个函数的输入，反函数要求原函数在相应范围内一一对应。
+\item 数列是定义在整数指标上的函数；等差数列通项 $a_n=a_1+(n-1)d$，前 $n$ 项和 $S_n=n(a_1+a_n)/2$。
+\item 比较两个表达式时可研究差值的符号；平方、取倒数或移项前要检查变量范围和符号条件。
+\end{itemize}
+\begin{block}{竞赛用途}
+函数单调性支持二分答案；数列求和用于分析循环次数；不等式常用于证明上界和剪枝。
+\end{block}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P1024}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1024}{P1024：一元三次方程求解}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求指定区间内一元三次方程的三个实根。
+\item \textbf{知识点应用：}利用函数连续性、单调区间与二分逼近理解多项式方程求根。
+\item \textbf{解题切入：}先确定根所在区间，再用二分控制误差。
+\end{itemize}
+\end{frame}
+
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.1.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

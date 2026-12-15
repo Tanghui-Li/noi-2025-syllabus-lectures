@@ -1,0 +1,101 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[条件概率]{条件概率}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{缩小样本空间}
+\begin{frame}{袋中有三个红球、两个蓝球}
+不放回抽取两个球，每个球可区分。令 $A$ 表示第一次取红，$B$ 表示第二次取红。原样本空间有 $5\cdot4=20$ 个等可能的有序结果；事件 $A$ 有 $3\cdot4=12$ 个结果；$A\cap B$ 有 $3\cdot2=6$ 个结果。
+\end{frame}
+\begin{frame}{已知第一次为红}
+\[P(B\mid A)=\frac{P(A\cap B)}{P(A)}=\frac{6/20}{12/20}=\frac12.\]
+ 条件概率是在事件 $A$ 内重新归一化。一般定义要求 $P(A)>0$，此时 $P(\cdot\mid A)$ 本身也是概率分布。
+\end{frame}
+\begin{frame}{从条件概率得到乘法公式}
+\[P(A\cap B)=P(A)P(B\mid A).\]
+ 三事件可进一步展开：
+ \[P(A\cap B\cap C)=P(A)P(B\mid A)P(C\mid A\cap B).\]
+ 每个条件事件概率需为正。无放回抽样连续取红的概率为 $(3/5)(2/4)$。
+\end{frame}
+\section{条件化与划分}
+\begin{frame}{第二次取红的全概率}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node (r) at (0,0){起点};\node (a) at (3,.8){首红};\node (b) at (3,-.8){首蓝};\node (x) at (6,.8){次红};\node (y) at (6,-.8){次红};\draw[->] (r)--(a) node[midway,above]{$3/5$};\draw[->] (r)--(b) node[midway,below]{$2/5$};\draw[->] (a)--(x) node[midway,above]{$2/4$};\draw[->] (b)--(y) node[midway,below]{$3/4$};
+\end{tikzpicture}\end{center}\[P(B)=\frac35\frac24+\frac25\frac34=\frac35.\]
+\end{frame}
+\begin{frame}{全概率公式的一般形式}
+若 $A_1,\ldots,A_k$ 互不相交、并为整个样本空间且概率均为正，
+ \[P(B)=\sum_iP(A_i)P(B\mid A_i).\]
+ 这是按原因对事件 $B$ 的样本点作不交划分；零概率分支可直接略去。
+\end{frame}
+\begin{frame}{用条件概率分析两阶段随机过程}
+先以概率 1/3 选袋 A（1 红 2 蓝），以概率 2/3 选袋 B（2 红 1 蓝）。
+\par\medskip
+一次抽到红球的概率为 $(1/3)(1/3)+(2/3)(2/3)=5/9$。
+\par\medskip
+袋子的选择构成互斥完备事件，条件概率按选择权重加总。
+\end{frame}
+
+\begin{frame}{条件概率与独立性}
+在 $P(A)>0$ 时，$P(B\mid A)=P(B)$ 当且仅当 $A,B$ 独立。不放回例子中 $P(B\mid A)=1/2$，而 $P(B)=3/5$，所以两次颜色相关。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P8804}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P8804}{P8804：故障}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定故障原因的先验概率、各原因导致故障现象的条件概率，以及已观测现象，求各原因的后验概率。
+\item \textbf{知识点应用：}题目直接使用条件概率 P(现象集合｜原因) 建模多个独立现象的联合发生概率。
+\item \textbf{解题切入：}对每种原因计算观测到当前现象集合的似然，再用全概率公式归一化。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.5.3，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Blitzstein and Hwang, Introduction to Probability, 2nd ed., 2019.
+\end{itemize}
+\end{frame}
+\end{document}

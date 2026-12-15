@@ -1,0 +1,132 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[狄利克雷（Dirichlet）卷积]{狄利克雷（Dirichlet）卷积}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{卷积}
+\begin{frame}{对数论函数进行卷积}
+\small
+\textbf{数论函数}是定义在正整数上的函数。对两个数论函数 $f,g$，定义它们的\textbf{狄利克雷卷积}：\[(f*g)(n)=\sum_{d\mid n}f(d)g(n/d).\]求和遍历 $n$ 的所有正因子。卷积把一个整数的因子分解结构编码进函数运算，是莫比乌斯反演、积性函数和筛法的重要工具。
+\end{frame}
+\begin{frame}{以 12 为例}
+设 $f=1$、$g=id$。12 的正因子为 $1,2,3,4,6,12$，所以
+\[(1*id)(12)=12+6+4+3+2+1=28.\]
+交换 $d$ 与 $12/d$，得到 $\sum_{d\mid12}d$；一般地，$f*g=g*f$。
+\end{frame}
+\begin{frame}{单位元与结合律}
+\small
+定义 $\varepsilon(1)=1$，对 $n>1$ 令 $\varepsilon(n)=0$，则 $\varepsilon$ 是狄利克雷卷积的单位元：$f*\varepsilon=f$。卷积满足交换律和结合律，因为因子分拆的求和次序可交换、重组。若 $f(1)\ne0$，则在适当数域中存在卷积逆元 $f^{-1}$，可由递推逐项求得。
+\end{frame}
+\begin{frame}{求恒等函数的卷积逆}
+令 $id(n)=n$，猜测其卷积逆为 $g(n)=n\mu(n)$。验证：\[(id*g)(n)=\sum_{d\mid n}d\frac nd\mu(n/d)=n\sum_{e\mid n}\mu(e).\]当 n=1 时为 1，当 n>1 时为 0，所以 $id*g=\varepsilon$。\par\medskip 乘积结构使逆元可直接由已知数论函数构造，不必逐项递推。
+\end{frame}
+
+\begin{frame}{结合律的展开}
+\[((f*g)*h)(n)=\sum_{abc=n}f(a)g(b)h(c)= (f*(g*h))(n).\]
+两种括号只是对同一批有序三元组分组。若函数值在域中且 $f(1)\ne0$，逆函数 $g$ 可由 $g(1)=1/f(1)$ 与
+\[g(n)=-\frac{\sum_{d\mid n,\ d>1}f(d)g(n/d)}{f(1)}\quad(n>1)\]
+递推得到。
+\end{frame}
+\section{恒等式}
+\begin{frame}{常见数论函数}
+\small
+\begin{itemize}\item $1(n)=1$：恒等为 $1$ 的函数。\item $id(n)=n$：恒等函数。\item $\varepsilon$：卷积单位元。\item $\mu(n)$：莫比乌斯函数，若含平方因子则为 $0$，否则为 $(-1)^k$，其中 $k$ 为不同素因子数。\item $\varphi(n)$：小于等于 $n$ 且与 $n$ 互素的正整数个数。\end{itemize}重要恒等式：$1*\mu=\varepsilon$，$1*\varphi=id$。
+\end{frame}
+\begin{frame}{积性与完全积性}
+\small
+若 $\gcd(a,b)=1$ 时 $f(ab)=f(a)f(b)$，则 $f$ 为\textbf{积性函数}；若对所有 $a,b$ 都成立，则为完全积性函数。若 $f,g$ 都积性，则 $f*g$ 也积性。因此可先在素数幂上计算积性函数，再通过唯一分解得到一般整数的函数值。$\mu$、$\varphi$、$1$ 都是积性函数，$id$ 也是积性函数。
+\end{frame}
+\begin{frame}{证明 1 与欧拉函数的卷积}
+\small
+对任意 $n$，有\[(1*\varphi)(n)=\sum_{d\mid n}\varphi(d).\]右侧按 $d$ 分组统计 $1\le k\le n$ 中满足 $\gcd(k,n)=n/d$ 的整数个数。令 $g=\gcd(k,n)$，则 $k=g t$ 且 $t$ 与 $n/g$ 互素，因此对应 $\varphi(n/g)$ 个数。所有 $k$ 被唯一分组，故总数为 $n$，即 $1*\varphi=id$。
+\end{frame}
+\begin{frame}{莫比乌斯反演}
+\small
+若 $F(n)=\sum_{d\mid n}f(d)$，即 $F=1*f$，两边与 $\mu$ 做狄利克雷卷积：\[\mu*F=\mu*1*f=\varepsilon*f=f.\]因此\[f(n)=\sum_{d\mid n}\mu(d)F(n/d).\]这就是整除偏序上的莫比乌斯反演。它把“按因子求和”的信息还原为原函数。
+\end{frame}
+\section{应用}
+\begin{frame}{枚举因子与整除卷积}
+\small
+若需要计算所有 $n\le N$ 的 $h(n)=(f*g)(n)$，可枚举每个因子 $d$ 对所有倍数 $n=dk$ 累加 $f(d)g(k)$：\[h[dk]\mathrel{+}=f[d]g[k].\]双重循环复杂度为 $O(N\log N)$，因为 $\sum_{d=1}^{N}\lfloor N/d\rfloor=O(N\log N)$。若只需单个 $n$，枚举其因子即可。
+\end{frame}
+\begin{frame}{杜教筛：从卷积到前缀和}
+设 $f*1=h$，$F(n)=\sum_{i\le n}f(i)$，$H(n)=\sum_{i\le n}h(i)$。
+\[H(n)=\sum_{d=1}^n F(\lfloor n/d\rfloor),\]
+\[F(n)=H(n)-\sum_{d=2}^nF(\lfloor n/d\rfloor).\]
+若 $H(n)$ 可快速计算，则可合并相同商的区间并记忆化求 $F$。例如 $f=\varphi$ 时 $h=id$；$f=\mu$ 时 $h=\varepsilon$。
+\end{frame}
+\begin{frame}{练习与实现}
+\small
+\textbf{练习：}\begin{itemize}\item 验证 $1*\mu=\varepsilon$ 在 $n=1,2,6,12$ 时成立。\item 证明两个积性函数的狄利克雷卷积仍积性。\item 利用 $1*\varphi=id$ 计算 $\sum_{d\mid 12}\varphi(d)$。\item 设计 $O(N\log N)$ 算法计算一组卷积值。\end{itemize}掌握卷积单位元、积性和 $1*\mu=\varepsilon$，即可理解大量数论恒等式。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P4213}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4213}{P4213：杜教筛}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定 n，分别求欧拉函数 \ensuremath{\varphi} 与莫比乌斯函数 \ensuremath{\mu} 的前缀和。
+\item \textbf{知识点应用：}杜教筛的核心是选取辅助数论函数 g，利用狄利克雷卷积 f*g=h 建立前缀和递推式。
+\item \textbf{解题切入：}分别使用 \ensuremath{\varphi}*1=id、\ensuremath{\mu}*1=\ensuremath{\varepsilon} 两个卷积恒等式，再按整除分块和记忆化递归计算。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P3327}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3327}{P3327：约数个数和}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}多组询问，计算所有 i\ensuremath{\le}n、j\ensuremath{\le}m 的 d(ij) 之和，其中 d(x) 是约数个数函数。
+\item \textbf{知识点应用：}约数个数函数满足 d=1*1；题解将卷积恒等式与莫比乌斯反演结合，把双重求和转化为可分块计算的形式。
+\item \textbf{解题切入：}先写出约数函数的狄利克雷卷积表达式，再交换求和顺序并按整除区间分块。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.1.3，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Apostol, Introduction to Analytic Number Theory, 1976.
+\item OI Wiki：狄利克雷卷积与莫比乌斯反演。
+\end{itemize}
+\end{frame}
+\end{document}

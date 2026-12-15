@@ -1,0 +1,160 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[绝对值函数、四舍五入函数、…]{绝对值函数、四舍五入函数、下取整函数、上取整函数、平方根函数、常用三角函数、对数函数、指数函数}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{语义}
+\begin{frame}{语法与语义}
+\small
+\begin{itemize}
+\item \textless{}cmath\textgreater{} 提供 abs、sqrt、sin、cos、tan、log、log10、exp、pow、floor、ceil、round 等函数。
+\item 三角函数的角度参数通常使用弧度；\ensuremath{\pi} 弧度等于 180 度。
+\item floor 向负无穷取整，ceil 向正无穷取整，round 按规则舍入到最近整数。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{使用场景}
+\small
+\begin{block}{本讲问题}
+数学库函数为常见数值计算提供标准实现，避免重复编写基础数学操作。
+\end{block}
+
+
+\end{frame}
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 先包含 \textless{}cmath\textgreater{}，根据参数类型选择函数重载。
+\item 角度转换为弧度：rad=degree*pi/180。
+\item 对数函数要求输入在定义域内；sqrt 对负实数输入不返回实数结果。
+\item 浮点结果按题目要求设置误差和输出精度。
+\end{itemize}
+
+\end{frame}
+\section{程序示例}
+\begin{frame}{常用函数的输入和返回值}
+\begin{itemize}
+\item floor(-2.3)=-3，ceil(-2.3)=-2，round(-2.5)=-3；强制转换为 int 向零截断。
+\item sqrt(x) 要求实数 x 非负；log(x) 为自然对数，要求 x\textgreater{}0；log10 为常用对数。
+\item sin、cos、tan 的角度使用弧度；180 度等于圆周率弧度。pow 的返回值通常是浮点数。
+\end{itemize}
+\end{frame}
+\begin{frame}{读程序与预测结果}
+\small
+\begin{itemize}
+\item 直角三角形两直角边为 3 和 4，斜边可用 sqrt(3*3+4*4) 得到 5。
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+double pi=acos(-1.0);
+double rad=60.0*pi/180.0;
+double y=sin(rad);
+double z=sqrt(3.0*3+4.0*4);
+cout<<fixed<<setprecision(6)<<z;
+\end{lstlisting}
+\end{frame}
+\section{使用细节}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item sin、cos 等函数的输入单位是弧度。
+\item log 是自然对数，log10 是常用对数。
+\item 整数参数传给 sqrt 前可能发生类型转换；计算表达式时注意溢出。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+读入角度，输出对应的正弦值，要求保留 6 位小数。
+\end{block}
+
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}[fragile]{浮点函数的输入域与精度}
+\small
+\begin{itemize}
+\item \texttt{abs} 处理整数或浮点绝对值；\texttt{floor} 向负无穷取整，\texttt{ceil} 向正无穷取整，\texttt{round} 按最近整数舍入。
+\item \texttt{sqrt(x)} 要求 $x\ge0$；\texttt{log(x)} 要求 $x>0$；三角函数通常以弧度为单位。 \texttt{round} 在恰好半整数时远离 0 舍入，例如 $\operatorname{round}(-1.5)=-2$。
+\item 角度转弧度：$\theta_{rad}=\theta_{deg}\pi/180$；\texttt{pow(a,b)} 计算幂，但整数大幂需注意精度和溢出。
+\end{itemize}
+\begin{lstlisting}[style=cpp]
+const double PI = acos(-1.0);
+double rad = 60.0 * PI / 180.0;
+double y = sin(rad); // 约为 sqrt(3)/2
+\end{lstlisting}
+\end{frame}
+\begin{frame}{负数上的取整函数}
+对 $x=-2.7$，floor 为 $-3$、ceil 为 $-2$、round 为 $-3$，转换为 int 则向零截断为 $-2$。
+\par\medskip
+对 $-2.5$，round 的中点规则仍给 $-3$。
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}[fragile]{从距离函数到面积计算}
+\small
+两点的距离可写成 \texttt{hypot(dx,dy)}，它避免直接平方再相加时的某些中间溢出。设三角形三边为 $3,4,5$，半周长为 $s=6$，面积为 $\sqrt{6\cdot3\cdot2\cdot1}=6$。
+\begin{lstlisting}[style=cpp]
+double a=3,b=4,c=hypot(a,b);
+double s=(a+b+c)/2;
+cout << fixed << setprecision(1)
+     << sqrt(s*(s-a)*(s-b)*(s-c));
+\end{lstlisting}
+
+\end{frame}
+\begin{frame}{洛谷例题：P5708}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5708}{P5708：三角形面积}
+\end{block}
+\begin{itemize}
+\item 题目任务：根据三边计算三角形面积。
+\item 知识点应用：sqrt、浮点运算和数学公式直接用于求面积。
+\item 解题切入：用海伦公式计算半周长和面积。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.5.1，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

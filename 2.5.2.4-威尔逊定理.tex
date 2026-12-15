@@ -1,0 +1,69 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[威尔逊定理]{威尔逊定理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{观察与定理}
+\begin{frame}{计算几个阶乘的余数}
+\begin{center}\begin{tabular}{c|rrrrr}n&2&3&4&5&6\\\hline $(n-1)!\bmod n$&1&2&2&4&0\end{tabular}\end{center}
+\begin{block}{威尔逊定理}整数 $n>1$ 为素数，当且仅当 $(n-1)!\equiv-1\pmod n$。\end{block}
+\end{frame}
+\section{证明}
+\begin{frame}{素数情形：乘法逆元配对}
+当 $p=2$ 时结论直接成立。设 $p$ 为奇素数，非零剩余类均有唯一逆元。若 $a=a^{-1}$，则 $(a-1)(a+1)\equiv0\pmod p$，从而 $a=1$ 或 $a=-1$。其余剩余类两两配对，乘积为 1。
+\[(p-1)!\equiv 1\cdot(-1)\equiv-1\pmod p.\]
+\end{frame}
+\begin{frame}{合数情形：逆向证明}
+设 $n>1$ 为合数，取真因数 $d$ 满足 $1<d<n$ 且 $d\mid n$。由于 $d$ 是 $(n-1)!$ 的一个因子，若 $(n-1)!\equiv-1\pmod n$，则 $d\mid((n-1)!+1)$，与 $d\mid(n-1)!$ 矛盾。
+因此满足同余式的整数必为素数。
+\end{frame}
+\section{应用}
+\begin{frame}{从阶乘尾部恢复前缀}
+若 $p$ 为素数、$0\le k<p$，则
+\[(p-1)!=k!\prod_{i=k+1}^{p-1}i\equiv-1\pmod p.\]
+所以 $k!$ 可由右侧短乘积的逆元求得。例如 $p=11,k=8$，尾部 $9\cdot10\equiv2$，于是 $8!\equiv-2^{-1}\equiv5\pmod{11}$。
+直接检查威尔逊同余需要 $O(p)$ 次乘法。
+\end{frame}
+
+\begin{frame}{合数为何不能满足威尔逊条件}
+以 n=8 为例，$7!$ 含因子 2 与 4，因此被 8 整除，不可能余 7。
+\par\medskip
+一般若 n 为合数且有真因子 d，则 d 整除 $(n-1)!$ 也整除 n；若 $(n-1)!\equiv-1\pmod n$，便推出 d 整除 1，矛盾。无需分类处理平方数。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.2.4，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

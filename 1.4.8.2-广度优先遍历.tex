@@ -1,0 +1,82 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[广度优先遍历]{广度优先遍历}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{层序遍历}
+\begin{frame}{同一张图，换一种顺序}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(0,1){1};\node[v](b)at(2,1){2};\node[v](c)at(1,0){3};\node[v](d)at(1,-1){4};\node[v](e)at(4,0){5};\draw[blue,thick](a)--(b);\draw[blue,thick](a)--(c)--(d);\draw[dashed](b)--(c);
+\end{tikzpicture}\end{center}从 1 出发，依次发现 2、3、4；顶点 5 在另一连通分量。蓝线为 BFS 树边。
+\end{frame}
+\begin{frame}{队列的演算}
+\begin{center}\begin{tabular}{c|c|c}出队&新发现&队列\\\hline 1&2,3&2,3\\2&空&3\\3&4&4\\4&空&空\\5&空&空\end{tabular}\end{center}第一次入队时记录父结点、所属分量及到该轮起点的距离。
+\end{frame}
+\begin{frame}[fragile]{遍历森林与分量编号}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int cnt=0;
+for(int s=1;s<=n;++s) if(!comp[s]){
+    queue<int> q; q.push(s); comp[s]=++cnt;
+    dist[s]=0;
+    while(!q.empty()){
+        int u=q.front(); q.pop();
+        for(int v:g[u]) if(!comp[v]){
+            comp[v]=cnt; parent[v]=u;
+            dist[v]=dist[u]+1; q.push(v);
+        }
+    }
+}
+\end{lstlisting}
+无向图中 cnt 为连通分量数；有向图中它只是搜索森林的根数。
+\end{frame}
+\section{树的性质}
+\begin{frame}{为什么父指针可以恢复最短路？}
+队列按距离非降序处理，第一次发现 $v$ 时记录 $parent[v]$，距离比父结点大 1。沿父指针走到起点恰经过 $dist[v]$ 条边。无向图中任意边两端的 BFS 距离最多相差 1。
+\end{frame}
+\begin{frame}{BFS 树不是原图的全部最短路径}
+菱形图有边 1-2、1-3、2-4、3-4。BFS 从 1 出发，若先访问 2，则 4 的父亲为 2。
+\par\medskip
+父指针只保存一条最短路 1-2-4；另一条 1-3-4 同样最短。若求最短路条数，应对满足 $d(v)=d(u)+1$ 的边累计方案。
+\end{frame}
+
+\begin{frame}{DFS 与 BFS 的联系}
+二者都只需 $O(n+m)$ 时间和 $O(n)$ 辅助空间；DFS 适合递归嵌套和回溯，BFS 适合层次与无权最短路。树形输入可直接跳过父结点，一般图必须记录访问状态。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.8.2，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

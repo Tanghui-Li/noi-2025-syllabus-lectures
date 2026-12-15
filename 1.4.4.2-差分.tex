@@ -1,0 +1,116 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[差分]{差分}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{一维差分}
+\begin{frame}{五个数上的两次区间修改}
+原数组 $(2,1,3,0,4)$，先给 $[2,4]$ 加 3，再给 $[3,5]$ 减 1。
+\begin{center}\begin{tabular}{c|rrrrr}原值&2&1&3&0&4\\第一次&2&4&6&3&4\\第二次&2&4&5&2&3\end{tabular}\end{center}
+直接逐项更新最多需要 $O(nm)$ 时间；若只需要最终数组，可以仅记录变化的边界。
+\end{frame}
+\begin{frame}{前缀和与差分互为逆操作}
+令 $a_0=0$，$d_i=a_i-a_{i-1}$，则 $a_i=\sum_{j=1}^{i}d_j$。
+在 $d_l$ 加 $x$ 使后缀 $[l,n]$ 全部增加 $x$；在 $d_{r+1}$ 减 $x$ 抵消 $r$ 之后的影响。
+\begin{center}\begin{tabular}{c|rrrrr}原差分&2&-1&2&-3&4\\两次修改后&2&2&1&-3&1\\恢复&2&4&5&2&3\end{tabular}\end{center}
+\end{frame}
+\begin{frame}[fragile]{读入、更新与恢复}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<long long> d(n+2);
+long long prev=0;
+for(int i=1;i<=n;++i){
+    long long x; cin>>x; d[i]=x-prev; prev=x;
+}
+while(m--){
+    int l,r; long long x; cin>>l>>r>>x;
+    d[l]+=x; d[r+1]-=x;
+}
+long long cur=0;
+for(int i=1;i<=n;++i){ cur+=d[i]; cout<<cur<<' '; }
+\end{lstlisting}
+时间 $O(n+m)$，空间 $O(n)$；预留右端点之后的位置。
+\end{frame}
+\section{二维差分}
+\begin{frame}{二维差分}
+\small
+\begin{itemize}
+\item 设矩形下标从 1 开始，且第 0 行、第 0 列为零。定义 $d_{ij}=a_{ij}-a_{i-1,j}-a_{i,j-1}+a_{i-1,j-1}$。
+\item 对 $[x_1,x_2]\times[y_1,y_2]$ 加 $v$，更新四角：$d_{x_1,y_1}{+}=v$，$d_{x_2+1,y_1}{-}=v$，$d_{x_1,y_2+1}{-}=v$，$d_{x_2+1,y_2+1}{+}=v$。
+\item 恢复时按行、列递增：$a_{ij}=d_{ij}+a_{i-1,j}+a_{i,j-1}-a_{i-1,j-1}$。每次更新 $O(1)$，恢复 $O(nm)$。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{二维差分的初始化和恢复}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+for(int i=1;i<=n;++i)
+  for(int j=1;j<=m;++j)
+    d[i][j]=a[i][j]-a[i-1][j]-a[i][j-1]+a[i-1][j-1];
+// Apply four-corner modifications to d.
+for(int i=1;i<=n;++i)
+  for(int j=1;j<=m;++j)
+    d[i][j]+=d[i-1][j]+d[i][j-1]-d[i-1][j-1];
+\end{lstlisting}
+第 0 行和第 0 列为零，预留 $n+1,m+1$ 边界。
+\end{frame}
+\begin{frame}{差分的哨兵为何必要}
+长度为 4 的零数组，对闭区间 [2,4] 加 5。差分数组的第 2 项加 5，第 5 项减 5。
+\par\medskip
+恢复前 4 项为 [0,5,5,5]；第 5 项是边界哨兵，不属于答案。分配 $n+2$ 个位置可统一处理触及右端的更新。
+\end{frame}
+
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+给定 n 个初始值和 m 次区间加操作，使用差分数组输出最终序列。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P2367}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2367}{P2367：语文成绩}
+\end{block}
+\begin{itemize}
+\item 题目任务：对多个区间内的成绩执行增加操作，求最终成绩的最小值。
+\item 知识点应用：区间增加可转化为差分数组两个端点的修改。
+\item 解题切入：建立差分数组，处理所有区间操作后做前缀和恢复成绩。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.4.2，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

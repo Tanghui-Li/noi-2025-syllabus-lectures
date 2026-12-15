@@ -1,0 +1,88 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[贪心法]{贪心法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{提出策略}
+\begin{frame}{一间教室，最多安排多少场活动？}
+每场活动占用半开时间区间 $[s_i,t_i)$，同一教室不能安排重叠活动。希望安排最多场。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[->] (0,0)--(8,0);\foreach \x in {0,...,7}{\draw(\x,.08)--(\x,-.08)node[below]{\x};}\foreach \s/\t/\y/\l in {0/5/.6/A,1/2/1.2/B,2/4/1.8/C,4/6/2.4/D,5/7/3/E}{\draw[very thick,blue] (\s,\y)--(\t,\y) node[midway,above]{\l};}
+\end{tikzpicture}\end{center}先选开始最早的 A，可以安排几场？先选结束最早的 B 呢？
+\end{frame}
+\begin{frame}{选择规则需要证明}
+按开始时间最早：先选 A，再选 E，共 2 场。按结束最早：B、C、D，共 3 场。
+\begin{block}{贪心法}每一步按确定规则作出选择，缩小剩余问题；正确性取决于选择能否保留至少一个全局最优解。\end{block}
+按活动持续时间最短也并非普遍正确：$[0,3),[2,4),[3,6)$。选中间活动后只剩一场；选两侧可安排两场。
+\end{frame}
+\section{交换论证}
+\begin{frame}{为什么选择结束最早的活动？}
+设 $E$ 为所有候选中最早结束的活动，任取一组最优安排，按开始时间排列，首个为 $A$。
+因为 $t_E\le t_A$，将 $A$ 换成 $E$ 后，后续活动的开始时间仍不早于 $t_E$。活动数量不变，仍是最优解。
+因此存在以 $E$ 开头的最优解。删除与 $E$ 冲突的活动，对剩余问题重复同一论证，便得到全局最优。
+\end{frame}
+\begin{frame}[fragile]{P1803：按右端点排序}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+sort(a.begin(),a.end(),[](auto x,auto y){
+    return x.second<y.second;
+});
+long long last=LLONG_MIN;
+int ans=0;
+for(auto [s,t]:a){
+    if(s>=last){ ++ans; last=t; }
+}
+\end{lstlisting}
+\href{https://www.luogu.com.cn/problem/P1803}{P1803 凌乱的 yyy／线段覆盖}。假定 $s<t$，端点可相接，时间 $O(n\log n)$，额外扫描空间 $O(1)$。
+\end{frame}
+\section{推广与反例}
+\begin{frame}{一个反例：最少硬币数}
+面额 $1,3,4$，凑出 6 元，允许重复使用。
+\begin{center}\begin{tabular}{c|c|c} 策略 & 结果 & 枚数\\\hline 每次取最大可用面额 & $4+1+1$ & 3\\最优方案 & $3+3$ & 2\end{tabular}\end{center}
+交换论证在这个问题上不能成立。对于一般面额，可以建立 DP：$f(x)=1+\min_{c\le x} f(x-c)$。
+\end{frame}
+\begin{frame}{为什么带权活动安排不能沿用结束最早策略}
+三项活动分别占用区间 $[0,2),[2,4),[0,4)$，收益分别为 2、2、10。\par\medskip 按结束最早选取可获得前两项，总收益 4；最优收益却是第三项的 10。原交换论证只保证活动数量不减，不能保证收益不减。\par\medskip 按结束时刻排序后，可以使用 $f_i=\max(f_{i-1},w_i+f_{p(i)})$，其中 $p(i)$ 是最后一个相容的活动下标。
+\end{frame}
+
+\begin{frame}{另一类贪心：合并果子}
+\href{https://www.luogu.com.cn/problem/P1090}{P1090 合并果子}：合并重量为 $a,b$ 的两堆，代价为 $a+b$。
+例：$2,3,7,9$，每次取最小的两堆，得到 5、12、21，总代价 38。
+这个问题可以表示为二叉合并树，每个叶子的重量乘以深度之和就是总代价；最小的两个权值可放在最深的一对兄弟叶子上。完整证明见哈夫曼树（1.3.3.3）。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.3.1，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

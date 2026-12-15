@@ -1,0 +1,145 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[连通图与强连通图]{连通图与强连通图}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{结构}
+\begin{frame}{要维护的信息}
+\small
+\begin{block}{本讲问题}
+无向图连通分量与有向图强连通分量描述不同的可达关系。强连通分量缩点后得到的凝聚图一定是 DAG。
+\end{block}
+
+\end{frame}
+\begin{frame}{结构及操作}
+\small
+\begin{itemize}
+\item 无向图连通是任意两点之间存在路径；
+\item 有向图强连通是任意两点互相可达。
+\item 强连通分量是极大的强连通子图。
+\end{itemize}
+\end{frame}
+\section{操作}
+\begin{frame}{操作规则}
+\small
+\begin{itemize}
+\item 无向连通分量用 DFS/BFS 标记；
+\item 强连通分量可用 Kosaraju 两次 DFS 或 Tarjan 一次 DFS。
+\item Tarjan 维护 dfn、low 和栈。
+\end{itemize}
+\end{frame}
+\begin{frame}{一次操作的过程}
+\small
+\begin{itemize}
+\item 有向环上的顶点彼此可达，属于同一 SCC；
+\item 将每个 SCC 缩成一个点后，环内部边消失，分量间关系无环。
+\end{itemize}
+\end{frame}
+\begin{frame}{连通与强连通的区别}
+\begin{itemize}
+\item 无向图只要求任意两点之间存在路径；有向图强连通要求任意两点互相可达。
+\item 图 1→2→3 只有三个单点强连通分量；加边 3→1 后三点同属一个分量。
+\item 将每个强连通分量缩成一个点后得到 DAG；若缩点图有环，环上的分量应是同一个强连通分量。
+\end{itemize}
+\end{frame}
+\section{实现与代价}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+void tarjan(int u){ dfn[u]=low[u]=++tim; st.push(u); in[u]=1;
+ for(int v:g[u]) if(!dfn[v]) tarjan(v),low[u]=min(low[u],low[v]);
+ else if(in[v]) low[u]=min(low[u],dfn[v]);
+ if(low[u]==dfn[u]){ /* pop one SCC */ }
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{操作代价}
+\small
+\begin{block}{复杂度结论}
+求连通分量或 SCC 均可 O(n+m)；缩点图最多保留原图的 O(m) 条边。
+\end{block}
+
+\end{frame}
+\begin{frame}{边界与维护}
+\small
+\begin{itemize}
+\item Tarjan 只有对仍在栈中的已访问顶点才用 dfn 更新 low；
+\item 无向图需按边编号处理父边和平行边。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{强连通分量的缩点图}
+\small
+\begin{itemize}
+\item 强连通分量（SCC）是极大的顶点集合，其中任意两点互相可达；SCC 把有向图划分成互不相交的分量。
+\item 把每个 SCC 缩成一个点，分量间边形成的缩点图一定是 DAG；若缩点图仍有环，则环上的分量应属于同一 SCC。
+\item Tarjan 算法用 DFS 序、low 值和栈识别 SCC；Kosaraju 算法通过原图和反图的两次 DFS 求分量。
+\end{itemize}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{从原图得到缩点图}
+\small
+有向边 $1\to2,2\to1,2\to3,1\to3,3\to4,4\to3,4\to5$。
+强连通分量为 $A=\{1,2\}, B=\{3,4\}, C=\{5\}$，缩点后为 $A\to B\to C$。
+跨分量的两条边 $2\to3,1\to3$ 同时映射为 $A\to B$。求可达性或最大权路径时可去重；若题目统计原边选择数，则要明确是否保留重边。
+缩点 DAG 的拓扑序给出分量级依赖关系。
+\end{frame}
+\begin{frame}{缩点后的重边与权值语义}
+若 1、2 互相可达，3、4 互相可达，并有边 1 到 3 和 2 到 4，则凝聚图仅两个分量，方向为前者到后者。
+\par\medskip
+求最长点权路径时可把每个分量的顶点权求和（问题需允许收集所有顶点），平行边可去重；若统计边区分的路径，则可能需要保留重数。
+\end{frame}
+
+\begin{frame}{洛谷例题：P3387}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3387}{P3387：缩点}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求强连通分量并缩点，在缩点 DAG 上求最大权路径。
+\item \textbf{知识点应用：}Tarjan 求 SCC，缩点后进行 DAG 动态规划。
+\item \textbf{解题切入：}先求 SCC 编号，再构造分量间边并按拓扑序 DP。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.4.5，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

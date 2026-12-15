@@ -1,0 +1,102 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[描述复杂度的概念]{描述复杂度的概念}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{描述机}
+\begin{frame}{描述一个对象需要多少信息}
+\small
+\textbf{描述复杂度}可以从算法信息论中的 Kolmogorov 复杂度理解：一个有限对象的复杂度，是能够生成该对象的最短程序长度。固定最优通用描述机 $U$，复杂度为满足 $U(p)=x$ 的最短程序 $p$ 的长度。普通模型记作 $C(x)$，前缀自由模型记作 $K(x)$。程序长度以 bit 计。
+\end{frame}
+\begin{frame}{前缀自由程序}
+\small
+常用的前缀 Kolmogorov 复杂度要求有效程序集合是\textbf{前缀自由}：没有一个合法程序是另一个合法程序的真前缀。这样程序可以无分隔符地连续编码，并满足 Kraft 不等式：若前缀自由二进制码的码长为 $l_i$，则 $\sum_i2^{-l_i}\le1$。该不等式说明这些码字可以构成互不为前缀的二叉树路径。不同通用描述机之间的复杂度只相差一个与对象无关的加法常数，这称为不变性定理。
+\end{frame}
+\begin{frame}{压缩与不可压缩字符串}
+\small
+普通复杂度 $C(x)\le n+O(1)$；前缀复杂度满足 $K(x)\le n+K(n)+O(1)$，先自定界编码长度 $n$，再读入 $n$ 位原文。对任意固定常数 $c$，大多数长度为 $n$ 的字符串具有接近 $n$ 的描述复杂度；短程序数量有限，而字符串总数为 $2^n$。因此存在不可被显著压缩的字符串。
+\end{frame}
+\section{基本定理}
+\begin{frame}{复杂度下界}
+\small
+长度小于 $n-c$ 的二进制程序数量少于 $2^{n-c}$，每个程序至多输出一个字符串。因此长度为 $n$ 且复杂度小于 $n-c$ 的字符串至多有 $2^{n-c}$ 个，占全部 $2^n$ 个字符串的比例至多 $2^{-c}$。这说明随机均匀字符串以很高概率不可被压缩超过 $c$ 位。
+\end{frame}
+\begin{frame}{计数法给出的不可压缩比例}
+例如 $n=100,k=10$。长度严格小于 90 的程序总数最多为 $2^{90}-1$，故在均匀随机的 100 位字符串中，复杂度小于 90 的比例不足 $1/1024$。
+\par\medskip
+这是关于整个字符串空间的计数结论；它不提供判断某个具体字符串是否不可压缩的有效算法。机器的选择只在加法常数意义下影响复杂度。
+\end{frame}
+
+\begin{frame}{不可计算性的反证}
+假设 $C(x)$ 可计算。给定整数 $m$，按长度和字典序搜索第一个满足 $C(x)>m$ 的字符串 $x_m$；由计数论证，这样的字符串必存在。
+该搜索程序固定，只有参数 $m$ 需要编码。因此
+\[ C(x_m)\le O(\log m)+O(1).\]
+当 $m$ 足够大时与 $C(x_m)>m$ 矛盾。对 $K$ 同样可用自定界编码 $m$ 得到 $O(\log m)$ 上界。
+\end{frame}
+\begin{frame}{描述长度不等于运行时间}
+\small
+Kolmogorov 复杂度衡量最短描述长度，不直接衡量程序运行时间、空间或求解问题的难度。一个很短的程序可能运行极长时间；一个输出复杂数据的程序也可能很短（例如“生成前 $n$ 个素数”）。描述复杂度关注对象本身的可压缩性，而时间复杂度关注计算过程的资源消耗。
+\end{frame}
+\section{联系}
+\begin{frame}{随机性、压缩与归纳}
+\small
+描述复杂度提供一种形式化的随机性观念：若字符串没有显著短于自身的描述，则称其算法随机性较高。它也与最小描述长度（MDL）原则有关：在模型复杂度与数据编码长度之间折中，选择总描述长度较短的解释。MDL 是可操作的统计建模思想，Kolmogorov 复杂度则是理论上的不可计算极限。
+\end{frame}
+\begin{frame}{另一种描述复杂度：逻辑刻画计算}
+\small
+在有限模型论中，描述复杂度（descriptive complexity）研究用哪种逻辑语言刻画结构上的查询或性质。它与最短程序长度是不同的理论。
+例如图可达性：引入二元关系 $E$ 与传递闭包运算，可写成 $\mathrm{TC}_{x,y}E(x,y)(s,t)$；在有序有限结构上，带最小不动点的 FO(LFP) 刻画 PTIME（Immerman--Vardi 定理）。
+大纲条目未限定具体理论方向；本讲主要采用算法信息论中的描述长度视角。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 证明 $C(x)\le n+O(1)$ 和 $K(x)\le n+K(n)+O(1)$。\item 用计数论证说明大多数字符串不可被压缩很多位。\item 解释描述复杂度与运行时间复杂度的区别。\item 为什么某个压缩软件输出更短，不能证明它达到了 Kolmogorov 最优描述？\end{itemize}算法信息论中的描述长度复杂度以最短程序描述为研究对象；有限模型论中的描述复杂度则以逻辑语言的表达能力刻画计算问题。
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.10.2，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Li and Vitányi, An Introduction to Kolmogorov Complexity and Its Applications, 4th ed., 2019.
+\item Cover and Thomas, Elements of Information Theory, 2nd ed., 2006.
+\end{itemize}
+\end{frame}
+\end{document}

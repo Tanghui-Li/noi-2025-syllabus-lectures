@@ -1,0 +1,135 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[AC 自动机]{AC 自动机}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{多模式匹配}
+\begin{frame}{一个文本，多个模式}
+给定模式 he、she、his、hers，文本 ushers。分别运行 KMP 可以求出所有出现位置，但每个模式都扫描一遍文本。Trie 共享模式的前缀；AC 自动机再共享失配后仍可利用的后缀。
+\end{frame}
+\begin{frame}{Trie 结点与终止标记}
+\small
+每个 Trie 结点代表一个模式串前缀；从根到结点的边标签拼接得到该前缀。结点维护字符转移 $next[u][c]$，以及哪些模式串在此结点结束。若多个模式串相同，终止结点应保存多个编号或频次。若字符集较大，可用映射或稀疏边表，避免为每个结点分配完整字符数组。
+\end{frame}
+\begin{frame}{一棵 Trie 与两条失败链接}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (root) at (0,2){$\epsilon$};\node[v] (h) at (-2,1){h};\node[v] (s) at (2,1){s};\node[v,fill=blue!12] (he) at (-3,0){he};\node[v] (hi) at (-1,0){hi};\node[v] (sh) at (2,0){sh};\node[v] (her) at (-3,-1){her};\node[v,fill=blue!12] (his) at (-1,-1){his};\node[v,fill=blue!12] (she) at (2,-1){she};\node[v,fill=blue!12] (hers) at (-3,-2){hers};\draw[->] (root)--(h);\draw[->] (root)--(s);\draw[->] (h)--(he);\draw[->] (h)--(hi);\draw[->] (s)--(sh);\draw[->] (he)--(her);\draw[->] (hi)--(his);\draw[->] (sh)--(she);\draw[->] (her)--(hers);\draw[->,red,dashed] (sh) to[bend right=30] (h);\draw[->,red,dashed] (she) to[bend left=18] (he);
+\end{tikzpicture}\end{center}蓝色为终止结点，虚线为部分 fail 指针。she 的最长真后缀前缀是 he。
+\end{frame}
+\section{失败链接与转移}
+\begin{frame}{状态的不变量}
+处理文本前缀 $T[0..i]$ 后，状态 $u$ 表示该前缀的最长后缀，且该后缀是某个模式的前缀。若读入字符 $c$，先尝试扩展当前状态；若失败，则按 fail 链尝试更短的候选前缀。所有模式的前缀均在 Trie 中。
+\end{frame}
+\begin{frame}{按 BFS 构建}
+根的孩子的 fail 为根。对于边 $u\xrightarrow{c}v$，若 $u$ 不是根，则
+ \[fail[v]=go(fail[u],c).\]
+ 任何更短的可行后缀来自 $u$ 的真后缀加上 $c$；BFS 保证较浅的状态已经建好。缺失的转移直接设为 $go(fail[u],c)$。
+\end{frame}
+\begin{frame}[fragile]{建立失败指针与完整转移}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// tr[u][c]: 0 means absent, root=0; fail[]=0
+// order is an initially empty vector<int>
+queue<int> q;
+for(int c=0;c<26;++c) if(tr[0][c]) q.push(tr[0][c]);
+while(!q.empty()){
+  int u=q.front(); q.pop(); order.push_back(u);
+  for(int c=0;c<26;++c){
+    int v=tr[u][c];
+    if(v){ fail[v]=tr[fail[u]][c]; q.push(v); }
+    else tr[u][c]=tr[fail[u]][c];
+  }
+}
+\end{lstlisting}
+先完成模式串插入再建自动机。根的缺失转移仍指向根，根的直接孩子失败指针为根。
+\end{frame}
+\begin{frame}{扫描 ushers 的状态变化}
+\begin{center}\begin{tabular}{c|cccccc}字符&u&s&h&e&r&s\\\hline 状态&$\epsilon$&s&sh&she&her&hers\\输出&--&--&--&she,he&--&hers\end{tabular}\end{center}
+ 在 she 处沿 fail 链还可匹配 he。继续读取 r 时转移到 her，因而不会错过跨越失配的 hers。
+\end{frame}
+\section{计数与应用}
+\begin{frame}{为什么沿 fail 树汇总次数}
+扫描每个文本位置只给当前状态加 1。一个模式在该位置结尾，当且仅当它的终止结点位于当前状态的 fail 链上（包含自身）。因此终止结点的出现次数恰为其 fail 树子树中所有访问计数之和。
+\end{frame}
+\begin{frame}{模式串是其他模式后缀时的计数}
+模式 a、ba、aba，文本 aba。扫描结束时状态为 aba，失败链接会沿 aba 到 ba 再到 a；三个模式都在该位置结束。
+\par\medskip
+统计状态访问次数后沿 fail 树从深到浅累加，就能把长模式的终止位置贡献给所有后缀模式，得到 a 出现 2 次、ba 和 aba 各 1 次。
+\end{frame}
+
+\begin{frame}[fragile]{统计每个模式出现次数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// order: BFS order of non-root nodes from build
+int u=0;
+for(char c:text){u=tr[u][c-'a']; ++occ[u];}
+for(int i=(int)order.size()-1;i>=0;--i){
+  int v=order[i]; occ[fail[v]]+=occ[v];
+}
+// end[j] is the terminal node of pattern j
+for(int j=0;j<m;++j) cout<<occ[end[j]]<<'\n';
+\end{lstlisting}
+按 BFS 逆序传播，较长后缀的出现次数先累加给较短后缀。
+\end{frame}
+\begin{frame}{时间与空间}
+设 Trie 有 $M$ 个结点、字符集大小 $\sigma$、文本长度 $n$。稠密转移表构造为 $O(M\sigma)$，扫描与逆序计数为 $O(n+M)$，空间 $O(M\sigma)$。若需要报告每次匹配的位置，可用输出链接避免扫描无终止结点的整条 fail 链，耗时另加输出数量。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5357}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5357}{P5357：AC 自动机}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定一个文本串和多个模式串，分别统计每个模式串在文本中出现的次数。
+\item \textbf{知识点应用：}Trie 保存模式串前缀，失配指针提供最长可复用后缀；沿文本扫描后，在 fail 树上汇总访问次数。
+\item \textbf{解题切入：}构造 fail 指针，扫描文本记录状态访问次数，按 fail 树自底向上累加，再读取每个模式串终止结点的计数。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.2.3，难度系数 8。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Aho and Corasick, Efficient string matching: an aid to bibliographic search, Communications of the ACM, 1975.
+\item OI Wiki：AC 自动机。
+\end{itemize}
+\end{frame}
+\end{document}

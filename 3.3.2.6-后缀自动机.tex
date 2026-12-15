@@ -1,0 +1,190 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[后缀自动机]{后缀自动机}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{状态与等价类}
+
+\begin{frame}{识别一个字符串的所有子串}
+\small
+\textbf{后缀自动机}（Suffix Automaton，SAM）是识别一个字符串所有后缀的最小确定有限自动机（接受状态为代表原串后缀的状态；采用部分 DFA，省略拒绝陷阱状态）。从初态出发的路径标签恰为原串的子串。它将原串的不同子串压缩到线性数量的状态中。自动机从初态沿字符转移能够到达某状态，当且仅当所读字符串是原串的子串。每个状态代表一组具有相同 $endpos$ 集合的子串，其中 $endpos(x)$ 是子串 $x$ 在原串中结束的位置集合。
+\end{frame}
+
+\begin{frame}{endpos 等价类的具体含义}
+\begin{itemize}
+\item 在字符串 ababa 中，子串 a 的结束位置集合为 \{1,3,5\}（从 1 编号），ba 与 aba 的结束位置均为 \{3,5\}。
+\item 后两者属于同一个状态，该状态表示连续的一段长度；最长代表为 aba，最短可能为 ba。
+\item 由于每个结束位置集合的所有代表是最长代表的后缀，可用最大长度与后缀链接描述长度区间。
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{len 与 suffix link}
+\small
+每个状态 $v$ 维护 $len[v]$，表示该状态所代表子串的最大长度；维护 $link[v]$，指向最长的、与该状态不属于同一等价类的真后缀所在状态。对非初态状态，最短代表长度为 $len[link[v]]+1$。从状态 $v$ 沿后缀链接不断回退，依次得到更短的后缀等价类。SAM 对长度为 $n$ 的字符串最多有 $2n-1$ 个状态（$n>1$），转移数为线性量级。
+\end{frame}
+
+\begin{frame}[fragile]{SAM 的状态结构}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct State {
+  int len=0,link=-1;
+  int next[26]={};
+  long long occ=0;
+};
+vector<State> st(1); // root=0; absent transition=0
+int last=0;
+\end{lstlisting}
+新状态代表当前整个前缀，初始出现次数为 1；克隆复制转移及链接，但出现次数设为 0。
+\end{frame}
+
+\section{在线构建}
+
+\begin{frame}{每次加入一个字符}
+\small
+初始只有根状态 $last$，其 $len=0$。加入字符 $c$ 时创建新状态 $cur$，令 $len[cur]=len[last]+1$。从 $last$ 沿后缀链接向上，给尚无 $c$ 转移的状态补上 $next[p][c]=cur$。若走到空状态，则令 $link[cur]=root$；若遇到已有转移 $q$，检查 $len[p]+1$ 是否等于 $len[q]$，否则需要克隆状态。
+\end{frame}
+
+\begin{frame}{克隆状态为什么必要}
+\small
+若已有转移 $p\xrightarrow{c}q$，但 $len[p]+1<len[q]$，则 $q$ 同时代表长度跨度不同的字符串，不能直接作为新状态的后缀链接目标。创建克隆状态 $clone$：复制 $q$ 的转移和后缀链接，令 $len[clone]=len[p]+1$；把沿后缀链接且通过字符 $c$ 指向 $q$ 的状态改指向 $clone$；最后令 $link[q]=link[cur]=clone$。克隆不增加原串前缀长度，只细分等价类。
+\end{frame}
+
+\begin{frame}[fragile]{追加字符：补齐缺失转移}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void extend(int c){
+  int cur=st.size(); st.push_back(State{});
+  st[cur].len=st[last].len+1;st[cur].occ=1;
+  int p=last;
+  while(p!=-1 && !st[p].next[c]){
+    st[p].next[c]=cur; p=st[p].link;
+  }
+  if(p==-1) st[cur].link=0;
+  else {
+    int q=st[p].next[c];
+    if(st[p].len+1==st[q].len) st[cur].link=q;
+    else { /* clone: next slide */ }
+  }
+  last=cur;
+}
+\end{lstlisting}
+下一页代码替换注释所在的分支，两个代码片段合在一起组成完整 \texttt{extend}。
+\end{frame}
+
+\begin{frame}[fragile]{追加字符：分裂等价类}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// replace the clone branch above
+int clone=st.size();State copy=st[q];
+st.push_back(copy);
+st[clone].len=st[p].len+1;
+st[clone].occ=0;
+while(p!=-1 && st[p].next[c]==q){
+  st[p].next[c]=clone;p=st[p].link;
+}
+st[q].link=st[cur].link=clone;
+\end{lstlisting}
+克隆保留原 $q$ 的转移和后缀链接，缩短最大长度；所有需要较短代表的转移改指向克隆。
+\end{frame}
+
+\begin{frame}{构建不变量}
+\small
+处理完原串前缀 $S[0..i]$ 后，从 SAM 初态沿转移得到的路径标签恰好是该前缀的所有子串。新增字符 $c$ 只会产生以当前位置结尾的新子串；后缀链接遍历为这些新子串补充转移。若原状态的长度跨度不匹配，克隆把等价类边界切开，保持每个状态对应的 $endpos$ 集合一致。每个字符至多创建一个普通状态和一个克隆状态，因此状态数 $O(n)$；若转移用哈希表，期望时间线性；固定字母表数组可获得常数转移。
+\end{frame}
+
+\section{应用}
+
+\begin{frame}{不同子串数量}
+\small
+状态 $v$ 表示的子串长度范围为 $len[link[v]]+1$ 到 $len[v]$，且这些长度各对应一个不同子串。因此不同非空子串总数为\[\sum_{v\ne root}\bigl(len[v]-len[link[v]]\bigr).\]这个公式把“枚举所有子串”的二次规模问题转化为对线性个状态求和。对每个状态记录出现次数时，可先令新建的非克隆状态计数为 $1$，再按 $len$ 递减顺序沿后缀链接累加。
+\end{frame}
+\begin{frame}{用 endpos 类区分不同长度}
+字符串 ababa 中，子串 a 的结束位置为 1、3、5，ba 的结束位置为 3、5；aba 的结束位置也为 3、5（1-based）。
+\par\medskip
+ba 与 aba 属于同一个 endpos 类，但 a 属于另一类。
+\par\medskip
+该状态代表连续的一段子串长度，贡献为 $len(v)-len(link(v))$。
+\end{frame}
+
+
+\begin{frame}{统计出现次数与不同子串数}
+\begin{itemize}
+\item 将所有状态按 $len$ 从大到小处理；对非初态 $v$，令 $occ[link[v]]\gets occ[link[v]]+occ[v]$。
+\item 原始前缀的结束位置只在新建状态计数一次；沿后缀链接传播后，各状态计数即其 $endpos$ 集合大小。
+\item 状态 $v$ 代表长度在 $[len[link[v]]+1,len[v]]$ 中各一个不同子串，故非空不同子串数为
+\[\sum_{v\ne 0}(len[v]-len[link[v]]).\]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{最长公共子串}
+\small
+建立第一个字符串 $S$ 的 SAM，再扫描第二个字符串 $T$。维护当前自动机状态 $v$ 和当前匹配长度 $l$。读入字符 $c$：若存在 $c$ 转移，则转移并令 $l\gets l+1$；否则沿后缀链接回退，并把 $l$ 调整为 $len[v]$，直到可转移或回到根；若根也无该转移，则令 $v=root,l=0$。扫描过程中最大 $l$ 即两个字符串的最长公共子串长度。时间复杂度为 $O(|S|+|T|)$（转移操作常数时间时）。
+\end{frame}
+
+\begin{frame}{实现细节}
+\small
+\begin{itemize}\item $link[root]=-1$，根的最大长度为 $0$。\item 克隆状态的出现次数初始设为 $0$，否则会把非真实前缀重复计数。\item 若要统计出现次数，按 $len$ 降序传播计数。\item 字符集应映射到紧凑整数编号；大字符集可用有序映射或哈希表。\end{itemize}\textbf{练习：}手工构造字符串 \texttt{ababa} 的 SAM，计算不同子串数，并说明每个状态的长度区间。
+\end{frame}
+
+\begin{frame}{洛谷例题：P3804}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3804}{P3804：后缀自动机（SAM）}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定字符串，求出现次数不为 1 的子串中，出现次数乘以长度的最大值。
+\item \textbf{知识点应用：}SAM 状态对应 endpos 等价类；状态的最长长度和 endpos 集合大小可用于计算每类子串的贡献。
+\item \textbf{解题切入：}构建 SAM，统计每个状态的出现次数，并按 suffix link 树或拓扑序传播计数。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.2.6，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Blumer et al., The smallest automaton recognizing the subwords of a text, Theoretical Computer Science, 1985.
+\item OI Wiki：后缀自动机。
+\end{itemize}
+\end{frame}
+\end{document}

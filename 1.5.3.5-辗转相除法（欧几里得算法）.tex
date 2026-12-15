@@ -1,0 +1,79 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[辗转相除法（欧几里得算法）]{辗转相除法（欧几里得算法）}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{约数与余数}
+\begin{frame}{252 与 105 的最大公约数}
+枚举所有共同因数较慢。观察 $252=2\cdot105+42$：任何同时整除 252 和 105 的数也整除 42。反过来，整除 105 与 42 的数也整除 252。
+\end{frame}
+\begin{frame}{欧几里得算法的等价变换}
+令 $a=bq+r$，$b>0$，则 $a,b$ 与 $b,r$ 的公因数集合相同，\[\gcd(a,b)=\gcd(b,a\bmod b).\]依次得到 $(252,105)\to(105,42)\to(42,21)\to(21,0)$。终止答案为 21。
+\end{frame}
+\begin{frame}[fragile]{迭代实现}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+long long gcd(long long a,long long b){
+    // a,b >= 0
+    while(b){
+        long long r=a%b;
+        a=b; b=r;
+    }
+    return a;
+}
+\end{lstlisting}
+约定 $\gcd(a,0)=a$，包括 $\gcd(0,0)=0$。标准库提供 std::gcd。
+\end{frame}
+\begin{frame}{为什么只有对数轮？}
+设 $a\ge b>0$。若第一步余数 $r\le b/2$，第二参数已减半；若 $r>b/2$，下一步 $b\bmod r=b-r<b/2$。因此每至多两步就减半，轮数 $O(1+\log b)$。
+\end{frame}
+\section{公倍数与例题}
+\begin{frame}{公约数与公倍数}
+对正整数 $a,b$，按质因数指数取最小得到 gcd、取最大得到 lcm；每个指数的 min 与 max 之和等于两个指数之和，所以 $\gcd(a,b)\operatorname{lcm}(a,b)=ab$。实现先除后乘 $a/\gcd(a,b)\cdot b$，仍须保证结果范围。
+\end{frame}
+\begin{frame}{最大公约数对多个数的推广}
+$\gcd(24,36)=12$，$\gcd(12,90)=6$，因此三数最大公约数为 6。
+\par\medskip
+因为同时整除 a、b 的整数恰为 $\gcd(a,b)$ 的因数，可推出 gcd 的结合律。依次扫描即可维护多元素 gcd。
+\end{frame}
+
+\begin{frame}{P1029：从 gcd、lcm 反推数对}
+\href{https://www.luogu.com.cn/problem/P1029}{P1029}：若给定 $g,l$ 且 $g\mid l$，令 $a=gx,b=gy$，则 $xy=l/g,\gcd(x,y)=1$。枚举 $l/g$ 的因数对并检验互质；若题目计有序数对，$x\ne y$ 时计两次。若 $g\nmid l$，答案为 0。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.3.5，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

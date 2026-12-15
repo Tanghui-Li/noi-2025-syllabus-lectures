@@ -1,0 +1,168 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[记忆化搜索]{记忆化搜索}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{问题}
+\begin{frame}{待解决的问题}
+\small
+\begin{block}{本讲问题}
+递归搜索可能多次到达同一个状态。若答案只由状态本身决定，可缓存已计算结果。
+\end{block}
+
+\end{frame}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 记忆化搜索在递归函数外维护缓存；
+\item 首次访问状态时递归计算并保存，再次访问直接返回。
+\item 状态图无环时与自顶向下 DP 等价。
+\end{itemize}
+\end{frame}
+\section{算法}
+\begin{frame}{算法步骤}
+\small
+\begin{itemize}
+\item 状态参数必须唯一确定子问题；
+\item 用未计算标记区分缓存缺失与合法答案；
+\item 递归转移沿状态依赖图前进。
+\end{itemize}
+\end{frame}
+\begin{frame}{小规模示例}
+\small
+\begin{itemize}
+\item 网格滑雪中 f[x][y] 表示从格子 (x,y) 出发的最长严格下降路径。
+\item 低于当前高度的相邻格子是后继状态，缓存避免重复计算。
+\end{itemize}
+\end{frame}
+\begin{frame}{何时可以缓存搜索结果}
+\begin{itemize}
+\item 若函数 f(i,j) 的结果只由 i,j 决定，且递归依赖无环，则计算后保存结果。
+\item 例如网格向右或向下走的路径数，f(i,j)=f(i-1,j)+f(i,j-1)，到边界停止。
+\item 使用独立的 visited 表或可靠哨兵，避免把合法结果 0 当作未计算；带有未编码历史状态时不能仅用 i,j 作缓存键。
+\end{itemize}
+\end{frame}
+\section{实现与分析}
+\begin{frame}[fragile]{实现片段}
+\begin{lstlisting}[style=cpp]
+int dfs(int u){
+ if(memo[u]!=-1) return memo[u];
+ int best=1;
+ for(int v:next[u]) best=max(best,1+dfs(v));
+ return memo[u]=best;
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+若共有 S 个状态、每个状态枚举 T 个转移，总时间 O(ST)，空间 O(S)。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 缓存键必须完整；
+\item 若状态转移存在环，简单记忆化可能递归循环；
+\item 多组测试需清空缓存。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{记忆化搜索的状态键}
+\small
+\begin{itemize}
+\item 记忆化搜索把递归子问题的答案缓存起来；只有当状态完全相同且转移结果不依赖调用路径时，缓存才有效。
+\item 例如斐波那契递归把 $F(n)$ 缓存，原本指数级重复调用降为每个 $n$ 计算一次，总时间 $O(n)$。
+\item 多维状态需要完整编码所有影响后续决策的参数；漏掉一个参数会把不同子问题错误地合并。
+\end{itemize}
+\begin{block}{复杂度}
+时间通常为“可达状态数 × 每个状态转移数”；空间包括缓存和递归栈。
+\end{block}
+\end{frame}
+\begin{frame}{漏记一个维度会产生错误}
+求剩余容量 c、从第 i 件物品起能获得的最大收益。即使两个调用容量相同，不同 i 所剩物品不同，答案也可能不同。
+\par\medskip
+例如容量 2，物品为 (重量2,价值5) 与 (重量2,价值1)，从第一件开始为 5，从第二件开始为 1。缓存键必须包含 (i,c)。
+\end{frame}
+
+
+\begin{frame}[fragile]{严格下降的记忆化搜索}
+\small
+高度在每次递归中严格下降，所以不存在依赖环。每个格子只计算一次；对所有起点取最大值，时间 $O(nm)$。
+\begin{lstlisting}[style=cpp]
+int dfs(int x,int y){
+  int &ans=memo[x][y];
+  if(ans) return ans; // 0 means not computed
+  ans=1;
+  for(int k=0;k<4;++k){
+    int i=x+dx[k], j=y+dy[k];
+    if(inside(i,j) && h[i][j]<h[x][y])
+      ans=max(ans,1+dfs(i,j));
+  }
+  return ans;
+}
+\end{lstlisting}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{同一个格子可能被多个路径访问}
+\small
+高度矩阵与相应最长下降路径长度：
+\[H=\begin{pmatrix}9&6&3\\8&5&2\\7&4&1\end{pmatrix},\quad D=\begin{pmatrix}5&4&3\\4&3&2\\3&2&1\end{pmatrix}.\]
+四邻域转移 $D(u)=1+\max_{H(v)<H(u)}D(v)$，空候选取 0。任何递归路径上的高度严格下降，因此不会成环。
+按高度升序计算与记忆化递归得到同一结果。记忆化递归每格只计算一次，时间 $O(nm)$；若先按高度比较排序，再按序求值，则总时间 $O(nm\log(nm))$。
+\end{frame}
+\begin{frame}{洛谷例题：P1434}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1434}{P1434：滑雪}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在网格中寻找严格递减路径的最大长度。
+\item \textbf{知识点应用：}记忆化搜索缓存每个格子的最优后续路径长度。
+\item \textbf{解题切入：}以格子坐标为状态，递归访问高度更低的邻格。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.6.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

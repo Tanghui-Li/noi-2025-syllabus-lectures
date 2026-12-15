@@ -1,0 +1,223 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+
+\title[左偏树]{左偏树}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{可合并优先队列}
+\begin{frame}{为什么需要可合并堆}
+  \textbf{优先队列}维护一组元素，并支持快速访问、插入和删除当前最小（或最大）元素。
+  普通二叉堆可以在 $O(\log n)$ 时间插入和删除堆顶，但将两个堆合并通常需要重新插入全部元素。
+  \begin{block}{左偏树}
+    左偏树（Leftist Heap）是一种支持高效合并的堆。它同时满足堆序性质和左偏性质，使合并操作只沿较短的一侧递归。
+  \end{block}
+\end{frame}
+
+\begin{frame}{堆序性质}
+  本讲采用小根堆：每个结点的键值不大于其儿子的键值。
+  因而整棵树的最小值位于根结点。
+  合并两棵小根堆时，比较两棵树的根：
+  \begin{itemize}
+    \item 根较小的树保留为合并结果的根；
+    \item 将另一棵树与较小根的右子树递归合并；
+    \item 再根据左偏性质决定是否交换左右儿子。
+  \end{itemize}
+  这保证合并结果仍满足堆序性质。
+\end{frame}
+
+\begin{frame}{空路径长度与左偏性质}
+  \textbf{空路径长度}（null path length，简称 npl）定义为从结点到最近的空儿子所经过的边数。
+  约定空结点的 $npl=0$，则
+  \[
+    npl(u)=npl(u.right)+1
+  \]
+  （左偏树维护后，右儿子是较短一侧）。
+  \textbf{左偏性质}要求
+  \[
+    npl(u.left)\ge npl(u.right).
+  \]
+  也就是说，左儿子的空路径长度不小于右儿子。
+\end{frame}
+
+\begin{frame}{为什么右路径很短}
+  从根不断沿右儿子向下形成\textbf{右路径}。
+  由左偏性质，左右子树的空路径长度满足左侧不小于右侧；因此一棵 npl 为 $r$ 的左偏树至少包含 $2^r-1$ 个结点。
+  若整棵树有 $n$ 个结点，则
+  \[
+    r=O(\log n).
+  \]
+  合并只沿右路径递归，因此合并的递归深度为 $O(\log n)$。
+\end{frame}
+\begin{frame}{右链长度的归纳证明}
+令 $s(r)$ 为 npl 至少为 $r$ 的左偏树的最少结点数。空树给出 $s(0)=0$。当 $r>0$ 时，两儿子的 npl 均至少为 $r-1$，故
+\[
+ s(r)\ge1+2s(r-1)\ge 2^r-1.
+\]
+沿右儿子行走时 npl 每次恰减 $1$，所以右链恰有 $r$ 个非空结点。合并两个互不相交的堆时，每步递归消耗其中一棵输入堆右链上的一个结点，总递归步数不超过两条原右链长度之和。
+\end{frame}
+
+\begin{frame}{合并算法}
+  合并两棵左偏树 $x,y$：
+  \begin{enumerate}
+    \item 若其中一棵为空，返回另一棵。
+    \item 若 $key[x]>key[y]$，交换 $x,y$，保证 $x$ 的根较小。
+    \item 将 $x$ 的右子树与 $y$ 递归合并，作为新的右子树。
+    \item 若左儿子的 npl 小于右儿子的 npl，交换左右儿子。
+    \item 重新计算 $npl[x]$ 并返回 $x$。
+  \end{enumerate}
+  递归始终向右路径深入，交换左右儿子后仍保持左偏性质。
+\end{frame}
+\begin{frame}{左偏性质和堆序缺一不可}
+两个小根左偏堆根键分别为 2、5。合并时取 2 为新根，递归合并它的右子树与另一棵堆；递归返回后比较两孩子的空路径长度，必要时交换。
+\par\medskip
+选较小根保证堆序；交换孩子保证左偏性质。两步维护的是不同不变量。
+\end{frame}
+
+
+\begin{frame}{合并一次，看看距离怎样变化}
+\small
+堆 A 的根为 2，左右孩子分别为单结点 4、6；堆 B 只有结点 3。合并时先保留根 2，再递归合并右子树 6 与 3，得到根 3、左孩子 6、空右孩子。
+此时根 2 的左右孩子 npl 均为 1，可保持原方向；根 2 的 npl 为 2。
+若把单结点 5 与一个空右子树合并后，使右侧 npl 大于左侧，就交换左右孩子。交换保持堆序，因为两个孩子键值都不小于父键值。
+\end{frame}
+\begin{frame}[fragile]{C++：结点与合并}
+\begin{lstlisting}
+struct Node {
+    long long key;
+    int l=0, r=0, npl=0;
+} t[N];
+int meld(int x,int y) {
+    if(!x || !y) return x|y;
+    if(t[x].key>t[y].key) swap(x,y);
+    t[x].r=meld(t[x].r,y);
+    if(t[t[x].l].npl<t[t[x].r].npl)
+        swap(t[x].l,t[x].r);
+    t[x].npl=t[t[x].r].npl+1;
+    return x;
+}
+\end{lstlisting}
+  代码约定编号 $0$ 表示空结点，且 $t[0].npl=0$；单结点的 npl 为 $1$。
+\end{frame}
+
+\begin{frame}[fragile]{C++：插入、取堆顶与删除}
+\begin{lstlisting}
+int newNode(long long x) {
+    int u=++tot;
+    t[u].key=x; t[u].l=t[u].r=0; t[u].npl=1;
+    return u;
+}
+int push(int root,long long x) {
+    return meld(root,newNode(x));
+}
+long long top(int root) {
+    return t[root].key; // root != 0
+}
+int pop(int root) {
+    if(!root) return 0;
+    return meld(t[root].l,t[root].r);
+}
+\end{lstlisting}
+  删除堆顶后，原根结点不再属于新堆；若需要回收结点，可额外维护空闲结点池。
+\end{frame}
+
+\begin{frame}{复杂度}
+  对含 $n$ 个元素的左偏树：
+  \begin{itemize}
+    \item 合并两棵堆：$O(\log n)$。
+    \item 插入：将新结点视为单结点堆后合并，$O(\log n)$。
+    \item 取堆顶：$O(1)$。
+    \item 删除堆顶：合并根的左右子树，$O(\log n)$。
+    \item 空间：$O(n)$。
+  \end{itemize}
+  这里的 $n$ 表示参与合并的总元素数；更精确地说，合并复杂度为两棵堆右路径长度之和，即 $O(\log n)$。
+\end{frame}
+
+\begin{frame}{应用、注意事项与练习}
+  左偏树适合：
+  \begin{itemize}
+    \item 多个集合各自维护优先队列，且需要频繁合并；
+    \item 图算法或模拟题中，需要合并局部候选集合；
+    \item 并查集维护连通块时，每个连通块还需要一个可合并堆。
+  \end{itemize}
+  \begin{enumerate}
+    \item 将小根堆改为大根堆，需要修改哪一处比较？
+    \item 证明 npl 为 $r$ 的左偏树至少有 $2^r-1$ 个结点。
+    \item 若合并时不维护左偏性质，右路径可能退化到多长？
+    \item 设计支持删除任意指定元素的扩展结构。
+  \end{enumerate}
+\end{frame}
+
+
+
+\section{洛谷例题}
+\begin{frame}{洛谷例题：P3377}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3377}{P3377：可并堆}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}初始有多个小根堆，支持合并两个堆，以及删除并输出指定堆的最小值。
+\item \textbf{知识点应用：}左偏树同时满足堆序性质和左偏性质，使合并操作沿右链递归，右链长度为对数级。
+\item \textbf{解题切入：}合并时比较两个根，较小者保留为根，递归合并其右子树，回溯时维护距离并交换左右儿子。
+\end{itemize}
+\end{frame}
+
+
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+  \textbf{大纲依据}
+  \begin{itemize}
+    \item《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》
+    \item CCF NOI科学委员会全体审定，日期：2025年4月15日。
+    \item 对应位置：2.3.2 数据结构。 知识点：可合并堆；难度系数 8；项目编号 3.2.3.1。
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{说明}
+  \begin{itemize}
+    \item 本讲义围绕对应知识点独立组织教学内容。
+    \item 术语、算法、代码与例题以本讲正文中的定义和约定为准。
+    \item 参考资料及延伸阅读列于本页或正文相应位置。
+  \end{itemize}
+\end{frame}
+\end{document}

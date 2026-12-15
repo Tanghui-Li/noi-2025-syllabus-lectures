@@ -1,0 +1,103 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[笛卡尔树]{笛卡尔树}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{两种次序}
+\begin{frame}{让数组的最小值成为根}
+数组 $a=(4,2,5,1,3)$。令全局最小值 1（下标 4）为根，左侧数组递归构成左子树，右侧数组递归构成右子树。\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(3,0){4};\node[v](b)at(1.6,-1){2};\node[v](c)at(4.5,-1){5};\node[v](d)at(.5,-2){1};\node[v](e)at(2.5,-2){3};\draw(a)--(b)--(d);\draw(b)--(e);\draw(a)--(c);\node[right]at(5.5,-1){下标};
+\end{tikzpicture}\end{center}中序遍历为 $1,2,3,4,5$；各结点权值满足小根堆性质。相等时用下标打破平局，按 $(a_i,i)$ 比较。
+\end{frame}
+\begin{frame}{唯一性与朴素构造}
+两条性质：中序遍历下标递增；父结点的关键字小于孩子。
+全局最小关键字只能位于根；中序次序唯一确定根两侧的下标范围。对子区间递归即可证明整棵树唯一。
+直接逐次扫描最小值最坏需要 $O(n^2)$。怎样从左向右一次构造？
+\end{frame}
+\section{维护右链}
+\begin{frame}{插入新结点时只需访问右链}
+处理完前缀后，栈保存从根到最右结点的路径，其关键字递增。读入新结点 $i$：弹出栈尾所有关键字大于 $i$ 的结点；最后弹出的结点成为 $i$ 的左孩子。若栈仍非空，将 $i$ 设为栈顶的右孩子，再将 $i$ 入栈。
+例如处理 $4,2,5,1,3$，栈下标依次为：\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {i=1};
+\node[b,fill=blue!15] at (0.0,0.0) {1};
+\node[anchor=east] at (-.65,-0.85) {i=2};
+\node[b,fill=blue!15] at (0.0,-0.85) {2};
+\node[anchor=east] at (-.65,-1.7) {i=3};
+\node[b] at (0.0,-1.7) {2};
+\node[b,fill=blue!15] at (0.94,-1.7) {3};
+\node[anchor=east] at (-.65,-2.55) {i=4};
+\node[b,fill=blue!15] at (0.0,-2.55) {4};
+\node[anchor=east] at (-.65,-3.4) {i=5};
+\node[b] at (0.0,-3.4) {4};
+\node[b,fill=blue!15] at (0.94,-3.4) {5};
+\end{tikzpicture}\end{center}
+\end{frame}
+\begin{frame}[fragile]{线性构造（下标从 1 开始）}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<int> st,lc(n+1),rc(n+1);
+for(int i=1;i<=n;++i){
+    int last=0;
+    while(!st.empty() && a[st.back()]>a[i]){
+        last=st.back(); st.pop_back();
+    }
+    lc[i]=last;
+    if(!st.empty()) rc[st.back()]=i;
+    st.push_back(i);
+}
+int root=st.empty()?0:st.front();
+\end{lstlisting}
+相等时较早下标优先，因此只在严格大于时弹出。每点入栈一次、最多出栈一次，总时间 $O(n)$。
+\end{frame}
+\begin{frame}{正确性：中序和堆序同时保持}
+被弹出的右链后缀原本是剩余栈顶的右子树（若栈空则是整棵树）。其中根是最后弹出的结点。将整棵该子树接到新结点的左侧，保持所有旧下标在新下标之前。
+新结点小于被弹出子树的根，大于未弹出的最后一个结点，故堆序仍成立。两条性质决定唯一的笛卡尔树。
+\end{frame}
+\section{应用}
+\begin{frame}{区间最小值与 LCA}
+区间 $[l,r]$ 内的最小关键字下标等于笛卡尔树中 $l,r$ 的 LCA。因为 LCA 的下标介于两端之间，且其子树覆盖两端之间全部下标，堆序保证它最小。
+\href{https://www.luogu.com.cn/problem/P5854}{P5854 笛卡尔树}：线性构造后按题目要求统计左右孩子信息。
+进一步可将 RMQ 转化为 LCA 问题。
+\end{frame}
+\begin{frame}{相同值如何保证笛卡尔树唯一}
+若数组为 [2,1,1,3]，两个 1 都能作为最小值位置。规定按 (值,下标) 的字典序选根，便唯一选下标 2（1-based）。
+\par\medskip
+构造时采用相同的比较规则。中序恢复原下标顺序，任意区间的 LCA 即按此规则得到的最小位置。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.3.3.5，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

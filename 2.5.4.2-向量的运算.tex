@@ -1,0 +1,101 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[向量的运算]{向量的运算}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{向量的线性运算}
+\begin{frame}{位移的合成}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\draw[->] (-.3,0)--(4,0);\draw[->] (0,-.3)--(0,3);\draw[->,thick,blue] (0,0)--(2,1) node[midway,below] {$a$};\draw[->,thick,orange] (2,1)--(3,2.5) node[midway,right] {$b$};\draw[->,thick] (0,0)--(3,2.5) node[midway,above left] {$a+b$};
+\end{tikzpicture}\end{center}若 $a=(2,1),b=(1,1.5)$，则 $a+b=(3,2.5)$。位移合成对应逐分量加法。
+\end{frame}
+\begin{frame}{线性组合}
+对于 $a,b\in\mathbb R^n$，
+\[(a+b)_i=a_i+b_i,\quad (\lambda a)_i=\lambda a_i.\]
+线性组合 $\lambda a+\mu b$ 描述由两个方向生成的位移。若 $a,b$ 不平行，则其线性组合覆盖整个二维平面。
+\end{frame}
+\section{长度与方向}
+\begin{frame}{由余弦定理引出点积}
+定义 $a\cdot b=\sum_i a_i b_i$。展开平方得
+\[\|a-b\|^2=\|a\|^2+\|b\|^2-2a\cdot b.\]
+与余弦定理比较，得到 $a\cdot b=\|a\|\|b\|\cos\theta$（非零向量）。
+\end{frame}
+\begin{frame}{投影与垂足}
+设 $b\ne0$。将 $a$ 投影到 $b$ 的方向上，要求 $a-tb$ 与 $b$ 垂直。因此
+\[(a-tb)\cdot b=0\quad\Longrightarrow\quad t=\frac{a\cdot b}{b\cdot b}.\]
+投影向量为 $tb$。例如 $a=(2,3),b=(1,0)$，结果为 $(2,0)$。
+\end{frame}
+\begin{frame}{向量投影的手算}
+将 $u=(3,4)$ 投影到 $v=(2,0)$ 上，系数 $(u\cdot v)/(v\cdot v)=6/4=3/2$，投影向量为 (3,0)。
+\par\medskip
+剩余向量为 (0,4)，与 v 点积为 0。
+\par\medskip
+投影分解要求 $v\ne0$，可用于点到直线距离的计算。
+\end{frame}
+
+\begin{frame}{点积和叉积的数值示例}
+\footnotesize
+\begin{itemize}
+\item $a=(2,1)$、$b=(1,3)$，点积为 $2\cdot1+1\cdot3=5$；叉积为 $2\cdot3-1\cdot1=5>0$，表示从 $a$ 转向 $b$ 为逆时针。
+\item 点积为 0 表示垂直（非零向量）；叉积为 0 表示平行或共线。二者判定的几何含义不同。
+\item 点积与叉积都可用于几何算法；整数坐标下优先使用整数精确计算，并为乘积选择足够宽的类型。
+\end{itemize}
+\end{frame}
+\begin{frame}{从向量到三点方向}
+在横轴向右、纵轴向上的平面中，令 $u=B-A,v=C-A$。
+\[u\times v=u_xv_y-u_yv_x.\]
+正值表示左转，负值表示右转，零值表示共线（包括重合）。三角形面积为 $|u\times v|/2$。
+\end{frame}
+\begin{frame}[fragile]{计算实现}
+\begin{lstlisting}[style=cpp]
+struct Vec{long long x,y;};
+long long dot(Vec a,Vec b){return a.x*b.x+a.y*b.y;}
+long long cross(Vec a,Vec b){return a.x*b.y-a.y*b.x;}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 叉积符号依赖点的顺序；
+\item 浮点比较需误差处理；
+\item 零向量的方向与夹角需单独定义。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.4.2，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

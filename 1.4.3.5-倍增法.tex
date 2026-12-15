@@ -1,0 +1,95 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[倍增法]{倍增法}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{函数的幂}
+\begin{frame}{在环上跳 13 步}
+状态 $1,2,3,4,5$ 构成环，$f(1)=2,\ldots,f(5)=1$。从 1 出发连续执行 13 次转移，终点为 4。
+\begin{center}\begin{tabular}{c|rrrr}步数&1&2&4&8\\从 1 出发&2&3&5&4\\从 4 出发&5&1&3&2\end{tabular}\end{center}
+定义 $up[v][j]=f^{2^j}(v)$，两次 $2^{j-1}$ 步可合并为 $2^j$ 步。
+\end{frame}
+\begin{frame}{递推和查询}
+\[up[v][0]=f(v),\quad up[v][j]=up[up[v][j-1]][j-1].\]
+按层归纳即可证明每个表项正确。将 13 拆成 $8+4+1$：
+\begin{center}\begin{tabular}{c|ccc}本次步数&8&4&1\\起点&1&4&3\\终点&4&3&4\\累计步数&8&12&13\end{tabular}\end{center}
+每次均从当前状态出发。
+\end{frame}
+\section{实现}
+\begin{frame}{倍增表初始化}
+\small
+\begin{itemize}
+\item 设 0 为不存在的祖先，令 $up[0][j]=0$。
+\item 先为所有结点填写第 0 层，再逐层计算所有结点的下一层。
+\item 查询步数必须在表覆盖的范围内；树祖先查询也可先判断 $k$ 是否超过结点深度。
+\end{itemize}
+\end{frame}
+\begin{frame}[fragile]{预处理和跳跃}
+\small
+\begin{lstlisting}[style=cpp]
+// up has n+1 rows and LOG columns, all zero.
+for(int u=1;u<=n;++u) up[u][0]=parent[u];
+for(int j=1;j<LOG;++j)
+  for(int u=1;u<=n;++u)
+    up[u][j]=up[up[u][j-1]][j-1];
+// Query: k is nonnegative and k < 2^LOG.
+for(int j=0;j<LOG;++j)
+  if((k>>j)&1) u=up[u][j];
+\end{lstlisting}
+\end{frame}
+\begin{frame}{倍增同时聚合路径信息}
+每个结点有唯一后继 next，经过一步支付 cost。定义 $f_k(u)$ 为走 $2^k$ 步的终点，$g_k(u)$ 为累计代价。
+\par\medskip
+$f_{k+1}(u)=f_k(f_k(u))$，$g_{k+1}(u)=g_k(u)+g_k(f_k(u))$。
+\par\medskip
+按查询步数的二进制位更新当前点和总代价。
+\end{frame}
+
+\begin{frame}{层数由查询步数决定}
+最大步数为 $K$ 时，取 $L=\lfloor\log_2 K\rfloor+1$（$K=0$ 时取 1）。预处理时间与空间为 $O(nL)$，单次查询为 $O(L)$。\par
+取 $f(v)$ 为父结点、$f(0)=0$，即可查询第 $k$ 级祖先。若还要维护跳过路径的最大边权，可在表项中同时保存两段最大值的合并结果。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+给定一个函数 f(x)，预处理从任意起点连续应用 f 的 2\textasciicircum{}j 次结果，回答多个 k 步跳跃查询。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.3.5，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,141 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[搜索的剪枝优化]{搜索的剪枝优化}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{问题}
+\begin{frame}{待解决的问题}
+\small
+\begin{block}{本讲问题}
+搜索空间可能包含大量最终无法形成合法解或不可能优于当前最优解的分支。剪枝提前识别这些分支。
+\end{block}
+
+\end{frame}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 可行性剪枝判断当前状态是否已不可能完成；
+\item 最优性剪枝用当前代价与下界判断分支不可能改进答案；
+\item 对称性剪枝跳过等价状态。
+\end{itemize}
+\end{frame}
+\section{算法}
+\begin{frame}{算法步骤}
+\small
+\begin{itemize}
+\item 先确定搜索状态和扩展规则，再寻找必要条件。
+\item 剪枝必须保证被删除的状态不可能包含合法解或最优解；
+\item 可优先搜索更可能成功的选择。
+\end{itemize}
+\end{frame}
+\begin{frame}{小规模示例}
+\small
+\begin{itemize}
+\item 拼接木棍时，当前长度超过目标、剩余木棍总长不足、同层重复尝试相同长度，都可以剪枝。
+\end{itemize}
+\end{frame}
+\begin{frame}{可行性剪枝与最优性剪枝}
+\begin{itemize}
+\item 在搜索子集和为 T（元素均非负）时，若当前和已超过 T，任何后续选择都无法恢复可行性。
+\item 若当前和加上全部剩余元素仍小于 T，也可停止该分支。
+\item 最优化搜索可根据可证明的乐观界与当前最优答案比较；只有不可能改进时才剪枝。
+\end{itemize}
+\end{frame}
+\begin{frame}{一个可证明安全的上界剪枝}
+从若干正权物品中选择，当前收益为 v，剩余物品收益和为 R。任何继续选择的方案收益至多 v+R。
+\par\medskip
+若已有最优可行值 best 且 $v+R\le best$，则该分支不可能改善答案。
+\par\medskip
+上界必须覆盖全部合法后继，不能只根据当前收益大小剪枝。
+\end{frame}
+
+\section{实现与分析}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+剪枝后的最坏复杂度仍可能指数级；实际效果取决于状态空间与剪枝强度。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 剪枝过强会误删正确解；
+\item 最优性剪枝需要可证明的乐观下界；
+\item 状态必须包含决定未来转移的全部信息。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{剪枝必须保持可行解集合}
+\small
+\begin{itemize}
+\item 可行性剪枝：当前部分状态已违反约束，任何后续扩展都无法恢复时停止搜索。
+\item 最优性剪枝：若当前代价加上剩余部分的乐观下界已不可能优于当前最优答案，则停止该分支。
+\item 剪枝正确性要求被剪掉的分支不包含任何可行解，或不可能改善当前答案；经验规则必须有证明或可靠下界。
+\end{itemize}
+\begin{block}{检查}
+把剪枝条件关闭后在小数据上暴力枚举，对比答案；这能发现错误剪枝，但不能替代理论证明。
+\end{block}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{相同木棍为什么只尝试一次？}
+\small
+将短木棍按长度降序排列，尝试目标长度 $L$ 时先要求 $L\mid\sum a_i$ 且 $L\ge\max a_i$。
+同一搜索层若有两根尚未使用的木棍长度相同，交换它们的身份会在后续解之间建立双射；因此只需尝试其中一个。
+开始拼一根新木棍时，可固定最长的未用木棍为第一段：任何完整划分都必然包含它所在的一组，组的顺序可交换。
+这两条是对称性剪枝，和仅凭当前代价估计的最优性剪枝不同。
+\end{frame}
+\begin{frame}{洛谷例题：P1120}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1120}{P1120：小木棍}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}将短木棍拼成若干根等长原木棍，求最短可能长度。
+\item \textbf{知识点应用：}搜索时按长度排序，并利用可行性、对称性和失败状态剪枝。
+\item \textbf{解题切入：}先枚举目标长度，再 DFS 拼接；同层相同长度只尝试一次。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.6.1，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

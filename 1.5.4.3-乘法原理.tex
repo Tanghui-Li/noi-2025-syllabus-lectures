@@ -1,0 +1,69 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[乘法原理]{乘法原理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{分步计数}
+\begin{frame}{从三件上衣与两条裤子选搭配}
+每套搭配由一件上衣和一条裤子组成。每种上衣都有两种裤子可选，故共 $2+2+2=3\times2=6$ 种。
+\begin{block}{乘法原理}完成方案需依次执行 $k$ 步；任意长度 $i-1$ 的合法前缀均有 $a_i$ 个合法延伸，则总数为 $\prod_{i=1}^ka_i$。\end{block}
+\end{frame}
+\begin{frame}{乘法原理不要求选择相互独立}
+五人中选出不同的班长与副班长：第一步 5 种，第二步依赖首选的人，但每个前缀均剩 4 种，故共有 $5\times4=20$ 种。
+若第一步的三种选择分别有 $2,2,1$ 个后继，则总数为 $2+2+1=5$。
+\end{frame}
+\begin{frame}{每层分支数不同的计数}
+三位数由数字 0、1、2、3 构成，允许重复但首位非零。首位 3 种，第二、三位各 4 种，共 48 种。
+\par\medskip
+若不允许重复，首位 3 种，第二位从剩余 3 种选择，第三位剩 2 种，共 18 种。
+\end{frame}
+
+\section{应用}
+\begin{frame}{密码、整数与排列}
+\begin{tabular}{l|l}四位字符串允许重复&$10^4$\\四位正整数允许重复&$9\cdot10^3$\\四位正整数各位不同&$9\cdot9\cdot8\cdot7$\end{tabular}
+\par 是否允许首位为 0、是否允许重复，会改变每一层的合法分支数。
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+用乘法原理计算 4 位数字密码的数量，分别讨论允许重复与不允许重复。
+\end{block}
+
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.4.3，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

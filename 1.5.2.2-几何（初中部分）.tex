@@ -1,0 +1,155 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[几何（初中部分）]{几何（初中部分）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item 点由位置描述；线段有两个端点；直线无限延伸；射线有一个端点并向一侧延伸。
+\item 角由两条射线构成；角度可用度或弧度表示。
+\item 三角形内角和为 180°；勾股定理描述直角三角形三边关系。
+\item 圆由圆心和半径确定；周长为 2\ensuremath{\pi}r，面积为 \ensuremath{\pi}r²。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{研究对象}
+\small
+\begin{block}{本讲问题}
+几何知识描述点、线、角、三角形和圆等对象之间的空间关系。程序设计中常把几何关系转化为坐标和代数运算。
+\end{block}
+
+
+\end{frame}
+\section{性质与推导}
+\begin{frame}{性质与公式}
+\small
+\begin{itemize}
+\item 建立平面直角坐标系，用坐标表示点。
+\item 两点距离可由勾股定理计算。
+\item 判断三角形形状可比较边长或角度。
+\item 浮点几何计算需要处理误差和边界。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{三角形与直角坐标}
+\begin{itemize}
+\item 三角形内角和为 180 度，边长 a,b,c 满足任意两边和大于第三边。
+\item 直角三角形的两直角边为 3、4 时，斜边由勾股定理得到 5。
+\item 坐标 (x1,y1)、(x2,y2) 的距离可用两坐标差组成的直角三角形计算。
+\end{itemize}
+\end{frame}
+\begin{frame}{利用勾股关系判定直角}
+三点 A(0,0)、B(3,0)、C(0,4)，三边平方为 9、16、25，满足 $9+16=25$。
+\par\medskip
+面积为 $3\times4/2=6$。对于整点三角形，可以比较平方距离而不必开平方，避免浮点舍入误差。
+\end{frame}
+
+\begin{frame}{计算示例}
+\small
+\begin{itemize}
+\item 点 A(0,0)、B(3,4) 的距离为 sqrt(3²+4²)=5。
+\end{itemize}
+
+\end{frame}
+\section{应用}
+\begin{frame}[fragile]{计算实现}
+\begin{lstlisting}[style=cpp]
+double dist(double x1,double y1,double x2,double y2){
+    return hypot(x1-x2,y1-y2);
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 三角形两边之和必须大于第三边。
+\item 面积和距离计算可能涉及浮点误差。
+\item 角度制与弧度制不要混用。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+给定三个平面点，计算三角形三边长度并判断能否构成三角形。
+\end{block}
+
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{坐标几何中的距离与面积}
+\small
+\begin{itemize}
+\item 两点 $A(x_1,y_1)$、$B(x_2,y_2)$ 的距离平方为 $(x_1-x_2)^2+(y_1-y_2)^2$；比较距离时常比较平方，避免开平方。
+\item 三角形面积可由底乘高的一半计算；坐标平面中可用行列式 $\frac12|x_1y_2+x_2y_3+x_3y_1-y_1x_2-y_2x_3-y_3x_1|$。
+\item 浮点几何需处理精度；若输入坐标是整数，能用整数叉积判断方向时通常更稳定。
+\end{itemize}
+\end{frame}
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P5708}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5708}{P5708：三角形面积}
+\end{block}
+\begin{itemize}
+\item 题目任务：根据三边计算三角形面积。
+\item 知识点应用：三角形不等式、半周长和海伦公式用于求面积。
+\item 解题切入：先检查三角形成立条件，再计算面积。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{洛谷例题：P5735}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5735}{P5735：距离函数}
+\end{block}
+\begin{itemize}
+\item 题目任务：给出平面上三个不共线点的坐标，求三角形周长。
+\item 知识点应用：坐标差、勾股定理和浮点数运算直接应用。
+\item 解题切入：计算 $|AB|+|BC|+|CA|$，按题目要求输出小数。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.5.2.2，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

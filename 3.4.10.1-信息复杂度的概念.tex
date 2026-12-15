@@ -1,0 +1,113 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[信息复杂度的概念]{信息复杂度的概念}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{定义}
+\begin{frame}{计算过程泄露多少信息}
+\small
+\textbf{信息复杂度}研究计算过程中参与方必须获得或泄露多少关于输入的信息，尤其用于通信协议的下界分析。典型模型中，Alice 持有输入 $X$，Bob 持有输入 $Y$，双方通过消息协议计算函数 $f(X,Y)$。协议产生的 transcript（通信记录）记为 $\Pi$。信息复杂度衡量 transcript 关于双方输入的互信息。
+\end{frame}
+\begin{frame}{确定性与随机化协议}
+\small
+确定性协议的消息完全由已知输入和先前消息决定；随机化协议还使用随机变量。公开随机性由双方共同观察，私有随机性由各方独立持有。信息复杂度分析必须明确随机性是否计入 transcript、误差概率如何定义、输入分布是什么。它通常是分布相关的量：同一函数在不同输入分布下的信息复杂度可能不同。
+\end{frame}
+\begin{frame}{互信息与条件互信息}
+\small
+对随机变量 $X,Y$，互信息 $I(X;Y)=H(X)-H(X\mid Y)$。若协议还使用公开随机变量 $R$，信息代价常在给定 $R$ 的条件下衡量。一个常见定义为\[IC(\Pi)=I(\Pi;X\mid Y,R)+I(\Pi;Y\mid X,R).\]第一项衡量 Bob 获得的关于 Alice 输入的信息，第二项反之；均以自己的输入和公开随机性为条件。具体定义依协议模型而定。
+\end{frame}
+\begin{frame}{内部与外部信息成本}
+\begin{itemize}
+\item 设两方输入为 X,Y，通信记录为 T。外部信息成本可写 I((X,Y);T)，表示记录向外部观察者泄露的输入信息。
+\item 内部信息成本常写 $I(X;T\mid Y)+I(Y;T\mid X)$，分别衡量对方已有输入条件下新增的信息。
+\item 若 T 恒定，两种成本均为 0；若协议完整发送两方各一个独立均匀比特，二者均为 2 bit（无公共随机性时）。
+\end{itemize}
+\end{frame}
+\begin{frame}{相关输入下的两种信息成本}
+令 X=Y 为同一个公平比特，协议由 Alice 公开 X，记录 $\Pi=X$。
+\par\medskip
+外部信息成本 $I(X,Y;\Pi)=1$ bit；内部信息成本 $I(X;\Pi\mid Y)+I(Y;\Pi\mid X)=0$。
+\par\medskip
+双方原本已知道共同输入，旁观者却从记录获得 1 bit。这说明输入相关性会改变两种成本的关系。
+\end{frame}
+
+\begin{frame}{同一通信量，不同信息成本}
+\small
+考虑一个单向通信过程：Alice 持有均匀二元变量 $X$，Bob 持有 $Y$，Alice 发送 $\Pi=X$。该过程无论输入分布如何都发送 $1$ bit。
+\begin{itemize}
+\item 若 $X,Y$ 独立且均匀，则 $I(\Pi;X\mid Y)=1$、$I(\Pi;Y\mid X)=0$，内部信息成本为 $1$ bit。
+\item 若 $Y=X$，Bob 已由自己的输入知道 $X$，于是 $I(\Pi;X\mid Y)=I(\Pi;Y\mid X)=0$，内部信息成本为 $0$。
+\item 两种分布下外部信息成本 $I((X,Y);\Pi)$ 都是 $1$ bit。该例说明信息成本依赖输入分布，且内部与外部信息成本刻画不同观察者获得的信息。
+\end{itemize}
+\end{frame}
+\section{上界与下界}
+\begin{frame}{信息量与比特数的关系}
+\small
+\textbf{通信复杂度}直接计量协议发送的比特数；信息复杂度计量通信记录关于输入的互信息。在标准二叉协议树模型中，固定公开随机性后，完整通信记录对应叶子；若深度至多 $c$，则 $H(\Pi\mid R)\le c$。内部信息成本也不超过 $c$：逐条消息应用链式法则，每位消息只可能向接收方提供至多一位新输入信息。信息复杂度往往能给出通信复杂度下界，因为任何正确协议都必须传递足够的信息以区分不同输入情形。
+\end{frame}
+\begin{frame}{一个可计算的信息下界}
+Alice 持有均匀的 $n$ 位串 $X$，Bob 无输入，要求无误差恢复 $X$。若公开随机性 $R$ 独立于 $X$，且 Bob 的输出由 $\Pi,R$ 确定，则
+\[H(X\mid\Pi,R)=0,\quad I(X;\Pi\mid R)=n.\]
+由信息成本不超过通信量，最坏通信量至少 $n$ 位。若允许错误，需根据错误率重新估计条件熵。
+\end{frame}
+\begin{frame}{数据处理不等式}
+\small
+若随机变量满足 Markov 链 $X\to Y\to Z$，即给定 $Y$ 后 $Z$ 与 $X$ 条件独立，则数据处理不等式给出 $I(X;Z)\le I(X;Y)$。直观上，对信息再加工不会凭空增加关于原始输入的信息。它常用于证明协议消息、压缩 transcript 或随机后处理的信息量上界。
+\end{frame}
+\section{应用}
+\begin{frame}{相等性问题}
+\small
+Alice 和 Bob 各持有 $n$ 位字符串 $x,y$，目标判断 $x=y$。若只允许单向通信，Alice 需要发送足以让 Bob 区分大量可能输入的信息；若允许随机化和小错误，可通过哈希指纹显著减少通信。信息复杂度分析比较不同协议在给定输入分布下泄露的信息量，帮助解释随机协议为何可以压缩通信。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 区分通信复杂度与信息复杂度各自计量的对象。\item 对一个协议 transcript，写出条件互信息形式的信息代价。\item 解释为什么信息复杂度依赖输入分布。\item 说明数据处理不等式在协议下界证明中的作用。\end{itemize}信息复杂度把协议分析转化为互信息计算，是通信复杂度下界理论的重要工具。
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.10.1，难度系数 10。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Kushilevitz and Nisan, Communication Complexity, 1997.
+\item Braverman, Interactive information complexity, SIAM Journal on Computing, 2015.
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,115 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[结构体]{结构体}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{记录与对象}
+\begin{frame}{怎样保存三科成绩？}
+\begin{center}\begin{tabular}{lrrr}\toprule 姓名&语文&数学&英语\\\midrule Lin&80&95&90\\Wang&90&85&90\\Zhao&91&87&85\\\bottomrule\end{tabular}\end{center}
+ 每一行是一个对象。若使用独立数组，交换记录时须同步移动各字段；结构体允许整体赋值。
+\end{frame}
+\begin{frame}[fragile]{定义类型与创建对象}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+struct Student {
+  string name;
+  int chinese, math, english;
+};
+Student a{"Lin",80,95,90};
+Student b=a;
+b.math=100;
+cout<<a.math<<' '<<b.math; // 95 100
+\end{lstlisting}
+点运算符访问成员；复制对象时各成员的值被复制。
+\end{frame}
+\begin{frame}[fragile]{计算总分}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int total(const Student& s) {
+  return s.chinese+s.math+s.english;
+}
+\end{lstlisting}
+常量引用避免复制整个对象。
+\end{frame}
+\section{记录处理}
+\begin{frame}[fragile]{选出第一名}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int n; cin>>n; // n >= 1
+Student best;
+for(int i=0;i<n;++i) {
+  Student s;
+  cin>>s.name>>s.chinese>>s.math>>s.english;
+  if(i==0 || total(s)>total(best)) best=s;
+}
+cout<<best.name<<' '<<best.chinese<<' '
+    <<best.math<<' '<<best.english;
+\end{lstlisting}
+每次保留已读记录中总分最大的第一名；同分时保留先出现者。
+\end{frame}
+\begin{frame}[fragile]{若需要完整排名}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+stable_sort(v.begin(),v.end(),
+  [](const Student& a,const Student& b) {
+    return total(a)>total(b);
+  });
+\end{lstlisting}
+稳定排序保留同分者的原顺序；比较关系须严格。
+\end{frame}
+\begin{frame}{比较规则与数据定义}
+记录 (编号,总分) 为 (1,250)、(2,260)、(3,260)。按总分降序、编号升序得到 2、3、1。
+\par\medskip
+增加某科成绩作为次关键字时，数据字段与比较政策可以分别调整。
+\end{frame}
+
+\begin{frame}{其他复合记录}
+点、边、学生等均可定义为结构体；结构体可嵌套。成员布局还受对齐与填充影响，不能仅凭成员大小之和推断 \texttt{sizeof}。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5740}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5740}{P5740：最厉害的学生}
+\end{block}
+\begin{itemize}
+\item 题目任务：根据多科成绩计算总分并找出最优学生。
+\item 知识点应用：结构体适合把姓名与多科成绩组织为一条记录。
+\item 解题切入：为每位学生保存字段，再按总分和题目规则比较。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.10.1，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

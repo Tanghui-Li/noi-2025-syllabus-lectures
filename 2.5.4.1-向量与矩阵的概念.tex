@@ -1,0 +1,106 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[向量与矩阵的概念]{向量与矩阵的概念}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{方程组的表示}
+\begin{frame}{把多个方程合在一起}
+\[\begin{cases}x+y=3,\\2x+y=4.\end{cases}\qquad\Longleftrightarrow\qquad
+\underbrace{\begin{pmatrix}1&1\\2&1\end{pmatrix}}_{A}
+\underbrace{\begin{pmatrix}x\\y\end{pmatrix}}_{\boldsymbol x}=
+\underbrace{\begin{pmatrix}3\\4\end{pmatrix}}_{\boldsymbol b}.\]
+系数按方程与未知量两个方向排列。右侧是常数向量。
+\end{frame}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item n 维向量是有序数组 (x1,...,xn)；
+\item m\ensuremath{\times}n 矩阵是 m 行 n 列的数表；
+\item 列向量可视为 n\ensuremath{\times}1 矩阵。
+\end{itemize}
+\end{frame}
+\begin{frame}{行向量、列向量与矩阵维度}
+\begin{itemize}
+\item 一个 m\ensuremath{\times}n 矩阵有 m 行 n 列；向量可视为 n\ensuremath{\times}1 列矩阵或 1\ensuremath{\times}n 行矩阵。
+\item 线性方程组 Ax=b 中，若有 m 个方程、n 个未知量，则 A 为 m\ensuremath{\times}n、x 为 n\ensuremath{\times}1、b 为 m\ensuremath{\times}1。
+\item 矩阵可以表达图的邻接关系、线性递推或线性方程组；索引约定应保持一致。
+\end{itemize}
+\end{frame}
+\section{矩阵的用途}
+\begin{frame}{按列理解矩阵}
+记 $A$ 的列向量为 $a_1,\dots,a_n$，则
+\[Ax=x_1a_1+\cdots+x_na_n.\]
+在上例中，$x=y=1$ 并不能满足第二个方程；取 $x=1,y=2$ 得到 $1(1,2)^T+2(1,1)^T=(3,4)^T$。
+
+求解方程组就是寻找使列向量线性组合等于 $b$ 的系数。
+\end{frame}
+\begin{frame}{矩阵维度与线性变换}
+\small
+\begin{itemize}
+\item $m\times n$ 矩阵有 $m$ 行、$n$ 列；它可表示从 $n$ 维向量到 $m$ 维向量的线性映射。
+\item 若 $A$ 为 $m\times n$、$x$ 为 $n\times1$，则 $Ax$ 为 $m\times1$；矩阵乘法的内维必须相等。
+\item 零矩阵、单位矩阵和对角矩阵分别对应零映射、恒等映射和按坐标缩放等特殊变换。
+\end{itemize}
+\end{frame}
+\begin{frame}{从矩阵的列看线性变换}
+设 $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$，则 $A(1,0)^T=(1,3)^T$，$A(0,1)^T=(2,4)^T$。
+\par\medskip
+一般向量 $(x,y)^T$ 的像是第一列乘 x 加第二列乘 y。
+\par\medskip
+矩阵的每一列就是对应标准基向量的像。
+\end{frame}
+
+\begin{frame}{另一种矩阵：图的邻接矩阵}
+对于三个顶点的无向链 $1-2-3$，邻接矩阵为
+\[M=\begin{pmatrix}0&1&0\\1&0&1\\0&1&0\end{pmatrix}.\]
+第 $i$ 行第 $j$ 列记录边的信息。矩阵乘法可进一步计算定长游走数，将在矩阵运算一讲中展开。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3390}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3390}{P3390：矩阵快速幂}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}计算方阵的高次幂。
+\item \textbf{知识点应用：}矩阵维度、矩阵乘法和单位矩阵是矩阵快速幂的基础。
+\item \textbf{解题切入：}按二进制分解指数，反复平方并在需要时累乘。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.4.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

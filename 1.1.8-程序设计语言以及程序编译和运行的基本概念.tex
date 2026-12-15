@@ -1,0 +1,84 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[程序设计语言以及程序编译和…]{程序设计语言以及程序编译和运行的基本概念}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{表示与翻译}
+\begin{frame}{程序的不同表示}
+\begin{itemize}
+\item 机器指令是处理器能执行的指令编码；汇编语言用符号表示机器指令。
+\item 高级语言提供变量、控制结构和函数；C++ 是本课程主要使用的语言。
+\item 源代码是人编辑的程序文本，编译器将其翻译为目标代码，链接器组合所需目标文件及库。
+\end{itemize}
+\end{frame}
+\begin{frame}{编译与解释}
+\begin{itemize}
+\item 编译通常在运行前产生可执行代码；解释执行由解释器在运行时处理程序。
+\item 有些语言实现结合字节码、解释执行与即时编译。
+\item C++ 常见流程为预处理、编译、汇编、链接，再启动程序。
+\end{itemize}
+\end{frame}
+\begin{frame}{从源文件到可执行文件}
+\begin{center}\begin{tabular}{c|c}阶段 & 典型产物\\\hline
+预处理 & 展开头文件与宏后的文本\\
+编译 & 汇编代码\\
+汇编 & 目标文件\\
+链接 & 可执行文件\end{tabular}\end{center}
+编译驱动程序通常自动完成这些步骤。执行程序时，操作系统创建进程并装载程序。
+\end{frame}
+\section{运行}
+\begin{frame}[fragile]{从文本到可执行文件}
+\begin{lstlisting}[style=bash]
+g++ main.cpp -o main
+./main
+\end{lstlisting}
+第一条生成可执行文件 main；第二条从当前目录启动它。
+\end{frame}
+\begin{frame}{定位不同阶段的错误}
+\begin{itemize}
+\item 漏写分号或变量未声明：编译错误。
+\item 声明了函数但链接时没有定义：链接错误。
+\item 除以零、非法访问内存可能导致运行异常；公式写错可能输出错误答案。
+\end{itemize}
+\end{frame}
+\begin{frame}{三种错误的产生阶段}
+缺少右括号：编译器不能解析语法。声明但未实现一个被调用的函数：通常链接时报告未定义引用。越界访问：可能构建成功，但运行行为未定义。
+\par\medskip
+根据错误出现的阶段定位原因。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.8，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,108 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[使用Linux系统下的集成…]{使用Linux系统下的集成开发环境（例如Code：：Blocks等）}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{准备环境}
+\begin{frame}{编辑器、编译器与 IDE}
+\begin{itemize}
+\item Code::Blocks 是集成开发环境（IDE），集成编辑、编译、运行等功能。
+\item 先确认本机已配置 C++ 编译器；新建 C++ 源文件或控制台项目。
+\item 将源文件保存到自己的练习目录，文件名使用 main.cpp。
+\end{itemize}
+\end{frame}
+\section{第一个程序}
+\begin{frame}[fragile]{输入并保存源代码}
+\begin{lstlisting}[style=cpp]
+#include <iostream>
+int main() {
+    int a, b;
+    std::cin >> a >> b;
+    std::cout << a+b << '\n';
+    return 0;
+}
+\end{lstlisting}
+main 是程序入口；cin 读入两个整数，cout 输出和。
+\end{frame}
+\begin{frame}{编译、运行与核对}
+\begin{itemize}
+\item 选择 Compile/Build 编译；成功后选择 Run（或 Build and Run）。
+\item 在控制台输入 2 3 并回车，预期输出 5。
+\item 将加法改为减法后保存、重新编译并运行，预期输出 -1。
+\end{itemize}
+\end{frame}
+\section{排查问题}
+\begin{frame}{读懂编译日志}
+\begin{itemize}
+\item 若删去一条语句末尾分号，重新编译，观察文件名、行号和诊断。
+\item 修复后再次构建；确认运行的是最新生成的程序。
+\item 若 IDE 无法找到编译器，检查工具链配置；界面菜单名称可能随版本而异。
+\end{itemize}
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{Linux IDE 与终端的协同}
+\small
+\begin{itemize}
+\item 在 Code::Blocks 等 IDE 中建立控制台项目，选择系统已安装的 GCC/G++ 工具链，并确认编译器路径有效。
+\item IDE 的构建按钮本质上是调用编译命令；构建日志能够显示实际参数，便于复现和排错。
+\item 竞赛程序最终应能在目标 Linux 环境中通过命令行编译和运行；IDE 中运行成功不代表路径、文件名和编译选项一定符合评测环境。
+\end{itemize}
+\begin{block}{核验}
+在 IDE 构建后打开终端，进入项目目录，查看生成文件，再使用 \texttt{./程序名} 运行；必要时用 \texttt{g++ -std=c++17 main.cpp -o main} 独立复现。
+\end{block}
+\end{frame}
+
+\begin{frame}{Linux IDE 与命令行的项目路径}
+\footnotesize
+\begin{itemize}
+\item IDE 的工作目录决定相对路径从哪里解析；从图形界面启动与从终端启动时，当前工作目录可能不同。
+\item 输入文件打不开时，先输出或检查当前工作目录，再确认文件名大小写和相对路径；Linux 文件系统通常区分大小写。
+\item 将编译命令和输入输出路径写成脚本，可以减少 IDE 配置与命令行环境不一致造成的问题。
+\end{itemize}
+\end{frame}
+\begin{frame}{相对路径由工作目录决定}
+程序读取 input.txt，若 IDE 运行工作目录为 build，便在 build 中寻找文件。
+\par\medskip
+终端切换至相同目录运行程序即可复现文件打开失败。可执行文件的位置与工作目录可以不同。
+\end{frame}
+
+
+\section{参考资料}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.11，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+
+\end{document}

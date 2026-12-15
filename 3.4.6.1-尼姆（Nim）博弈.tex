@@ -1,0 +1,107 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[尼姆（Nim）博弈]{尼姆（Nim）博弈}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{游戏与状态}
+\begin{frame}{规则与胜负}
+有若干堆石子。每次只能选择一堆并取走至少一枚石子，无法操作的一方输。每次操作使石子总数减少，因此局面形成有限有向无环图。终止局面必败；有必败后继的局面必胜。
+\end{frame}
+\begin{frame}{从两堆小规模局面观察}
+\begin{center}\begin{tabular}{c|ccccc}$a\backslash b$&0&1&2&3&4\\\hline 0&败&胜&胜&胜&胜\\1&胜&败&胜&胜&胜\\2&胜&胜&败&胜&胜\\3&胜&胜&胜&败&胜\\4&胜&胜&胜&胜&败\end{tabular}\end{center}
+ 两堆相等必败：对手减一堆，另一方可恢复相等。若不相等，先手可把较大堆减至较小堆。
+\end{frame}
+\begin{frame}{三堆的规律：按位异或}
+局面 $(1,2,3)$ 的二进制异或和为 $01\oplus10\oplus11=00$。局面 $(1,2,4)$ 的异或和为 $111_2$。定理：异或和为 0 当且仅当先手必败。
+\end{frame}
+\section{构造与证明}
+\begin{frame}{从零异或不能到零异或}
+若 $g=\bigoplus_i a_i=0$，一次操作将 $a_i$ 改为 $b<a_i$，新异或和为 $g'=g\oplus a_i\oplus b=a_i\oplus b\ne0$。
+\end{frame}
+\begin{frame}{从非零异或构造必胜操作}
+设 $g\ne0$，取其最高置位 $k$。必有某个 $a_i$ 的第 $k$ 位为 1。令 $b=a_i\oplus g$，则 $b<a_i$ 且新异或和 $g'=0$。例如 $(1,2,4)$ 中 $g=7$，选 4 改为 3。
+\end{frame}
+\begin{frame}{构造一次归零的操作}
+三堆大小为 3、4、5，异或和 $s=2$。选择在 s 的最高置位上同为 1 的堆 3，将其变为 $3\oplus2=1$。\par\medskip 新状态为 (1,4,5)，异或和为 0。目标堆大小严格减小，因此操作合法；对任意非零异或和均可按最高位构造。
+\end{frame}
+
+\begin{frame}{为什么两个性质足以证明定理}
+对石子总数归纳：终止局面异或为 0 且必败。零异或的所有后继非零，由归纳假设均必胜；非零异或至少有一个零异或后继，由归纳假设该后继必败。因此判定成立。
+\end{frame}
+\begin{frame}[fragile]{输出胜负与一种制胜操作}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+unsigned long long g=0;
+for(auto x:a) g^=x;
+if(g==0) cout<<"No\n";
+else {
+  cout<<"Yes\n";
+  for(size_t i=0;i<a.size();++i)
+    if((a[i]^g)<a[i]) {
+      // reduce pile i to a[i]^g
+      break;
+    }
+}
+\end{lstlisting}
+输入为非负整数堆大小，扫描两次即可构造一步操作，时间 $O(n)$。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P2197}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P2197}{P2197：Nim 游戏}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定若干堆石子，每次从一堆中取走正数枚，判断先手是否必胜。
+\item \textbf{知识点应用：}Nim 和是各堆石子数的按位异或；Sprague-Grundy 理论在 Nim 堆上给出异或判定。
+\item \textbf{解题切入：}计算所有堆大小的异或和；非零时先手必胜，为零时先手必败。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.6.1，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Bouton, Nim, a game with a complete mathematical theory, Annals of Mathematics, 1901.
+\item Berlekamp, Conway, Guy, Winning Ways for Your Mathematical Plays.
+\end{itemize}
+\end{frame}
+\end{document}

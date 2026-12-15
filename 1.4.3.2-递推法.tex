@@ -1,0 +1,94 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[递推法]{递推法}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{初值与依赖}
+\begin{frame}{兔子数列}
+定义 $F_0=0,F_1=1$，对 $i\ge2$ 有 $F_i=F_{i-1}+F_{i-2}$。初值和关系共同决定全部项。
+\end{frame}
+\begin{frame}{逐项计算}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {下标};
+\node[b] at (0.0,0.0) {0};
+\node[b] at (0.94,0.0) {1};
+\node[b] at (1.88,0.0) {2};
+\node[b] at (2.82,0.0) {3};
+\node[b] at (3.76,0.0) {4};
+\node[b] at (4.699999999999999,0.0) {5};
+\node[b] at (5.64,0.0) {6};
+\node[anchor=east] at (-.65,-0.85) {数值};
+\node[b] at (0.0,-0.85) {0};
+\node[b] at (0.94,-0.85) {1};
+\node[b] at (1.88,-0.85) {1};
+\node[b] at (2.82,-0.85) {2};
+\node[b,fill=blue!15] at (3.76,-0.85) {3};
+\node[b,fill=blue!15] at (4.699999999999999,-0.85) {5};
+\node[b,fill=blue!15] at (5.64,-0.85) {8};
+\end{tikzpicture}\end{center}计算 $F_6$ 前必须先知道 $F_4,F_5$。从小到大填表，每项只计算一次。
+\end{frame}
+\begin{frame}[fragile]{数组与滚动变量}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+vector<long long> f(n+1);
+if(n>=1) f[1]=1;
+for(int i=2;i<=n;++i) f[i]=f[i-1]+f[i-2];
+// if only F_n is needed:
+long long a=0,b=1;
+for(int i=2;i<=n;++i){
+    long long c=a+b; a=b; b=c;
+}
+long long answer=n==0?0:b;
+\end{lstlisting}
+滚动变量保存相邻两项，要求中间量可表示；常见 64 位有符号类型的 $F_{92}$ 可表示，$F_{93}$ 不可表示。
+\end{frame}
+\section{构造递推}
+\begin{frame}{从模型推导关系}
+铺满长度 $n$ 的一行，允许长度 1、2 的砖块。按最后一块长度分类，$g_n=g_{n-1}+g_{n-2}$；$g_0=1,g_1=1$，与斐波那契数列相差一个下标。初值不是机械地套用 0、1，而是由对象定义决定。
+\end{frame}
+\begin{frame}{递推还需要足够的初值}
+设 $a_n=2a_{n-1}-a_{n-2}$，$a_0=1,a_1=4$。依次求得 $a_2=7,a_3=10,a_4=13$。
+\par\medskip
+由 $a_n-a_{n-1}=a_{n-1}-a_{n-2}$ 可见差恒为 3，故 $a_n=1+3n$。二阶递推需要两个初值。
+\end{frame}
+
+\begin{frame}{归纳法与代价}
+基例正确；若所有被依赖的较小状态正确，则由已证明的递推关系得当前项正确。逐项计算时间 $O(n)$；保存全表空间 $O(n)$，只需相邻两项时可压缩为 $O(1)$。有复杂依赖时，计算顺序必须与依赖一致。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.4.3.2，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

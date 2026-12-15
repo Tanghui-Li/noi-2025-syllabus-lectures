@@ -1,0 +1,128 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[离散随机变量的期望与方差]{离散随机变量的期望与方差}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{分布与矩}
+\begin{frame}{两枚硬币的正面数}
+\begin{center}\begin{tabular}{c|ccc}$x$&0&1&2\\\hline $P(X=x)$&$1/4$&$1/2$&$1/4$\end{tabular}\end{center}
+ \[E[X]=\sum_x xP(X=x)=1.\]
+ \[E[X^2]=0+1/2+4/4=3/2.\]
+ 概率加权平均可能不等于变量的任何实际取值；本例恰好为整数。
+\end{frame}
+\begin{frame}{方差为何是二阶矩减平方}
+记 $\mu=E[X]$，假定二阶矩有限。
+ \[\begin{aligned}\operatorname{Var}(X)&=E[(X-\mu)^2]\\&=E[X^2]-2\mu E[X]+\mu^2\\&=E[X^2]-\mu^2.\end{aligned}\]
+ 本例方差为 $1/2$。方差衡量偏离均值的平方平均。
+\end{frame}
+\begin{frame}{期望的线性性}
+对有限样本空间，
+ \[E[aX+bY]=\sum_\omega(aX(\omega)+bY(\omega))p(\omega)=aE[X]+bE[Y].\]
+ 设 $I_i$ 表示第 $i$ 次试验是否成功，则 $E[I_i]=p_i$，故成功次数期望 $\sum_i p_i$。线性性不需要独立性。
+\end{frame}
+\begin{frame}{协方差与方差相加}
+\[\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y),\]
+ 其中 $\operatorname{Cov}(X,Y)=E[XY]-E[X]E[Y]$。独立时协方差为零。两个独立公平硬币的指示变量方差均为 $1/4$，和的方差为 $1/2$。
+\end{frame}
+\begin{frame}{同一随机量重复使用的方差}
+公平硬币的指示变量 X 满足 $E[X]=1/2,Var(X)=1/4$。若 $Y=X$，则 $Var(X+Y)=Var(2X)=1$。
+\par\medskip
+若 Y 来自独立的第二枚硬币，则方差为 $1/2$。
+\par\medskip
+差异来自 $2Cov(X,Y)$ 项，因此计算和的方差时须说明依赖关系。
+\end{frame}
+
+\section{期望动态规划}
+\begin{frame}{随机路径：从条件分解建立递推}
+在有向无环图上，从 $u$ 等概率选择一条出边 $(u,v,w)$。设 $E_u$ 为到终点的期望剩余长度，且所有路径最终到达终点 $t$。
+ \[E_t=0,\quad E_u=\frac{1}{d^+(u)}\sum_{(u,v,w)}(w+E_v).\]
+ 按逆拓扑序计算，每条边只处理一次。
+\end{frame}
+\begin{frame}{OSU：为何需要维护二阶矩}
+令 $L$ 为上一位置末尾的连续成功长度。若当前成功，得分增量为 $(L+1)^3-L^3=3L^2+3L+1$；若失败，增量为 0。设当前成功概率 $p$ 且独立于历史，则
+ \[\Delta E[score]=p(3E[L^2]+3E[L]+1).\]
+ 因此仅知道平均长度不够，还需要二阶矩。
+\end{frame}
+\begin{frame}[fragile]{OSU 的常数空间递推}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+double m1=0,m2=0,ans=0;
+for(double p:prob) {
+  ans+=p*(3*m2+3*m1+1);
+  m2=p*(m2+2*m1+1);
+  m1=p*(m1+1);
+}
+\end{lstlisting}
+失败时新长度为 0，成功时为旧长度加 1；先用旧矩计算得分，再更新二阶矩和一阶矩。时间 $O(n)$。
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：B4441}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/B4441}{B4441：加权求和}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定离散取值及其权重，计算随机变量的期望和方差。
+\item \textbf{知识点应用：}题目直接按离散分布计算 E[X] 与 E[(X−E[X])²]，适合检验期望、方差定义及数值精度。
+\item \textbf{解题切入：}先归一化权重，再计算期望；第二遍按偏差平方加权求方差。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P1654}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1654}{P1654：OSU!}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}每个位置以给定概率成功，连续成功段长度为 x 时贡献 x³，求期望总分。
+\item \textbf{知识点应用：}转移需要同时维护连续段长度的一阶矩和二阶矩，体现 E[X²] 与 E[X]² 的区别。
+\item \textbf{解题切入：}按最后一次操作成功或失败分类，递推期望长度、长度平方的期望和累计得分期望。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.5.2，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Blitzstein and Hwang, Introduction to Probability, 2nd ed., 2019.
+\item Ross, A First Course in Probability, 10th ed., 2019.
+\end{itemize}
+\end{frame}
+\end{document}

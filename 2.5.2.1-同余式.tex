@@ -1,0 +1,149 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[同余式]{同余式}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+\section{概念}
+\begin{frame}{定义与记号}
+\small
+\begin{itemize}
+\item 若 m 为正整数且 m 整除 a−b，则 a 与 b 模 m 同余，记作 a 与 b 在模 m 意义下相等。
+\item 同余关系是等价关系。
+\end{itemize}
+\end{frame}
+\begin{frame}{研究对象}
+\small
+\begin{block}{本讲问题}
+同余把整数按除以固定模数后的余数分类，把无限整数问题转化为有限剩余类上的运算。
+\end{block}
+
+\end{frame}
+\section{性质与推导}
+\begin{frame}{性质与公式}
+\small
+\begin{itemize}
+\item 同余对加、减、乘封闭。
+\item 乘法可用于快速幂取模；
+\item 除法不能随意约去因子，需确认该因子与模数互质或使用逆元。
+\end{itemize}
+\end{frame}
+\begin{frame}{同余关系的运算法则}
+\begin{itemize}
+\item a\ensuremath{\equiv}b (mod m) 表示 m 整除 a-b，m 为正整数。
+\item 若 a\ensuremath{\equiv}b 且 c\ensuremath{\equiv}d，则 a+c\ensuremath{\equiv}b+d、ac\ensuremath{\equiv}bd；可对非负整数幂反复使用乘法规则。
+\item 例如 17\ensuremath{\equiv}2 (mod 5)，故 17²\ensuremath{\equiv}4；模意义下的除法需要额外检查可逆性。
+\end{itemize}
+\end{frame}
+\begin{frame}{计算示例}
+\small
+\begin{itemize}
+\item 计算大整数幂模 m 时，每次乘法后取模；
+\item 解 ax 与 b 模 m 同余 时，先判断 gcd(a,m) 是否整除 b。
+\end{itemize}
+\end{frame}
+\section{应用}
+\begin{frame}[fragile]{正模数下的快速幂}
+\small
+假设 $m>0,e\ge0$；使用 GCC 的 \texttt{\_\_int128} 承接两个 64 位整数的乘积。
+\begin{lstlisting}[style=cpp]
+long long norm(long long x,long long m){
+  long long r=x%m; return r<0?r+m:r;
+}
+long long qpow(long long a,long long e,long long m){
+  a=norm(a,m); long long r=1%m;
+  for(;e;e>>=1){
+    if(e&1) r=(__int128)r*a%m;
+    a=(__int128)a*a%m;
+  }
+  return r;
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{条件与边界}
+\small
+\begin{itemize}
+\item 模数必须为正；
+\item 模运算中的除法需要逆元；
+\item C++ 负数 \% 的结果可能为负。
+\end{itemize}
+
+\end{frame}
+
+\section{专题推演}
+\begin{frame}{同余方程的可解条件}
+\small
+\begin{itemize}
+\item 一次同余方程 $ax\equiv b\pmod m$ 有解当且仅当 $\gcd(a,m)\mid b$；当最大公因数为 1 时，$a$ 在模 $m$ 下存在逆元。
+\item 例：$6x\equiv8\pmod{14}$，$\gcd(6,14)=2$ 且 $2\mid8$，可约为 $3x\equiv4\pmod7$，解得 $x\equiv6\pmod7$。
+\item 若约去公因数，模数也要同时约小；解的周期从 $m$ 变为 $m/\gcd(a,m)$。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{同余方程的解集与周期}
+\footnotesize
+\begin{itemize}
+\item 方程 $ax\equiv b\pmod m$ 若有解，令 $g=\gcd(a,m)$，则解按模 $m/g$ 周期重复；在模 $m$ 的完整剩余系中通常有 $g$ 个解。
+\item 例：$6x\equiv8\pmod{14}$ 化为 $3x\equiv4\pmod7$，得到 $x\equiv6\pmod7$；模 14 下对应 $x=6,13$。
+\item 求解前先计算 gcd 并判断可解条件；约化后再求逆元，最后恢复原模数下的解集。
+\end{itemize}
+\end{frame}
+\begin{frame}{同余式何时可以约去公因子}
+由 $ax\equiv ay\pmod m$ 得 $m\mid a(x-y)$。令 $d=\gcd(a,m)$，约去 d 后得到 $x\equiv y\pmod{m/d}$。
+\par\medskip
+例如 $2x\equiv2\pmod6$ 等价于 $x\equiv1\pmod3$，模 6 的解为 1、4。只有 d=1 时才能保持原模数。
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P1082}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1082}{P1082：同余方程}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求解一元线性同余方程。
+\item \textbf{知识点应用：}将同余方程转化为整数方程，并用扩展欧几里得算法求解。
+\item \textbf{解题切入：}先检查 gcd 是否整除右侧，再求一组解并规范化。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.5.2.1，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

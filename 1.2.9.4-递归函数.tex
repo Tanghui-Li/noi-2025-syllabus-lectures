@@ -1,0 +1,124 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[递归函数]{递归函数}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{递归调用}
+\begin{frame}{阶乘的定义}
+\[f(n)=\begin{cases}1&n=0,\\n\,f(n-1)&n>0.\end{cases}\]
+每层只负责当前规模的计算，把较小规模的结果交给递归调用。
+\end{frame}
+\begin{frame}[fragile]{C++ 示例}
+\begin{lstlisting}[style=cpp]
+long long fact(int n){
+    if(n==0) return 1;
+    return 1LL*n*fact(n-1);
+}
+\end{lstlisting}
+\end{frame}
+\begin{frame}{调用与返回的两条链}
+\[\operatorname{fact}(3)\to\operatorname{fact}(2)\to\operatorname{fact}(1)\to\operatorname{fact}(0)\]
+\[6\quad\longleftarrow\quad2\quad\longleftarrow\quad1\quad\longleftarrow\quad1\]
+各层保留自己的参数与待完成的乘法；基础情形返回后逐层恢复。
+\end{frame}
+\begin{frame}{递归调用的状态展开}
+\small
+\begin{itemize}
+\item 递归函数必须包含基例（无需继续递归的情况）和递归步骤（把问题化为规模更小的子问题）。
+\item 计算 $fact(4)$ 时调用链为 $fact(4)\to fact(3)\to fact(2)\to fact(1)$，随后逐层返回 $1,2,6,24$。
+\item 每层调用保存自己的参数和局部变量；递归深度过大可能耗尽调用栈。递归还必须避免子问题规模不减导致无限调用。
+\end{itemize}
+\begin{block}{正确性思路}
+用归纳法证明：基例正确；假设规模更小的调用正确，再证明当前层组合结果正确。
+\end{block}
+\end{frame}
+\begin{frame}{数字和的递归}
+对非负整数定义 $f(n)=f(\lfloor n/10\rfloor)+n\bmod10$，$f(0)=0$。
+\par\medskip
+$f(207)=7+f(20)=7+0+f(2)=9$。正参数每次至少减少一个十进制位，故深度为 $O(\log(n+1)+1)$。
+\end{frame}
+
+\section{递归设计}
+\begin{frame}{重复子问题}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (a) at (0,1.5) {5};\node[v] (b) at (-1.6,.5) {4};\node[v] (c) at (1.6,.5) {3};\node[v,fill=blue!15] (d) at (-2.4,-.5) {3};\node[v] (e) at (-.8,-.5) {2};\node[v] (f) at (.8,-.5) {2};\node[v] (g) at (2.4,-.5) {1};\draw (a)--(b) (a)--(c) (b)--(d) (b)--(e) (c)--(f) (c)--(g);
+\end{tikzpicture}\end{center}Fibonacci 的两个分支重复计算规模 3、2 的子问题。后续动态规划会利用这一性质。
+\end{frame}
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 明确递归边界并保证能到达。
+\item 把当前问题转化为规模更小的子问题。
+\item 合并子问题结果得到当前答案。
+\item 估算递归深度和每层工作量，避免栈深过大。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item 缺少递归边界会导致无限递归。
+\item 递归参数必须朝边界推进。
+\item 朴素递归可能重复计算大量子问题；斐波那契递归是典型例子。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+用递归和循环分别计算 1 到 n 的和，比较时间复杂度和额外空间。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1028}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1028}{P1028：数的计算}
+\end{block}
+\begin{itemize}
+\item 题目任务：按给定递推规则计算整数的方案数。
+\item 知识点应用：递归定义与记忆化/递推实现之间可以相互转化。
+\item 解题切入：先写清递归状态和边界，再检查是否存在重复子问题。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.9.4，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

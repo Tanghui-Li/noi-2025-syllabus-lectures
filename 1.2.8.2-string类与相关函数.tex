@@ -1,0 +1,153 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[string类与相关函数]{string类与相关函数}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{字符串对象}
+\begin{frame}{位置与长度}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {下标};
+\node[b] at (0.0,0.0) {0};
+\node[b] at (0.94,0.0) {1};
+\node[b] at (1.88,0.0) {2};
+\node[b] at (2.82,0.0) {3};
+\node[b] at (3.76,0.0) {4};
+\node[b] at (4.699999999999999,0.0) {5};
+\node[anchor=east] at (-.65,-0.85) {内容};
+\node[b] at (0.0,-0.85) {b};
+\node[b,fill=blue!15] at (0.94,-0.85) {a};
+\node[b,fill=blue!15] at (1.88,-0.85) {n};
+\node[b,fill=blue!15] at (2.82,-0.85) {a};
+\node[b] at (3.76,-0.85) {n};
+\node[b] at (4.699999999999999,-0.85) {a};
+\end{tikzpicture}\end{center}\texttt{s.substr(1,3)} 得到 ana。第二参数表示长度，不是右端点。
+\end{frame}
+\begin{frame}{string 的位置、长度与查找}
+\begin{itemize}
+\item s="banana"，s.size()=6，s.substr(1,3)="ana"。
+\item s.find("na") 返回 2；查找失败时返回 string::npos。
+\item erase(1,2) 删除从位置 1 开始的两个字符，insert 可插入字符串；修改后下标和长度可能变化。
+\end{itemize}
+\end{frame}
+\begin{frame}{使用规则}
+\small
+\begin{itemize}
+\item 用 cin\textgreater{}\textgreater{}s 读取一个以空白分隔的单词。
+\item 用 getline 读取一整行；若此前使用 \textgreater{}\textgreater{} 读入，需要处理剩余换行符。
+\item 字符串可通过 + 拼接，通过下标访问字符。
+\item 查找失败时 find 返回 string::npos。
+\end{itemize}
+
+\end{frame}
+\section{查找与编辑}
+\begin{frame}[fragile]{找出并修改字符}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+std::string s = "a-b-c";
+auto p = s.find('-');
+if (p != std::string::npos)
+  s.replace(p, 1, ":");
+s.erase(3, 1);
+std::cout << s;
+\end{lstlisting}
+先得到 a:b-c，再删除下标 3 的连字符，输出 a:bc。
+\end{frame}
+\begin{frame}[fragile]{读取整行并转换大小写}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+std::string s;
+std::getline(std::cin, s);
+for (char& c : s)
+  if ('a' <= c && c <= 'z')
+    c = char(c - 'a' + 'A');
+std::cout << s;
+\end{lstlisting}
+在竞赛常用 ASCII 兼容环境中，将小写英文字母转换为大写。
+\end{frame}
+\begin{frame}[fragile]{string 的常用操作与复杂度}
+\small
+\begin{lstlisting}[style=cpp]
+string s = "algorithm";
+s.push_back('s');
+s += "!";
+string t = s.substr(0, 4);
+size_t p = s.find("rith");
+\end{lstlisting}
+\begin{itemize}
+\item \texttt{size()} 返回 char 元素个数（字节数）；\texttt{substr(pos,len)} 生成子串；\texttt{find} 找不到时返回 \texttt{string::npos}。
+\item 追加字符通常为摊还常数时间；插入或删除中间位置可能移动后续字符，复杂度与字符串长度有关。
+\item \texttt{string} 按字节保存字符序列；处理 UTF-8 中文时，一个可见汉字通常由多个字节组成。
+\end{itemize}
+\end{frame}
+\begin{frame}{统计重叠子串}
+banana 中查找 ana，第一次出现于 1，从位置 2 继续查找得到 3。
+\par\medskip
+查找失败返回 \texttt{string::npos}。先判断返回值，再从上次位置加 1 开始即可统计重叠出现次数。
+\end{frame}
+
+\begin{frame}{容易写错的地方}
+\small
+\begin{itemize}
+\item cin\textgreater{}\textgreater{}s 不会读取空格后的内容。
+\item find 返回 npos 表示没有找到，不能当作普通下标使用。
+\item string 的 size 类型是无符号 size\_t，混合有符号下标时注意转换。
+\end{itemize}
+
+\end{frame}
+\begin{frame}{课堂练习}
+\small
+\begin{block}{思考与练习}
+读取一整行文本，统计空格数量、单词数量和总字符数。
+\end{block}
+
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P5733}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5733}{P5733：自动修正}
+\end{block}
+\begin{itemize}
+\item 题目任务：按规则将字符串中的英文字母转换为大写。
+\item 知识点应用：string 的遍历、字符分类和字符转换用于处理文本。
+\item 解题切入：逐字符判断并转换，最后输出字符串。
+\end{itemize}
+
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.8.2，难度系数 [2]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

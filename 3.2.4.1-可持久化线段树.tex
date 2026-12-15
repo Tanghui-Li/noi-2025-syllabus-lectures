@@ -1,0 +1,291 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+
+\title[可持久化线段树]{可持久化线段树}
+\date{}
+
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{版本与路径复制}
+
+\begin{frame}{为什么需要保存历史版本}
+  普通线段树支持区间查询和单点修改，但修改通常直接覆盖原结点信息。
+  有些问题要求：
+  \begin{itemize}
+    \item 查询修改前任意历史版本；
+    \item 从某个历史版本分叉，生成新的版本；
+    \item 比较两个前缀版本，以回答区间统计问题。
+  \end{itemize}
+  \begin{block}{可持久化}
+    可持久化数据结构能够在更新后保留旧版本，使多个版本可以同时被访问。
+  \end{block}
+  可持久化线段树是最典型的路径复制实现。
+\end{frame}
+
+\begin{frame}{路径复制}
+  线段树中一次单点修改只会影响根到目标叶子的路径，路径长度为 $O(\log n)$。
+  \textbf{路径复制}是指更新时不直接修改旧结点，而是复制受影响的结点，并让新版本使用这些新结点。
+  \begin{itemize}
+    \item 未受影响的子树仍由新旧版本共享。
+    \item 新版本拥有新的根指针。
+    \item 旧版本根指针不变，因此旧版本仍然可查询。
+  \end{itemize}
+  每次单点更新只新建 $O(\log n)$ 个结点。
+\end{frame}
+
+\begin{frame}{可持久化线段树的路径复制}
+\small
+\begin{itemize}
+\item 每次修改不覆盖旧版本，而是复制从根到修改位置的 $O(\log n)$ 个结点；未修改的子树与旧版本共享。
+\item 第 $i$ 个版本根指针保存一次历史状态；查询版本 $i$ 时从对应根出发，旧版本仍可继续访问。
+\item 若每次单点修改新增 $O(\log n)$ 个结点，$q$ 次修改的额外空间为 $O(q\log n)$；节点池容量应按上界预估。
+\end{itemize}
+\begin{block}{版本不变量}
+任何版本根所能到达的结点都属于该版本的逻辑状态；新版本只改变复制路径上的链接，不能修改共享旧结点。
+\end{block}
+\end{frame}
+
+\begin{frame}{版本根数组}
+  用 $root[i]$ 表示第 $i$ 个版本的线段树根结点编号。
+  \begin{itemize}
+    \item $root[0]$ 表示初始数组。
+    \item 从版本 $i-1$ 修改得到版本 $i$，调用更新函数生成 $root[i]$。
+    \item 查询历史版本时，直接从对应根指针开始递归。
+  \end{itemize}
+  \begin{block}{结构共享}
+    多个版本可以指向同一个未修改子树。结构共享使空间开销与更新次数相关，而不必为每个版本复制整棵线段树。
+  \end{block}
+\end{frame}
+
+\begin{frame}{一次修改产生的新版本}
+\begin{itemize}
+\item 根区间 [1,4] 的初始数组 [2,1,4,3]，版本 0 的和为 10。
+\item 将第 2 项改为 8 时，只复制根、[1,2] 和 [2,2] 三个结点，其余子树由旧新版本共享。
+\item 版本 1 的和为 17，查询版本 0 仍为 10；节点共享要求绝不原地修改已被历史根引用的结点。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{结点池与动态开点}
+  可持久化线段树通常使用数组或向量作为\textbf{结点池}，保存所有历史版本产生的结点。
+  每个结点记录左右儿子编号以及区间信息。
+  \begin{itemize}
+    \item 编号 $0$ 表示空结点。
+    \item 创建新结点时，将旧结点内容复制到结点池末尾。
+    \item 只递归创建被修改的一侧，另一侧沿用旧结点编号。
+  \end{itemize}
+  这种实现称为动态开点：只有实际需要的结点才会被创建。
+\end{frame}
+
+\begin{frame}[fragile]{C++：结点池与复制}
+\begin{lstlisting}
+struct Node { int l=0, r=0; long long sum=0; };
+vector<Node> tr(1); // 0 号结点为空
+int clone(int p) {
+    tr.push_back(tr[p]);
+    return (int)tr.size()-1;
+}
+int update(int old,int L,int R,int pos,long long delta) {
+    int now=clone(old);
+    tr[now].sum+=delta;
+    if(L==R) return now;
+    int mid=(L+R)/2;
+    if(pos<=mid)
+        tr[now].l=update(tr[old].l,L,mid,pos,delta);
+    else
+        tr[now].r=update(tr[old].r,mid+1,R,pos,delta);
+    return now;
+}
+\end{lstlisting}
+  更新函数返回新版本的根编号；旧根及其可达结点从未被修改。
+\end{frame}
+
+\section{历史区间和}
+
+\begin{frame}{历史版本区间和查询}
+  对某个版本根 $root[t]$，区间查询与普通线段树相同，只是从该版本的根开始访问。
+  \begin{itemize}
+    \item 完全覆盖时返回当前结点的区间和。
+    \item 部分覆盖时递归查询相交的左右子区间。
+    \item 查询过程只读结点，不创建新结点。
+  \end{itemize}
+  \[
+    T_{\mathrm{query}}=O(\log n)\quad\text{（单点修改版本的区间查询）}.
+  \]
+  不同版本之间共享的结点不会影响查询结果，因为所有历史结点保持不可变。
+\end{frame}
+
+\begin{frame}[fragile]{C++：历史版本区间和}
+\begin{lstlisting}
+long long query(int p,int L,int R,int ql,int qr) {
+    if(!p || qr<L || R<ql) return 0;
+    if(ql<=L && R<=qr) return tr[p].sum;
+    int mid=L+(R-L)/2;
+    return query(tr[p].l,L,mid,ql,qr)
+         + query(tr[p].r,mid+1,R,ql,qr);
+}
+\end{lstlisting}
+使用前面的 sum 结点池和闭区间。赋值操作可先查询旧版本目标位置的值，再令 delta 为新旧值之差。
+\end{frame}
+
+\section{前缀频率与第k小}
+
+\begin{frame}{前缀版本与区间第 $k$ 小}
+  给数组 $a_1,\ldots,a_n$ 建立前缀频率版本：$root[i]$ 统计前 $i$ 个元素的值域频数。
+  首先进行\textbf{坐标压缩}：将不同数值按大小映射为 $1,\ldots,M$。
+  区间 $[l,r]$ 的频数可由两个前缀版本相减：
+  \[
+    count_{[l,r]}=count_{root[r]}-count_{root[l-1]}.
+  \]
+  在线段树值域上二分：比较左右子树计数差，决定第 $k$ 小位于左半区间还是右半区间。
+\end{frame}
+
+\begin{frame}{版本差为何能查询第 $k$ 小}
+设 $F_i(I)$ 为前 $i$ 个元素中离散排名落在值域区间 $I$ 的元素数，则
+\[
+ F_r(I)-F_{l-1}(I)=\sum_{j=l}^{r}[a_j\in I].
+\]
+每个子区间的频数差均非负。若左子区间含 $c$ 个元素，则 $k\le c$ 时进入左区间，否则进入右区间并令 $k\gets k-c$。
+\par
+初始要求 $1\le l\le r\le n$、$1\le k\le r-l+1$。这里的两个版本必须表示同一序列的嵌套前缀；任意历史修改版本的差未必非负。
+\end{frame}
+\begin{frame}{分叉版本不能随意相减}
+前缀版本 $root_r-root_{l-1}$ 的频数差表示数组区间 [l,r]，每一值域结点的差均非负。
+\par\medskip
+若两个版本分别由同一旧版本修改不同位置得到，它们的频数差可能含负数。
+\par\medskip
+路径复制支持任意历史查询，但第 k 小的版本差算法还依赖前缀包含关系。
+\end{frame}
+
+
+\begin{frame}[fragile]{C++：前缀频率版本}
+\begin{lstlisting}
+struct PNode { int l=0,r=0,cnt=0; };
+vector<PNode> tr(1);
+int update(int old,int L,int R,int x) {
+    int now=tr.size(); tr.push_back(tr[old]);
+    tr[now].cnt++;
+    if(L==R) return now;
+    int mid=(L+R)/2;
+    if(x<=mid) tr[now].l=update(tr[old].l,L,mid,x);
+    else       tr[now].r=update(tr[old].r,mid+1,R,x);
+    return now;
+}
+int kth(int u,int v,int L,int R,int k) {
+    if(L==R) return L;
+    int leftCount=tr[tr[v].l].cnt-tr[tr[u].l].cnt;
+    int mid=(L+R)/2;
+    if(k<=leftCount)
+        return kth(tr[u].l,tr[v].l,L,mid,k);
+    return kth(tr[u].r,tr[v].r,mid+1,R,k-leftCount);
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{完整查询流程}
+  对区间 $[l,r]$ 的第 $k$ 小：
+  \begin{enumerate}
+    \item 取两个版本根 $u=root[l-1]$、$v=root[r]$。
+    \item 计算值域左半部分在两个版本中的计数差。
+    \item 若差值不少于 $k$，递归进入左子树。
+    \item 否则将 $k$ 减去左侧计数差，递归进入右子树。
+    \item 到达值域叶结点后，得到压缩排名，再映射回原始数值。
+  \end{enumerate}
+  每层只访问一条根到叶路径，因此查询时间为 $O(\log M)$。
+\end{frame}
+
+\section{复杂度与应用}
+
+\begin{frame}{复杂度}
+  对长度为 $n$、值域大小为 $M$ 的数组：
+  \begin{itemize}
+    \item 建立 $n$ 个前缀版本：$O(n\log M)$ 个新结点。
+    \item 每次插入一个值：$O(\log M)$ 时间与新结点。
+    \item 历史版本区间和查询：$O(\log M)$（对值域树的普通区间查询）。
+    \item 区间第 $k$ 小：$O(\log M)$。
+    \item 总空间：$O(n\log M)$。
+  \end{itemize}
+  对一般单点修改版本，每次更新同样新建 $O(\log n)$ 个结点；总空间为初始树加上所有版本的新增结点。
+\end{frame}
+
+\begin{frame}{实现细节与练习}
+  \begin{itemize}
+    \item 旧版本结点必须保持不可变；任何修改都写入新结点。
+    \item 结点池容量应按 $O(n\log M)$ 估算，避免数组越界。
+    \item 空结点编号 $0$ 的统计值必须初始化为 $0$。
+    \item 第 $k$ 小要求 $1\le k\le r-l+1$。
+    \item 坐标压缩后，答案需要通过离散化数组还原。
+  \end{itemize}
+  \begin{enumerate}
+    \item 将前缀频率线段树改为查询区间内小于等于 $x$ 的元素个数。
+    \item 如何用路径复制支持多个分支版本，而不是只从最新版本更新？
+    \item 与主席树相比，普通线段树复制整棵树的空间差异有多大？
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{洛谷例题：P3834}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3834}{P3834：可持久化线段树 2}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定静态序列，多次查询区间 [l,r] 中第 k 小的数。
+\item \textbf{知识点应用：}对每个前缀建立一棵值域线段树，路径复制产生新版本；区间信息由第 r 个版本减去第 l−1 个版本得到。
+\item \textbf{解题切入：}离散化权值，建立前缀版本；在两棵版本树上同时向左或向右，按左子树计数决定第 k 小所在分支。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+  \textbf{大纲依据}
+  \begin{itemize}
+    \item《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》
+    \item CCF NOI科学委员会全体审定，日期：2025年4月15日。
+    \item 对应位置：2.3.2 数据结构。 知识点：可持久化数据结构；难度系数 8；项目编号 3.2.4.1。
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{说明}
+  \begin{itemize}
+    \item 本讲义围绕对应知识点独立组织教学内容。
+    \item 术语、算法、代码与例题以本讲正文中的定义和约定为准。
+    \item 参考资料及延伸阅读列于本页或正文相应位置。
+  \end{itemize}
+\end{frame}
+\end{document}

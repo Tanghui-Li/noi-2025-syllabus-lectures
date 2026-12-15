@@ -1,0 +1,137 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[割点、割边]{割点、割边}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{删除后的连通性}
+\begin{frame}{一条边与一个顶点的作用}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (a) at (0,0) {1};\node[v] (b) at (1,1.5) {2};\node[v] (c) at (2,0) {3};\node[v] (d) at (4,0) {4};\node[v] (e) at (5,1.5) {5};\node[v] (f) at (6,0) {6};\draw (a)--(b)--(c)--(a);\draw[red,thick] (c)--(d);\draw (d)--(e)--(f)--(d);
+\end{tikzpicture}\end{center}边 $(3,4)$ 是桥，顶点 3、4 是割点。三角形内部删去任意一条边仍保持连通。
+\end{frame}
+\begin{frame}{问题与基本概念}
+\small
+\begin{itemize}
+\item 割点删除后使连通分量数增加；
+\item 桥删除后使连通分量数增加。
+\item DFS 树边与返祖边决定子树能否绕过父结点连接到更早祖先。
+\end{itemize}
+\end{frame}
+\section{DFS 树上的判定}
+\begin{frame}{树边与返祖边}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v] (a) at (0,2) {1};\node[v] (b) at (0,.9) {2};\node[v] (c) at (0,-.2) {3};\node[v] (d) at (2,-.2) {4};\draw (a)--(b)--(c)--(d);\draw[blue,dashed] (c) to[bend left=50] (a);\node[right] at (0,2) {$dfn=1$};\node[right] at (0,.9) {$dfn=2$};\node[below] at (0,-.5) {$low=1$};\node[right] at (2,-.2) {$low=4$};
+\end{tikzpicture}\end{center}返祖边 $3-1$ 使 2--3 不成为桥；4 无法绕过父边到达祖先，3--4 为桥。
+\end{frame}
+\begin{frame}{割点与桥的严格不等号}
+\small
+\begin{itemize}
+\item 对 DFS 树边 $u\to v$，若 $low[v]>dfn[u]$，子树无法通过返祖边到达 $u$ 或其祖先，边 $(u,v)$ 是桥。
+\item 若 $low[v]\ge dfn[u]$，子树无法到达 $u$ 的严格祖先；删除 $u$ 会使该子树断开，非根 $u$ 是割点。
+\item 根结点是割点当且仅当 DFS 树孩子数至少为 2；多重边场景必须用边编号跳过父边，不能只按父顶点跳过。
+\end{itemize}
+\end{frame}
+\begin{frame}{重边下的桥判定}
+顶点 u、v 之间存在两条平行边。DFS 沿第一条从 u 到 v，另一条使 $low(v)\le dfn(u)$，故第一条不为桥。
+\par\medskip
+实现中只跳过进入 v 的那条原边编号；若跳过所有指向父结点的边，就会遗漏这一条返祖边。
+\end{frame}
+
+\begin{frame}[fragile]{无向图的桥与割点}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+// g[u]: pairs (v,edge_id); each edge has one id
+void dfs(int u,int pe){
+  dfn[u]=low[u]=++timer; int children=0;
+  for(auto [v,id]:g[u]){
+    if(id==pe) continue;
+    if(!dfn[v]){
+      ++children; dfs(v,id); low[u]=min(low[u],low[v]);
+      if(low[v]>dfn[u]) bridge[id]=true;
+      if(pe!=-1 && low[v]>=dfn[u]) cut[u]=true;
+    } else low[u]=min(low[u],dfn[v]);
+  }
+  if(pe==-1 && children>1) cut[u]=true;
+}
+\end{lstlisting}
+从每个未访问顶点以 \texttt{pe=-1} 开始；使用边编号可正确处理平行边。
+\end{frame}
+\section{分量与应用}
+\begin{frame}{删除桥后的分量}
+求出所有桥后，忽略这些边并重新 DFS，得到边双连通分量。两个不同分量之间的边必为桥；将每个分量缩成一点，得到森林。
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+Tarjan 一次 DFS O(n+m)，额外空间 O(n+m)。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 割点使用大于等于，桥使用严格大于；
+\item 根结点单独处理；
+\item 平行边要用边编号跳过父边。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P3388}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3388}{P3388：割点（割顶）}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求无向图中删除后会增加连通分量数的顶点。
+\item \textbf{知识点应用：}DFS 时间戳与 low 值判定割点条件。
+\item \textbf{解题切入：}根结点单独判断；非根结点检查 low[child]>=dfn[u]。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P8436}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P8436}{P8436：边双连通分量}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求无向图的边双连通分量。
+\item \textbf{知识点应用：}先识别桥，再忽略桥做连通分量搜索。
+\item \textbf{解题切入：}按边编号处理重边，避免把平行边误判为桥。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.9，难度系数 [7]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

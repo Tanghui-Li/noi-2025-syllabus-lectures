@@ -1,0 +1,88 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[联合体]{联合体}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{共享存储}
+\begin{frame}{同时保存还是二选一？}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b,minimum width=2cm] at (0,1) {整数};\node[b,minimum width=2cm] at (2.1,1) {实数};\node at (1.05,1.7){结构体：两个区域};\node[b,minimum width=3cm,fill=blue!10] at (1.05,-.5){整数 或 实数};\node at (1.05,.23){联合体：共享区域};
+\end{tikzpicture}\end{center}若一条记录只可能是整数或实数，两个成员可共享存储。大小与对齐由成员和实现决定。
+\end{frame}
+\begin{frame}[fragile]{切换活动成员}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+union Value { int i; double d; };
+Value v;
+v.i=42; cout<<v.i<<'\n';
+v.d=2.5; cout<<v.d<<'\n';
+\end{lstlisting}
+标量赋值使对应成员成为活动成员。读取非活动成员一般不合法。
+\end{frame}
+\section{类型标签}
+\begin{frame}[fragile]{记录当前值的类型}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+enum Kind { INTEGER, REAL };
+struct Number {
+  Kind kind;
+  union { int i; double d; } data;
+};
+Number x;
+x.kind=INTEGER; x.data.i=42;
+if(x.kind==INTEGER) cout<<x.data.i;
+else cout<<x.data.d;
+\end{lstlisting}
+标签必须与活动成员一致。
+\end{frame}
+\begin{frame}{活动成员的切换}
+联合体可存 int 或 double，另存枚举标签。先存 12 并标记整数，再存 3.5 并改标签为浮点。
+\par\medskip
+读取函数先据标签选择成员；切换后旧成员不再活动。variant 封装标签与存储。
+\end{frame}
+
+\begin{frame}[fragile]{C++17 的 variant}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+variant<int,double> x=42;
+if(holds_alternative<int>(x)) cout<<get<int>(x);
+x=2.5;
+cout<<get<double>(x);
+\end{lstlisting}
+需要头文件 variant；标准库管理活动类型。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.10.2，难度系数 [3]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

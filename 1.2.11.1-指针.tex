@@ -1,0 +1,100 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[指针]{指针}
+\author{}
+\date{}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{对象与地址}
+\begin{frame}[fragile]{从两个整数开始}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int x=5,y=9;
+int* p=&x;
+*p=8;
+p=&y;
+*p=12;
+cout<<x<<' '<<y; // 8 12
+\end{lstlisting}
+取地址、解引用与改变指向是三种不同操作。
+\end{frame}
+\begin{frame}{指针自身也是对象}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[b] (x) at (0,1){x: 8};\node[b] (y) at (3,1){y: 12};\node[b] (p) at (1.5,0){p};\draw[->,gray,dashed] (p)--(x) node[midway,below left]{原指向};\draw[->,thick,blue] (p)--(y) node[midway,below right]{当前};
+\end{tikzpicture}\end{center}多个指针也可以指向同一个对象。
+\end{frame}
+\begin{frame}[fragile]{把地址传入函数}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+void increment(int* p) {
+  if(p!=nullptr) ++*p;
+}
+int x=5;
+increment(&x);
+increment(nullptr);
+\end{lstlisting}
+非空参数须指向存活的整数；调用后 x 为 6。
+\end{frame}
+\section{访问条件}
+\begin{frame}[fragile]{指向常量与常量指针}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int x=3,y=4;
+const int* p=&x;
+p=&y;
+int* const q=&x;
+*q=7;
+\end{lstlisting}
+前者限制经由指针写入对象；后者限制改变指针本身。
+\end{frame}
+\begin{frame}[fragile]{局部对象的生命周期}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+int* p=nullptr;
+{
+  int x=9;
+  p=&x;
+  cout<<*p;
+}
+p=nullptr;
+\end{lstlisting}
+块结束后 x 已销毁，旧指针不能解引用。非空检查不能证明对象仍然存活。
+\end{frame}
+\begin{frame}{置空指针会改变对象吗}
+设 \texttt{int x=7; int* p=nullptr;}，令 p 指向 x，给 \texttt{*p} 赋值 9，再令 p 为空。x 仍为 9。
+\par\medskip
+指针值改变与对象生命周期是不同事件。空指针不能解引用。
+\end{frame}
+
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.2.11.1，难度系数 [4]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

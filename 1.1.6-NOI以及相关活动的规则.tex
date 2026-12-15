@@ -1,0 +1,84 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节导航和逐帧圆点；只关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留 Berlin 原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\scriptsize,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.2em}
+\title[NOI以及相关活动的规则]{NOI以及相关活动的规则}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{赛前}
+\begin{frame}{阅读当年竞赛规则}
+\begin{itemize}
+\item 确认参赛资格、报名时间、场次、语言和允许使用的软件及设备。
+\item 根据正式通知确认考场文件名、提交方式、时间与内存限制。
+\item 各活动和年度的安排可能不同；官方规则与赛场通知是执行依据。
+\end{itemize}
+\end{frame}
+\begin{frame}{阅读通知时提取什么}
+\begin{tabular}{l|l}
+条目 & 需要确认的信息\\\hline
+报名 & 资格、时间、地点\\
+环境 & 语言版本、编译器、设备\\
+评测 & 文件名、提交方式、判分\\
+纪律 & 允许使用的资料和软件\\
+复核 & 公示时间、申诉渠道
+\end{tabular}
+具体要求以当届正式文件为准。
+\end{frame}
+\section{赛中}
+\begin{frame}{从读题到提交}
+\begin{itemize}
+\item 题目描述规定任务；输入格式说明数据结构；输出格式规定答案的表示。
+\item 先阅读数据范围和样例，确定算法和数据类型。
+\item 使用规定的编辑与编译环境；遵守通信、资料、设备和诚信要求。
+\end{itemize}
+\end{frame}
+\begin{frame}{理解评测结果}
+\begin{itemize}
+\item AC：答案通过；WA：输出与评测要求不符。
+\item TLE：超过时间限制；MLE：超过内存限制；RE：运行异常；CE：编译错误。
+\item 实际评测结果名称和判分规则由当场系统确定。
+\end{itemize}
+\end{frame}
+\begin{frame}{构造边界样例}
+求数组最大值：单元素 $-7$、全负数 $-5,-2,-9$、重复最大值 $3,3,1$ 的答案为 $-7,-2,3$。
+\par\medskip
+若全负数返回 0，检查初值；若大规模输入超时，再分析复杂度。
+\end{frame}
+
+\begin{frame}{样例通过之后}
+给定任务：求 $n$ 个整数的和。
+\begin{itemize}\item 样例仅包含三个较小整数；\item 根据题目数据范围，另测最小规模、全为零、最大绝对值；\item 若允许负数，还要测试正负混合；\item 核对指定输入输出方式及文件名，再提交。\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.1.1.6，难度系数 [1]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\end{itemize}
+\end{frame}
+\end{document}

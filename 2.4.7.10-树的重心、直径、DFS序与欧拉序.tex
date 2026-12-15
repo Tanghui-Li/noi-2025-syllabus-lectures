@@ -1,0 +1,124 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[树的重心、直径、DFS序与欧拉序]{树的重心、直径、DFS序与欧拉序}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{重心}
+\begin{frame}{延续树的基础课件}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(2,1){1};\node[v](b)at(.6,0){2};\node[v](c)at(3.4,0){3};\node[v](d)at(0,-1){4};\node[v](e)at(1.2,-1){5};\node[v](f)at(3.4,-1){6};\draw(a)--(b)--(d);\draw(b)--(e);\draw(a)--(c)--(f);
+\end{tikzpicture}\end{center}删除 1 后的连通块大小为 3、2；删除 2 后为 3、1、1。因此 1 与 2 都是重心。
+\end{frame}
+\begin{frame}{如何求出所有重心}
+任选根，DFS 得到子树大小 $sz[u]$。删除顶点 $u$ 后，连通块大小分别是各孩子的子树大小及 $n-sz[u]$。令
+\[M(u)=\max\bigl(\{n-sz[u]\}\cup\{sz[v]:v\text{ 是 }u\text{ 的孩子}\}\bigr).\]
+满足 $M(u)\le n/2$ 的点恰是重心。遍历所有树边即可在线性时间计算。
+\end{frame}
+\begin{frame}{重心与距离和的关系}
+\small
+\begin{itemize}
+\item 设 $D(u)=\sum_x \operatorname{dist}(u,x)$，边 $uv$ 将树分成两部分，$v$ 侧有 $s$ 个顶点。
+\item 从 $u$ 移到 $v$ 后，$s$ 个顶点距离各减 1，其余 $n-s$ 个顶点距离各加 1。故 $D(v)-D(u)=n-2s$。
+\item 若存在大小超过 $n/2$ 的连通块，向其移动可严格减少距离和。若每块至多 $n/2$，沿任意路径离开该点时，所进入的子树只会越来越小，距离和不减。
+\item 因此无权树的距离和最小点恰是重心；该证明也给出重心存在性。
+\end{itemize}
+\end{frame}
+\section{直径}
+\begin{frame}{最长简单路径}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[v](a)at(2,1){1};\node[v](b)at(.6,0){2};\node[v](c)at(3.4,0){3};\node[v](d)at(0,-1){4};\node[v](e)at(1.2,-1){5};\node[v](f)at(3.4,-1){6};\draw(a)--(b)--(d);\draw(b)--(e);\draw(a)--(c)--(f);\draw[blue,very thick](d)--(b)--(a)--(c)--(f);
+\end{tikzpicture}\end{center}例如 $4-2-1-3-6$ 有 4 条边，是一条直径。无权树可从任意顶点出发找最远点，再从该最远点找最远点。
+\end{frame}
+\begin{frame}{另一种算法：树形 DP}
+记 $h[u]$ 为 $u$ 到后代的最大距离（按边数），叶子为 0。枚举孩子的 $1+h[v]$，取最大两项 $a,b$，不足两项补 0，则经过 $u$ 且以 $u$ 为最高点的最长路径长度为 $a+b$。
+\[\operatorname{diameter}=\max_u(a_u+b_u).\]
+每条路径均有唯一最高点，故此枚举覆盖所有候选。
+\end{frame}
+\begin{frame}{用两条向下路径更新直径}
+某结点 u 的三个孩子提供向下最长长度 5、3、2（已含连接边）。经过 u 的最长路径使用不同孩子中的两条，长度为 8。
+\par\medskip
+向父亲返回的最长向下长度仅为 5。逐结点维护两个最大值即可在线性时间内求直径（无权或非负边权）。
+\end{frame}
+
+\section{遍历序列}
+\begin{frame}{DFS 序与欧拉游走}
+仍以 1 为根，按编号访问孩子：
+\begin{itemize}\item 先序（每点只记录一次）：1,2,4,5,3,6。\item 欧拉游走（进入及每次回到父结点均记录）：1,2,4,2,5,2,1,3,6,3,1。\end{itemize}
+先序中子树 2 对应连续区间 $[2,4]$。完整游走含 $2n-1$ 项，可用于 LCA 的 RMQ 转化。
+\end{frame}
+\begin{frame}{复杂度分析}
+\small
+\begin{block}{复杂度结论}
+重心、直径和 DFS 序均可在线性时间构建；区间查询可再结合前缀和或线段树。
+\end{block}
+
+\end{frame}
+\begin{frame}{实现细节}
+\small
+\begin{itemize}
+\item 树中心与重心不是同一概念；
+\item 直径端点不一定唯一；
+\item 进入时间和完整欧拉序的区间定义不同。
+\end{itemize}
+
+\end{frame}
+\section{例题}
+\begin{frame}{洛谷例题：P1395}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1395}{P1395：会议}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}求树上到所有顶点距离和最小的顶点。
+\item \textbf{知识点应用：}树的重心与删除后最大连通块大小最小有关；题目可用重心性质或换根 DP 分析。
+\item \textbf{解题切入：}计算子树大小与各侧连通块规模，比较候选顶点。
+\end{itemize}
+\end{frame}
+\begin{frame}{洛谷例题：P1099}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P1099}{P1099：树网的核}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}在树的直径上选取受长度约束的路径，使最大偏心距最小。
+\item \textbf{知识点应用：}题目以树的直径为基础，分析直径路径和其余分支到路径的距离。
+\item \textbf{解题切入：}先求直径，再在直径上滑动选取长度受限的区间。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.4.7.10，难度系数 [6]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：OI Wiki（\url{https://oi-wiki.org/}）。
+\end{itemize}
+\end{frame}
+\end{document}

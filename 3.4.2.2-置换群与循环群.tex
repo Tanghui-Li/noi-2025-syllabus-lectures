@@ -1,0 +1,130 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[置换群与循环群]{置换群与循环群}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{定义}
+\begin{frame}{置换与复合}
+\small
+集合 $\{1,2,\ldots,n\}$ 到自身的双射称为一个\textbf{置换}。置换可以表示为排列，也可写成映射 $\sigma(i)$。两个置换的运算是函数复合：先执行右侧置换，再执行左侧置换。所有 $n$ 个元素的置换在复合下构成对称群 $S_n$，其阶为 $n!$。
+\end{frame}
+\begin{frame}{循环表示}
+\small
+循环表示描述元素在反复应用置换时形成的轨道。例如 $(1\ 3\ 4)$ 表示 $1\mapsto3$、$3\mapsto4$、$4\mapsto1$，未写出的元素固定不动。任意置换都可以唯一分解为若干个互不相交的循环，顺序和每个循环的起点不影响置换。互不相交循环彼此交换。
+\end{frame}
+\section{性质与推导}
+\begin{frame}{置换的阶}
+\small
+若置换分解为长度分别为 $l_1,\ldots,l_k$ 的互不相交循环，则置换的阶为\[ord(\sigma)=\operatorname{lcm}(l_1,\ldots,l_k).\]因为每个长度为 $l_i$ 的循环需要执行 $l_i$ 次才回到原位，整个置换回到恒等置换所需次数是这些长度的最小公倍数。
+\end{frame}
+\begin{frame}{置换符号}
+\small
+一次交换两个元素称为一个对换。任意置换都能分解为对换，其所需对换次数的奇偶性固定。偶数次对换的置换称为偶置换，奇数次称为奇置换。置换符号 $sgn(\sigma)\in\{+1,-1\}$ 满足 $sgn(\sigma\tau)=sgn(\sigma)sgn(\tau)$。长度为 $l$ 的循环可分解为 $l-1$ 个对换，因此符号为 $(-1)^{l-1}$。
+\end{frame}
+\begin{frame}{循环置换生成的子群}
+\small
+若一个置换 $\sigma$ 的所有幂构成一个群，则称其生成循环子群 $\langle\sigma\rangle$。该子群的阶等于 $ord(\sigma)$。例如 $\sigma=(1\ 2\ 3\ 4)$ 的阶为 $4$，其幂依次为恒等、$\sigma$、$(1\ 3)(2\ 4)$、$\sigma^{-1}$。置换群中的循环结构可用于研究对称和计数。
+\end{frame}
+\section{应用}
+\begin{frame}{计算一个置换的阶与符号}
+\small
+设 $\sigma=(1\ 2\ 3)(4\ 5)(6\ 7\ 8\ 9)$。循环长度为 $3,2,4$，因此置换阶为 $\operatorname{lcm}(3,2,4)=12$。符号为 $(-1)^{2+1+3}=(-1)^6=+1$，所以是偶置换。该计算无需展开成大量对换。
+\end{frame}
+\begin{frame}{循环类型与组合计数}
+\small
+置换的\textbf{循环类型}记录每种长度循环的数量，例如 $1^{a_1}2^{a_2}\cdots$。若存在置换 $\pi$ 使 $\tau=\pi\sigma\pi^{-1}$，则称 $\sigma$ 与 $\tau$ 共轭；共轭置换具有相同循环类型。循环类型用于计算置换群的共轭类大小、置换的固定点分布，以及 Burnside 引理和 Pólya 计数中的循环指标。算法中也常用置换循环分解求重复应用置换后的元素位置。
+\end{frame}
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 把映射 $1\to2,2\to4,4\to1,3\to3$ 写成循环表示。\item 计算置换 $(1\ 2\ 3\ 4\ 5)(6\ 7)$ 的阶和符号。\item 证明互不相交循环可交换。\item 说明长度为 $l$ 的循环可以写成 $l-1$ 个对换。\end{itemize}置换群把排列的复合统一成群运算，循环分解是计算阶、符号和对称计数的基础。
+\end{frame}
+
+\begin{frame}{循环分解与置换的阶}
+\begin{itemize}
+\item 置换 (1 3 5)(2 4) 由两个不相交循环组成；第一个循环每 3 次复合回到原位，第二个每 2 次。
+\item 整个置换的最小正周期为 lcm(3,2)=6。
+\item 长度为 k 的循环可写成 k-1 个对换，其符号为 (-1)\textasciicircum{}(k-1)；该置换的符号为负。
+\end{itemize}
+\end{frame}
+\begin{frame}{复合方向影响置换结果}
+规定先执行右侧置换。令 $\sigma=(1\ 2)$、$\tau=(2\ 3)$，则 $\sigma\tau$ 把 1 映到 2、2 映到 3、3 映到 1，即 $(1\ 2\ 3)$。
+\par\medskip
+反向复合得到 $(1\ 3\ 2)$，二者不同。置换群通常不交换，计算时应先约定复合方向。
+\end{frame}
+
+
+\section{专题推演}
+\begin{frame}{置换的循环分解}
+\small
+\begin{itemize}
+\item 置换是有限集合到自身的双射；每个置换都可唯一分解为若干互不相交的循环（忽略循环排列顺序）。
+\item 例如置换 $1\to2,2\to3,3\to1,4\to4$ 写成 $(1\ 2\ 3)(4)$；循环长度为 3 和 1。
+\item 循环群由一个元素的幂生成；置换的阶等于各不相交循环长度的最小公倍数。
+\end{itemize}
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P5233}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5233}{P5233：爱之项链}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}统计由多个可旋转戒指组成的项链方案；旋转后相同的戒指或项链视为相同。
+\item \textbf{知识点应用：}每次旋转对应一个置换，所有旋转构成循环群；不同层级的旋转等价关系需要分别处理。
+\item \textbf{解题切入：}将旋转作用表示为置换，研究置换的循环结构及固定染色方案。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.2.2，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Rotman, A First Course in Abstract Algebra, 3rd ed., 2006.
+\item Stanley, Enumerative Combinatorics, Vol. 1, 2nd ed., 2012.
+\end{itemize}
+\end{frame}
+\end{document}

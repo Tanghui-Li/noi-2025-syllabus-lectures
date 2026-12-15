@@ -1,0 +1,168 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[Burnside 引理与 Pólya 定理]{Burnside 引理与 Pólya 定理}
+\author{}
+\date{}
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{群作用与轨道}
+
+\begin{frame}{按对称性合并等价染色}
+\small
+给定若干位置和颜色，若旋转、翻转等对称变换后得到的染色视为同一种方案，就需要统计对称等价类数量。群 $G$ 作用在集合 $X$ 上，两个对象若可通过某个群元素互相变换，则属于同一个\textbf{轨道}（orbit）。计数目标是轨道数量，而不是原始对象数量。
+\end{frame}
+
+\begin{frame}{置换如何作用于对象}
+\small
+群作用是映射 $G\times X\to X$，满足单位元不改变对象，且群运算与连续作用一致。对多边形染色，旋转和翻转组成二面体群；每个群元素都把顶点位置置换。一个染色在某个变换下保持不变，称为该变换的\textbf{固定点}。记 $Fix(g)=\{x\in X:g\cdot x=x\}$。
+\end{frame}
+
+\begin{frame}{Burnside 引理}
+\small
+\textbf{Burnside 引理}：有限群 $G$ 作用在有限集合 $X$ 上时，轨道数为\[|X/G|=\frac1{|G|}\sum_{g\in G}|Fix(g)|.\]即对所有对称变换统计其固定对象数，求和后除以群大小。证明可对每个对象与使其固定的群元素对计数，再按轨道分组；每个轨道对总和的贡献恰为 $|G|$。
+\end{frame}
+
+\begin{frame}{Burnside 引理的轨道计数}
+\small
+\begin{itemize}
+\item 群 $G$ 作用在集合 $X$ 上，把可通过群元素互相变换的对象划为一个轨道；Burnside 引理说明轨道数等于 $\frac1{|G|}\sum_{g\in G}|Fix(g)|$。
+\item 计数圆环染色时，旋转群作用于位置集合；每个旋转固定的染色数取决于旋转置换的循环个数。
+\item P\'olya 定理进一步通过循环指数把颜色数代入，得到不同颜色数下的等价染色方案数。
+\end{itemize}
+\end{frame}
+
+\section{旋转染色}
+
+\begin{frame}{项链旋转等价染色}
+\small
+长度为 $n$ 的圆环用 $q$ 种颜色染色，只把旋转视为等价。旋转 $k$ 个位置后，位置被分成 $\gcd(n,k)$ 个循环，因此固定染色必须在每个循环内颜色相同，固定染色数为 $q^{\gcd(n,k)}$。旋转等价的染色数为\[\frac1n\sum_{k=0}^{n-1}q^{\gcd(n,k)}.\]该公式直接来自 Burnside 引理。
+\end{frame}
+
+\begin{frame}{四颗珠子的旋转染色}
+\begin{itemize}
+\item 两色染 4 个标号位置，旋转 0、1、2、3 格对应的置换循环数分别为 4、1、2、1。
+\item 每个循环内部颜色必须一致，因此固定染色数为 16、2、4、2。
+\item Burnside 引理取平均得 (16+2+4+2)/4=6 种旋转等价类；若再允许翻转，群及固定点计数均要重新计算。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{固定点数与循环分解}
+\small
+一个置换固定某个顶点染色，当且仅当同一循环中的顶点颜色一致。若置换有 $c(g)$ 个循环，使用 $q$ 种颜色时固定染色数为 $q^{c(g)}$。这解释了项链公式中的 $q^{\gcd(n,k)}$。对更一般的颜色限制或颜色权重，循环指标保留各循环长度信息，再通过代入多项式完成计数。
+\end{frame}
+\begin{frame}{翻转对固定染色数的影响}
+四颗珠子二染色。沿穿过对角顶点的轴翻转，置换有两个不动点和一个 2-循环，共 3 个循环，固定染色 $2^3=8$。
+\par\medskip
+沿穿过两条对边中点的轴翻转，有两个 2-循环，固定染色 $2^2=4$。
+\par\medskip
+固定数取决于置换的循环类型，不能把所有翻转视作同一种。
+\end{frame}
+
+
+\section{循环指标}
+
+\begin{frame}{循环指标多项式}
+\small
+设 $c_i(g)$ 为置换 $g$ 中长度为 $i$ 的循环数，循环指标为
+\[Z_G(x_1,x_2,\ldots)=\frac1{|G|}\sum_{g\in G}\prod_i x_i^{c_i(g)}.\]
+\begin{itemize}
+\item $q$ 种颜色的轨道总数为 $Z_G(q,q,\ldots)$。
+\item 若颜色 $j$ 的形式变量为 $a_j$，代入 $x_i=\sum_{j=1}^q a_j^i$，得到按各颜色使用次数计数的多变量母函数。
+\item 系数 $[a_1^{k_1}\cdots a_q^{k_q}]$ 统计恰好使用指定次数的等价染色。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{从循环指标提取系数}
+\small
+三颗珠子只允许旋转，循环群的循环指标为
+\[Z_{C_3}(x_1,x_2,x_3)=\tfrac13(x_1^3+2x_3).\]
+两种颜色 $a,b$ 的生成函数为
+\[\tfrac13((a+b)^3+2(a^3+b^3))=a^3+a^2b+ab^2+b^3.\]
+因此恰好使用两颗 $a$、一颗 $b$ 的轨道数是 $1$；总数为 $4$。
+\end{frame}
+
+\begin{frame}{旋转群与二面体群}
+\small
+只考虑旋转时使用循环群 $C_n$；同时考虑旋转和翻转时使用二面体群 $D_n$，其元素包括 $n$ 个旋转和 $n$ 个反射（通常群阶为 $2n$）。反射的循环类型取决于 $n$ 的奇偶及反射轴穿过顶点还是边。若还要求颜色数量固定，需使用循环指标的多变量系数提取，而不是简单代入 $q$。
+\end{frame}
+
+\section{练习}
+
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 用 Burnside 引理计算三位置圆环的二色旋转等价染色数。\item 说明长度为 $n$ 的旋转置换 $k$ 步后为何有 $\gcd(n,k)$ 个循环。\item 写出正方形旋转群的循环类型。\item 区分只考虑旋转与同时考虑旋转、翻转的等价关系。\end{itemize}Burnside 引理把轨道计数化为固定点计数；Pólya 定理进一步利用循环类型系统化处理染色问题。
+\end{frame}
+
+\begin{frame}{洛谷例题：P4980}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P4980}{P4980：Pólya 定理}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}统计环上 n 个顶点使用 n 种颜色的染色方案，旋转后相同的方案视为等价。
+\item \textbf{知识点应用：}Burnside 引理对群中每个旋转统计固定染色数并取平均；Pólya 定理进一步利用置换循环结构组织计数。
+\item \textbf{解题切入：}枚举旋转位移 k，求其置换循环数 gcd(n,k)，统计固定染色方案并按群阶取平均。
+\end{itemize}
+\end{frame}
+
+\begin{frame}{洛谷例题：P5233}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P5233}{P5233：爱之项链}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}统计由旋转等价关系定义的项链方案数。
+\item \textbf{知识点应用：}题目中的环形结构具有循环对称性，适合用群作用和 Burnside/Pólya 计数。
+\item \textbf{解题切入：}明确每一层允许的旋转群，分别计算固定方案数，再按等价关系组合。
+\end{itemize}
+\end{frame}
+
+\section{参考资料}
+
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.2.5，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Pólya and Read, Combinatorial Enumeration of Groups, Graphs, and Chemical Compounds, 1987.
+\item Stanley, Enumerative Combinatorics, Vol. 1, 2nd ed., 2012.
+\end{itemize}
+\end{frame}
+\end{document}

@@ -1,0 +1,93 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usetheme{Berlin}
+% 保留 Berlin 原生章节导航与逐帧圆点，关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏，保留主题原有配色。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{language=C++,basicstyle=\ttfamily\tiny,keywordstyle=\bfseries,
+  commentstyle=\itshape,showstringspaces=false,breaklines=true,columns=fullflexible,
+  keepspaces=true,tabsize=2,frame=none}
+\lstdefinestyle{bash}{language=bash,basicstyle=\ttfamily\scriptsize,
+  showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=2,frame=none}
+\setlength{\parskip}{0.25em}
+\title[集合（set）、多重集合（mu…]{集合（set）、多重集合（multiset）}
+\author{}
+\date{}
+\usepackage{booktabs}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\section{有序集合}
+\begin{frame}{插入 4、1、4、2}
+\begin{center}\begin{tikzpicture}[>=Latex, every node/.style={font=\small},v/.style={circle,draw,minimum size=7mm,inner sep=1pt},b/.style={draw,minimum width=10mm,minimum height=7mm}]
+\node[anchor=east] at (-.65,0.0) {set};
+\node[b] at (0.0,0.0) {1};
+\node[b] at (0.94,0.0) {2};
+\node[b,fill=blue!15] at (1.88,0.0) {4};
+\node[anchor=east] at (-.65,-0.85) {multiset};
+\node[b] at (0.0,-0.85) {1};
+\node[b] at (0.94,-0.85) {2};
+\node[b,fill=blue!15] at (1.88,-0.85) {4};
+\node[b,fill=blue!15] at (2.82,-0.85) {4};
+\end{tikzpicture}\end{center}set 保留一个等价键；multiset 保留全部。二者按比较关系有序遍历。
+\end{frame}
+\begin{frame}[fragile]{查找区间边界}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+multiset<int> s{1,2,2,5};
+auto a=s.lower_bound(2);
+auto b=s.upper_bound(2);
+cout<<distance(a,b); // 2
+\end{lstlisting}
+默认升序比较时，前者指向第一个不小于 2，后者指向第一个大于 2；成员函数为对数时间，distance 与经过的元素数成正比。
+\end{frame}
+\begin{frame}[fragile]{动态前驱和后继}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+auto it=s.lower_bound(x);
+if(it!=s.begin()) cout<<*prev(it); // < x
+it=s.upper_bound(x);
+if(it!=s.end()) cout<<*it; // > x
+\end{lstlisting}
+先检查边界，再移动或解引用。
+\end{frame}
+\begin{frame}{有序集合的边界查询}
+集合 $\{2,5,9\}$ 中，lower\_bound(5) 指向 5，upper\_bound(5) 指向 9；严格前驱为 2。
+\par\medskip
+查询 10 的后继时迭代器为 end；查询 1 的前驱时不能对 begin 做自减。先检查边界，再取元素。
+\end{frame}
+
+\section{重复元素}
+\begin{frame}[fragile]{删除一次与删除全部}
+\begin{lstlisting}[style=cpp,basicstyle=\ttfamily\scriptsize]
+auto it=s.find(2);
+if(it!=s.end()) s.erase(it); // one 2
+s.erase(2);                 // all remaining 2s
+\end{lstlisting}
+按迭代器删除单个元素，按键删除全部等价键。
+\end{frame}
+\begin{frame}{复杂度与能力边界}
+插入与按键定位为 $O(\log n)$；multiset 的 count 和按键 erase 还与等价元素数量有关。按迭代器删除为摊还常数时间。迭代器为双向，标准 set 不直接提供对数时间的排名或第 $k$ 小查询。
+\end{frame}
+\section{参考}
+\begin{frame}{参考资料}
+\footnotesize
+\begin{itemize}
+\item 大纲对应：2.2.2.2.3，难度系数 [5]。
+\item CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。\url{https://www.noi.cn/}
+\item 延伸阅读：\url{https://en.cppreference.com/}。
+\end{itemize}
+\end{frame}
+\end{document}

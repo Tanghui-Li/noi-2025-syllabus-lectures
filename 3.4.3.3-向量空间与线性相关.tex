@@ -1,0 +1,120 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usetheme{Berlin}
+% 保留 Berlin 原生上方章节/逐帧导航；关闭中间空置的副章节导航栏。
+\makeatletter
+\beamer@theme@subsectionfalse
+\makeatother
+% 页脚合并为一栏；Berlin 原有配色、字体、区块和导航保持不变。
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[colsep=1.5pt]{upper separation line foot}\end{beamercolorbox}%
+  \begin{beamercolorbox}[ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill
+    \usebeamercolor[fg]{page number in head/foot}\usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[colsep=1.5pt]{lower separation line foot}\end{beamercolorbox}%
+}
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  frame=none
+}
+\lstset{style=cpp}
+\setlength{\parskip}{0.2em}
+\title[向量空间与线性相关]{向量空间与线性相关}
+\author{}
+\date{}
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\section{定义}
+\begin{frame}{向量及其线性组合}
+\small
+向量空间是在一个数域 $F$ 上的集合 $V$，其中定义向量加法和数乘，并满足相应的交换、结合、分配、零向量和负向量等公理。$F$ 常取实数或有理数，也可取有限域。向量可以是数列、矩阵、多项式或函数。\textbf{线性组合}是 $v_1,\ldots,v_k$ 的表达式 $a_1v_1+\cdots+a_kv_k$，其中系数 $a_i\in F$。
+\end{frame}
+\begin{frame}{封闭性条件}
+\small
+非空子集 $W\subseteq V$ 若对向量加法和数乘封闭，则称为\textbf{子空间}。等价地，任意 $u,v\in W$ 和标量 $a,b\in F$，都有 $au+bv\in W$。例如，所有满足 $x+y+z=0$ 的三维向量构成 $\mathbb R^3$ 的一个平面子空间；不经过原点的平面通常不是子空间。
+\end{frame}
+\section{性质与推导}
+\begin{frame}{由向量生成的空间}
+\small
+向量组 $v_1,\ldots,v_k$ 的所有线性组合构成其\textbf{张成空间}（span），记为 $span(v_1,\ldots,v_k)$。若张成空间等于整个 $V$，则该向量组生成 $V$。生成意味着空间中每个向量都能由这组向量线性表示。求解线性方程组 $Ax=b$，就是判断 $b$ 是否属于矩阵列向量的张成空间。
+\end{frame}
+\begin{frame}{存在非平凡线性关系}
+\small
+向量组 $v_1,\ldots,v_k$ 若存在不全为零的系数 $a_i$，使\[a_1v_1+\cdots+a_kv_k=0,\]则称线性相关；否则称线性无关。线性相关表示至少一个向量可由其他向量线性表示。若 $k$ 个向量线性无关，则它们提供 $k$ 个独立方向。$\mathbb R^n$ 中超过 $n$ 个向量必线性相关。
+\end{frame}
+\begin{frame}{秩与零空间}
+\small
+矩阵 $A$ 的列空间是其列向量的张成空间；零空间为 $\{x:Ax=0\}$。矩阵的\textbf{秩}是列空间维数，也等于最大线性无关列数。秩-零化度定理：若 $A$ 有 $n$ 列，则\[rank(A)+nullity(A)=n,\]其中 $nullity(A)$ 是零空间维数。高斯消元可计算秩、判断列向量线性相关并求解线性方程组。
+\end{frame}
+\section{应用}
+\begin{frame}{判断三个向量是否线性无关}
+\small
+在 $\mathbb R^3$ 中取 $v_1=(1,0,1)^T$、$v_2=(0,1,1)^T$、$v_3=(1,1,2)^T$。注意 $v_3=v_1+v_2$，因此三个向量线性相关，且第三个向量不增加张成空间维数。把它们作为矩阵列向量进行高斯消元，会出现一个自由变量，秩为 $2$。
+\end{frame}
+\begin{frame}{空间的坐标系统}
+\small
+向量组若既线性无关又张成整个空间，则称为一组\textbf{基}。基中向量个数称为空间维数。相对于固定基，每个向量有唯一的坐标表示。不同基给出不同坐标，但维数保持不变。选择合适的基可以简化线性变换表示，例如把矩阵对角化或把某些约束转化为稀疏结构。
+\end{frame}
+\begin{frame}{自由变量为何给出零空间的维数？}
+\small
+将矩阵 $A\in F^{m\times n}$ 行化简为阶梯形。若有 $r$ 个主元，剩余 $n-r$ 个变量可以任取；主元变量由回代唯一确定。让一个自由变量为 1、其他自由变量为 0，得到 $n-r$ 个解向量。
+这些向量在自由变量坐标中构成单位阵，所以线性无关；任意齐次解都可按其自由变量的值线性组合得到。
+故 $\dim\ker A=n-r$。这就是秩—零化度定理在矩阵消元中的具体解释。
+\end{frame}
+\begin{frame}{用矩阵的核解释线性相关}
+矩阵 $A=\begin{pmatrix}1&0&1\\0&1&1\end{pmatrix}$，第三列等于前两列之和。
+\par\medskip
+齐次方程 $Ax=0$ 给出 $x_1=-x_3,x_2=-x_3$，核由向量 (-1,-1,1) 张成。
+\par\medskip
+秩为 2、核维数为 1，两者之和等于定义域维数 3。
+\end{frame}
+
+\begin{frame}{练习}
+\small
+\textbf{练习：}\begin{itemize}\item 判断 $\{(1,0),(0,1),(1,1)\}$ 是否线性相关。\item 写出平面 $x+y+z=0$ 的一组基。\item 解释矩阵秩为何等于列空间维数。\item 对 $A x=0$，说明自由变量数量与零空间维数的关系。\end{itemize}向量空间用线性组合描述可达方向；线性相关、张成、基和维数共同刻画其结构。
+\end{frame}
+
+
+
+\section{例题}
+\begin{frame}{洛谷例题：P3812}
+\small
+\begin{block}{题目}
+\href{https://www.luogu.com.cn/problem/P3812}{P3812：线性基}
+\end{block}
+\begin{itemize}
+\item \textbf{题目任务：}给定若干整数，选择任意子集，使其异或和最大。
+\item \textbf{知识点应用：}把每个整数的二进制位视为有限域 F\ensuremath{{}_2} 上的向量，异或对应向量加法；线性相关性决定哪些向量可由其他向量生成。
+\item \textbf{解题切入：}用高斯消元式插入向量，消去已有主元，保留线性无关的生成向量。
+\end{itemize}
+\end{frame}
+\section{参考}
+\begin{frame}{大纲对应与参考资料}
+\footnotesize
+\begin{itemize}
+\item 对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.3.3，难度系数 9。
+\item 大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。
+\item Strang, Introduction to Linear Algebra, 5th ed., 2016.
+\item Axler, Linear Algebra Done Right, 3rd ed., 2015.
+\end{itemize}
+\end{frame}
+\end{document}
