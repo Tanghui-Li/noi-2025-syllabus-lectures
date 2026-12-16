@@ -15,6 +15,7 @@
 - [PDF 目录（gh-pages 分支）](https://github.com/Tanghui-Li/noi-2025-syllabus-lectures/tree/gh-pages/pdf)：可直接在 GitHub 中打开 PDF。
 - `main` 分支维护 TeX 源码及课程目录；`web/lessons/` 维护独立 HTML 课程，`pdf/` 由 GitHub Actions 编译，网站自动发布。
 - HTML 课程整合独立导入、详细理论与证明、代码实现、例题、随堂练习以及原生交互演示；构建时将讲稿正文组织为可检索的 HTML、MathML 和代码块。
+- `web/supplements/` 保存全部 277 讲新增的专题例题、推导和可展开练习解析；`web/programs/` 提供完整 C++17 示例及输入输出样例，CI 自动编译并校验样例。
 - 下载完整交付 ZIP 并解压后，打开 `index.html` 可离线阅读。GitHub 的 main 分支源码 ZIP 仅包含源文件，整套 PDF 可从 gh-pages 分支的 Code → Download ZIP 下载。
 
 文件编号为按大纲条目顺序编制的项目内部索引。

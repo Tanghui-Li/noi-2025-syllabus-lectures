@@ -40,6 +40,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pandoc poppler-utils
+      - name: 编译并验证教学示例程序
+        run: python3 scripts/check_web_programs.py
       - name: 编译改动讲稿并准备网站
         run: python3 scripts/publish.py build
       - name: 保存最新 PDF 与 HTML 到 gh-pages 分支
