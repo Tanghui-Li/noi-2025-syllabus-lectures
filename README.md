@@ -390,3 +390,5 @@ xelatex -interaction=nonstopmode -halt-on-error -output-directory=pdf "文件名
 HTML 阅读结构：原始导入融入章节开头，实例和交互嵌入对应章节，专题推导与完整程序置于应用章节，所有随堂练习集中于文末。`web/deeper.json` 维护网页专用的进一步推导，`web/labs.js` 维护新的可交互实验。
 
 网页导学材料保存在 `web/guided-basic.json` 与 `web/guided-advanced.json`，包含问题导入、具体算例和分步提示练习，构建时嵌入原有章节与练习列表。
+
+新增 `web/guided-more.json`（累计 102 讲导学）。`scripts/web_program_oracles.py` 为全部 21 份完整程序提供固定种子的独立小规模参考解，CI 除样例外还验证每份程序 20 组对拍。LIS 校验接受任意合法最优子序列，而非强制与参考输出的序列一致。

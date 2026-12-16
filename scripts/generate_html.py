@@ -219,7 +219,7 @@ def build_html(root,public):
     if not set(deeper)<=ids or any(len(x['paragraphs'])<3 for x in deeper.values()):
         raise RuntimeError('Invalid extended chapter material')
     guided={}
-    for filename in ('guided-basic.json','guided-advanced.json'):
+    for filename in ('guided-basic.json','guided-advanced.json','guided-more.json'):
         batch=json.loads((root/'web'/filename).read_text(encoding='utf-8'))
         if set(batch)&set(guided) or not set(batch)<=ids:
             raise RuntimeError(f'{filename}: duplicate or unknown lesson identifier')

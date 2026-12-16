@@ -5,6 +5,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from web_program_oracles import cases, matches, ROUNDS
 
 ROOT=Path(__file__).resolve().parents[1]
 PROGRAMS=ROOT/'web'/'programs'
@@ -19,11 +20,15 @@ def verify_one(item):
             result=subprocess.run([str(exe)],input=test['input'],text=True,capture_output=True,check=True,timeout=5)
             if result.stdout!=test['output']:
                 raise RuntimeError(f'{ident} sample {i}: expected {test["output"]!r}; got {result.stdout!r}')
-        print(f'{ident}: {len(example["tests"])} 样例通过',flush=True)
+        for i,(inp,expected) in enumerate(cases(ident),1):
+            result=subprocess.run([str(exe)],input=inp,text=True,capture_output=True,check=True,timeout=5)
+            if not matches(expected,result.stdout):
+                raise RuntimeError(f'{ident} differential case {i}: input={inp!r}; expected={expected!r}; got={result.stdout!r}')
+        print(f'{ident}: {len(example["tests"])} 样例、{ROUNDS} 组独立对拍通过',flush=True)
     return len(example['tests'])
 
 if __name__=='__main__':
     examples=json.loads((PROGRAMS/'examples.json').read_text(encoding='utf-8'))
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         n=sum(pool.map(verify_one,examples.items()))
-    print(f'{len(examples)} 份完整程序、{n} 组样例全部通过。')
+    print(f'{len(examples)} 份完整程序、{n} 组样例和 {len(examples)*ROUNDS} 组独立对拍全部通过。')
