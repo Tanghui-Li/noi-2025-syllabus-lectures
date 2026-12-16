@@ -90,7 +90,7 @@ RELATED = {
 def plain(s):
     return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
-def compose(ident, intro, content, worked, exercise, program, deeper, titles, guided=None):
+def compose(ident, intro, content, worked, exercise, program, deeper, titles, guided=None, review=None):
     pattern = (r'<section><h2>原理</h2>(.*?)</section>\s*'
                r'<section><h2>实例与推演</h2>(.*?)</section>\s*'
                r'<section><h2>随堂练习</h2>(.*?)</section>')
@@ -143,6 +143,13 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles, gu
     # exists; otherwise they follow the last explanatory chapter.
     application=choose(('例题','应用','练习','实现','模型'),substantive[-1])
     application['extra'].append(worked)
+    review_practice=''
+    if review:
+        application['extra'].append(
+            '<div class="extension" id="review-example"><h3>'+html.escape(review['title'])+'</h3>'
+            '<p>'+html.escape(review['body'])+'</p></div>')
+        review_practice=('<li id="review-practice"><p>'+html.escape(review['question'])+'</p>'
+                         '<details><summary>展开解析</summary><p>'+html.escape(review['answer'])+'</p></details></li>')
     if program:
         application['extra'].append(program)
 
@@ -154,7 +161,7 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles, gu
     for c in substantive:
         chunks.append(emit(c))
     chunks.append('<section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2>'
-                  '<ol class="exercise-list"><li>'+quick_exercise+'</li><li>'+exercise+'</li>'+guided_practice+'</ol></section>')
+                  '<ol class="exercise-list"><li>'+quick_exercise+'</li><li>'+exercise+'</li>'+guided_practice+review_practice+'</ol></section>')
     toc.append('<a href="#practice">练习</a>')
     for c in refs:
         # The original slide corpus sometimes repeats the reference heading as

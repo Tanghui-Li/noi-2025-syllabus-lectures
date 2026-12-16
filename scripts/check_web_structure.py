@@ -6,6 +6,7 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from web_terms import load_guided, load_review
 
 class Page(HTMLParser):
     def __init__(self):
@@ -22,6 +23,7 @@ class Page(HTMLParser):
         self.in_textbook=False
         self.legacy_headings=[]
         self.exercise_count=0
+        self.text=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         classes=a.get('class','').split()
@@ -48,6 +50,7 @@ class Page(HTMLParser):
         if tag=='details':
             self.exercise_count+=1
     def handle_data(self,data):
+        self.text.append(data)
         if self.heading is not None:
             self.heading.append(data)
     def handle_endtag(self,tag):
@@ -85,7 +88,7 @@ def self_test():
             assert bad.legacy_headings==[title],fixture
     print('章节回归测试通过：合法原理章节保留，旧模板板块仍被拒绝。')
 
-def validate_page(root,item):
+def validate_page(root,item,guided,review):
     path=root/'web/lessons'/f'{item["id"]}.html'
     p=Page()
     source=path.read_text(encoding='utf-8')
@@ -97,9 +100,23 @@ def validate_page(root,item):
     assert not p.legacy_headings,(path,p.legacy_headings)
     assert all(s.startswith('#') and unquote(s[1:]) in p.ids for s in p.toc),(path,p.toc)
     assert '#practice' in p.toc,path
-    if item.get('guided'):
-        assert {'guided-intro','guided-example','guided-practice'}<=p.ids,path
-        assert p.exercise_count>=4,path
+    assert item.get('guided')==1,path
+    assert {'guided-intro','guided-example','guided-practice'}<=p.ids,path
+    assert p.exercise_count>=4,path
+    # HTMLParser decodes character references and joins text split by glossary
+    # links. These checks ensure the authored content itself survived rendering.
+    visible=''.join(p.text)
+    authored=guided[item['id']]
+    for value in [authored['lead'],*authored['paragraphs'],authored['question'],authored['hint'],authored['answer']]:
+        assert value in visible,(path,'guided text not preserved',value[:45])
+    if item['review']:
+        assert item['revision']=='additional-application',path
+        assert {'review-example','review-practice'}<=p.ids,path
+        assert p.exercise_count>=5,path
+        for value in review[item['id']].values():
+            assert value in visible,(path,'review text not preserved',value[:45])
+    else:
+        assert item['revision']=='new-guided-content',path
     if item['extension']:
         assert 'extension' in p.ids,path
     if item['complete_program']:
@@ -117,14 +134,30 @@ def validate_page(root,item):
 def main(root):
     report=json.loads((root/'web/build-report.json').read_text(encoding='utf-8'))
     assert len(report)==277
+    assert len({x['id'] for x in report})==277
+    index=(root/'index.html').read_text(encoding='utf-8')
+    rows=re.findall(r'<article class="lecture".*?</article>',index,re.S)
+    assert len(rows)==277
+    for row in rows:
+        ident=re.search(r'<span class="number">([^<]+)</span>',row).group(1)
+        title=re.search(r'<a class="lecture-title" href="([^"]+)">(.+?)</a>',row,re.S)
+        pdf=re.findall(r'<a href="(pdf/[^"]+)"[^>]*>PDF</a>',row)
+        assert title and title.group(1)==f'web/lessons/{ident}.html' and len(pdf)==1,ident
+        assert len(re.findall(r'<a\b',row))==2,ident
+        assert (root/title.group(1)).is_file() and (root/unquote(pdf[0])).is_file(),ident
     assert all(x['integrated'] for x in report)
     assert sum(x['extension'] for x in report)==28
     assert sum(x['complete_program'] for x in report)==21
-    assert sum(x.get('guided',0) for x in report)==134
+    assert sum(x.get('guided',0) for x in report)==277
+    assert sum(x['review'] for x in report)==134
+    assert sum(x['revision']=='new-guided-content' for x in report)==143
+    ids={x['id'] for x in report}
+    guided=load_guided(root,ids)
+    review=load_review(root,ids)
     failures=[]
     for item in report:
         try:
-            validate_page(root,item)
+            validate_page(root,item,guided,review)
         except (AssertionError, OSError, ValueError) as exc:
             failures.append(f'{item["id"]}: {exc}')
     if failures:

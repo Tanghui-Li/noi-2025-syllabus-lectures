@@ -59,3 +59,6 @@
 .textbook .term-explanation{display:block;margin:3px 0}
 .textbook .term-explanation strong{font-weight:600;color:var(--ink)}
 .textbook .term-source{font-size:.82em;white-space:nowrap}
+
+.textbook #review-example{margin:24px 0 18px;padding-top:8px;border-top:1px solid var(--line)}
+.textbook #review-example h3{margin-top:12px}

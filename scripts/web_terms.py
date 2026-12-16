@@ -4,7 +4,10 @@ from html.parser import HTMLParser
 import json
 import re
 
-GUIDED_FILES=('guided-basic.json','guided-advanced.json','guided-more.json','guided-depth.json','guided-depth-advanced.json')
+PREVIOUS_GUIDED_FILES=('guided-basic.json','guided-advanced.json','guided-more.json','guided-depth.json','guided-depth-advanced.json')
+NEW_GUIDED_FILES=('guided-full-basic.json','guided-full-intermediate.json','guided-full-noi.json')
+GUIDED_FILES=PREVIOUS_GUIDED_FILES+NEW_GUIDED_FILES
+REVIEW_FILES=('review-basic.json','review-intermediate.json','review-noi.json')
 GUIDED_FIELDS={'lead','paragraphs','question','hint','answer'}
 
 def load_guided(root,ids):
@@ -33,7 +36,29 @@ def load_guided(root,ids):
             guided[ident]=item
     if errors:
         raise RuntimeError('\n'.join(errors))
+    if set(guided)!=ids:
+        raise RuntimeError(f'Guided coverage mismatch: missing {sorted(ids-set(guided))}')
     return guided
+
+def load_review(root,ids):
+    """The previously guided lessons receive an additional topic-specific application."""
+    previous=set()
+    for name in PREVIOUS_GUIDED_FILES:
+        previous.update(json.loads((root/'web'/name).read_text(encoding='utf-8')))
+    reviewed={}
+    for name in REVIEW_FILES:
+        batch=json.loads((root/'web'/name).read_text(encoding='utf-8'))
+        for ident,item in batch.items():
+            if ident in reviewed or ident not in previous:
+                raise RuntimeError(f'{name}: duplicate or unexpected review {ident}')
+            if not isinstance(item,dict) or set(item)!={'title','body','question','answer'}:
+                raise RuntimeError(f'{ident}: invalid review fields')
+            if any(not isinstance(v,str) or not v.strip() for v in item.values()) or len(item['body'])<60:
+                raise RuntimeError(f'{ident}: incomplete review content')
+            reviewed[ident]=item
+    if set(reviewed)!=previous or not previous<=ids:
+        raise RuntimeError(f'Review coverage mismatch: {sorted(previous-set(reviewed))}')
+    return reviewed
 
 def load_glossary(root,ids):
     entries=json.loads((root/'web'/'glossary.json').read_text(encoding='utf-8'))

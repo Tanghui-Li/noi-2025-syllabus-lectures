@@ -2,7 +2,7 @@
 """Validate authored web data before expensive compilation."""
 from pathlib import Path
 import re
-from web_terms import load_guided,load_glossary,annotate_article
+from web_terms import load_guided,load_review,load_glossary,annotate_article
 
 ROOT=Path(__file__).resolve().parents[1]
 index=(ROOT/'index.html').read_text(encoding='utf-8')
@@ -16,7 +16,9 @@ for row in rows:
     assert len(re.findall(r'<a\b',row))==2 and re.search(r'<a href="pdf/[^"]+"[^>]*>PDF</a>',row),ident
 guided=load_guided(ROOT,ids)
 glossary=load_glossary(ROOT,ids)
-assert len(guided)==134
+assert set(guided)==ids
+review=load_review(ROOT,ids)
+assert len(review)==134
 assert 'mask | (1<<1)' in guided['1.2.4.6']['paragraphs'][0]
 assert 'H(X|Y)=0' in guided['3.4.9.1']['paragraphs'][0]
 assert 'H(X|Y)=1' in guided['3.4.9.1']['paragraphs'][0]
