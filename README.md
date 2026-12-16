@@ -1,6 +1,6 @@
 # NOI 2025 年竞赛大纲讲稿
 
-面向信息学竞赛教师和选手的分级讲稿，依据《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》组织。每个知识点对应一份 Beamer Berlin 讲稿，提供 HTML 阅读版、TeX 源文件与 PDF。
+面向信息学竞赛教师和选手的分级讲稿，依据《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》组织。每个知识点对应一份 Beamer Berlin 讲稿，提供 独立 HTML 课程、TeX 源文件与 PDF。
 
 | 级别 | 讲稿数量 |
 |---|---:|
@@ -13,8 +13,8 @@
 
 - [课程网站（GitHub Pages）](https://tanghui-li.github.io/noi-2025-syllabus-lectures/)：检索、筛选、在线阅读 HTML 和下载单份 PDF 讲稿。
 - [PDF 目录（gh-pages 分支）](https://github.com/Tanghui-Li/noi-2025-syllabus-lectures/tree/gh-pages/pdf)：可直接在 GitHub 中打开 PDF。
-- `main` 分支维护 TeX 源码及课程目录；`pdf/` 与 `html/` 由 GitHub Actions 自动编译、转换并发布。
-- HTML 阅读版按讲稿章节编排，保留可复制代码、数学公式、表格与原讲稿图示，提供本讲目录及相邻课程导航。
+- `main` 分支维护 TeX 源码及课程目录；`web/lessons/` 维护独立 HTML 课程，`pdf/` 由 GitHub Actions 编译，网站自动发布。
+- HTML 课程独立编写，包含原理、实例推演和随堂练习；部分主题提供可操作的算法与数学演示。
 - 下载完整交付 ZIP 并解压后，打开 `index.html` 可离线阅读。GitHub 的 main 分支源码 ZIP 仅包含源文件，整套 PDF 可从 gh-pages 分支的 Code → Download ZIP 下载。
 
 文件编号为按大纲条目顺序编制的项目内部索引。
