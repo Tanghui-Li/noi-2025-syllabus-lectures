@@ -42,6 +42,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends pandoc poppler-utils
       - name: 编译并验证教学示例程序
         run: python3 scripts/check_web_programs.py
+      - name: 检查网页脚本语法
+        run: |
+          node --check web/course.js
+          node --check web/advanced.js
+          node --check web/labs.js
       - name: 编译改动讲稿并准备网站
         run: python3 scripts/publish.py build
       - name: 保存最新 PDF 与 HTML 到 gh-pages 分支
@@ -49,6 +54,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site
+      - name: 确认 Pages 构建产物已可获取
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 12); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q '[0-9]'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Pages artifact metadata did not become available" >&2
+          exit 1
       - name: 部署网站
         id: deployment
         uses: actions/deploy-pages@v4

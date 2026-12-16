@@ -9,6 +9,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from urllib.parse import unquote
+from compose_html import compose
 
 NAME = 'NOI大纲（2025版）'
 
@@ -82,8 +83,6 @@ def clean_title(s):
 def render_supplement(root, ident, examples):
     path=root/'web'/'supplements'/f'{ident}.md'
     raw=path.read_text(encoding='utf-8')
-    # This deliberately small source format keeps code expressions and angle
-    # brackets in Chinese prose literal. Escape text before inserting it in HTML.
     pattern=r'\A### ([^\n]+)\n\n\*\*问题。\*\* ([^\n]+)\n\n\*\*解法与推导。\*\* ([^\n]+)\n\n### 自主练习\n\n([^\n]+)\n\n<details><summary>展开解析</summary><p>(.*?)</p></details>\s*\Z'
     m=re.fullmatch(pattern,raw,re.S)
     if not m:
@@ -91,25 +90,26 @@ def render_supplement(root, ident, examples):
     title,question,answer,exercise,solution=m.groups()
     if min(len(question),len(answer),len(exercise),len(solution))<5 or len(answer)<60:
         raise RuntimeError(f'{ident}: insufficient supplemental explanation')
-    fragment=(f'<section class="supplement" id="worked-example"><h2>专题例题与解题方法</h2>'
-              f'<h3>{escape(title)}</h3><div class="problem"><strong>问题</strong><p>{escape(question)}</p></div>'
-              f'<h3>解法与推导</h3><p>{escape(answer)}</p>'
-              f'<h3>自主练习</h3><p>{escape(exercise)}</p>'
-              f'<details><summary>展开解析</summary><p>{escape(html.unescape(solution))}</p></details></section>')
+    worked=(f'<div class="worked-example" id="worked-example"><h3>{escape(title)}</h3>'
+            f'<div class="problem"><strong>问题</strong><p>{escape(question)}</p></div>'
+            f'<p><strong>解法与推导。</strong>{escape(answer)}</p></div>')
+    practice=(f'<p>{escape(exercise)}</p><details><summary>展开解析</summary>'
+              f'<p>{escape(html.unescape(solution))}</p></details>')
+    program=''
     if ident in examples:
         item=examples[ident]
         code=(root/'web'/'programs'/f'{ident}.cpp').read_text(encoding='utf-8')
         cases=[]
         for i,case in enumerate(item['tests'],1):
             cases.append(f'<h4>样例 {i}</h4><div class="sample-grid"><div><strong>输入</strong><pre>{escape(case["input"].rstrip(chr(10)))}</pre></div><div><strong>输出</strong><pre>{escape(case["output"].rstrip(chr(10)))}</pre></div></div>')
-        fragment+=(f'<section id="complete-program" class="supplement"><h2>完整编程实例</h2>'
-                   f'<h3>{escape(item["title"])}</h3><h4>输入与约束</h4><p>{escape(item["problem"])}</p>'
-                   f'<h4>输出</h4><p>{escape(item["output"])}</p>'+''.join(cases)+
-                   f'<h4>C++17 完整实现</h4><div class="reading"><div class="code-box"><pre><code class="cpp">{escape(code.rstrip())}</code></pre></div></div>'
-                   f'<p><a href="../programs/{ident}.cpp" download>下载 C++ 源文件</a></p></section>')
-    return fragment, len(raw), int(ident in examples)
+        program=(f'<div id="complete-program" class="program-example"><h3>{escape(item["title"])}：完整实现</h3>'
+                 f'<h4>输入与约束</h4><p>{escape(item["problem"])}</p>'
+                 f'<h4>输出</h4><p>{escape(item["output"])}</p>'+''.join(cases)+
+                 f'<h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">{escape(code.rstrip())}</code></pre></div>'
+                 f'<p><a href="../programs/{ident}.cpp" download>下载 C++ 源文件</a></p></div>')
+    return worked, practice, program, len(raw), int(ident in examples)
 
-def render(root,public,entry,examples):
+def render(root,public,entry,examples,deeper,titles):
     ident,stem=entry
     tex=(root/(stem+'.tex')).read_text(encoding='utf-8')
     frames=extract(tex)
@@ -185,26 +185,20 @@ def render(root,public,entry,examples):
     content=re.sub(r'<table(.*?)</table>',r'<div class="table-scroll"><table\1</table></div>',content,flags=re.S)
     if len(re.sub(r'<[^>]*>','',content).strip())<180 or count<1:
         raise RuntimeError(f'{ident}: unexpectedly short lecture content')
-    # Keep the independent example, interactive experiments and solved exercise;
-    # place the detailed explanatory material before the exercise.
-    insert='<section class="deep"><h2>详细讲解</h2><nav class="chapter-index" aria-label="本讲章节">'+''.join(toc)+'</nav><div class="reading">'+content+'</div></section>'
-    marker='<section><h2>随堂练习</h2>'
-    if marker not in intro:
-        raise RuntimeError(f'{ident}: no exercise section')
-    supplement, supplemental_chars, complete_program = render_supplement(root,ident,examples)
-    intro=intro.replace(marker,insert+supplement+marker,1)
-    quick_links='<nav class="lesson-nav" aria-label="课程导航"><a href="#worked-example">专题例题</a>' + ('<a href="#complete-program">完整编程实例</a>' if complete_program else '') + '<a href="#practice">随堂练习</a></nav>'
-    intro=intro.replace('</h1>','</h1>'+quick_links,1).replace(marker,'<section id="practice"><h2>随堂练习</h2>',1)
-    intro=intro.replace('</head>','<script src="../advanced.js" defer></script></head>',1)
+    worked, exercise, program, supplemental_chars, complete_program = render_supplement(root,ident,examples)
+    intro=compose(ident,intro,content,worked,exercise,program,deeper.get(ident),titles)
     path.write_text(intro,encoding='utf-8')
-    return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip(),'supplemental_chars':supplemental_chars,'complete_program':complete_program}
+    return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip(),'supplemental_chars':supplemental_chars,'complete_program':complete_program,'extension':int(ident in deeper),'integrated':True}
 
 def build_html(root,public):
     root,public=Path(root),Path(public)
     index=(public/'index.html').read_text(encoding='utf-8')
     entries=[]
+    titles={}
     for row in re.findall(r'<article class="lecture".*?</article>',index,re.S):
         ident=re.search(r'<span class="number">([^<]+)</span>',row).group(1)
+        title=re.search(r'<span class="lecture-title">(.*?)</span>',row,re.S)
+        titles[ident]=html.unescape(re.sub(r'<[^>]+>','',title.group(1)))
         links=re.findall(r'<a href="([^"]+)"[^>]*>([^<]+)</a>',row)
         if len(links)!=2 or [x[1] for x in links]!=['HTML','PDF']:
             raise RuntimeError(f'{ident}: catalogue must contain exactly HTML and PDF')
@@ -221,9 +215,12 @@ def build_html(root,public):
     examples=json.loads((root/'web'/'programs'/'examples.json').read_text(encoding='utf-8'))
     if not set(examples)<=ids or set(examples)!={p.stem for p in (root/'web'/'programs').glob('*.cpp')}:
         raise RuntimeError('Program coverage mismatch')
+    deeper=json.loads((root/'web'/'deeper.json').read_text(encoding='utf-8'))
+    if not set(deeper)<=ids or any(len(x['paragraphs'])<3 for x in deeper.values()):
+        raise RuntimeError('Invalid extended chapter material')
     shutil.copytree(root/'web',public/'web',dirs_exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as pool:
-        report=list(pool.map(lambda e:render(root,public,e,examples),entries))
+        report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles),entries))
     (public/'web'/'build-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'新增专题正文 {sum(x["supplemental_chars"] for x in report)} 字符；完整程序 {sum(x["complete_program"] for x in report)} 份。',flush=True)
     print(f'已生成 {len(report)} 份完整 HTML 课程；共 {sum(x["frames"] for x in report)} 个讲解单元，{sum(x["code_blocks"] for x in report)} 个代码块，{sum(x["math_elements"] for x in report)} 个数学公式。',flush=True)
