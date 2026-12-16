@@ -120,7 +120,7 @@ def main(root):
     assert all(x['integrated'] for x in report)
     assert sum(x['extension'] for x in report)==28
     assert sum(x['complete_program'] for x in report)==21
-    assert sum(x.get('guided',0) for x in report)==102
+    assert sum(x.get('guided',0) for x in report)==134
     failures=[]
     for item in report:
         try:

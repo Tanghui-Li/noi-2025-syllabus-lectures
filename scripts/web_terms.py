@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 import json
 import re
 
-GUIDED_FILES=('guided-basic.json','guided-advanced.json','guided-more.json')
+GUIDED_FILES=('guided-basic.json','guided-advanced.json','guided-more.json','guided-depth.json','guided-depth-advanced.json')
 GUIDED_FIELDS={'lead','paragraphs','question','hint','answer'}
 
 def load_guided(root,ids):
@@ -20,7 +20,7 @@ def load_guided(root,ids):
             if not isinstance(item,dict) or set(item)!=GUIDED_FIELDS:
                 errors.append(prefix+': invalid fields')
                 continue
-            # The three existing authored batches each specify two paragraphs.
+            # Each current authored batch specifies two paragraphs.
             # Future variable-length batches can define their own schema.
             paragraphs=item['paragraphs']
             if not isinstance(paragraphs,list) or len(paragraphs)!=2:
