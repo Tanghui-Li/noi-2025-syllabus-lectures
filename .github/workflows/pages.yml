@@ -48,6 +48,8 @@ jobs:
           node --check web/course.js
           node --check web/advanced.js
           node --check web/labs.js
+      - name: 章节校验回归测试
+        run: python3 scripts/check_web_structure.py --self-test
       - name: 编译改动讲稿并准备网站
         run: python3 scripts/publish.py build
       - name: 核验 277 讲的章节结构与链接
