@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Validate authored web data before expensive compilation."""
+from pathlib import Path
+import re
+from web_terms import load_guided,load_glossary,annotate_article
+
+ROOT=Path(__file__).resolve().parents[1]
+index=(ROOT/'index.html').read_text(encoding='utf-8')
+ids=set(re.findall(r'<span class="number">([^<]+)</span>',index))
+assert len(ids)==277
+guided=load_guided(ROOT,ids)
+glossary=load_glossary(ROOT,ids)
+assert len(guided)==102
+assert 'mask | (1<<1)' in guided['1.2.4.6']['paragraphs'][0]
+assert 'H(X|Y)=0' in guided['3.4.9.1']['paragraphs'][0]
+assert 'H(X|Y)=1' in guided['3.4.9.1']['paragraphs'][0]
+assert 'D(P||Q)' in guided['3.4.9.1']['paragraphs'][1]
+# The same term, including aliases, gets one explanation per page; existing
+# source code, mathematics, references and links must not be rewritten.
+fixture=('<article class="reading textbook"><p>线段树与树状数组、BIT。'
+         '<code>BIT</code>，<math><mi>BIT</mi></math>，线段树。</p>'
+         '<h2 class="chapter" id="chapter-2">参考资料</h2><p>拓扑排序</p></article>')
+page,n=annotate_article(fixture,'1.4.4.1',glossary)
+assert n==2
+assert page.count('class="term-explanation"')==2
+assert 'href="2.3.3.3.html"' in page and 'href="2.3.3.2.html"' in page
+assert '<code>BIT</code>' in page and '<math><mi>BIT</mi></math>' in page
+assert '<p>拓扑排序</p>' in page
+own,n=annotate_article('<article class="reading textbook"><p>线段树，线段树。</p></article>','2.3.3.3',glossary)
+assert n==1 and 'href="2.3.3.3.html"' not in own
+print(f'{len(guided)} 讲导学数据、{len(glossary[0])} 个术语别名及术语渲染回归测试通过。')

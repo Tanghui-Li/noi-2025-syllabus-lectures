@@ -50,3 +50,12 @@
 .textbook .exercise-list details summary{font-size:14px;color:var(--accent)}
 .textbook .exercise-list details[open] summary{margin-bottom:6px}
 .textbook .exercise-list details p{margin:6px 0}
+
+/* Short visible definitions accompany the first prose occurrence only. */
+.textbook .term-first{color:inherit;text-decoration:none;border-bottom:1px dotted var(--accent)}
+.textbook a.term-first{color:var(--accent);text-decoration:none}
+.textbook a.term-first:hover,.textbook a.term-first:focus-visible{text-decoration:underline}
+.textbook .term-explanations{display:block;margin:7px 0 12px;padding:6px 0 6px 12px;border-left:2px solid var(--line);font-size:.86rem;line-height:1.65;color:var(--muted);font-weight:400}
+.textbook .term-explanation{display:block;margin:3px 0}
+.textbook .term-explanation strong{font-weight:600;color:var(--ink)}
+.textbook .term-source{font-size:.82em;white-space:nowrap}

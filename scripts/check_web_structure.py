@@ -88,7 +88,9 @@ def self_test():
 def validate_page(root,item):
     path=root/'web/lessons'/f'{item["id"]}.html'
     p=Page()
-    p.feed(path.read_text(encoding='utf-8'))
+    source=path.read_text(encoding='utf-8')
+    p.feed(source)
+    assert source.count('class="term-explanation"')==item['term_count'],path
     assert p.articles==1 and p.demos==1,(path,p.articles,p.demos)
     assert {'practice','worked-example'}<=p.ids,path
     assert p.exercise_count>=2,path

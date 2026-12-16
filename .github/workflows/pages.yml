@@ -28,6 +28,8 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: 导学数据和术语预检
+        run: python3 scripts/check_web_data.py
       - uses: actions/configure-pages@v5
       - name: 确定增量编译范围
         id: plan
