@@ -12,6 +12,7 @@ from urllib.parse import unquote, quote
 from compose_html import compose
 from web_terms import load_guided, load_review, load_glossary, annotate_article
 from pdf_web import math_chapters, web_math_tex, pdf_coverage
+from layout import TEX, INTRODUCTIONS, SUPPLEMENTS, DATA, PROGRAMS, ASSETS
 
 NAME = 'NOI大纲（2025版）'
 
@@ -83,7 +84,7 @@ def clean_title(s):
 
 
 def render_supplement(root, ident, examples):
-    path=root/'web'/'supplements'/f'{ident}.md'
+    path=root/SUPPLEMENTS/f'{ident}.md'
     raw=path.read_text(encoding='utf-8')
     pattern=r'\A### ([^\n]+)\n\n\*\*问题。\*\* ([^\n]+)\n\n\*\*解法与推导。\*\* ([^\n]+)\n\n### 自主练习\n\n([^\n]+)\n\n<details><summary>展开解析</summary><p>(.*?)</p></details>\s*\Z'
     m=re.fullmatch(pattern,raw,re.S)
@@ -100,7 +101,7 @@ def render_supplement(root, ident, examples):
     program=''
     if ident in examples:
         item=examples[ident]
-        code=(root/'web'/'programs'/f'{ident}.cpp').read_text(encoding='utf-8')
+        code=(root/PROGRAMS/f'{ident}.cpp').read_text(encoding='utf-8')
         cases=[]
         for i,case in enumerate(item['tests'],1):
             cases.append(f'<h4>样例 {i}</h4><div class="sample-grid"><div><strong>输入</strong><pre>{escape(case["input"].rstrip(chr(10)))}</pre></div><div><strong>输出</strong><pre>{escape(case["output"].rstrip(chr(10)))}</pre></div></div>')
@@ -113,10 +114,10 @@ def render_supplement(root, ident, examples):
 
 def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
     ident,stem=entry
-    tex=(root/(stem+'.tex')).read_text(encoding='utf-8')
+    tex=(root/TEX/(stem+'.tex')).read_text(encoding='utf-8')
     frames=extract(tex)
     path=public/'web'/'lessons'/f'{ident}.html'
-    intro=(root/'web'/'lessons'/f'{ident}.html').read_text(encoding='utf-8').replace('NOI 2025',NAME)
+    intro=(root/INTRODUCTIONS/f'{ident}.html').read_text(encoding='utf-8').replace('NOI 2025',NAME)
     parts=[]
     snippets={}
     chapter=None
@@ -226,16 +227,16 @@ def build_html(root,public):
         titles[ident]=html.unescape(re.sub(r'<[^>]+>','',title.group(2)))
         entries.append((ident,unquote(pdf[0][4:]).removesuffix('.pdf')))
     ids={e[0] for e in entries}
-    actual={p.stem for p in (root/'web'/'lessons').glob('*.html')}
+    actual={p.stem for p in (root/INTRODUCTIONS).glob('*.html')}
     if len(entries)!=277 or len(ids)!=277 or ids!=actual:
         raise RuntimeError(f'Catalogue mismatch {ids-actual}; {actual-ids}')
-    supplemental={p.stem for p in (root/'web'/'supplements').glob('*.md')}
+    supplemental={p.stem for p in (root/SUPPLEMENTS).glob('*.md')}
     if supplemental!=ids:
         raise RuntimeError(f'Supplement coverage mismatch: {ids-supplemental}; {supplemental-ids}')
-    examples=json.loads((root/'web'/'programs'/'examples.json').read_text(encoding='utf-8'))
-    if not set(examples)<=ids or set(examples)!={p.stem for p in (root/'web'/'programs').glob('*.cpp')}:
+    examples=json.loads((root/PROGRAMS/'examples.json').read_text(encoding='utf-8'))
+    if not set(examples)<=ids or set(examples)!={p.stem for p in (root/PROGRAMS).glob('*.cpp')}:
         raise RuntimeError('Program coverage mismatch')
-    deeper=json.loads((root/'web'/'deeper.json').read_text(encoding='utf-8'))
+    deeper=json.loads((root/DATA/'deeper.json').read_text(encoding='utf-8'))
     if not set(deeper)<=ids or any(len(x['paragraphs'])<3 for x in deeper.values()):
         raise RuntimeError('Invalid extended chapter material')
     guided=load_guided(root,ids)
@@ -245,8 +246,8 @@ def build_html(root,public):
     (public/'web'/'lessons').mkdir(parents=True,exist_ok=True)
     (public/'web'/'programs').mkdir(parents=True,exist_ok=True)
     for name in ('course.css','course.js','advanced.js','labs.js','math-labs.js'):
-        shutil.copy2(root/'web'/name,public/'web'/name)
-    for path in (root/'web'/'programs').glob('*.cpp'):
+        shutil.copy2(root/ASSETS/name,public/'web'/name)
+    for path in (root/PROGRAMS).glob('*.cpp'):
         shutil.copy2(path,public/'web'/'programs'/path.name)
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as pool:
         report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles,guided,glossary,review),entries))

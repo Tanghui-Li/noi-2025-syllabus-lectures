@@ -5,10 +5,12 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from layout import ROOT, PROGRAMS as PROGRAM_PATH
 from web_program_oracles import cases, matches, ROUNDS
 
-ROOT=Path(__file__).resolve().parents[1]
-PROGRAMS=ROOT/'web'/'programs'
+PROGRAMS=ROOT/PROGRAM_PATH
 
 def verify_one(item):
     ident,example=item

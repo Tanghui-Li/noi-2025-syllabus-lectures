@@ -1,21 +1,31 @@
 # 参与贡献
 
-欢迎通过 Issues 报告定义、推导、算法、代码、习题和网页问题。请注明课程编号、具体段落或 PDF 页码，有条件时附上反例、推导或可靠来源。
+请在 Issues 中注明课程编号、具体段落或 PDF 页码，附反例、推导或参考来源。
 
-HTML 为主要在线教材。修改导学和推演请编辑 web/guided.json；拓展应用及练习编辑 web/review.json；专题例题编辑 web/supplements/ 中相应编号文件；数学长篇教材编辑 web/math/。新术语应在首次使用处解释，通用定义集中维护在 web/glossary.json。源片段 web/lessons/ 保留导入和随堂练习。
+## 修改位置
 
-PDF 讲稿修改对应 TeX 文件，保留编号和文件名；HTML 内容改进可单独提交。完整示例程序存放在 web/programs/，更新时同步样例和对拍规则。
+- 导学、推演和提示练习：`content/html/data/guided.json`。
+- 拓展应用、证明与练习：`content/html/data/review.json`。
+- 深入专题、术语：`content/html/data/deeper.json`、`glossary.json`。
+- 例题及数学长文：`content/html/supplements/`、`content/html/math/`。
+- 导入、基础案例和练习模板：`content/html/introductions/`。
+- C++ 示例和样例数据：`content/html/programs/`，同步检查 `tests/web_program_oracles.py`。
+- PDF 讲稿：`content/tex/` 中相应编号的 TeX，保留文件名。
+- 网站目录和浏览器资源：`site/index.html`、`site/assets/`。
 
-提交前可运行：
+新术语应在首次使用处解释，通用定义集中维护。HTML 可独立于 PDF 更新。
 
-~~~bash
-python3 scripts/check_web_data.py
-python3 scripts/check_web_programs.py
-node --check web/course.js
-node --check web/advanced.js
-node --check web/labs.js
-node scripts/check_math_labs.js
-python3 scripts/check_web_structure.py --self-test
-~~~
+## 测试
 
-完整构建由 GitHub Actions 完成。课程目录仅维护根目录 index.html，新增或改名时同步对应源文件。不要提交 build/、pdf/ 或生成后的完整 HTML 到 main。
+在仓库根目录执行：
+
+```bash
+python3 tests/check_layout.py
+python3 tests/check_web_data.py
+python3 tests/check_web_programs.py
+for file in site/assets/*.js; do node --check "$file"; done
+node tests/check_math_labs.js
+python3 tests/check_web_structure.py --self-test
+```
+
+完整构建与发布由 GitHub Actions 执行。需要本地构建时，在已连接 origin 的 Git 仓库根目录运行 `python3 scripts/publish.py prepare`，安装所需依赖后运行 `python3 scripts/publish.py build`，再执行 `python3 tests/check_web_structure.py build/site`。生成站点位于 `build/site/`。不要提交生成产物，也不要直接编辑 gh-pages。

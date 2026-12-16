@@ -9,8 +9,7 @@ import shutil
 import subprocess
 import tempfile
 from generate_html import build_html
-
-ROOT = Path(__file__).resolve().parents[1]
+from layout import ROOT, TEX, SITE, lecture_manifest, changed_lectures
 BUILD = ROOT / 'build'
 PUBLIC = BUILD / 'site'
 PLAN = BUILD / 'plan.json'
@@ -31,6 +30,17 @@ def files_at(revision):
     return set(git('ls-tree', '-r', '--name-only', '-z', revision).decode().split('\0')) - {''}
 
 
+def blobs_at(revision):
+    result = {}
+    for record in git('ls-tree','-r','-z',revision).decode().split('\0'):
+        if record:
+            metadata, path = record.split('\t',1)
+            mode, kind, sha = metadata.split()
+            if kind == 'blob':
+                result[path] = sha
+    return result
+
+
 def prepare():
     current = git('rev-parse', 'HEAD').decode().strip()
     # An absent branch is normal on the first run. Network errors must fail the job.
@@ -42,26 +52,23 @@ def prepare():
         old_files = files_at(previous)
         if '.source-commit' in old_files:
             old_source = blob(previous, '.source-commit').decode().strip()
-    sources = sorted(p for p in files_at(current) if '/' not in p and p.endswith('.tex'))
-    if not sources:
-        raise RuntimeError('未找到讲稿源文件')
+    current_blobs = blobs_at(current)
+    manifest = lecture_manifest(current_blobs)
+    sources = sorted(path for path,_ in manifest.values())
+    if not sources or any(Path(p).parent != TEX for p in sources):
+        raise RuntimeError('讲稿必须位于 content/tex/')
     old_source_ok = bool(old_source) and subprocess.run(
         ['git', 'cat-file', '-e', old_source+'^{commit}'], cwd=ROOT,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
-    changed = set()
-    if old_source_ok:
-        changed = set(git('diff', '--name-only', '--no-renames', '-z', old_source, current).decode().split('\0'))
-    # Present lectures are standalone. If shared TeX resources are added or changed,
-    # rebuild conservatively (an unchanged lecture may depend on them).
-    shared = any(Path(p).suffix.lower() in {'.sty','.cls','.bib','.bst','.tikz','.png','.jpg','.jpeg','.svg','.eps','.otf','.ttf','.pdf'}
-                 or (p.endswith('.tex') and '/' in p) for p in changed)
+    old_blobs = blobs_at(old_source) if old_source_ok else {}
+    rebuild = set(changed_lectures(current_blobs, old_blobs, old_files))
     if PUBLIC.exists():
         shutil.rmtree(PUBLIC)
     (PUBLIC/'pdf').mkdir(parents=True)
     todo = []
     for name in sources:
         target = 'pdf/' + Path(name).with_suffix('.pdf').name
-        if not old_source_ok or shared or name in changed or target not in old_files:
+        if not old_source_ok or name in rebuild:
             todo.append(name)
         else:
             (PUBLIC/target).write_bytes(blob(previous, target))
@@ -76,7 +83,7 @@ def compile_one(name):
     with tempfile.TemporaryDirectory(prefix='lecture-', dir=BUILD) as tmp:
         for _ in range(2):
             result = subprocess.run(['xelatex','-interaction=nonstopmode','-halt-on-error','-file-line-error',
-                                     '-output-directory='+tmp, name], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                                     '-output-directory='+tmp, Path(name).name], cwd=ROOT/Path(name).parent, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if result.returncode:
                 raise RuntimeError(name+'\n'+result.stdout.decode(errors='replace')[-10000:])
         pdf = Path(name).with_suffix('.pdf').name
@@ -88,9 +95,11 @@ def build():
     plan = json.loads(PLAN.read_text(encoding='utf-8'))
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(4, os.cpu_count() or 1))) as pool:
         list(pool.map(compile_one, plan['todo']))
-    for name in plan['sources']:
-        shutil.copy2(ROOT/name, PUBLIC/name)
-    for name in ('index.html','README.md','CHANGELOG.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md','.nojekyll'):
+    # Only generated PDFs/HTML, runtime assets and reader-facing documentation.
+    # TeX and authoring sources belong exclusively to main.
+    for name in ('index.html','.nojekyll'):
+        shutil.copy2(ROOT/SITE/name, PUBLIC/name)
+    for name in ('README.md','CHANGELOG.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md'):
         shutil.copy2(ROOT/name, PUBLIC/name)
     build_html(ROOT, PUBLIC)
     (PUBLIC/'.source-commit').write_text(plan['source']+'\n')

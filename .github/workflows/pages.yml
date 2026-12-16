@@ -29,7 +29,9 @@ jobs:
           ref: main
           fetch-depth: 0
       - name: 导学数据和术语预检
-        run: python3 scripts/check_web_data.py
+        run: |
+          python3 tests/check_web_data.py
+          python3 tests/check_layout.py
       - uses: actions/configure-pages@v5
       - name: 确定增量编译范围
         id: plan
@@ -44,20 +46,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pandoc poppler-utils
       - name: 编译并验证教学示例程序
-        run: python3 scripts/check_web_programs.py
+        run: python3 tests/check_web_programs.py
       - name: 检查网页脚本语法
         run: |
-          node --check web/course.js
-          node --check web/advanced.js
-          node --check web/labs.js
-          node --check web/math-labs.js
-          node scripts/check_math_labs.js
+          node --check site/assets/course.js
+          node --check site/assets/advanced.js
+          node --check site/assets/labs.js
+          node --check site/assets/math-labs.js
+          node tests/check_math_labs.js
       - name: 章节校验回归测试
-        run: python3 scripts/check_web_structure.py --self-test
+        run: python3 tests/check_web_structure.py --self-test
       - name: 编译改动讲稿并准备网站
         run: python3 scripts/publish.py build
       - name: 核验 277 讲的章节结构与链接
-        run: python3 scripts/check_web_structure.py build/site
+        run: python3 tests/check_web_structure.py build/site
       - name: 保存网页核验诊断
         if: failure()
         uses: actions/upload-artifact@v4

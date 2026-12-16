@@ -7,6 +7,8 @@ import traceback
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from layout import ROOT, DATA, PROGRAMS
 from web_terms import load_guided, load_review
 from pdf_web import MATH_IDS
 
@@ -163,19 +165,28 @@ def main(root):
         assert len(re.findall(r'<a\b',row))==2,ident
         assert (root/title.group(1)).is_file() and (root/unquote(pdf[0])).is_file(),ident
     assert all(x['integrated'] for x in report)
-    assert sum(x['extension'] for x in report)==28
-    assert sum(x['complete_program'] for x in report)==21
+    deeper=json.loads((ROOT/DATA/'deeper.json').read_text(encoding='utf-8'))
+    programs=json.loads((ROOT/PROGRAMS/'examples.json').read_text(encoding='utf-8'))
+    assert {x['id'] for x in report if x['extension']}==set(deeper)
+    assert {x['id'] for x in report if x['complete_program']}==set(programs)
     assert sum(x.get('guided',0) for x in report)==277
-    assert sum(x['review'] for x in report)>=183
     ids={x['id'] for x in report}
-    source_root=Path(__file__).resolve().parents[1]
+    source_root=ROOT
     guided=load_guided(source_root,ids)
     review=load_review(source_root,ids)
-    assert sum(x['review'] for x in report)==len(review)
+    assert {x['id'] for x in report if x['review']}==set(review)
     assert not (root/'web'/'guided.json').exists()
     assert not (root/'web'/'review.json').exists()
     assert not (root/'web'/'supplements').exists()
     assert not (root/'web'/'math').exists()
+    assert not list(root.glob('*.tex'))
+    assert not (root/'content').exists()
+    assert not (root/'scripts').exists()
+    assert not (root/'tests').exists()
+    assert not (root/'site').exists()
+    assert not (root/'web'/'programs'/'examples.json').exists()
+    assert not (root/'web'/'deeper.json').exists()
+    assert not (root/'web'/'glossary.json').exists()
     failures=[]
     for item in report:
         try:

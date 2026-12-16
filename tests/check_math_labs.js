@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {quadratic,triangle,bisect,projection}=require('../web/math-labs.js');
+const {quadratic,triangle,bisect,projection}=require('../site/assets/math-labs.js');
 for(let a=-3;a<=3;a++)if(a)for(let b=-12;b<=12;b++)for(let c=-15;c<=15;c++){
     const q=quadratic(a,b,c),v=Array.from({length:11},(_,i)=>{let x=i-5;return a*x*x+b*x+c});
     const best=(a>0?Math.min:Math.max)(...v);

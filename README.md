@@ -2,7 +2,7 @@
 
 依据《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》组织，面向信息学竞赛学习者与教师。
 
-**[在线阅读完整教材](https://tanghui-li.github.io/noi-2025-syllabus-lectures/)** · [PDF 讲稿目录](https://github.com/Tanghui-Li/noi-2025-syllabus-lectures/tree/gh-pages/pdf)
+**[在线阅读完整教材](https://tanghui-li.github.io/noi-2025-syllabus-lectures/)** · [PDF 讲稿目录](https://github.com/Tanghui-Li/noi-2025-syllabus-lectures/tree/gh-pages/pdf) · [TeX 讲稿源文件](https://github.com/Tanghui-Li/noi-2025-syllabus-lectures/tree/main/content/tex)
 
 | 级别 | 知识点数 |
 | --- | ---: |
@@ -11,29 +11,35 @@
 | NOI 级 | 67 |
 | 合计 | 277 |
 
-课程网站按大纲顺序提供可检索的目录。点击知识点名称阅读 HTML，另有 PDF 入口。网页教材包含理论、推导、算例、代码、术语解释、交互演示与练习解析。初、高中代数和几何分别参考人教版初中数学及高中数学 B 版的知识体系独立编写。编号为项目内部索引。
+## 分支
 
-## 仓库结构
+- `main`：唯一的教材与代码维护分支。所有源文件、网页资源、测试和构建工具在此维护。
+- `gh-pages`：GitHub Actions 自动生成的发布快照，含完整 HTML、PDF、图示、下载代码和核验报告。请勿直接修改。离线阅读可下载该分支 ZIP，解压后打开 index.html。
 
-| 路径 | 用途 |
-| --- | --- |
-| 根目录编号开头的 .tex | 277 份 Beamer 讲稿源文件 |
-| index.html | 全部课程的唯一目录 |
-| web/lessons/ | 各课的导入、基础示例与随堂练习源片段 |
-| web/guided.json | 全部 277 讲的导学、推演与提示练习 |
-| web/review.json | 进一步应用、证明及练习 |
-| web/supplements/ | 每讲的专题例题与练习 |
-| web/deeper.json | 深入专题讲解 |
-| web/math/ | 初高中数学四讲的长篇教材 |
-| web/glossary.json | 共用术语库 |
-| web/programs/ | 完整 C++17 示例与测试数据 |
-| web/*.js、web/course.css | 交互演示与页面样式 |
-| scripts/ | 生成、校验、增量编译及发布工具 |
+## 源码目录（main）
 
-main 保存教材源文件。gh-pages 保存生成后的 HTML、PDF、TeX、可下载代码、图示及构建报告；不重复发布中间教学数据。离线使用可下载 gh-pages 分支 ZIP，解压后打开 index.html。main 中的课程导入文件是构建输入，完整课程请访问在线教材。
+```text
+content/
+  tex/                    277 份 Beamer 讲稿
+  html/
+    introductions/        277 份课程导入、基础案例及练习源模板
+    supplements/          各讲专题例题与练习
+    math/                 初高中数学四讲长篇教材
+    data/                 导学、拓展、深度专题及共用术语 JSON
+    programs/             C++ 示例和样例数据
+site/
+  index.html              唯一课程目录（构建时复制到网站根目录）
+  assets/                 浏览器 CSS / JavaScript
+  .nojekyll
+scripts/                  构建、转换、路径管理和发布
+tests/                    数据、结构、程序和数学实验测试
+.github/workflows/        自动构建和部署
+```
 
-## 构建与校验
+`content/html/introductions/` 中的 HTML 是用于生成正文的源模板，完整课程以网站发布产物为准。源目录与公开 URL 独立；既有 `web/lessons/<编号>.html` 和 `pdf/<讲稿>.pdf` 地址保持不变。
 
-GitHub Actions 自动执行数据预检、C++ 示例编译与对拍、脚本检查、网页生成、站内链接检查及发布。修改 HTML 内容无需重新编译未改动的 PDF。构建使用 Python 3、Pandoc、Poppler 工具，编译 PDF 另需 XeLaTeX 及中文字体。PDF 文本核对报告区分已比较、低覆盖、无法提取可比较文本的页面；源 frame 对应检查独立进行。
+## 构建
 
-欢迎报告知识错误及提出改进建议，详见 [参与贡献](CONTRIBUTING.md) 和 [版本记录](CHANGELOG.md)。
+GitHub Actions 执行预检、C++ 编译与对拍、JavaScript 检查、PDF 增量编译、HTML 生成、链接核验及发布。PDF 按 TeX blob 内容及共享资源变化判断是否重编译，单纯移动目录不触发全量编译。依赖 Python 3、Node.js、G++、Pandoc、Poppler；编译 PDF 另需 XeLaTeX 和中文字体。
+
+详见 [参与贡献](CONTRIBUTING.md) 和 [版本记录](CHANGELOG.md)。

@@ -3,6 +3,7 @@ import html
 import re
 import subprocess
 import unicodedata
+from layout import MATH
 from html.parser import HTMLParser
 
 MATH_IDS={'1.5.2.1','1.5.2.2','2.5.1.1','2.5.1.2'}
@@ -21,7 +22,7 @@ def web_math_tex(body):
 def math_chapters(root,ident):
     if ident not in MATH_IDS:
         return '',0
-    path=root/'web'/'math'/f'{ident}.md'
+    path=root/MATH/f'{ident}.md'
     raw=path.read_text(encoding='utf-8')
     result=subprocess.run(['pandoc','-f','markdown+tex_math_dollars','-t','html5','--mathml','--wrap=none'],
                           input=raw,text=True,encoding='utf-8',capture_output=True,check=True)
