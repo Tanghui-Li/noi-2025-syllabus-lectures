@@ -10,23 +10,20 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  actions: read
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 jobs:
-  publish:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: write
+      pages: read
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - name: 导学数据和术语预检
         run: |
@@ -75,17 +72,34 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site
+          retention-days: 7
+
+  # Separate jobs give the artifact service a completed upload boundary.
+  # A failed deployment can be rerun without rebuilding or uploading again.
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: 确认 Pages 构建产物已可获取
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for attempt in $(seq 1 12); do
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -q '[0-9]'; then
+          for attempt in $(seq 1 24); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' | grep -qx '1'; then
               exit 0
             fi
             sleep 5
           done
-          echo "Pages artifact metadata did not become available" >&2
+          echo "Expected exactly one unexpired github-pages artifact" >&2
           exit 1
       - name: 部署网站
         id: deployment
