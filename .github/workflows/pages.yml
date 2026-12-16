@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -49,6 +50,8 @@ jobs:
           node --check web/labs.js
       - name: 编译改动讲稿并准备网站
         run: python3 scripts/publish.py build
+      - name: 核验 277 讲的章节结构与链接
+        run: python3 scripts/check_web_structure.py build/site
       - name: 保存最新 PDF 与 HTML 到 gh-pages 分支
         run: python3 scripts/publish.py store
       - uses: actions/upload-pages-artifact@v3
