@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from web_terms import load_guided, load_review
+from pdf_web import MATH_IDS
 
 class Page(HTMLParser):
     def __init__(self):
@@ -95,6 +96,15 @@ def validate_page(root,item,guided,review):
     p.feed(source)
     assert source.count('class="term-explanation"')==item['term_count'],path
     assert p.articles==1 and p.demos==1,(path,p.articles,p.demos)
+    anchors=re.findall(r'data-pdf-frame="(\d+)"',source)
+    assert len(anchors)==len(set(anchors))==item['frames']==item['pdf_frame_anchors'],path
+    assert all(f'pdf-frame-{n}' in p.ids for n in anchors),path
+    if item['id'] in MATH_IDS:
+        assert item['math_chapters']>=7,path
+        assert all(f'math-{n}' in p.ids and f'#math-{n}' in p.toc for n in range(1,item['math_chapters']+1)),path
+    else:
+        assert item['math_chapters']==0,path
+    assert 'NOIPDFFRAMETOKEN' not in source,path
     assert {'practice','worked-example'}<=p.ids,path
     assert p.exercise_count>=2,path
     assert not p.legacy_headings,(path,p.legacy_headings)
@@ -134,6 +144,10 @@ def validate_page(root,item,guided,review):
 def main(root):
     report=json.loads((root/'web/build-report.json').read_text(encoding='utf-8'))
     assert len(report)==277
+    audits=json.loads((root/'web/pdf-audit.json').read_text(encoding='utf-8'))
+    assert len(audits)==277 and {x['id'] for x in audits}=={x['id'] for x in report}
+    assert all(x['pdf_pages']>0 for x in audits)
+    assert sum(x['math_chapters']>0 for x in report)==4
     assert len({x['id'] for x in report})==277
     index=(root/'index.html').read_text(encoding='utf-8')
     rows=re.findall(r'<article class="lecture".*?</article>',index,re.S)

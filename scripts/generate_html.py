@@ -8,9 +8,10 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, quote
 from compose_html import compose
 from web_terms import load_guided, load_review, load_glossary, annotate_article
+from pdf_web import math_chapters, web_math_tex, pdf_coverage
 
 NAME = 'NOI大纲（2025版）'
 
@@ -120,6 +121,10 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
     snippets={}
     chapter=None
     graphical=[]
+    pdf=public/'pdf'/(stem+'.pdf')
+    info=subprocess.run(['pdfinfo',str(pdf)],text=True,capture_output=True,check=True).stdout
+    page_count=int(re.search(r'^Pages:\s+(\d+)',info,re.M).group(1))
+    frame_pages=[]
     # Use actual text and code, not PDF images as the reading surface.
     # Code is extracted before LaTeX conversion to preserve every source character.
     for page,(section,title,body,cover) in enumerate(frames,1):
@@ -129,6 +134,8 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
             chapter=section
             parts.append(r'\section{'+section+'}')
         parts.append(r'\subsection{'+title+'}')
+        frame_pages.append(page)
+        parts.append('NOIPDFFRAMETOKEN'+str(page)+'END')
         def code(m):
             key='NOICODETOKEN'+str(len(snippets))+'END'
             opts=m.group(2) or ''
@@ -145,7 +152,7 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
             body+='\n\nNOIGRAPHICTOKEN'+str(page)+'END\n\n'
         body=re.sub(r'\\(?:pause|centering|raggedright|raggedleft)\b','',body)
         body=re.sub(r'\\(?:small|footnotesize|scriptsize|tiny|normalsize|large|Large|LARGE|huge|Huge)\b','',body)
-        parts.append(body)
+        parts.append(web_math_tex(body))
     result=subprocess.run(['pandoc','-f','latex','-t','html5','--mathml','--wrap=none'],input='\n\n'.join(parts),text=True,encoding='utf-8',capture_output=True,check=True)
     content=result.stdout
     for key,fragment in snippets.items():
@@ -154,10 +161,19 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
             content=content.replace(key,fragment)
         if fragment not in content:
             raise RuntimeError(f'{ident}: lost code block {key}')
+    for page in frame_pages:
+        token='NOIPDFFRAMETOKEN'+str(page)+'END'
+        href='../../pdf/'+quote(stem+'.pdf',safe='')
+        label='PDF 讲稿'
+        if page_count==len(frames):
+            href+='#page='+str(page)
+            label='PDF 第 '+str(page)+' 页'
+        marker=(f'<div class="source-frame" id="pdf-frame-{page}" data-pdf-frame="{page}">'
+                f'<a href="{escape(href)}">{label}</a></div>')
+        if content.count(token)!=1:
+            raise RuntimeError(f'{ident}: missing or duplicate source frame {page}')
+        content=content.replace('<p>'+token+'</p>',marker).replace(token,marker)
     if graphical:
-        pdf=public/'pdf'/(stem+'.pdf')
-        info=subprocess.run(['pdfinfo',str(pdf)],text=True,capture_output=True,check=True).stdout
-        page_count=int(re.search(r'^Pages:\s+(\d+)',info,re.M).group(1))
         for page,title in graphical:
             token='NOIGRAPHICTOKEN'+str(page)+'END'
             if page_count==len(frames):
@@ -187,10 +203,12 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
     if len(re.sub(r'<[^>]*>','',content).strip())<180 or count<1:
         raise RuntimeError(f'{ident}: unexpectedly short lecture content')
     worked, exercise, program, supplemental_chars, complete_program = render_supplement(root,ident,examples)
-    intro=compose(ident,intro,content,worked,exercise,program,deeper.get(ident),titles,guided.get(ident),review.get(ident))
+    expanded,math_count=math_chapters(root,ident)
+    intro=compose(ident,intro,content,worked,exercise,program,deeper.get(ident),titles,guided.get(ident),review.get(ident),expanded)
     intro, term_count=annotate_article(intro,ident,glossary)
     path.write_text(intro,encoding='utf-8')
-    return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip(),'supplemental_chars':supplemental_chars,'complete_program':complete_program,'extension':int(ident in deeper),'integrated':True,'guided':int(ident in guided),'term_count':term_count,'review':int(ident in review),'revision':'additional-application' if ident in review else 'new-guided-content'}
+    audit=pdf_coverage(pdf,intro,ident,len(frame_pages),page_count)
+    return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip(),'supplemental_chars':supplemental_chars,'complete_program':complete_program,'extension':int(ident in deeper),'integrated':True,'guided':int(ident in guided),'term_count':term_count,'review':int(ident in review),'revision':'additional-application' if ident in review else 'new-guided-content','pdf_pages':page_count,'pdf_frame_anchors':len(frame_pages),'math_chapters':math_count,'pdf_audit':audit}
 
 def build_html(root,public):
     root,public=Path(root),Path(public)
@@ -227,6 +245,9 @@ def build_html(root,public):
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as pool:
         report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles,guided,glossary,review),entries))
     print(f'{len(guided)} 讲均包含导学案例与提示练习；其中 {len(review)} 讲新增独立应用分析与练习。',flush=True)
+    audits=[x.pop('pdf_audit') for x in report]
+    (public/'web'/'pdf-audit.json').write_text(json.dumps(audits,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(f'PDF 源稿覆盖检查：{len(audits)} 讲，{sum(x["pdf_pages"] for x in audits)} 页；待复查页 {sum(len(x.get("flagged_pages",[])) for x in audits)}。',flush=True)
     (public/'web'/'build-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'新增专题正文 {sum(x["supplemental_chars"] for x in report)} 字符；完整程序 {sum(x["complete_program"] for x in report)} 份。',flush=True)
     print(f'已生成 {len(report)} 份完整 HTML 课程；共 {sum(x["frames"] for x in report)} 个讲解单元，{sum(x["code_blocks"] for x in report)} 个代码块，{sum(x["math_elements"] for x in report)} 个数学公式。',flush=True)

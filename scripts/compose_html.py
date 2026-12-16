@@ -1,5 +1,6 @@
 """Compose one continuous textbook article from the lecture's native HTML."""
 import html
+from pdf_web import MATH_REFS
 import re
 
 # Route supplemental material into the closest substantive chapter. Keywords
@@ -90,7 +91,7 @@ RELATED = {
 def plain(s):
     return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
-def compose(ident, intro, content, worked, exercise, program, deeper, titles, guided=None, review=None):
+def compose(ident, intro, content, worked, exercise, program, deeper, titles, guided=None, review=None, expanded=''):
     pattern = (r'<section><h2>原理</h2>(.*?)</section>\s*'
                r'<section><h2>实例与推演</h2>(.*?)</section>\s*'
                r'<section><h2>随堂练习</h2>(.*?)</section>')
@@ -158,8 +159,16 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles, gu
     def emit(c):
         toc.append(f'<a href="#{c["anchor"]}">{c["label"]}</a>')
         return '<section class="lesson-chapter">'+c['heading']+c['body']+''.join(c['extra'])+'</section>'
-    for c in substantive:
+    for i,c in enumerate(substantive):
         chunks.append(emit(c))
+        if i==0 and expanded:
+            # Follow the brief original introduction with the full textbook units.
+            # All original PDF-source chapters remain in the reading flow.
+            math_heads=list(re.finditer(r'<h2 class="chapter" id="([^"]+)">(.*?)</h2>',expanded,re.S))
+            for j,m in enumerate(math_heads):
+                end=math_heads[j+1].start() if j+1<len(math_heads) else len(expanded)
+                toc.append(f'<a href="#{m[1]}">{m[2]}</a>')
+                chunks.append('<section class="lesson-chapter math-unit">'+expanded[m.start():end]+'</section>')
     chunks.append('<section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2>'
                   '<ol class="exercise-list"><li>'+quick_exercise+'</li><li>'+exercise+'</li>'+guided_practice+review_practice+'</ol></section>')
     toc.append('<a href="#practice">练习</a>')
@@ -167,6 +176,9 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles, gu
         # The original slide corpus sometimes repeats the reference heading as
         # its sole subsection. Keep the links and drop that redundant heading.
         c['body']=re.sub(r'^\s*<h3[^>]*>参考(?:资料)?</h3>\s*','',c['body'],count=1)
+        if expanded and c is refs[0]:
+            label,url=MATH_REFS[ident[0]]
+            c['body']+=f'<p>教材体系参考：<a href="{url}">{html.escape(label)}</a>。本讲结合竞赛需求独立编写。</p>'
         chunks.append(emit(c))
     related=RELATED.get(ident, ())
     if related:

@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 from web_terms import load_guided,load_review,load_glossary,annotate_article
+from pdf_web import MATH_IDS,web_math_tex
 
 ROOT=Path(__file__).resolve().parents[1]
 index=(ROOT/'index.html').read_text(encoding='utf-8')
@@ -37,3 +38,10 @@ assert '<p>拓扑排序</p>' in page
 own,n=annotate_article('<article class="reading textbook"><p>线段树，线段树。</p></article>','2.3.3.3',glossary)
 assert n==1 and 'href="2.3.3.3.html"' not in own
 print(f'{len(guided)} 讲导学数据、{len(glossary[0])} 个术语别名及术语渲染回归测试通过。')
+
+assert {x.stem for x in (ROOT/'web'/'math').glob('*.md')}==MATH_IDS
+for ident in MATH_IDS:
+    raw=(ROOT/'web'/'math'/f'{ident}.md').read_text(encoding='utf-8')
+    assert len(raw)>2200 and len(re.findall(r'^## ',raw,re.M))>=7,ident
+assert web_math_tex(r'\begin{pmatrix}1&\color{blue}2\\3&4\end{pmatrix}')==r'\begin{pmatrix}1&2\\3&4\end{pmatrix}'
+assert web_math_tex(r'2S_{\rm signed}')==r'2S_{\mathrm{signed}}'
