@@ -247,7 +247,11 @@ def build_html(root,public):
     print(f'{len(guided)} 讲均包含导学案例与提示练习；其中 {len(review)} 讲新增独立应用分析与练习。',flush=True)
     audits=[x.pop('pdf_audit') for x in report]
     (public/'web'/'pdf-audit.json').write_text(json.dumps(audits,ensure_ascii=False,indent=2),encoding='utf-8')
-    print(f'PDF 源稿覆盖检查：{len(audits)} 讲，{sum(x["pdf_pages"] for x in audits)} 页；待复查页 {sum(len(x.get("flagged_pages",[])) for x in audits)}。',flush=True)
+    comparable=sum(x['status']=='checked' for x in audits)
+    compared=sum(p['coverage'] is not None for x in audits for p in x.get('pages',[]))
+    print(f'PDF 源稿覆盖检查：{len(audits)} 讲，{sum(x["pdf_pages"] for x in audits)} 页；有可比较文本 {comparable} 讲、{compared} 页；待复查页 {sum(len(x.get("flagged_pages",[])) for x in audits)}。',flush=True)
+    if comparable!=len(audits):
+        print('无法进行中文短语对比的课程：'+', '.join(x['id']+'('+x['status']+')' for x in audits if x['status']!='checked'),flush=True)
     (public/'web'/'build-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'新增专题正文 {sum(x["supplemental_chars"] for x in report)} 字符；完整程序 {sum(x["complete_program"] for x in report)} 份。',flush=True)
     print(f'已生成 {len(report)} 份完整 HTML 课程；共 {sum(x["frames"] for x in report)} 个讲解单元，{sum(x["code_blocks"] for x in report)} 个代码块，{sum(x["math_elements"] for x in report)} 个数学公式。',flush=True)

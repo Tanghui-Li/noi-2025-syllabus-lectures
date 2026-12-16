@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+import traceback
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -94,14 +95,15 @@ def validate_page(root,item,guided,review):
     p=Page()
     source=path.read_text(encoding='utf-8')
     p.feed(source)
-    assert source.count('class="term-explanation"')==item['term_count'],path
+    assert source.count('class="term-explanation"')==item['term_count'],(path,'term explanations',source.count('class="term-explanation"'),item['term_count'])
     assert p.articles==1 and p.demos==1,(path,p.articles,p.demos)
     anchors=re.findall(r'data-pdf-frame="(\d+)"',source)
-    assert len(anchors)==len(set(anchors))==item['frames']==item['pdf_frame_anchors'],path
+    assert len(anchors)==len(set(anchors))==item['frames']==item['pdf_frame_anchors'],(path,'PDF frame count',len(anchors),len(set(anchors)),item['frames'],item['pdf_frame_anchors'])
     assert all(f'pdf-frame-{n}' in p.ids for n in anchors),path
     if item['id'] in MATH_IDS:
         assert item['math_chapters']>=7,path
-        assert all(f'math-{n}' in p.ids and f'#math-{n}' in p.toc for n in range(1,item['math_chapters']+1)),path
+        for n in range(1,item['math_chapters']+1):
+            assert f'math-{n}' in p.ids and f'#math-{n}' in p.toc,(path,'math anchor',n,p.toc)
     else:
         assert item['math_chapters']==0,path
     assert 'NOIPDFFRAMETOKEN' not in source,path
@@ -173,7 +175,7 @@ def main(root):
         try:
             validate_page(root,item,guided,review)
         except (AssertionError, OSError, ValueError) as exc:
-            failures.append(f'{item["id"]}: {exc}')
+            failures.append(f'{item["id"]}: {traceback.format_exc()}')
     if failures:
         print('\n'.join(failures),file=sys.stderr)
         raise SystemExit(f'{len(failures)} / {len(report)} 讲未通过校验')
