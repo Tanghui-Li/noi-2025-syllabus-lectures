@@ -199,14 +199,14 @@ def build_html(root,public):
     titles={}
     for row in re.findall(r'<article class="lecture".*?</article>',index,re.S):
         ident=re.search(r'<span class="number">([^<]+)</span>',row).group(1)
-        title=re.search(r'<span class="lecture-title">(.*?)</span>',row,re.S)
-        titles[ident]=html.unescape(re.sub(r'<[^>]+>','',title.group(1)))
-        links=re.findall(r'<a href="([^"]+)"[^>]*>([^<]+)</a>',row)
-        if len(links)!=2 or [x[1] for x in links]!=['HTML','PDF']:
-            raise RuntimeError(f'{ident}: catalogue must contain exactly HTML and PDF')
-        if links[0][0]!=f'web/lessons/{ident}.html' or not links[1][0].startswith('pdf/'):
+        title=re.search(r'<a class="lecture-title" href="([^"]+)">(.*?)</a>',row,re.S)
+        pdf=re.findall(r'<a href="([^"]+)"[^>]*>PDF</a>',row)
+        if title is None or len(pdf)!=1 or len(re.findall(r'<a\b',row))!=2:
+            raise RuntimeError(f'{ident}: expected a linked course title and a single PDF link')
+        if title.group(1)!=f'web/lessons/{ident}.html' or not pdf[0].startswith('pdf/'):
             raise RuntimeError(f'{ident}: unexpected catalogue link')
-        entries.append((ident,unquote(links[1][0][4:]).removesuffix('.pdf')))
+        titles[ident]=html.unescape(re.sub(r'<[^>]+>','',title.group(2)))
+        entries.append((ident,unquote(pdf[0][4:]).removesuffix('.pdf')))
     ids={e[0] for e in entries}
     actual={p.stem for p in (root/'web'/'lessons').glob('*.html')}
     if len(entries)!=277 or len(ids)!=277 or ids!=actual:

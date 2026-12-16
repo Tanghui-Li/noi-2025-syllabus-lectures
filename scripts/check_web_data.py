@@ -8,6 +8,12 @@ ROOT=Path(__file__).resolve().parents[1]
 index=(ROOT/'index.html').read_text(encoding='utf-8')
 ids=set(re.findall(r'<span class="number">([^<]+)</span>',index))
 assert len(ids)==277
+rows=re.findall(r'<article class="lecture".*?</article>',index,re.S)
+assert len(rows)==277
+for row in rows:
+    ident=re.search(r'<span class="number">([^<]+)</span>',row).group(1)
+    assert re.search(r'<a class="lecture-title" href="'+re.escape(f'web/lessons/{ident}.html')+r'">.+?</a>',row,re.S),ident
+    assert len(re.findall(r'<a\b',row))==2 and re.search(r'<a href="pdf/[^"]+"[^>]*>PDF</a>',row),ident
 guided=load_guided(ROOT,ids)
 glossary=load_glossary(ROOT,ids)
 assert len(guided)==134
