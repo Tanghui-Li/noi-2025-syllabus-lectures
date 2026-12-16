@@ -161,6 +161,7 @@ def render(root,public,entry):
     if marker not in intro:
         raise RuntimeError(f'{ident}: no exercise section')
     intro=intro.replace(marker,insert+marker,1)
+    intro=intro.replace('</head>','<script src="../advanced.js" defer></script></head>',1)
     path.write_text(intro,encoding='utf-8')
     return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip()}
 
