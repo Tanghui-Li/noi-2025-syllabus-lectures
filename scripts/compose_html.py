@@ -90,7 +90,7 @@ RELATED = {
 def plain(s):
     return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
-def compose(ident, intro, content, worked, exercise, program, deeper, titles):
+def compose(ident, intro, content, worked, exercise, program, deeper, titles, guided=None):
     pattern = (r'<section><h2>原理</h2>(.*?)</section>\s*'
                r'<section><h2>实例与推演</h2>(.*?)</section>\s*'
                r'<section><h2>随堂练习</h2>(.*?)</section>')
@@ -98,6 +98,18 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles):
     if old is None:
         raise ValueError(f'{ident}: intro structure differs from the lecture template')
     principle, example, quick_exercise = old.groups()
+    guided_practice = ''
+    if guided:
+        principle = ('<p class="opening-question" id="guided-intro">'+html.escape(guided['lead'])+'</p>'+principle)
+        walkthrough = ('<div class="guided-example" id="guided-example"><p class="example-label">再看一个例子</p>'+
+                       ''.join('<p>'+html.escape(p)+'</p>' for p in guided['paragraphs'])+'</div>')
+        marker = '<div data-demo='
+        if marker not in example:
+            raise ValueError(f'{ident}: guided example has no insertion point')
+        example = example.replace(marker, walkthrough+marker, 1)
+        guided_practice = ('<li id="guided-practice"><p>'+html.escape(guided['question'])+'</p>'
+                           '<details><summary>给我一点提示</summary><p>'+html.escape(guided['hint'])+'</p></details>'
+                           '<details><summary>看看答案</summary><p>'+html.escape(guided['answer'])+'</p></details></li>')
     heads = list(re.finditer(r'<h2 class="chapter" id="([^"]+)">(.*?)</h2>', content, re.S))
     if not heads:
         raise ValueError(f'{ident}: no native article chapters')
@@ -142,7 +154,7 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles):
     for c in substantive:
         chunks.append(emit(c))
     chunks.append('<section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2>'
-                  '<ol class="exercise-list"><li>'+quick_exercise+'</li><li>'+exercise+'</li></ol></section>')
+                  '<ol class="exercise-list"><li>'+quick_exercise+'</li><li>'+exercise+'</li>'+guided_practice+'</ol></section>')
     toc.append('<a href="#practice">练习</a>')
     for c in refs:
         # The original slide corpus sometimes repeats the reference heading as

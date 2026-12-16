@@ -109,7 +109,7 @@ def render_supplement(root, ident, examples):
                  f'<p><a href="../programs/{ident}.cpp" download>下载 C++ 源文件</a></p></div>')
     return worked, practice, program, len(raw), int(ident in examples)
 
-def render(root,public,entry,examples,deeper,titles):
+def render(root,public,entry,examples,deeper,titles,guided):
     ident,stem=entry
     tex=(root/(stem+'.tex')).read_text(encoding='utf-8')
     frames=extract(tex)
@@ -186,9 +186,9 @@ def render(root,public,entry,examples,deeper,titles):
     if len(re.sub(r'<[^>]*>','',content).strip())<180 or count<1:
         raise RuntimeError(f'{ident}: unexpectedly short lecture content')
     worked, exercise, program, supplemental_chars, complete_program = render_supplement(root,ident,examples)
-    intro=compose(ident,intro,content,worked,exercise,program,deeper.get(ident),titles)
+    intro=compose(ident,intro,content,worked,exercise,program,deeper.get(ident),titles,guided.get(ident))
     path.write_text(intro,encoding='utf-8')
-    return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip(),'supplemental_chars':supplemental_chars,'complete_program':complete_program,'extension':int(ident in deeper),'integrated':True}
+    return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip(),'supplemental_chars':supplemental_chars,'complete_program':complete_program,'extension':int(ident in deeper),'integrated':True,'guided':int(ident in guided)}
 
 def build_html(root,public):
     root,public=Path(root),Path(public)
@@ -218,9 +218,23 @@ def build_html(root,public):
     deeper=json.loads((root/'web'/'deeper.json').read_text(encoding='utf-8'))
     if not set(deeper)<=ids or any(len(x['paragraphs'])<3 for x in deeper.values()):
         raise RuntimeError('Invalid extended chapter material')
+    guided={}
+    for filename in ('guided-basic.json','guided-advanced.json'):
+        batch=json.loads((root/'web'/filename).read_text(encoding='utf-8'))
+        if set(batch)&set(guided) or not set(batch)<=ids:
+            raise RuntimeError(f'{filename}: duplicate or unknown lesson identifier')
+        for ident, item in batch.items():
+            if (set(item)!={'lead','paragraphs','question','hint','answer'}
+                or len(item['paragraphs'])<2
+                or any(not isinstance(item[k],str) or not item[k].strip()
+                       for k in ('lead','question','hint','answer'))
+                or any(not isinstance(p,str) or not p.strip() for p in item['paragraphs'])):
+                raise RuntimeError(f'{ident}: invalid guided lesson')
+        guided.update(batch)
     shutil.copytree(root/'web',public/'web',dirs_exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as pool:
-        report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles),entries))
+        report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles,guided),entries))
+    print(f'已融入 {len(guided)} 讲的问题导入、案例和分步提示练习。',flush=True)
     (public/'web'/'build-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'新增专题正文 {sum(x["supplemental_chars"] for x in report)} 字符；完整程序 {sum(x["complete_program"] for x in report)} 份。',flush=True)
     print(f'已生成 {len(report)} 份完整 HTML 课程；共 {sum(x["frames"] for x in report)} 个讲解单元，{sum(x["code_blocks"] for x in report)} 个代码块，{sum(x["math_elements"] for x in report)} 个数学公式。',flush=True)

@@ -38,3 +38,15 @@
 @media(max-width:900px){.lesson-layout{grid-template-columns:1fr;gap:14px}.article-toc{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--paper)}.article-toc strong{width:100%;margin:0 0 4px 8px}.article-toc a{padding:4px 8px}.lesson-main{padding:22px 12px 50px}}
 @media(max-width:600px){.textbook{padding:18px 15px 28px}.textbook .embedded-example{padding:10px 12px}.textbook h2.chapter{font-size:22px}}
 @media print{.lesson-layout{display:block}.textbook{border:0;padding:0}.article-toc{display:none}.textbook .embedded-example{background:none}}
+
+/* A question opens the explanation; examples and exercises stay in their
+   original textbook chapters. */
+.textbook .lead{color:var(--ink);line-height:1.9}
+.textbook .opening-question{font-size:1.06em;line-height:1.8;margin-bottom:14px;font-weight:550}
+.textbook .guided-example{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.textbook .guided-example .example-label{font-weight:650;color:var(--accent);font-size:14px;margin:0 0 6px}
+.textbook p{line-height:1.85;margin:10px 0}
+.textbook .exercise-list>li{margin-bottom:20px;padding-left:3px}
+.textbook .exercise-list details summary{font-size:14px;color:var(--accent)}
+.textbook .exercise-list details[open] summary{margin-bottom:6px}
+.textbook .exercise-list details p{margin:6px 0}

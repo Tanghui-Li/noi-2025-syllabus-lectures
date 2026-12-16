@@ -95,6 +95,9 @@ def validate_page(root,item):
     assert not p.legacy_headings,(path,p.legacy_headings)
     assert all(s.startswith('#') and unquote(s[1:]) in p.ids for s in p.toc),(path,p.toc)
     assert '#practice' in p.toc,path
+    if item.get('guided'):
+        assert {'guided-intro','guided-example','guided-practice'}<=p.ids,path
+        assert p.exercise_count>=4,path
     if item['extension']:
         assert 'extension' in p.ids,path
     if item['complete_program']:
