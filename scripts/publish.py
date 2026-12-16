@@ -90,7 +90,7 @@ def build():
         list(pool.map(compile_one, plan['todo']))
     for name in plan['sources']:
         shutil.copy2(ROOT/name, PUBLIC/name)
-    for name in ('index.html','README.md','CHANGELOG.md','.nojekyll'):
+    for name in ('index.html','README.md','CHANGELOG.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md','.nojekyll'):
         shutil.copy2(ROOT/name, PUBLIC/name)
     build_html(ROOT, PUBLIC)
     (PUBLIC/'.source-commit').write_text(plan['source']+'\n')

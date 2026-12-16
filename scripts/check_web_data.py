@@ -19,7 +19,9 @@ guided=load_guided(ROOT,ids)
 glossary=load_glossary(ROOT,ids)
 assert set(guided)==ids
 review=load_review(ROOT,ids)
-assert len(review)==134
+assert len(review)>=183
+assert not list((ROOT/'web').glob('guided-*.json'))
+assert not list((ROOT/'web').glob('review-*.json'))
 assert 'mask | (1<<1)' in guided['1.2.4.6']['paragraphs'][0]
 assert 'H(X|Y)=0' in guided['3.4.9.1']['paragraphs'][0]
 assert 'H(X|Y)=1' in guided['3.4.9.1']['paragraphs'][0]

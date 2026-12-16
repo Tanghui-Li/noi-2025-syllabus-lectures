@@ -116,7 +116,7 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
     tex=(root/(stem+'.tex')).read_text(encoding='utf-8')
     frames=extract(tex)
     path=public/'web'/'lessons'/f'{ident}.html'
-    intro=path.read_text(encoding='utf-8').replace('NOI 2025',NAME)
+    intro=(root/'web'/'lessons'/f'{ident}.html').read_text(encoding='utf-8').replace('NOI 2025',NAME)
     parts=[]
     snippets={}
     chapter=None
@@ -208,7 +208,7 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
     intro, term_count=annotate_article(intro,ident,glossary)
     path.write_text(intro,encoding='utf-8')
     audit=pdf_coverage(pdf,intro,ident,len(frame_pages),page_count)
-    return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip(),'supplemental_chars':supplemental_chars,'complete_program':complete_program,'extension':int(ident in deeper),'integrated':True,'guided':int(ident in guided),'term_count':term_count,'review':int(ident in review),'revision':'additional-application' if ident in review else 'new-guided-content','pdf_pages':page_count,'pdf_frame_anchors':len(frame_pages),'math_chapters':math_count,'pdf_audit':audit}
+    return {'id':ident,'chapters':count,'frames':sum(not f[3] for f in frames),'code_blocks':len(snippets),'math_elements':content.count('<math '),'figures':len(graphical),'html_bytes':len(intro.encode()),'pandoc_warnings':result.stderr.strip(),'supplemental_chars':supplemental_chars,'complete_program':complete_program,'extension':int(ident in deeper),'integrated':True,'guided':int(ident in guided),'term_count':term_count,'review':int(ident in review),'pdf_pages':page_count,'pdf_frame_anchors':len(frame_pages),'math_chapters':math_count,'pdf_audit':audit}
 
 def build_html(root,public):
     root,public=Path(root),Path(public)
@@ -241,7 +241,13 @@ def build_html(root,public):
     guided=load_guided(root,ids)
     review=load_review(root,ids)
     glossary=load_glossary(root,ids)
-    shutil.copytree(root/'web',public/'web',dirs_exist_ok=True)
+    # Publish browser assets and downloadable code, not intermediate source data.
+    (public/'web'/'lessons').mkdir(parents=True,exist_ok=True)
+    (public/'web'/'programs').mkdir(parents=True,exist_ok=True)
+    for name in ('course.css','course.js','advanced.js','labs.js','math-labs.js'):
+        shutil.copy2(root/'web'/name,public/'web'/name)
+    for path in (root/'web'/'programs').glob('*.cpp'):
+        shutil.copy2(path,public/'web'/'programs'/path.name)
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as pool:
         report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles,guided,glossary,review),entries))
     print(f'{len(guided)} 讲均包含导学案例与提示练习；其中 {len(review)} 讲新增独立应用分析与练习。',flush=True)
@@ -250,8 +256,10 @@ def build_html(root,public):
     comparable=sum(x['status']=='checked' for x in audits)
     compared=sum(p['coverage'] is not None for x in audits for p in x.get('pages',[]))
     print(f'PDF 源稿覆盖检查：{len(audits)} 讲，{sum(x["pdf_pages"] for x in audits)} 页；有可比较文本 {comparable} 讲、{compared} 页；待复查页 {sum(len(x.get("flagged_pages",[])) for x in audits)}。',flush=True)
+    unchecked=sum(len(x.get('uncompared_pages',[])) for x in audits)
+    print(f'未能进行文本对比的非封面页：{unchecked}；未完成对比的课程：{len(audits)-comparable}。',flush=True)
     if comparable!=len(audits):
-        print('无法进行中文短语对比的课程：'+', '.join(x['id']+'('+x['status']+')' for x in audits if x['status']!='checked'),flush=True)
+        print('PDF 文本覆盖检查未完成：无法提取可比较文本的讲稿需要另行复核。',flush=True)
     (public/'web'/'build-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'新增专题正文 {sum(x["supplemental_chars"] for x in report)} 字符；完整程序 {sum(x["complete_program"] for x in report)} 份。',flush=True)
     print(f'已生成 {len(report)} 份完整 HTML 课程；共 {sum(x["frames"] for x in report)} 个讲解单元，{sum(x["code_blocks"] for x in report)} 个代码块，{sum(x["math_elements"] for x in report)} 个数学公式。',flush=True)

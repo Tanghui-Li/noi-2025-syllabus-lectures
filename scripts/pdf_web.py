@@ -2,6 +2,7 @@
 import html
 import re
 import subprocess
+import unicodedata
 from html.parser import HTMLParser
 
 MATH_IDS={'1.5.2.1','1.5.2.2','2.5.1.1','2.5.1.2'}
@@ -54,6 +55,7 @@ class Text(HTMLParser):
 def chinese_runs(s):
     # PDF font encoding and layout may split Chinese text by whitespace.
     # This is a diagnostic for likely missing prose, not an exact proof of fidelity.
+    s=unicodedata.normalize('NFKC',s)
     s=re.sub(r'(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])','',s)
     return re.findall(r'[\u3400-\u9fff]{6,}',s)
 
@@ -62,16 +64,28 @@ def pdf_coverage(pdf,page,ident,source_frames,physical_pages):
     parsed.feed(page)
     text=''.join(parsed.parts)
     corpus=''.join(chinese_runs(text))
-    try:
-        extracted=subprocess.run(['pdftotext','-enc','UTF-8','-layout',str(pdf),'-'],
-                                 text=True,encoding='utf-8',errors='replace',
-                                 capture_output=True,check=True).stdout
-    except subprocess.CalledProcessError as e:
+    candidates=[]
+    failures=[]
+    for mode in ('-layout','-raw',''):
+        try:
+            extracted=subprocess.run(['pdftotext','-enc','UTF-8',*([mode] if mode else []),str(pdf),'-'],
+                                     text=True,encoding='utf-8',errors='replace',
+                                     capture_output=True,check=True).stdout
+        except subprocess.CalledProcessError as e:
+            failures.append(e.stderr[:300])
+            continue
+        pages=extracted.split('\f')
+        if pages and not pages[-1].strip():
+            pages.pop()
+        comparable=sum(len(chinese_runs(t))>0 for t in pages[1:])
+        candidates.append((comparable,sum(len(r) for t in pages[1:] for r in chinese_runs(t)),mode,pages))
+        if comparable>=physical_pages-1:
+            break
+    if not candidates:
         return {'id':ident,'source_frames':source_frames,'pdf_pages':physical_pages,
-                'status':'text-extraction-failed','diagnostic':e.stderr[:300]}
-    pages=extracted.split('\f')
-    if pages and not pages[-1].strip():
-        pages.pop()
+                'status':'text-extraction-failed','diagnostic':'; '.join(failures),
+                'uncompared_pages':list(range(2,physical_pages+1)),'pages':[]}
+    _,_,mode,pages=max(candidates,key=lambda c:c[:2])
     details=[]
     for i,p in enumerate(pages,1):
         if i==1: # the title page contains no instructional body
@@ -86,7 +100,8 @@ def pdf_coverage(pdf,page,ident,source_frames,physical_pages):
     total=sum(x['phrases'] for x in details)
     hit=sum(x['found'] for x in details)
     return {'id':ident,'source_frames':source_frames,'pdf_pages':physical_pages,
-            'extracted_pages':len(pages),'status':'checked' if total else 'no-comparable-chinese-text',
+            'extracted_pages':len(pages),'extraction_mode':mode or 'default','status':'checked' if total else 'no-comparable-chinese-text',
+            'uncompared_pages':sorted(set(range(2,physical_pages+1))-{x['page'] for x in details if x['phrases']}),
             'phrase_coverage':round(hit/total,3) if total else None,
             'flagged_pages':[x for x in details if x['coverage'] is not None and x['coverage']<0.85],
             'pages':details}

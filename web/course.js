@@ -16,3 +16,12 @@ if(id==='3.4.8.3'||id==='3.4.8.1'||id==='3.4.8.2'){let{c,v,o}=demo('平面点集
 if(id==='1.5.4.6'||id==='2.5.3.7'){let{c,v,o}=demo('组合数三角形'),n=inp(c,5,0,12);function draw(){let k=clamp(n.value,0,12),a=[[1]];for(let i=1;i<=k;i++)a.push(Array.from({length:i+1},(_,j)=>(a[i-1][j-1]||0)+(a[i-1][j]||0)));v.replaceChildren();a.forEach(row=>{let p=make('div',undefined,'cells');p.style.justifyContent='center';row.forEach(x=>p.append(make('span',x,'cell')));v.append(p)});o.textContent='第 '+k+' 行之和 = '+2**k}n.oninput=draw;draw();return}
 })();
 ;(()=>{for(const pre of document.querySelectorAll('.reading pre')){if(!pre.querySelector('code'))continue;let parent=pre.parentElement;if(!parent.classList.contains('code-box')){parent=document.createElement('div');parent.className='code-box';pre.before(parent);parent.append(pre)}const b=document.createElement('button');b.className='copy-code';b.type='button';b.textContent='复制代码';b.onclick=async()=>{try{await navigator.clipboard.writeText(pre.innerText);b.textContent='已复制';setTimeout(()=>b.textContent='复制代码',1400)}catch(e){const range=document.createRange();range.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(range);b.textContent='已选中'}};parent.prepend(b)}})();
+
+;(()=>{const article=document.querySelector('.textbook');if(!article)return;
+const bar=document.createElement('div');bar.className='reading-tools';
+const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');b.textContent='显示 PDF 对照页码';
+article.classList.add('pdf-links-hidden');
+b.addEventListener('click',()=>{const hidden=article.classList.toggle('pdf-links-hidden');b.setAttribute('aria-pressed',String(!hidden));b.textContent=hidden?'显示 PDF 对照页码':'隐藏 PDF 对照页码'});
+const a=document.createElement('a');a.href='#practice';a.textContent='先做练习';
+bar.append(b,a);article.prepend(bar);
+})();

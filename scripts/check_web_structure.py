@@ -122,13 +122,13 @@ def validate_page(root,item,guided,review):
     for value in [authored['lead'],*authored['paragraphs'],authored['question'],authored['hint'],authored['answer']]:
         assert value in visible,(path,'guided text not preserved',value[:45])
     if item['review']:
-        assert item['revision']=='additional-application',path
+        assert item['id'] in review,path
         assert {'review-example','review-practice'}<=p.ids,path
         assert p.exercise_count>=5,path
         for value in review[item['id']].values():
             assert value in visible,(path,'review text not preserved',value[:45])
     else:
-        assert item['revision']=='new-guided-content',path
+        assert item['id'] not in review,path
     if item['extension']:
         assert 'extension' in p.ids,path
     if item['complete_program']:
@@ -148,7 +148,8 @@ def main(root):
     assert len(report)==277
     audits=json.loads((root/'web/pdf-audit.json').read_text(encoding='utf-8'))
     assert len(audits)==277 and {x['id'] for x in audits}=={x['id'] for x in report}
-    assert all(x['pdf_pages']>0 for x in audits)
+    assert all(x['pdf_pages']>0 and 'uncompared_pages' in x for x in audits)
+    assert all(len(x['uncompared_pages'])==len(set(x['uncompared_pages'])) for x in audits)
     assert sum(x['math_chapters']>0 for x in report)==4
     assert len({x['id'] for x in report})==277
     index=(root/'index.html').read_text(encoding='utf-8')
@@ -165,11 +166,16 @@ def main(root):
     assert sum(x['extension'] for x in report)==28
     assert sum(x['complete_program'] for x in report)==21
     assert sum(x.get('guided',0) for x in report)==277
-    assert sum(x['review'] for x in report)==134
-    assert sum(x['revision']=='new-guided-content' for x in report)==143
+    assert sum(x['review'] for x in report)>=183
     ids={x['id'] for x in report}
-    guided=load_guided(root,ids)
-    review=load_review(root,ids)
+    source_root=Path(__file__).resolve().parents[1]
+    guided=load_guided(source_root,ids)
+    review=load_review(source_root,ids)
+    assert sum(x['review'] for x in report)==len(review)
+    assert not (root/'web'/'guided.json').exists()
+    assert not (root/'web'/'review.json').exists()
+    assert not (root/'web'/'supplements').exists()
+    assert not (root/'web'/'math').exists()
     failures=[]
     for item in report:
         try:

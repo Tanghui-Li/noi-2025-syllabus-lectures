@@ -4,60 +4,30 @@ from html.parser import HTMLParser
 import json
 import re
 
-PREVIOUS_GUIDED_FILES=('guided-basic.json','guided-advanced.json','guided-more.json','guided-depth.json','guided-depth-advanced.json')
-NEW_GUIDED_FILES=('guided-full-basic.json','guided-full-intermediate.json','guided-full-noi.json')
-GUIDED_FILES=PREVIOUS_GUIDED_FILES+NEW_GUIDED_FILES
-REVIEW_FILES=('review-basic.json','review-intermediate.json','review-noi.json')
 GUIDED_FIELDS={'lead','paragraphs','question','hint','answer'}
 
 def load_guided(root,ids):
-    guided={}
-    errors=[]
-    for filename in GUIDED_FILES:
-        batch=json.loads((root/'web'/filename).read_text(encoding='utf-8'))
-        for ident,item in batch.items():
-            prefix=f'{filename}: {ident}'
-            if ident in guided or ident not in ids:
-                errors.append(prefix+': duplicate or unknown lesson identifier')
-                continue
-            if not isinstance(item,dict) or set(item)!=GUIDED_FIELDS:
-                errors.append(prefix+': invalid fields')
-                continue
-            # Each current authored batch specifies two paragraphs.
-            # Future variable-length batches can define their own schema.
-            paragraphs=item['paragraphs']
-            if not isinstance(paragraphs,list) or len(paragraphs)!=2:
-                errors.append(prefix+': expected exactly two authored paragraphs; inspect possible delimiter damage')
-            elif any(not isinstance(p,str) or not p.strip() for p in paragraphs):
-                errors.append(prefix+': empty/non-string paragraph')
-            for k in ('lead','question','hint','answer'):
-                if not isinstance(item[k],str) or not item[k].strip():
-                    errors.append(prefix+': invalid '+k)
-            guided[ident]=item
-    if errors:
-        raise RuntimeError('\n'.join(errors))
+    guided=json.loads((root/'web'/'guided.json').read_text(encoding='utf-8'))
     if set(guided)!=ids:
-        raise RuntimeError(f'Guided coverage mismatch: missing {sorted(ids-set(guided))}')
+        raise RuntimeError(f'Guided coverage mismatch: {sorted(ids-set(guided))}; {sorted(set(guided)-ids)}')
+    for ident,item in guided.items():
+        if not isinstance(item,dict) or set(item)!=GUIDED_FIELDS:
+            raise RuntimeError(f'{ident}: invalid guided fields')
+        paragraphs=item['paragraphs']
+        if not isinstance(paragraphs,list) or len(paragraphs)<2 or any(not isinstance(p,str) or not p.strip() for p in paragraphs):
+            raise RuntimeError(f'{ident}: invalid guided paragraphs')
+        for key in ('lead','question','hint','answer'):
+            if not isinstance(item[key],str) or not item[key].strip():
+                raise RuntimeError(f'{ident}: empty {key}')
     return guided
 
 def load_review(root,ids):
-    """The previously guided lessons receive an additional topic-specific application."""
-    previous=set()
-    for name in PREVIOUS_GUIDED_FILES:
-        previous.update(json.loads((root/'web'/name).read_text(encoding='utf-8')))
-    reviewed={}
-    for name in REVIEW_FILES:
-        batch=json.loads((root/'web'/name).read_text(encoding='utf-8'))
-        for ident,item in batch.items():
-            if ident in reviewed or ident not in previous:
-                raise RuntimeError(f'{name}: duplicate or unexpected review {ident}')
-            if not isinstance(item,dict) or set(item)!={'title','body','question','answer'}:
-                raise RuntimeError(f'{ident}: invalid review fields')
-            if any(not isinstance(v,str) or not v.strip() for v in item.values()) or len(item['body'])<60:
-                raise RuntimeError(f'{ident}: incomplete review content')
-            reviewed[ident]=item
-    if set(reviewed)!=previous or not previous<=ids:
-        raise RuntimeError(f'Review coverage mismatch: {sorted(previous-set(reviewed))}')
+    reviewed=json.loads((root/'web'/'review.json').read_text(encoding='utf-8'))
+    for ident,item in reviewed.items():
+        if ident not in ids or not isinstance(item,dict) or set(item)!={'title','body','question','answer'}:
+            raise RuntimeError(f'{ident}: invalid application fields')
+        if any(not isinstance(v,str) or not v.strip() for v in item.values()) or len(item['body'])<60:
+            raise RuntimeError(f'{ident}: incomplete application content')
     return reviewed
 
 def load_glossary(root,ids):

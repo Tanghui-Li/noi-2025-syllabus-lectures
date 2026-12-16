@@ -50,6 +50,8 @@ jobs:
           node --check web/course.js
           node --check web/advanced.js
           node --check web/labs.js
+          node --check web/math-labs.js
+          node scripts/check_math_labs.js
       - name: 章节校验回归测试
         run: python3 scripts/check_web_structure.py --self-test
       - name: 编译改动讲稿并准备网站
@@ -64,7 +66,7 @@ jobs:
           path: |
             build/site/web/build-report.json
             build/site/web/pdf-audit.json
-            build/site/web/lessons/1.5.2.1.html
+            build/site/web/lessons/
           if-no-files-found: ignore
       - name: 保存最新 PDF 与 HTML 到 gh-pages 分支
         run: python3 scripts/publish.py store

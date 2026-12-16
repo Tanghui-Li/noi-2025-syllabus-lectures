@@ -72,3 +72,12 @@
 .textbook .math-unit pre{overflow:auto;padding:14px;border:1px solid var(--line);border-radius:7px;background:var(--soft);font-size:.88rem;line-height:1.5}
 .textbook .math-unit figure{max-width:100%;margin:18px auto;text-align:center}
 .textbook .math-unit svg{max-width:100%;height:auto}
+
+/* Reading tools and accessible mathematical experiments. */
+.reading-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 18px;font-size:.85rem;color:var(--muted)}
+.reading-tools button{background:var(--paper);color:var(--accent);border:1px solid var(--line);font-size:inherit}
+.pdf-links-hidden .source-frame{display:none}
+.math-lab svg{width:100%;max-width:560px;height:auto;display:block;margin:12px auto}
+.math-lab .controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.math-lab input[type=range]{width:116px;accent-color:var(--accent);padding:0}
+.math-lab output{min-width:2.5ch;text-align:right;font-variant-numeric:tabular-nums}

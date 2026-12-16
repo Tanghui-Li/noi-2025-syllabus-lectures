@@ -102,7 +102,7 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles, gu
     guided_practice = ''
     if guided:
         principle = ('<p class="opening-question" id="guided-intro">'+html.escape(guided['lead'])+'</p>'+principle)
-        walkthrough = ('<div class="guided-example" id="guided-example"><p class="example-label">再看一个例子</p>'+
+        walkthrough = ('<div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p>'+
                        ''.join('<p>'+html.escape(p)+'</p>' for p in guided['paragraphs'])+'</div>')
         marker = '<div data-demo='
         if marker not in example:
@@ -147,7 +147,7 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles, gu
     review_practice=''
     if review:
         application['extra'].append(
-            '<div class="extension" id="review-example"><h3>'+html.escape(review['title'])+'</h3>'
+            '<div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>'+html.escape(review['title'])+'</h3>'
             '<p>'+html.escape(review['body'])+'</p></div>')
         review_practice=('<li id="review-practice"><p>'+html.escape(review['question'])+'</p>'
                          '<details><summary>展开解析</summary><p>'+html.escape(review['answer'])+'</p></details></li>')
@@ -191,7 +191,7 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles, gu
              '<div class="lead">'+principle+'</div>'+content[:heads[0].start()]+''.join(chunks)+'</article></div>')
     out=intro[:old.start()]+article+intro[old.end():]
     out=out.replace('<main>','<main class="lesson-main">',1)
-    out=out.replace('</head>','<script src="../advanced.js" defer></script><script src="../labs.js" defer></script></head>',1)
+    out=out.replace('</head>','<script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head>',1)
     if any(s in out for s in ('<h2>原理</h2>','<h2>实例与推演</h2>','<h2>详细讲解</h2>')):
         raise ValueError(f'{ident}: duplicated introductory headings')
     if out.count(f'data-demo="{ident}"')!=1 or out.count('id="practice"')!=1 or out.count('id="worked-example"')!=1:
