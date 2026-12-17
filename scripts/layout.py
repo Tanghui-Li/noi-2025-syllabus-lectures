@@ -7,7 +7,6 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]
 TEX = Path('content/tex')
 HTML = Path('content/html')
-INTRODUCTIONS = HTML / 'introductions'
 SUPPLEMENTS = HTML / 'supplements'
 MATH = HTML / 'math'
 DATA = HTML / 'data'

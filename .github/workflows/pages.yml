@@ -25,6 +25,17 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+      - name: 一次性迁移旧课程 HTML 源文件
+        run: |
+          if [ -d content/html/introductions ]; then
+            python3 scripts/migrate_introductions.py
+            python3 tests/check_web_data.py
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add content/html
+            git commit -m "Migrate 277 introductory HTML files to structured basic content"
+            git push origin HEAD:main
+          fi
       - name: 导学数据和术语预检
         run: |
           python3 tests/check_web_data.py

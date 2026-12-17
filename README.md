@@ -22,13 +22,13 @@
 content/
   tex/                    277 份 Beamer 讲稿
   html/
-    introductions/        277 份课程导入、基础案例及练习源模板
     supplements/          各讲专题例题与练习
     math/                 初高中数学四讲长篇教材
-    data/                 导学、拓展、深度专题及共用术语 JSON
+    data/                 基础讲解、导学、拓展、深度专题及共用术语 JSON
     programs/             C++ 示例和样例数据
 site/
   index.html              唯一课程目录（构建时复制到网站根目录）
+  templates/              共用课程 HTML 模板
   assets/                 浏览器 CSS / JavaScript
   .nojekyll
 scripts/                  构建、转换、路径管理和发布
@@ -36,7 +36,7 @@ tests/                    数据、结构、程序和数学实验测试
 .github/workflows/        自动构建和部署
 ```
 
-`content/html/introductions/` 中的 HTML 是用于生成正文的源模板，完整课程以网站发布产物为准。源目录与公开 URL 独立；既有 `web/lessons/<编号>.html` 和 `pdf/<讲稿>.pdf` 地址保持不变。
+`content/html/data/basics.json` 保存每讲的基础原理、例子及练习答案。所有课程使用 `site/templates/lesson.html`，完整 HTML 在构建时结合 TeX、导学、专题例题、数学长文和术语数据生成。源目录与公开 URL 独立；既有 `web/lessons/<编号>.html` 和 `pdf/<讲稿>.pdf` 地址保持不变。
 
 ## 构建
 

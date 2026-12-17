@@ -5,9 +5,10 @@ import json
 import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from layout import ROOT, SITE, MATH, DATA, TEX, INTRODUCTIONS, SUPPLEMENTS, PROGRAMS, ASSETS
+from layout import ROOT, SITE, MATH, DATA, TEX, SUPPLEMENTS, PROGRAMS, ASSETS
 from web_terms import load_guided,load_review,load_glossary,annotate_article
 from pdf_web import MATH_IDS,web_math_tex
+from lesson_page import catalogue, load_basics, load_template, basic_fragments, render_page
 
 index=(ROOT/SITE/'index.html').read_text(encoding='utf-8')
 ids=set(re.findall(r'<span class="number">([^<]+)</span>',index))
@@ -54,7 +55,17 @@ assert web_math_tex(r'2S_{\rm signed}')==r'2S_{\mathrm{signed}}'
 assert not (ROOT/'web').exists()
 assert not list(ROOT.glob('*.tex'))
 assert not (ROOT/'index.html').exists()
-assert {p.stem for p in (ROOT/INTRODUCTIONS).glob('*.html')}==ids
+assert not list((ROOT/'content'/'html').rglob('*.html'))
+basics=load_basics(ROOT,ids)
+entries=catalogue(index)
+template=load_template(ROOT)
+for entry in entries:
+    ident=entry['id']
+    parts=basic_fragments(ident,basics[ident])
+    shell=render_page(template,entry,basics[ident],''.join(parts))
+    assert shell.count(f'data-demo="{ident}"')==1,ident
+    assert 'NOI 2025' not in shell,ident
+    assert 'PDF 讲稿' in shell,ident
 assert {p.stem for p in (ROOT/SUPPLEMENTS).glob('*.md')}==ids
 assert {p.name.split('-',1)[0] for p in (ROOT/TEX).glob('*.tex')}==ids
 assert len(list((ROOT/TEX).glob('*.tex')))==len(ids)

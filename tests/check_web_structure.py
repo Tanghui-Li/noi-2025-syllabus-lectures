@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from layout import ROOT, DATA, PROGRAMS
+from lesson_page import load_basics, basic_fragments
 from web_terms import load_guided, load_review
 from pdf_web import MATH_IDS
 
@@ -92,7 +93,7 @@ def self_test():
             assert bad.legacy_headings==[title],fixture
     print('章节回归测试通过：合法原理章节保留，旧模板板块仍被拒绝。')
 
-def validate_page(root,item,guided,review):
+def validate_page(root,item,guided,review,basics):
     path=root/'web/lessons'/f'{item["id"]}.html'
     p=Page()
     source=path.read_text(encoding='utf-8')
@@ -120,6 +121,10 @@ def validate_page(root,item,guided,review):
     # HTMLParser decodes character references and joins text split by glossary
     # links. These checks ensure the authored content itself survived rendering.
     visible=''.join(p.text)
+    basic=basics[item['id']]
+    if not basic.get('rich_html'):
+        for field in ('principle','example','question','answer'):
+            assert basic[field] in visible,(path,'basic text not preserved',field)
     authored=guided[item['id']]
     for value in [authored['lead'],*authored['paragraphs'],authored['question'],authored['hint'],authored['answer']]:
         assert value in visible,(path,'guided text not preserved',value[:45])
@@ -174,6 +179,7 @@ def main(root):
     source_root=ROOT
     guided=load_guided(source_root,ids)
     review=load_review(source_root,ids)
+    basics=load_basics(source_root,ids)
     assert {x['id'] for x in report if x['review']}==set(review)
     assert not (root/'web'/'guided.json').exists()
     assert not (root/'web'/'review.json').exists()
@@ -190,7 +196,7 @@ def main(root):
     failures=[]
     for item in report:
         try:
-            validate_page(root,item,guided,review)
+            validate_page(root,item,guided,review,basics)
         except (AssertionError, OSError, ValueError) as exc:
             failures.append(f'{item["id"]}: {traceback.format_exc()}')
     if failures:

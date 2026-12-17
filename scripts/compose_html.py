@@ -1,6 +1,7 @@
 """Compose one continuous textbook article from the lecture's native HTML."""
 import html
 from pdf_web import MATH_REFS
+from lesson_page import basic_fragments, render_page
 import re
 
 # Route supplemental material into the closest substantive chapter. Keywords
@@ -91,14 +92,8 @@ RELATED = {
 def plain(s):
     return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
-def compose(ident, intro, content, worked, exercise, program, deeper, titles, guided=None, review=None, expanded=''):
-    pattern = (r'<section><h2>原理</h2>(.*?)</section>\s*'
-               r'<section><h2>实例与推演</h2>(.*?)</section>\s*'
-               r'<section><h2>随堂练习</h2>(.*?)</section>')
-    old = re.search(pattern, intro, re.S)
-    if old is None:
-        raise ValueError(f'{ident}: intro structure differs from the lecture template')
-    principle, example, quick_exercise = old.groups()
+def compose(ident, entry, basic, template, content, worked, exercise, program, deeper, titles, guided=None, review=None, expanded=''):
+    principle, example, quick_exercise = basic_fragments(ident,basic)
     guided_practice = ''
     if guided:
         principle = ('<p class="opening-question" id="guided-intro">'+html.escape(guided['lead'])+'</p>'+principle)
@@ -189,9 +184,7 @@ def compose(ident, intro, content, worked, exercise, program, deeper, titles, gu
     outline='<nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong>'+''.join(toc)+'</nav>'
     article=('<div class="lesson-layout">'+outline+'<article class="reading textbook">'
              '<div class="lead">'+principle+'</div>'+content[:heads[0].start()]+''.join(chunks)+'</article></div>')
-    out=intro[:old.start()]+article+intro[old.end():]
-    out=out.replace('<main>','<main class="lesson-main">',1)
-    out=out.replace('</head>','<script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head>',1)
+    out=render_page(template,entry,basic,article)
     if any(s in out for s in ('<h2>原理</h2>','<h2>实例与推演</h2>','<h2>详细讲解</h2>')):
         raise ValueError(f'{ident}: duplicated introductory headings')
     if out.count(f'data-demo="{ident}"')!=1 or out.count('id="practice"')!=1 or out.count('id="worked-example"')!=1:

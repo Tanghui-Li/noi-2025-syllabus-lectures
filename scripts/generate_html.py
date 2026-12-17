@@ -12,7 +12,8 @@ from urllib.parse import unquote, quote
 from compose_html import compose
 from web_terms import load_guided, load_review, load_glossary, annotate_article
 from pdf_web import math_chapters, web_math_tex, pdf_coverage
-from layout import TEX, INTRODUCTIONS, SUPPLEMENTS, DATA, PROGRAMS, ASSETS
+from layout import TEX, SUPPLEMENTS, DATA, PROGRAMS, ASSETS
+from lesson_page import catalogue, load_basics, load_template
 
 NAME = 'NOI大纲（2025版）'
 
@@ -112,12 +113,11 @@ def render_supplement(root, ident, examples):
                  f'<p><a href="../programs/{ident}.cpp" download>下载 C++ 源文件</a></p></div>')
     return worked, practice, program, len(raw), int(ident in examples)
 
-def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
-    ident,stem=entry
+def render(root,public,entry,examples,deeper,titles,guided,glossary,review,basics,template):
+    ident,stem=entry['id'],entry['stem']
     tex=(root/TEX/(stem+'.tex')).read_text(encoding='utf-8')
     frames=extract(tex)
     path=public/'web'/'lessons'/f'{ident}.html'
-    intro=(root/INTRODUCTIONS/f'{ident}.html').read_text(encoding='utf-8').replace('NOI 2025',NAME)
     parts=[]
     snippets={}
     chapter=None
@@ -205,7 +205,7 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
         raise RuntimeError(f'{ident}: unexpectedly short lecture content')
     worked, exercise, program, supplemental_chars, complete_program = render_supplement(root,ident,examples)
     expanded,math_count=math_chapters(root,ident)
-    intro=compose(ident,intro,content,worked,exercise,program,deeper.get(ident),titles,guided.get(ident),review.get(ident),expanded)
+    intro=compose(ident,entry,basics[ident],template,content,worked,exercise,program,deeper.get(ident),titles,guided.get(ident),review.get(ident),expanded)
     intro, term_count=annotate_article(intro,ident,glossary)
     path.write_text(intro,encoding='utf-8')
     audit=pdf_coverage(pdf,intro,ident,len(frame_pages),page_count)
@@ -214,22 +214,11 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review):
 def build_html(root,public):
     root,public=Path(root),Path(public)
     index=(public/'index.html').read_text(encoding='utf-8')
-    entries=[]
-    titles={}
-    for row in re.findall(r'<article class="lecture".*?</article>',index,re.S):
-        ident=re.search(r'<span class="number">([^<]+)</span>',row).group(1)
-        title=re.search(r'<a class="lecture-title" href="([^"]+)">(.*?)</a>',row,re.S)
-        pdf=re.findall(r'<a href="([^"]+)"[^>]*>PDF</a>',row)
-        if title is None or len(pdf)!=1 or len(re.findall(r'<a\b',row))!=2:
-            raise RuntimeError(f'{ident}: expected a linked course title and a single PDF link')
-        if title.group(1)!=f'web/lessons/{ident}.html' or not pdf[0].startswith('pdf/'):
-            raise RuntimeError(f'{ident}: unexpected catalogue link')
-        titles[ident]=html.unescape(re.sub(r'<[^>]+>','',title.group(2)))
-        entries.append((ident,unquote(pdf[0][4:]).removesuffix('.pdf')))
-    ids={e[0] for e in entries}
-    actual={p.stem for p in (root/INTRODUCTIONS).glob('*.html')}
-    if len(entries)!=277 or len(ids)!=277 or ids!=actual:
-        raise RuntimeError(f'Catalogue mismatch {ids-actual}; {actual-ids}')
+    entries=catalogue(index)
+    ids={e['id'] for e in entries}
+    titles={e['id']:e['title'] for e in entries}
+    basics=load_basics(root,ids)
+    template=load_template(root)
     supplemental={p.stem for p in (root/SUPPLEMENTS).glob('*.md')}
     if supplemental!=ids:
         raise RuntimeError(f'Supplement coverage mismatch: {ids-supplemental}; {supplemental-ids}')
@@ -250,7 +239,7 @@ def build_html(root,public):
     for path in (root/PROGRAMS).glob('*.cpp'):
         shutil.copy2(path,public/'web'/'programs'/path.name)
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as pool:
-        report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles,guided,glossary,review),entries))
+        report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles,guided,glossary,review,basics,template),entries))
     print(f'{len(guided)} 讲均包含导学案例与提示练习；其中 {len(review)} 讲新增独立应用分析与练习。',flush=True)
     audits=[x.pop('pdf_audit') for x in report]
     (public/'web'/'pdf-audit.json').write_text(json.dumps(audits,ensure_ascii=False,indent=2),encoding='utf-8')
