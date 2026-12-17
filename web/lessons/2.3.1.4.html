@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>优先队列 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.1.4-%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.1.4 · 难度 6</div><h1>优先队列</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">优先级</a><a href="#chapter-2">标准库</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">事件优先级为何比入队先后更重要？</p><p><a class="term-first" href="2.2.2.4.html" title="按元素优先级而非加入先后取出元素的结构。">优先队列</a>抽象支持插入与提取最小或最大优先级元素。<a class="term-first" href="2.3.3.1.html" title="满足父子间堆序关系的完全二叉树式优先队列结构。">二叉堆</a>是常见实现，插入和删除堆顶 O(log n)，查看堆顶 O(1)。相同优先级的顺序通常没有稳定性保证。<span class="term-explanations"><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>二叉堆：</strong>满足父子间堆序关系的完全二叉树式优先队列结构。 <a class="term-source" href="2.3.3.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">优先级</h2>
+<h3 id="先到先处理还是最紧急先处理">先到先处理，还是最紧急先处理？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.1.4-%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97.pdf#page=2">PDF 第 2 页</a></div>
+<p>任务依次到达，优先级为 2、5、1、4（数值越大越紧急）。普通队列按到达顺序处理；优先队列每次取当前优先级最高的任务。</p>
+<div class="center">
+
+</div>
+<p>第二行是全部任务都已到达时的弹出顺序；动态插入后次序会改变。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.1.4-002.png" alt="先到先处理，还是最紧急先处理？" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="接口与实现的选择">接口与实现的选择</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.1.4-%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97.pdf#page=3">PDF 第 3 页</a></div>
+<p>优先队列是抽象数据类型，支持插入、读取极值、删除极值。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">实现</th>
+<th style="text-align: center;">插入</th>
+<th style="text-align: center;">读取极值</th>
+<th style="text-align: center;">删除极值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">无序<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a><span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>*</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">有序数组</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>**</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">二叉堆</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>*数组末尾插入按摊还计；**极值位于数组末尾时。二叉堆的上浮和下沉见 2.3.3.1。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>任务到达顺序为 (优先级 3,A)、(1,B)、(5,C)，最大优先队列提取 C、A、B。事件模拟可使用最小时间优先队列。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>有任务截止时间 8,3,5，最小优先队列先取 3。若再加入 2，下一次取 2 而非 5。二叉堆只维护父子优先关系，不必全排序。</p><p>常见应用是多路归并：每个有序序列仅将当前最小未取元素放进堆，取出后补入同一序列下一项。k 个序列总 n 项，复杂度 O(n log k)。</p></div><div data-demo="2.3.1.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">标准库</h2>
+<h3 id="大小根堆与自定义比较">大小根堆与自定义比较</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.1.4-%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">priority_queue&lt;int&gt; big; // max-heap
+priority_queue&lt;int,vector&lt;int&gt;,greater&lt;int&gt;&gt; small;
+for(int x:{2,5,1,4}){ big.push(x); small.push(x); }
+cout&lt;&lt;big.top()&lt;&lt;&#x27; &#x27;&lt;&lt;small.top(); // 5 1
+
+using P=pair&lt;int,int&gt;;
+// smaller first; then smaller second
+priority_queue&lt;P,vector&lt;P&gt;,greater&lt;P&gt;&gt; tasks;</code></pre></div>
+<p><code>top()</code> 返回队首优先级最高的元素；<code>pop()</code> 删除，不返回值。比较器规定优先顺序；同优先级通常不保证稳定。</p>
+<h3 id="同时按优先级与到达时间处理">同时按优先级与到达时间处理</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.1.4-%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97.pdf#page=5">PDF 第 5 页</a></div>
+<p>三个任务 (优先级,到达次序) 为 (5,1)、(7,2)、(7,3)。要求优先级大者先，平级先到先处理，则顺序为第 2、3、1 个任务。</p>
+<p>比较器应当同时比较优先级与到达序；仅比较优先级无法保证平级稳定性。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="合并果子每轮取两个最小值">合并果子：每轮取两个最小值</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.1.4-%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97.pdf#page=6">PDF 第 6 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P1090">P1090 合并果子</a>，初始堆重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">2,3,7,9</annotation></semantics></math>。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">当前重量集合</th>
+<th style="text-align: center;">合并</th>
+<th style="text-align: center;">累计代价</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">2,3,7,9</td>
+<td style="text-align: center;">2+3=5</td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">5,7,9</td>
+<td style="text-align: center;">5+7=12</td>
+<td style="text-align: center;">17</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">9,12</td>
+<td style="text-align: center;">9+12=21</td>
+<td style="text-align: center;">38</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>每次合并产生新的重量，必须继续参与后续比较。<a class="term-first" href="1.3.3.3.html" title="给定叶权时使带权路径长度最小的二叉树。">哈夫曼树</a>讲稿给出最优性证明。<span class="term-explanations"><span class="term-explanation"><strong>哈夫曼树：</strong>给定叶权时使带权路径长度最小的二叉树。 <a class="term-source" href="1.3.3.3.html">详见本术语课程</a></span></span></p>
+<h3 id="p1090用小根堆实现">P1090：用小根堆实现</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.1.4-%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">priority_queue&lt;long long,vector&lt;long long&gt;,
+               greater&lt;long long&gt;&gt; q;
+for(int x:a) q.push(x);
+long long ans=0;
+while(q.size()&gt;1){
+    auto x=q.top(); q.pop();
+    auto y=q.top(); q.pop();
+    ans+=x+y; q.push(x+y);
+}
+cout&lt;&lt;ans;</code></pre></div>
+<p>时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>、空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。<a href="https://www.luogu.com.cn/problem/P3378">P3378 堆</a> 可直接练习插入、读取和删除最小值。</p>
+<div class="worked-example" id="worked-example"><h3>事件驱动模拟</h3><div class="problem"><strong>问题</strong><p>三项任务到达时间和处理时长为 A(0,4)、B(1,2)、C(2,1)，单处理器采用非抢占式最短任务优先。模拟执行顺序。</p></div><p><strong>解法与推导。</strong>t=0 时仅 A 到达，处理至 4。此时 B、C 都进入最小优先队列，先处理 C 至 5，再处理 B 至 7。优先队列只维护已到达且未处理任务；外部按到达时间扫描，空闲时跳到下一到达时刻。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>要求频繁获取并删除最大元素，排序一次是否总够用？</p><details><summary>查看解析</summary><p>若之后仍有插入，优先队列可动态维护，比每次重新排序更高效。</p></details></li><li><p>如果 B 在 A 开始前就已到达，顺序会怎样？</p><details><summary>展开解析</summary><p>若二者均可用，则先选处理时长 2 的 B，再根据其结束时已到达任务决定后续。</p></details></li><li id="guided-practice"><p>合并 [1,4] 和 [2,3]，取出 1 后加入谁？</p><details><summary>给我一点提示</summary><p>补该序列的下一项。</p></details><details><summary>看看答案</summary><p>4。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.1.4-%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.1.4，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.1.3.html">← 上一讲</a><a href="2.3.1.5.html">下一讲 →</a></nav></main></body></html>

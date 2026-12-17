@@ -1,0 +1,558 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树链剖分 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.2.2.1 · 难度 8</div><h1>树链剖分</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">概念</a><a href="#chapter-2">剖分</a><a href="#chapter-3">操作</a><a href="#chapter-4">分析</a><a href="#chapter-5">实现</a><a href="#chapter-6">练习</a><a href="#chapter-7">专题推演</a><a href="#chapter-8">路径区间的维护</a><a href="#chapter-9">例题</a><a href="#practice">练习</a><a href="#chapter-10">参考</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">普通 <a class="term-first" href="2.4.7.10.html" title="按深度优先遍历的首次访问顺序分配的编号。">DFS 序</a>让整棵<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>变成一个<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>区间，但任意两点的路径不一定连续。<span class="term-first" title="选重儿子形成重链，将树上路径拆成少量连续编号区间的方法。">树链剖分</span>通过优先沿大子树走，让一条路径只被拆成少量连续段。<span class="term-explanations"><span class="term-explanation"><strong>DFS 序：</strong>按深度优先遍历的首次访问顺序分配的编号。 <a class="term-source" href="2.4.7.10.html">详见本术语课程</a></span><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>树链剖分：</strong>选重儿子形成重链，将树上路径拆成少量连续编号区间的方法。</span></span></p><p>树链剖分按子树大小选每个非<a class="term-first" href="1.3.2.1.html" title="有根树中没有孩子的节点。">叶节点</a>的<span class="term-first" title="最大子树儿子为重儿子，连续重边组成重链，其余父子边为轻边。">重儿子</span>，其余为轻边。连续<a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">重边</a>组成重链；<a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 先访问重儿子，使每条重链和子树在编号上连续。沿任一路径至多跨 O(log n) 条轻边，可把路径操作拆成 O(log n) 个区间，配合<a class="term-first" href="2.3.3.3.html" title="递归划分区间并维护区间摘要的树形结构。">线段树</a>常为 O(log² n)。<span class="term-explanations"><span class="term-explanation"><strong>叶节点：</strong>有根树中没有孩子的节点。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>重儿子：</strong>最大子树儿子为重儿子，连续重边组成重链，其余父子边为轻边。</span><span class="term-explanation"><strong>重边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>线段树：</strong>递归划分区间并维护区间摘要的树形结构。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">概念</h2>
+<h3 id="从树上路径问题出发">从树上路径问题出发</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=2">PDF 第 2 页</a></div>
+<p>给定一棵有根树，每个结点有一个权值。考虑以下操作：</p>
+<ul>
+<li><p>查询结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 到结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的路径上所有结点权值之和；</p></li>
+<li><p>将结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 到结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的路径上每个结点的权值增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>；</p></li>
+<li><p>查询或修改以结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 为根的子树中的权值。</p></li>
+</ul>
+<div class="block">
+<p><span>核心困难</span> 线性序列上的区间操作可以用数据结构高效维护；树上的一条路径却未必对应结点编号中的连续区间。</p>
+</div>
+<p>本讲的目标：构造一种树的划分和编号方式，使一条路径能够拆成少量连续区间。</p>
+<h3 id="树上的基本术语">树上的基本术语</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=3">PDF 第 3 页</a></div>
+<p>先固定一个根结点，将无根树转化为有根树。</p>
+<ul>
+<li><p><strong>父亲</strong>：结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 沿着通向根的方向相邻的结点，记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">fa[u]</annotation></semantics></math>。</p></li>
+<li><p><strong>儿子</strong>：以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 为父亲的结点。</p></li>
+<li><p><strong>深度</strong>：从根到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的路径所包含的边数，记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dep[u]</annotation></semantics></math>；根的深度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>。</p></li>
+<li><p><strong>子树</strong>：结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 及其所有后代构成的结点集合。</p></li>
+<li><p><strong>子树大小</strong>：子树中的结点数，记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">siz[u]</annotation></semantics></math>。</p></li>
+<li><p><strong>路径</strong>：树中两个结点之间唯一的<a class="term-first" href="1.3.4.1.html" title="不重复经过顶点的路径。">简单路径</a>。<span class="term-explanations"><span class="term-explanation"><strong>简单路径：</strong>不重复经过顶点的路径。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="block">
+<p><span>路径查询</span> 例如，查询 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的路径和，就是把这条路径上每个结点的权值相加。</p>
+</div>
+<h3 id="为什么需要剖分">为什么需要剖分</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=4">PDF 第 4 页</a></div>
+<p>直接沿着路径逐个访问结点，可以完成路径查询和修改。</p>
+<ul>
+<li><p>一条路径最多可能包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个结点；</p></li>
+<li><p>单次操作的最坏<a class="term-first" href="2.4.1.1.html" title="算法操作数量随输入规模增长的趋势。">时间复杂度</a>为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>；<span class="term-explanations"><span class="term-explanation"><strong>时间复杂度：</strong>算法操作数量随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>当操作次数较多时，这种做法效率不足。</p></li>
+</ul>
+<div class="block">
+<p><span>基本思路</span> 将树划分成若干条链，并把每条链上的结点安排在连续的编号区间中。若任意一条树上路径只经过少量链，就可以把路径操作转化为少量区间操作。</p>
+</div>
+<p>这里采用信息学竞赛中最常见的<strong>重链剖分</strong>，英文称为 Heavy-Light Decomposition，简称 HLD。</p>
+<h3 id="重儿子与轻儿子">重儿子与轻儿子</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=5">PDF 第 5 页</a></div>
+<p>对于非叶结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，在它的所有儿子中，选择子树最大的一个作为<strong>重儿子</strong>： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>o</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mo>arg</mo><munder><mo>max</mo><mrow><mi>v</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> 是 </mtext><mspace width="0.333em"></mspace></mrow><mi>u</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> 的儿子</mtext></mrow></mrow></munder><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">son[u]=\arg\max_{v\text{ 是 }u\text{ 的儿子}} siz[v].</annotation></semantics></math> 如果有多个儿子的子树大小相同且最大，任选一个即可。</p>
+<ul>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 到重儿子的边称为<strong>重边</strong>；</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 到其他儿子的边称为<strong>轻边</strong>；</p></li>
+<li><p>没有儿子的结点没有重儿子。</p></li>
+</ul>
+<div class="block">
+<p><span>定义依据</span> 重儿子的选择只依赖子树大小。它不依赖结点权值，也不依赖输入边的先后顺序。</p>
+</div>
+<h3 id="重边轻边与重链">重边、轻边与重链</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>粗边表示重边，细边表示轻边。</p></li>
+<li><p>一条<strong>重链</strong>是由重边连接起来的极大结点序列。</p></li>
+<li><p>图中的重链为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>→</mo><mn>2</mn><mo>→</mo><mn>4</mn><mo>→</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">1\to2\to4\to8</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>→</mo><mn>6</mn><mo>→</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">3\to6\to11</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>→</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">5\to10</annotation></semantics></math>，以及单独的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>7</mn><annotation encoding="application/x-tex">7</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9</mn><annotation encoding="application/x-tex">9</annotation></semantics></math>。</p></li>
+</ul>
+<figure class="lecture-figure"><img src="../figures/3.2.2.1-006.png" alt="重边、轻边与重链" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="分解一条路径并排除-lca-边">分解一条路径并排除 LCA 边</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=7">PDF 第 7 页</a></div>
+<p>树链剖分时，链顶较深的端点先跳到其链顶的父亲，查询对应整段。两点进入同一条链后，查询两者 DFS 编号之间的区间。</p>
+<p>若维护<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>，将边存于较深端点，同链最后一段须排除较浅结点（即 <a class="term-first" href="2.4.7.12.html" title="有根树中两个节点共同祖先中深度最大的节点。">LCA</a>）；点权则包含它。<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>LCA：</strong>有根树中两个节点共同祖先中深度最大的节点。 <a class="term-source" href="2.4.7.12.html">详见本术语课程</a></span></span></p>
+<p>这一区别决定最终区间的左端点。</p>
+<h3 id="轻边的关键性质">轻边的关键性质</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>引理</span> 若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的轻儿子，则 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&lt;</mo><mfrac><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">siz[v] &lt; \frac{siz[u]}{2}.</annotation></semantics></math></p>
+</div>
+<p><strong>证明：</strong></p>
+<ul>
+<li><p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的重儿子。由于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 是轻儿子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≥</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">siz[h]\ge siz[v]</annotation></semantics></math>。</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的子树至少包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 的子树和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的子树，因此 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≥</mo><mn>1</mn><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>h</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≥</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">siz[u]\ge 1+siz[h]+siz[v]\ge 1+2siz[v].</annotation></semantics></math></p></li>
+<li><p>所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&lt;</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">2siz[v]&lt;siz[u]</annotation></semantics></math>，引理成立。</p></li>
+</ul>
+<p>这条性质说明：沿着根到某个结点的路径，每经过一条轻边，所在子树的大小至少减半。</p>
+<h3 id="一条根到叶路径经过多少条轻边">一条根到叶路径经过多少条轻边</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=9">PDF 第 9 页</a></div>
+<p>设根到结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的路径经过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 条轻边。</p>
+<ul>
+<li><p>初始子树大小为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>；</p></li>
+<li><p>每经过一条轻边，子树大小严格小于原来的一半；</p></li>
+<li><p>到达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 时，子树大小至少为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>。</p></li>
+</ul>
+<p>因而有 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&lt;</mo><mfrac><mi>n</mi><msup><mn>2</mn><mi>k</mi></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">1\le siz[x] &lt; \frac{n}{2^k}.</annotation></semantics></math> 所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">k=O(\log n)</annotation></semantics></math>。</p>
+<div class="block">
+<p><span>直接推论</span> 任意一条树上路径可以拆成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 段重链上的连续区间。</p>
+</div>
+<p>这就是重链剖分能够高效处理路径操作的原因。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>处理 u-v 路径时，若 top[u]≠top[v]，先查询链顶较深的一侧 [dfn[top[u]],dfn[u]]，再将 u 移到该链顶的父亲；同链后查询两点之间区间。轻边下降时子树大小至少减半。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>考虑一条很长的链，每点还挂一个叶子。沿链的儿子通常是重儿子，链本身会形成连续的 dfn 区间。两个挂叶间的路径只需处理各自的短链以及中间主链。</p><p>跨轻边向上时，所在子树规模至少翻倍，因此根路径至多跨 O(log n) 条轻边。用线段树维护每段，普通路径查询通常为 O(log² n)。</p></div><div data-demo="3.2.2.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">剖分</h2>
+<h3 id="两次-dfs-完成剖分">两次 DFS 完成剖分</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=10">PDF 第 10 页</a></div>
+<p><strong>深度优先搜索（DFS）</strong>是一种沿着树的分支<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>访问结点的遍历方法。本讲使用两次 DFS。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p>
+<ol>
+<li><p>第一次 DFS：计算每个结点的父亲、深度、子树大小和重儿子。</p></li>
+<li><p>第二次 DFS：优先访问重儿子，为结点分配新的编号，并记录每条重链的链顶。</p></li>
+</ol>
+<p>需要维护的主要数组：</p>
+<ul>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>s</mi><mi>o</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">fa[u],dep[u],siz[u],son[u]</annotation></semantics></math>：第一次 DFS 的结果；</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>o</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">top[u]</annotation></semantics></math>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 所在重链的链顶；</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dfn[u]</annotation></semantics></math>：第二次 DFS 分配给 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的编号；</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>i</mi><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">rid[i]</annotation></semantics></math>：编号 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 对应的原树结点；</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>a</mi><mi>s</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">base[i]</annotation></semantics></math>：编号 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 对应结点的初始权值。</p></li>
+</ul>
+<h3 id="第一次-dfs计算子树信息">第一次 DFS：计算子树信息</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="cpp">void dfs1(int u, int p) {
+    fa[u] = p;
+    dep[u] = dep[p] + 1;
+    siz[u] = 1;
+    son[u] = 0;
+    int best = 0;
+    for (int v : g[u]) {
+        if (v == p) continue;
+        dfs1(v, u);
+        siz[u] += siz[v];
+        if (siz[v] &gt; best) {
+            best = siz[v];
+            son[u] = v;
+        }
+    }
+}</code></pre></div>
+<h3 id="第二次-dfs分配编号与链顶">第二次 DFS：分配编号与链顶</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="cpp">void dfs2(int u, int tp) {
+    top[u] = tp;
+    dfn[u] = ++timer;
+    rid[timer] = u;
+    base[timer] = w[u];
+    if (son[u]) dfs2(son[u], tp);
+    for (int v : g[u]) {
+        if (v == fa[u] || v == son[u]) continue;
+        dfs2(v, v);
+    }
+}</code></pre></div>
+<h3 id="编号为什么能表示一条重链">编号为什么能表示一条重链</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=13">PDF 第 13 页</a></div>
+<p>对刚才的示例树，按“重儿子优先”的顺序访问，得到： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>11</mn><mo>,</mo><mn>7</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">1,2,4,8,9,5,10,3,6,11,7.</annotation></semantics></math> 对应的编号为： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"><mtext mathvariant="normal">结点</mtext></mtd><mtd columnalign="right" style="text-align: right"><mn>1</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>2</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>4</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>8</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>9</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>5</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>10</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>3</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>6</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>11</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>7</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>d</mi><mi>f</mi><mi>n</mi></mtd><mtd columnalign="right" style="text-align: right"><mn>1</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>2</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>3</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>4</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>5</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>6</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>7</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>8</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>9</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>10</mn></mtd><mtd columnalign="right" style="text-align: right"><mn>11</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{c|rrrrrrrrrrr}
+      \text{结点}&amp;1&amp;2&amp;4&amp;8&amp;9&amp;5&amp;10&amp;3&amp;6&amp;11&amp;7\\ \hline
+      dfn&amp;1&amp;2&amp;3&amp;4&amp;5&amp;6&amp;7&amp;8&amp;9&amp;10&amp;11
+    \end{array}</annotation></semantics></math></p>
+<div class="block">
+<p><span>连续性</span> 同一条重链上的结点在 DFS 序中连续。例如，链 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>→</mo><mn>2</mn><mo>→</mo><mn>4</mn><mo>→</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">1\to2\to4\to8</annotation></semantics></math> 对应区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1,4]</annotation></semantics></math>。</p>
+</div>
+<p>因而，每条重链都可以用一个连续区间表示。</p>
+<h3 id="子树也对应连续区间">子树也对应连续区间</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=14">PDF 第 14 页</a></div>
+<p>第二次 DFS 会完整访问完结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的子树，才返回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的父亲并访问其他分支。 因此，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的子树在 DFS 序中也连续： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><menclose notation="box"><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></menclose><mi>.</mi></mrow><annotation encoding="application/x-tex">\boxed{[dfn[u],\ dfn[u]+siz[u]-1]}.</annotation></semantics></math> 例如，示例树中结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math> 的子树为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>9</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{4,8,9\}</annotation></semantics></math>，对应编号区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[3,5]</annotation></semantics></math>。</p>
+<div class="block">
+<p><span>两种连续区间</span></p>
+<ul>
+<li><p>重链：由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>o</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">top[u]</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dfn[u]</annotation></semantics></math> 表示；</p></li>
+<li><p>子树：由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dfn[u]</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">siz[u]</annotation></semantics></math> 表示。</p></li>
+</ul>
+</div>
+<p>这使得树上路径问题和子树问题都可以转化为序列上的区间问题。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">操作</h2>
+<h3 id="用线段树维护-dfs-序">用线段树维护 DFS 序</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=15">PDF 第 15 页</a></div>
+<p><strong>线段树</strong>是一种把数组区间递归划分为左右子区间的二叉树形数据结构，每个结点维护对应区间的信息。</p>
+<ul>
+<li><p>叶结点对应数组中的单个位置；</p></li>
+<li><p>内部结点合并左右子区间的信息；</p></li>
+<li><p>对长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的数组，建树需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 时间；</p></li>
+<li><p>区间查询和区间修改通常可以在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 时间内完成。</p></li>
+</ul>
+<p>本讲以区间和与区间加法为例：</p>
+<ul>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>u</mi><mi>m</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">sum[l,r]</annotation></semantics></math>：区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[l,r]</annotation></semantics></math> 内所有数的和；</p></li>
+<li><p>对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[l,r]</annotation></semantics></math> 中每个数加上 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>，区间和增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z(r-l+1)</annotation></semantics></math>。</p></li>
+</ul>
+<p><strong><a class="term-first" href="2.3.3.3.html" title="记录已作用于当前区间但尚未传给孩子的更新操作。">懒标记</a></strong>是暂存在区间结点上的修改记录，等到需要访问其子区间时再向下传递。<span class="term-explanations"><span class="term-explanation"><strong>懒标记：</strong>记录已作用于当前区间但尚未传给孩子的更新操作。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span></span></p>
+<h3 id="路径查询逐段跳到链顶">路径查询：逐段跳到链顶</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=16">PDF 第 16 页</a></div>
+<p>设当前需要处理结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 之间的路径。</p>
+<ol>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>o</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≠</mo><mi>t</mi><mi>o</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">top[u]\ne top[v]</annotation></semantics></math>，说明二者不在同一条重链上。</p></li>
+<li><p>比较两个链顶的深度，选择链顶更深的一侧。</p></li>
+<li><p>将该侧从链顶到当前结点的区间纳入答案。</p></li>
+<li><p>将当前结点跳到该链顶的父亲，继续处理。</p></li>
+<li><p>若二者终于位于同一条重链，处理二者之间的最后一个区间。</p></li>
+</ol>
+<div class="block">
+<p><span>为什么选择更深的链顶</span> 链顶更深的一侧必然可以向父亲方向跳过一条轻边，而不会越过另一侧路径的分叉点。</p>
+</div>
+<h3 id="路径查询的区间表达">路径查询的区间表达</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=17">PDF 第 17 页</a></div>
+<p>对于可交换的区间信息（例如区间和、最小值、最大值），可以使用下面的过程：</p>
+<div class="code-box"><pre><code class="cpp">long long path_sum(int u, int v) {
+    long long ans = 0;
+    while (top[u] != top[v]) {
+        if (dep[top[u]] &lt; dep[top[v]]) swap(u, v);
+        ans += seg.query(dfn[top[u]], dfn[u]);
+        u = fa[top[u]];
+    }
+    if (dep[u] &gt; dep[v]) swap(u, v);
+    ans += seg.query(dfn[u], dfn[v]);
+    return ans;
+}
+  </code></pre></div>
+<p>最后一段中，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 已在同一条重链上；交换后保证 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 更浅，因此区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[dfn[u],dfn[v]]</annotation></semantics></math> 正好对应二者之间的路径。</p>
+<h3 id="路径查询示例从-8-到-11">路径查询示例：从 8 到 11</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=18">PDF 第 18 页</a></div>
+<p>示例树中，结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math> 位于重链 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>→</mo><mn>2</mn><mo>→</mo><mn>4</mn><mo>→</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">1\to2\to4\to8</annotation></semantics></math>，结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>11</mn><annotation encoding="application/x-tex">11</annotation></semantics></math> 位于重链 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>→</mo><mn>6</mn><mo>→</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">3\to6\to11</annotation></semantics></math>。</p>
+<ol>
+<li><p>两个链顶分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>&gt;</mo><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dep[3]&gt;dep[1]</annotation></semantics></math>。</p></li>
+<li><p>先处理链 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>→</mo><mn>6</mn><mo>→</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">3\to6\to11</annotation></semantics></math>，即 DFS 序区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[8,10]</annotation></semantics></math>。</p></li>
+<li><p>将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>11</mn><annotation encoding="application/x-tex">11</annotation></semantics></math> 所在侧跳到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">fa[3]=1</annotation></semantics></math>。</p></li>
+<li><p>此时两个结点位于同一条重链，处理区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1,4]</annotation></semantics></math>。</p></li>
+</ol>
+<p>因而，原路径被拆成两个连续区间： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="true" form="postfix">]</mo></mrow><mspace width="1.0em"></mspace><mtext mathvariant="normal">和</mtext><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">[8,10]\quad\text{和}\quad[1,4].</annotation></semantics></math> 两个区间对应的结点恰好是路径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>→</mo><mn>4</mn><mo>→</mo><mn>2</mn><mo>→</mo><mn>1</mn><mo>→</mo><mn>3</mn><mo>→</mo><mn>6</mn><mo>→</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">8\to4\to2\to1\to3\to6\to11</annotation></semantics></math>。</p>
+<h3 id="路径修改">路径修改</h3>
+<div class="source-frame" id="pdf-frame-19" data-pdf-frame="19"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=19">PDF 第 19 页</a></div>
+<p>路径修改与路径查询使用完全相同的剖分过程，只需把每段区间查询替换成区间修改。</p>
+<div class="code-box"><pre><code class="cpp">void path_add(int u, int v, long long z) {
+    while (top[u] != top[v]) {
+        if (dep[top[u]] &lt; dep[top[v]]) swap(u, v);
+        seg.add(dfn[top[u]], dfn[u], z);
+        u = fa[top[u]];
+    }
+    if (dep[u] &gt; dep[v]) swap(u, v);
+    seg.add(dfn[u], dfn[v], z);
+}
+  </code></pre></div>
+<p>对于路径上的每个重链区间，线段树负责完成区间加法；树链剖分负责把路径拆成这些区间。</p>
+<h3 id="子树查询与修改">子树查询与修改</h3>
+<div class="source-frame" id="pdf-frame-20" data-pdf-frame="20"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=20">PDF 第 20 页</a></div>
+<p>已经得到子树在 DFS 序中的连续区间： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">[dfn[u],\ dfn[u]+siz[u]-1].</annotation></semantics></math> 因此，子树操作不需要沿重链跳转。</p>
+<div class="code-box"><pre><code class="cpp">long long subtree_sum(int u) {
+    return seg.query(dfn[u], dfn[u] + siz[u] - 1);
+}
+
+void subtree_add(int u, long long z) {
+    seg.add(dfn[u], dfn[u] + siz[u] - 1, z);
+}
+  </code></pre></div>
+<p>子树区间查询或修改的时间复杂度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p>
+<h3 id="边权如何处理">边权如何处理</h3>
+<div class="source-frame" id="pdf-frame-21" data-pdf-frame="21"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=21">PDF 第 21 页</a></div>
+<p>如果权值定义在边上，可以把每条边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(fa[v],v)</annotation></semantics></math> 的权值存放在较深端点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dfn[v]</annotation></semantics></math>。</p>
+<ul>
+<li><p>根结点没有父边，其位置存放一个不参与答案的初始值；</p></li>
+<li><p>跳过一条重链时，区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>t</mi><mi>o</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[dfn[top[u]],dfn[u]]</annotation></semantics></math> 包含链顶对应的父边，正好需要计入；</p></li>
+<li><p>最后一段位于同一条重链时，公共<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>不对应路径上的边，应当排除。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<p>因此，边权路径查询的最后一段为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">[dfn[u]+1,\ dfn[v]],</annotation></semantics></math> 其中已交换 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u,v</annotation></semantics></math>，保证 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 是较浅的结点。</p>
+<h3 id="用树链剖分求-lca">用树链剖分求 LCA</h3>
+<div class="source-frame" id="pdf-frame-22" data-pdf-frame="22"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=22">PDF 第 22 页</a></div>
+<p><strong>最近公共祖先（Lowest Common Ancestor，LCA）</strong>是两个结点共同祖先中深度最大的结点。</p>
+<ul>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u,v</annotation></semantics></math> 位于不同重链，跳过链顶更深的一侧；</p></li>
+<li><p>若二者位于同一重链，较浅的结点就是 LCA。</p></li>
+</ul>
+<div class="code-box"><pre><code class="cpp">int lca(int u, int v) {
+    while (top[u] != top[v]) {
+        if (dep[top[u]] &lt; dep[top[v]]) swap(u, v);
+        u = fa[top[u]];
+    }
+    return dep[u] &lt; dep[v] ? u : v;
+}
+  </code></pre></div>
+<p>由于每次跳转都跨过一条轻边，LCA 查询只需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 时间。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">分析</h2>
+<h3 id="路径拆分的正确性">路径拆分的正确性</h3>
+<div class="source-frame" id="pdf-frame-23" data-pdf-frame="23"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=23">PDF 第 23 页</a></div>
+<p>证明路径拆分过程得到的区间恰好覆盖原路径。</p>
+<ol>
+<li><p>当两个结点位于不同重链时，选择链顶更深的一侧。该链顶到当前结点的整段重链都位于原路径上。</p></li>
+<li><p>将当前结点移到链顶的父亲，相当于沿原路径向上跨过一条轻边；未处理部分仍是一条连续路径。</p></li>
+<li><p>每次处理的重链段与后续未处理部分不相交，因此不会重复计入结点。</p></li>
+<li><p>当两个结点位于同一重链时，二者之间的连续编号区间就是剩余路径。</p></li>
+</ol>
+<p>所以，算法产生的所有区间不重不漏，恰好覆盖原路径。</p>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-24" data-pdf-frame="24"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=24">PDF 第 24 页</a></div>
+<p>设树有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个结点，线段树维护区间和与区间加法。</p>
+<ul>
+<li><p>第一次 DFS：每条边访问常数次，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+<li><p>第二次 DFS：每个结点分配一次编号，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+<li><p>建立线段树：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+<li><p>一条路径拆成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 个重链区间。</p></li>
+<li><p>每个区间在线段树上操作需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+</ul>
+<div class="block">
+<p><span>最终复杂度</span> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mtext mathvariant="normal">预处理时间</mtext></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mtext mathvariant="normal">路径查询或修改</mtext></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mo>log</mo><mn>2</mn></msup><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mtext mathvariant="normal">子树查询或修改</mtext></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mtext mathvariant="normal">空间复杂度</mtext></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+        \text{预处理时间}&amp;=O(n),\\
+        \text{路径查询或修改}&amp;=O(\log^2 n),\\
+        \text{子树查询或修改}&amp;=O(\log n),\\
+        \text{空间复杂度}&amp;=O(n).
+      \end{aligned}</annotation></semantics></math></p>
+</div>
+<h3 id="为什么路径上只有-olog-n-段">为什么路径上只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 段</h3>
+<div class="source-frame" id="pdf-frame-25" data-pdf-frame="25"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=25">PDF 第 25 页</a></div>
+<p>任意一条路径可以分成从两个端点向最近公共祖先延伸的两部分。</p>
+<ul>
+<li><p>从一个端点向根移动时，每次更换重链都跨过一条轻边；</p></li>
+<li><p>根到任意结点的路径最多包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 条轻边；</p></li>
+<li><p>因而，路径两侧总共只会产生 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 个重链区间。</p></li>
+</ul>
+<p>线段树对每个区间执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 操作，所以路径操作为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mo>log</mo><mn>2</mn></msup><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log^2 n)</annotation></semantics></math>。 若只求 LCA，不需要访问线段树，因此复杂度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">实现</h2>
+<h3 id="实现全局数组">实现：全局数组</h3>
+<div class="source-frame" id="pdf-frame-26" data-pdf-frame="26"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=26">PDF 第 26 页</a></div>
+<div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+const int N = 200005;
+vector&lt;int&gt; g[N];
+int fa[N], dep[N], siz[N], son[N];
+int top[N], dfn[N], rid[N], timer;
+ll w[N], base[N];</code></pre></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">w[u]</annotation></semantics></math> 是原树结点权值；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>a</mi><mi>s</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">base[dfn[u]]=w[u]</annotation></semantics></math> 是按 DFS 序重排后的数组。</p>
+<h3 id="实现第一次-dfs">实现：第一次 DFS</h3>
+<div class="source-frame" id="pdf-frame-27" data-pdf-frame="27"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=27">PDF 第 27 页</a></div>
+<div class="code-box"><pre><code class="cpp">void dfs1(int u, int p) {
+    fa[u] = p;
+    dep[u] = dep[p] + 1;
+    siz[u] = 1; son[u] = 0;
+    int best = 0;
+    for (int v : g[u]) {
+        if (v == p) continue;
+        dfs1(v, u);
+        siz[u] += siz[v];
+        if (siz[v] &gt; best) {
+            best = siz[v]; son[u] = v;
+        }
+    }
+}</code></pre></div>
+<h3 id="实现第二次-dfs">实现：第二次 DFS</h3>
+<div class="source-frame" id="pdf-frame-28" data-pdf-frame="28"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=28">PDF 第 28 页</a></div>
+<div class="code-box"><pre><code class="cpp">void dfs2(int u, int tp) {
+    top[u] = tp;
+    dfn[u] = ++timer;
+    rid[timer] = u;
+    base[timer] = w[u];
+    if (son[u]) dfs2(son[u], tp);
+    for (int v : g[u]) {
+        if (v == fa[u] || v == son[u]) continue;
+        dfs2(v, v);
+    }
+}</code></pre></div>
+<p>重儿子继承链顶；轻儿子以自身为链顶。先访问重儿子保证重链连续。</p>
+<h3 id="实现线段树结点与初始化">实现：线段树结点与初始化</h3>
+<div class="source-frame" id="pdf-frame-29" data-pdf-frame="29"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=29">PDF 第 29 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct SegTree {
+    struct Node { ll sum=0, lazy=0; };
+    int n;
+    vector&lt;Node&gt; tr;
+    void init(int n_) {
+        n=n_; tr.assign(4*n+4,Node{});
+    }
+    void pull(int p) {
+        tr[p].sum=tr[p&lt;&lt;1].sum+tr[p&lt;&lt;1|1].sum;
+    }</code></pre></div>
+<p>每个线段树结点维护区间和与区间加法的懒标记。</p>
+<h3 id="实现线段树建树">实现：线段树建树</h3>
+<div class="source-frame" id="pdf-frame-30" data-pdf-frame="30"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=30">PDF 第 30 页</a></div>
+<div class="code-box"><pre><code class="cpp">    void build(int p,int l,int r,const vector&lt;ll&gt;&amp; a) {
+        if(l==r) { tr[p].sum=a[l]; return; }
+        int mid=(l+r)&gt;&gt;1;
+        build(p&lt;&lt;1,l,mid,a);
+        build(p&lt;&lt;1|1,mid+1,r,a);
+        pull(p);
+    }</code></pre></div>
+<p>叶结点对应一个 DFS 序位置；内部结点的区间和由左右儿子相加得到。</p>
+<h3 id="实现应用与下传懒标记">实现：应用与下传懒标记</h3>
+<div class="source-frame" id="pdf-frame-31" data-pdf-frame="31"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=31">PDF 第 31 页</a></div>
+<div class="code-box"><pre><code class="cpp">    void apply(int p,int l,int r,ll z) {
+        tr[p].sum += z*(r-l+1);
+        tr[p].lazy += z;
+    }
+    void push(int p,int l,int r) {
+        if(tr[p].lazy==0 || l==r) return;
+        int mid=(l+r)&gt;&gt;1;
+        apply(p&lt;&lt;1,l,mid,tr[p].lazy);
+        apply(p&lt;&lt;1|1,mid+1,r,tr[p].lazy);
+        tr[p].lazy=0;
+    }</code></pre></div>
+<h3 id="实现区间加法">实现：区间加法</h3>
+<div class="source-frame" id="pdf-frame-32" data-pdf-frame="32"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=32">PDF 第 32 页</a></div>
+<div class="code-box"><pre><code class="cpp">    void add(int p,int l,int r,int ql,int qr,ll z) {
+        if(ql&lt;=l &amp;&amp; r&lt;=qr) { apply(p,l,r,z); return; }
+        push(p,l,r);
+        int mid=(l+r)&gt;&gt;1;
+        if(ql&lt;=mid) add(p&lt;&lt;1,l,mid,ql,qr,z);
+        if(qr&gt;mid) add(p&lt;&lt;1|1,mid+1,r,ql,qr,z);
+        pull(p);
+    }</code></pre></div>
+<h3 id="实现区间和查询">实现：区间和查询</h3>
+<div class="source-frame" id="pdf-frame-33" data-pdf-frame="33"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=33">PDF 第 33 页</a></div>
+<div class="code-box"><pre><code class="cpp">    ll query(int p,int l,int r,int ql,int qr) {
+        if(ql&lt;=l &amp;&amp; r&lt;=qr) return tr[p].sum;
+        push(p,l,r);
+        int mid=(l+r)&gt;&gt;1; ll ans=0;
+        if(ql&lt;=mid) ans+=query(p&lt;&lt;1,l,mid,ql,qr);
+        if(qr&gt;mid) ans+=query(p&lt;&lt;1|1,mid+1,r,ql,qr);
+        return ans;
+    }</code></pre></div>
+<h3 id="实现线段树接口">实现：线段树接口</h3>
+<div class="source-frame" id="pdf-frame-34" data-pdf-frame="34"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=34">PDF 第 34 页</a></div>
+<div class="code-box"><pre><code class="cpp">    void add(int l,int r,ll z) {
+        if(l&lt;=r) add(1,1,n,l,r,z);
+    }
+    ll query(int l,int r) {
+        return l&lt;=r ? query(1,1,n,l,r) : 0;
+    }
+};
+SegTree seg;</code></pre></div>
+<h3 id="实现路径加法">实现：路径加法</h3>
+<div class="source-frame" id="pdf-frame-35" data-pdf-frame="35"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=35">PDF 第 35 页</a></div>
+<div class="code-box"><pre><code class="cpp">void path_add(int u,int v,ll z) {
+    while(top[u]!=top[v]) {
+        if(dep[top[u]]&lt;dep[top[v]]) swap(u,v);
+        seg.add(dfn[top[u]],dfn[u],z);
+        u=fa[top[u]];
+    }
+    if(dep[u]&gt;dep[v]) swap(u,v);
+    seg.add(dfn[u],dfn[v],z);
+}</code></pre></div>
+<h3 id="实现路径和查询">实现：路径和查询</h3>
+<div class="source-frame" id="pdf-frame-36" data-pdf-frame="36"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=36">PDF 第 36 页</a></div>
+<div class="code-box"><pre><code class="cpp">ll path_sum(int u,int v) {
+    ll ans=0;
+    while(top[u]!=top[v]) {
+        if(dep[top[u]]&lt;dep[top[v]]) swap(u,v);
+        ans+=seg.query(dfn[top[u]],dfn[u]);
+        u=fa[top[u]];
+    }
+    if(dep[u]&gt;dep[v]) swap(u,v);
+    return ans+seg.query(dfn[u],dfn[v]);
+}</code></pre></div>
+<h3 id="实现子树操作">实现：子树操作</h3>
+<div class="source-frame" id="pdf-frame-37" data-pdf-frame="37"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=37">PDF 第 37 页</a></div>
+<div class="code-box"><pre><code class="cpp">ll subtree_sum(int u) {
+    return seg.query(dfn[u],dfn[u]+siz[u]-1);
+}
+void subtree_add(int u,ll z) {
+    seg.add(dfn[u],dfn[u]+siz[u]-1,z);
+}</code></pre></div>
+<p>子树区间为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[dfn[u],dfn[u]+siz[u]-1]</annotation></semantics></math>，因此子树操作不需要沿重链跳转。</p>
+<h3 id="实现主程序初始化">实现：主程序初始化</h3>
+<div class="source-frame" id="pdf-frame-38" data-pdf-frame="38"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=38">PDF 第 38 页</a></div>
+<div class="code-box"><pre><code class="cpp">int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n,m; cin&gt;&gt;n&gt;&gt;m;
+    for(int i=1;i&lt;=n;i++) cin&gt;&gt;w[i];
+    for(int i=1;i&lt;n;i++) {
+        int u,v; cin&gt;&gt;u&gt;&gt;v;
+        g[u].push_back(v); g[v].push_back(u);
+    }
+    dfs1(1,0); dfs2(1,1);
+    seg.init(n); seg.build(1,1,n,base);</code></pre></div>
+<h3 id="实现操作输入">实现：操作输入</h3>
+<div class="source-frame" id="pdf-frame-39" data-pdf-frame="39"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=39">PDF 第 39 页</a></div>
+<div class="code-box"><pre><code class="cpp">    while(m--) {
+        int op,x,y; cin&gt;&gt;op&gt;&gt;x;
+        if(op==1) {
+            ll z; cin&gt;&gt;y&gt;&gt;z; path_add(x,y,z);
+        } else if(op==2) {
+            cin&gt;&gt;y; cout&lt;&lt;path_sum(x,y)&lt;&lt;&#x27;\\n&#x27;;
+        } else if(op==3) {
+            ll z; cin&gt;&gt;z; subtree_add(x,z);
+        } else if(op==4) {
+            cout&lt;&lt;subtree_sum(x)&lt;&lt;&#x27;\\n&#x27;;
+        }
+    }
+    return 0;
+}</code></pre></div>
+<p>操作依次为路径加、路径和查询、子树加、子树和查询。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">练习</h2>
+<h3 id="实现中的几个细节">实现中的几个细节</h3>
+<div class="source-frame" id="pdf-frame-40" data-pdf-frame="40"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=40">PDF 第 40 页</a></div>
+<ul>
+<li><p><strong>根结点的父亲：</strong>代码中令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">fa[1]=0</annotation></semantics></math>，并保证 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">dep[0]=0</annotation></semantics></math>。</p></li>
+<li><p><strong>重儿子初始化：</strong>每次进入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>s</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">dfs1</annotation></semantics></math> 时将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>o</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">son[u]</annotation></semantics></math> 置为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>。</p></li>
+<li><p><strong>链顶比较：</strong>必须比较 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>t</mi><mi>o</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dep[top[u]]</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>t</mi><mi>o</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dep[top[v]]</annotation></semantics></math>，而不是直接比较 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dep[u]</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dep[v]</annotation></semantics></math>。</p></li>
+<li><p><strong>路径最后一段：</strong>先把较浅结点放在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，再处理 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[dfn[u],dfn[v]]</annotation></semantics></math>。</p></li>
+<li><p><strong>边权：</strong>最后一段需要排除 LCA 对应的位置。</p></li>
+<li><p><strong>递归深度：</strong>链状树可能使 DFS 递归深度达到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>；当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 很大时，应结合运行环境考虑改写为迭代 DFS。</p></li>
+<li><p><strong>数据范围：</strong>区间和与懒标记应使用足够宽的整数类型。</p></li>
+</ul>
+<h3 id="适用范围与扩展">适用范围与扩展</h3>
+<div class="source-frame" id="pdf-frame-41" data-pdf-frame="41"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=41">PDF 第 41 页</a></div>
+<p>重链剖分提供的是一种树到序列的映射。它本身不限定区间维护的数据结构。</p>
+<ul>
+<li><p>区间和、区间加：线段树维护和与懒标记；</p></li>
+<li><p>区间最值：线段树维护最大值或最小值；</p></li>
+<li><p>区间赋值、区间乘法：根据操作设计相应的懒标记；</p></li>
+<li><p>路径方向敏感的信息：分别维护正向和反向的区间合并结果，并按路径方向合并。</p></li>
+</ul>
+<div class="block">
+<p><span>路径方向敏感</span> <a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>拼接、<a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a>乘法等操作通常不满足交换律。此时不能简单地把各段区间的结果任意相加，需要保留从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 向上和从 LCA 向下两侧的顺序。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="练习-1">练习</h3>
+<div class="source-frame" id="pdf-frame-42" data-pdf-frame="42"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=42">PDF 第 42 页</a></div>
+<ol>
+<li><p>给定一棵树，手工计算每个结点的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">siz[u]</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>o</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">son[u]</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>o</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">top[u]</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dfn[u]</annotation></semantics></math>。</p></li>
+<li><p>证明：任意一条树上路径最多被拆分为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false" form="prefix">⌊</mo><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo stretchy="false" form="postfix">⌋</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2\lfloor\log_2 n\rfloor+1</annotation></semantics></math> 段重链区间。</p></li>
+<li><p>将路径和修改为路径最大值查询，说明线段树需要维护哪些信息。</p></li>
+<li><p>将结点权改为边权，写出路径加法和路径求和的区间边界。</p></li>
+<li><p>使用树链剖分实现 LCA，并与<a class="term-first" href="1.4.3.5.html" title="预处理二的幂次对应的操作，再按二进制组合。">倍增法</a>比较<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a>和单次查询复杂度。<span class="term-explanations"><span class="term-explanation"><strong>倍增法：</strong>预处理二的幂次对应的操作，再按二进制组合。 <a class="term-source" href="1.4.3.5.html">详见本术语课程</a></span><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></li>
+</ol>
+<h3 id="总结">总结</h3>
+<div class="source-frame" id="pdf-frame-43" data-pdf-frame="43"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=43">PDF 第 43 页</a></div>
+<ul>
+<li><p>按子树大小选择重儿子，使每条根到叶路径只经过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 条轻边。</p></li>
+<li><p>两次 DFS 确定重链、链顶和 DFS 序。</p></li>
+<li><p>重链上的结点连续编号，子树也对应连续编号区间。</p></li>
+<li><p>任意树上路径可以拆成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 个区间。</p></li>
+<li><p>结合线段树，可以在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mo>log</mo><mn>2</mn></msup><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log^2 n)</annotation></semantics></math> 时间内完成路径查询或修改。</p></li>
+</ul>
+<p>树上路径问题<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\longrightarrow</annotation></semantics></math>少量连续区间操作</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-7">专题推演</h2>
+<h3 id="重链剖分的重儿子选择">重链剖分的重儿子选择</h3>
+<div class="source-frame" id="pdf-frame-44" data-pdf-frame="44"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=44">PDF 第 44 页</a></div>
+<ul>
+<li><p>以某点为根，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">size[u]</annotation></semantics></math> 为子树大小；重儿子是子树最大的孩子，其余为轻儿子。若最大值并列，任选一个并保持实现一致。</p></li>
+<li><p>沿重边连续连接形成重链；每条根到叶路径最多经过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 条轻边，因为跨过轻边后所在子树规模至少减半。</p></li>
+<li><p>第二次 DFS 按重儿子优先访问，使同一重链上的结点编号连续；路径查询因此分解为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 个连续区间。</p></li>
+</ul>
+<div class="block">
+<p><span>实现核验</span> 检查每个结点恰好获得一个 DFS 序位置；重链顶端的父结点不同；子树区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[dfn[u],dfn[u]+size[u]-1]</annotation></semantics></math> 连续。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-8">路径区间的维护</h2>
+<h3 id="路径操作的覆盖条件">路径操作的覆盖条件</h3>
+<div class="source-frame" id="pdf-frame-45" data-pdf-frame="45"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=45">PDF 第 45 页</a></div>
+<ul>
+<li><p>处理 u、v 时比较两端链顶深度，而不是只比较端点深度。</p></li>
+<li><p>选链顶更深的一端，把从链顶到端点的 DFS 编号区间交给线段树，然后端点跳到链顶的父亲。</p></li>
+<li><p>当两端链顶相同，最后处理同链区间；点权包含两端，边权将边存到较深端点并排除最后区间的浅端点。</p></li>
+</ul>
+<div class="extension"><h3 id="extension">树链剖分中的非交换路径聚合</h3><p>如果每个点保存一个字符，查询 u 到 v 路径上的字符串，重链分解虽仍只有 O(log n) 段，但各段顺序不可交换。维护两个累积序列 left,right；从 u 侧取得链顶到 u 的正序摘要后逆序并接到 left 末尾，从 v 侧取得链顶到 v 的正序摘要后接到 right 开头。</p><p>同一链上，若 u 更深，取 v..u 并逆序拼入 left；若 v 更深，取 u..v 的正序拼入 left。最后 left 与 right 拼接即为路径序列。若线段树维护哈希、矩阵乘积等非交换运算，节点可同时保存正向与反向摘要，查询时根据遍历方向选择。</p><p>若路径查询维护边权，应以每条边较深端节点存储，并在最后同链段排除 LCA。这一边界只针对同链最终段；跨链时链顶对应的父边正属于路径，需要保留。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-9">例题</h2>
+<h3 id="洛谷例题p3384">洛谷例题：P3384</h3>
+<div class="source-frame" id="pdf-frame-46" data-pdf-frame="46"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=46">PDF 第 46 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3384">P3384：重链剖分／树链剖分</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>给定一棵带点权的树，支持路径加、路径求和、子树加和子树求和；查询结果对给定模数取模。</p></li>
+<li><p><strong>知识点应用：</strong>重链剖分把树上路径拆成对数个连续区间，并把子树映射为 DFS 序上的连续区间。</p></li>
+<li><p><strong>解题切入：</strong>先完成两次 DFS，求出重儿子、链顶和 dfn；路径操作逐段跳链，区间维护交给线段树。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>把路径查询转换为数组区间</h3><div class="problem"><strong>问题</strong><p>树以 1 为根，边为 1–2、1–3、2–4、2–5、4–6、3–7。按最大子树选重儿子，规模相同时选择编号小者。求路径 6→7 的重链分解。</p></div><p><strong>解法与推导。</strong>子树大小 size2=4、size3=2、size4=2。重链依次为 1–2–4–6、5、3–7。重儿子优先 DFS 可得到 dfn 顺序 1,2,4,6,5,3,7。路径 6→7 先处理链 3–7 的区间 [6,7]，将该侧抬至 1，再处理同链 1–6 的区间 [1,4]。若维护边权且以较深端点编号存边，则同链最终区间应排除 LCA 的编号。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>固定 DFS 序处理临时换根的子树</h3><p>树链剖分通常固定<a class="term-first" href="3.4.1.1.html" title="乘法阶等于模数欧拉函数值的可逆剩余。">原根</a>并记录每点的子树编号区间。若查询临时根 r 下 u 的子树：u=r 时取整树；u 在原根树中不是 r 的祖先时仍取原子树；否则找到 u 到 r 路径上紧邻 u 的孩子 v，答案为整树减去 v 的原子树。v 可用倍增求得。对于可作差的区间和，只需一次整树和及一次区间查询，无须重建剖分。<span class="term-explanations"><span class="term-explanation"><strong>原根：</strong>乘法阶等于模数欧拉函数值的可逆剩余。 <a class="term-source" href="3.4.1.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么重儿子选择最大子树就能限制轻边数量？</p><details><summary>查看解析</summary><p>任一轻儿子的子树大小至多为父亲子树的一半，沿根叶路径每经过轻边规模至少减半。</p></details></li><li><p>若维护路径上的字符串拼接，能把各区间结果随意相加吗？</p><details><summary>展开解析</summary><p>不能，拼接不交换。需分别维护从 u 侧与 v 侧的顺序及区间方向，最后按路径方向合并。</p></details></li><li id="guided-practice"><p>如果原树本身就是一条链，任意路径会被拆成几段？</p><details><summary>给我一点提示</summary><p>每个非叶只有一个孩子，都是重儿子。</p></details><details><summary>看看答案</summary><p>一段连续区间。</p></details></li><li id="review-practice"><p>原树为 1–2–3–4 的链，以 1 为原根，临时根为 4 时节点 2 的子树有哪些点？</p><details><summary>展开解析</summary><p>1、2。排除原根下节点 3 的子树 {3,4}。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-10">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-47" data-pdf-frame="47"><a href="../../pdf/3.2.2.1-%E6%A0%91%E9%93%BE%E5%89%96%E5%88%86.pdf#page=47">PDF 第 47 页</a></div>
+<p><strong>大纲依据</strong></p>
+<ul>
+<li><p>《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》</p></li>
+<li><p>CCF NOI科学委员会全体审定，日期：2025年4月15日。</p></li>
+<li><p>对应位置：2.3.2 数据结构 · 2.复杂树 · [8] 树链剖分。 知识点：复杂树；难度系数 8；项目编号 3.2.2.1。</p></li>
+</ul>
+<p><strong>延伸阅读</strong></p>
+<ul>
+<li><p>OI Wiki：树链剖分，https://oi-wiki.org/graph/hld/</p></li>
+</ul>
+<p>本讲义围绕对应知识点独立组织教学内容。</p>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="2.4.7.12.html">2.4.7.12 最近公共祖先</a><a href="2.3.3.3.html">2.3.3.3 线段树</a><a href="3.2.2.2.html">3.2.2.2 动态树：LCT</a></div></section></article></div><nav><a href="3.2.1.1.html">← 上一讲</a><a href="3.2.2.2.html">下一讲 →</a></nav></main></body></html>

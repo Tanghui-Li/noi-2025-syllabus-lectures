@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>单源最短路：Bellman-Ford、Dijkstra、SPFA等算法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.2 · 难度 6</div><h1>单源最短路：Bellman-Ford、Dijkstra、SPFA等算法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">最短路与松弛</a><a href="#chapter-2">非负权最短路</a><a href="#chapter-3">负权最短路</a><a href="#chapter-4">队列松弛</a><a href="#chapter-5">复杂度与应用</a><a href="#practice">练习</a><a href="#chapter-6">参考资料</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">地图上的道路长短不同，按步数最少走不一定最快。带权最短路需要维护的是距离，而不仅是经过的边数。</p><p><span class="term-first" title="利用经一条边得到的候选距离尝试改善当前距离标签。">松弛</span> d[v]=min(d[v],d[u]+w)。<span class="term-first" title="反复松弛边、可处理负边并检测可达负环的最短路算法。">Bellman-Ford</span> 做至多 n−1 轮全边松弛并可检测源可达<span class="term-first" title="边权之和为负的有向环。">负环</span>；<span class="term-first" title="通过依次确定最小候选距离求非负权图单源最短路的算法。">Dijkstra</span> 对非负权按最小暂定距离确定顶点；SPFA 是队列驱动的松弛策略，最坏仍可 O(nm)。<span class="term-explanations"><span class="term-explanation"><strong>松弛：</strong>利用经一条边得到的候选距离尝试改善当前距离标签。</span><span class="term-explanation"><strong>Bellman-Ford：</strong>反复松弛边、可处理负边并检测可达负环的最短路算法。</span><span class="term-explanation"><strong>负环：</strong>边权之和为负的有向环。</span><span class="term-explanation"><strong>Dijkstra：</strong>通过依次确定最小候选距离求非负权图单源最短路的算法。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">最短路与松弛</h2>
+<h3 id="待解决的问题">待解决的问题</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 单源最短路求源点到其他顶点的最小路径长度。<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>是否允许为负决定算法的适用条件。<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>Dijkstra 适用于非负边权；</p></li>
+<li><p>Bellman-Ford 通过反复松弛全部边处理负权并检测可达负环；</p></li>
+<li><p>SPFA 用队列组织可能需要再次松弛的顶点。</p></li>
+</ul>
+<h3 id="松弛与最短路径估计">松弛与最短路径估计</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>令 dist[s]=0，其余为 INF。边 u→v 的权为 w；若 dist[u] 有限且 dist[u]+w&lt;dist[v]，便更新 v。</p></li>
+<li><p>Dijkstra 取未确定点中 dist 最小者；若所有边非负，任何经尚未确定点到它的路径不会更短。</p></li>
+<li><p>Bellman-Ford 第 k 轮全边松弛至少覆盖所有不超过 k 条边的最短路径；无可达负环时，简单最短路最多 n-1 条边。</p></li>
+</ul>
+<h3 id="小规模示例">小规模示例</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>非负权图用堆优化 Dijkstra；</p></li>
+<li><p>存在负边但无负环可用 Bellman-Ford；</p></li>
+<li><p>SPFA 在部分数据上较快，但最坏复杂度仍高。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>边 s→a=4,s→b=1,b→a=2，Dijkstra 先确定 b=1，再把 a 更新为 3。<a class="term-first" href="2.2.2.4.html" title="按元素优先级而非加入先后取出元素的结构。">优先队列</a>实现常为 O((n+m)log n) 或相近界。<span class="term-explanations"><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>有边 S→A=8、S→B=2、B→A=3、A→T=1。起点先得到 A=8、B=2，确定 B 后将 A 改为 5，再由 A 更新 T 为 6。最短路线经过三条边，而不是优先选看起来最直接的边。</p><p>Dijkstra 之所以能确定当前最小的未确定距离，依赖后续边权非负。若有负边，应考虑 Bellman-Ford 等允许重复松弛的方法，并判断可达负环。</p></div><div data-demo="2.4.7.2"></div></div><div class="extension"><h3 id="extension">从最短距离恢复路径并核验答案</h3><p>在 Dijkstra 松弛成功时记录 parent[v]=u。若目标 t 可达，沿 parent 从 t 回到源 s，再逆序即得到一条最短路径。对于非负权图，使用严格改善条件 du+w&lt;d[v]，可避免等长更新反复改写父<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>。源点的 parent 保持空。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p><p>示例边 s→a=8、s→b=2、b→a=3、a→t=1、b→t=9。距离依次确定为 s=0,b=2,a=5,t=6；parent[b]=s、parent[a]=b、parent[t]=a，路径 s,b,a,t，边权和 6。优先队列中旧记录 (8,a)、(11,t) 应在弹出时跳过。</p><p>若需统计最短路条数，正权边保证沿最短路距离严格增加，可在松弛时维护 ways[v]：严格改善则覆盖，等长则累加；存在零权环时 <a class="term-first" href="1.3.4.1.html" title="相邻顶点由边连接的序列，允许重复顶点及边。">walk</a> 数可能无限，不能直接套用同一计数逻辑。<span class="term-explanations"><span class="term-explanation"><strong>walk：</strong>相邻顶点由边连接的序列，允许重复顶点及边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">非负权最短路</h2>
+<h3 id="算法步骤">算法步骤</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>松弛边 u→v：若 dist[u]+w&lt;dist[v] 则更新。</p></li>
+<li><p>Dijkstra 每轮确定当前距离最小的未确定点；</p></li>
+<li><p>Bellman-Ford 最多进行 n−1 轮全边松弛。</p></li>
+</ul>
+<h3 id="dijkstra-的松弛不变量">Dijkstra 的松弛不变量</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>松弛边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 是用候选距离 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">dist[u]+w(u,v)</annotation></semantics></math> 更新 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dist[v]</annotation></semantics></math>；只有当候选值更小时才更新。</p></li>
+<li><p>Dijkstra 每次从未确定顶点中取暂定距离最小者并确定它；正确性依赖所有边权非负，负权边会破坏“最小者已最优”的结论。</p></li>
+<li><p>堆中可能存在旧距离项，弹出时若其距离不等于当前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dist[u]</annotation></semantics></math> 就跳过；使用允许重复项的堆时为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m\log(m+1))</annotation></semantics></math>；简单图中可写作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O((n+m)\log n)</annotation></semantics></math>。</p></li>
+</ul>
+<h3 id="为何最小的暂定距离已经最优">为何最小的暂定距离已经最优</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<p>起点距离为 0，可首先确定；不可达点距离保持无穷。设已经确定的结点集合为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>，暂定距离有限且最小的未确定点为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>。若存在更短的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>→</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">s\to u</annotation></semantics></math> 路径，取路径上第一个不在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 的点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>。其前驱已确定，边已松弛，故 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≤</mo></mrow><annotation encoding="application/x-tex">d[x]\le</annotation></semantics></math> 该路径前缀长度。</p>
+<p>非负边权使前缀长度不超过整条路径长度。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&lt;</mo><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">d[x]&lt;d[u]</annotation></semantics></math>，与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的最小暂定距离矛盾。按确定顺序归纳，算法正确。</p>
+<h3 id="dijkstra堆优化松弛">Dijkstra：堆优化松弛</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="cpp">// g[u] stores (v,w), w &gt;= 0; d initialized INF
+priority_queue&lt;pair&lt;long long,int&gt;,
+ vector&lt;pair&lt;long long,int&gt;&gt;,greater&lt;pair&lt;long long,int&gt;&gt;&gt; q;
+d[s]=0; q.push({0,s});
+while(!q.empty()){
+  auto [du,u]=q.top(); q.pop();
+  if(du!=d[u]) continue;
+  for(auto [v,w]:g[u]) if(du+w&lt;d[v]){
+    d[v]=du+w; q.push({d[v],v});
+  }
+}</code></pre></div>
+<p>堆中旧记录直接丢弃。选择足够大的 INF，并保证有限距离加权不溢出。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">负权最短路</h2>
+<h3 id="负权反例与负环">负权反例与负环</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>边 s→a=2、s→b=5、b→a=-4，实际 s 到 a 的最短距离是 1。</p></li>
+<li><p>Dijkstra 先确定 a=2，之后经 b 的负边才发现更短路径，因此其确定性证明失效。</p></li>
+<li><p>Bellman-Ford 若第 n 轮仍能从可达点进行严格松弛，说明存在从源点可达的负权环。</p></li>
+</ul>
+<h3 id="只判定从源可达的负环">只判定从源可达的负环</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=11">PDF 第 11 页</a></div>
+<p>图中 s 到 a 权 2，另有孤立分量 b 到 c 权 -2、c 到 b 权 1。负环存在于 b、c，但 s 无法到达。</p>
+<p>从 s 的 Bellman–Ford 只应松弛已有有限距离的点；该负环不影响 s 到 a 的最短距离。若需判定全图负环，可加入虚拟源连接所有顶点。</p>
+<h3 id="bellmanford按轮松弛">Bellman–Ford：按轮松弛</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="cpp">// edges contains (u,v,w); d[s]=0, others INF
+for(int i=1;i&lt;=n;++i){
+  bool changed=false;
+  for(auto [u,v,w]:edges)
+    if(d[u]!=INF &amp;&amp; d[u]+w&lt;d[v]){
+      d[v]=d[u]+w; changed=true;
+    }
+  if(!changed) break;
+  if(i==n) { /* reachable negative cycle */ }
+}</code></pre></div>
+<p>第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 轮仍有更新，说明从源点可达负环；距离运算须保证不溢出。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">队列松弛</h2>
+<h3 id="spfa把发生变化的顶点放入队列">SPFA：把发生变化的顶点放入队列</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=13">PDF 第 13 页</a></div>
+<p>全边松弛可能反复扫描暂定距离未改变的点。SPFA 维护等待扫描出边的顶点队列；每次严格改善 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">d[v]</annotation></semantics></math> 时，如果 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 尚未在队列中则入队。假定没有源点可达的负权环。</p>
+<p>队列为空时所有可达边都满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≤</mo><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d[v]\le d[u]+w(u,v)</annotation></semantics></math>。沿任意路径求和可得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">d[v]</annotation></semantics></math> 不超过路径长；而每个有限 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">d[v]</annotation></semantics></math> 本身来自一条游走，故等于最短距离。</p>
+<h3 id="队列松弛的实现">队列松弛的实现</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=14">PDF 第 14 页</a></div>
+<div class="code-box"><pre><code class="cpp">// No reachable negative cycle; sums fit long long.
+vector&lt;long long&gt; d(n+1,INF);
+vector&lt;char&gt; inq(n+1,false);
+queue&lt;int&gt; q; d[s]=0; q.push(s); inq[s]=true;
+while(!q.empty()){
+    int u=q.front(); q.pop(); inq[u]=false;
+    for(auto [v,w]:g[u]) if(d[u]+w&lt;d[v]){
+        d[v]=d[u]+w;
+        if(!inq[v]) q.push(v),inq[v]=true;
+    }
+}</code></pre></div>
+<p>该版本只适用于不存在源点可达负环的情形；需要检测负环时可使用前面的 Bellman–Ford。最坏时间仍为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math>。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">复杂度与应用</h2>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=15">PDF 第 15 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> Dijkstra O((n+m)log n)；Bellman-Ford O(nm)；SPFA 最坏 O(nm)。</p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=16">PDF 第 16 页</a></div>
+<ul>
+<li><p>Dijkstra 不能处理负权边；</p></li>
+<li><p>INF 加法要防溢出；</p></li>
+<li><p>SPFA 最坏<a class="term-first" href="2.4.1.1.html" title="算法操作数量随输入规模增长的趋势。">时间复杂度</a>仍为 O(nm)，不能保证优于 Bellman-Ford。<span class="term-explanations"><span class="term-explanation"><strong>时间复杂度：</strong>算法操作数量随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="洛谷例题p4779">洛谷例题：P4779</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=17">PDF 第 17 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P4779">P4779：单源最短路径（标准版）</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求非负权<a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>中源点到所有顶点的最短距离。<span class="term-explanations"><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>知识点应用：</strong>堆优化 Dijkstra 每次确定当前距离最小的未确定顶点。</p></li>
+<li><p><strong>解题切入：</strong>用小根堆保存 (距离,顶点)，弹出时跳过过期状态。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>最短路算法的适用条件</h3><div class="problem"><strong>问题</strong><p>有向边 s→a=2、s→b=5、b→a=−10。比较 Dijkstra 与 Bellman-Ford 的行为。</p></div><p><strong>解法与推导。</strong>真实最短距离 a 为 −5，经 b 到达。标准确定式 Dijkstra 先确定 a=2，后续负边破坏已确定距离的证明。Bellman-Ford 重复松弛所有边，至多 n−1 轮可覆盖无负环的简单最短路，因此得到 −5。若再加 a→b=1，则形成可达负环，相关最短距离没有有限下界。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>多源带权最短路</h3><p>若要求每个点到一组设施中最近设施的距离，在非负权图中可把所有设施以距离 0 放入同一个 Dijkstra 优先队列。它等价于增设虚拟源点并向每个设施连接权为零的边；到任何点的最短距离就是所有源点到该点距离的最小值。若边有方向且要求从各点前往设施，则应在反图上从设施出发。</p></div><div id="complete-program" class="program-example"><h3>Dijkstra：非负权有向图最短路：完整实现</h3><h4>输入与约束</h4><p>输入 n,m,s（n≤200000,m≤400000），随后 m 行 u,v,w（0≤w≤10⁹），顶点 1 基编号。</p><h4>输出</h4><p>输出从 s 到 1..n 的最短距离，不可达输出 -1。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>4 4 1
+1 2 4
+1 3 1
+3 2 2
+2 4 5</pre></div><div><strong>输出</strong><pre>0 3 1 8</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>3 1 2
+2 1 0</pre></div><div><strong>输出</strong><pre>0 0 -1</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll=long long;
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m,s;cin&gt;&gt;n&gt;&gt;m&gt;&gt;s;
+    vector&lt;vector&lt;pair&lt;int,int&gt;&gt;&gt;g(n+1);
+    while(m--){int u,v,w;cin&gt;&gt;u&gt;&gt;v&gt;&gt;w;g[u].push_back({v,w});}
+    const ll INF=LLONG_MAX/4;
+    vector&lt;ll&gt;d(n+1,INF);
+    priority_queue&lt;pair&lt;ll,int&gt;,vector&lt;pair&lt;ll,int&gt;&gt;,greater&lt;pair&lt;ll,int&gt;&gt;&gt;q;
+    d[s]=0;q.push({0,s});
+    while(!q.empty()){
+        auto [du,u]=q.top();q.pop();
+        if(du!=d[u])continue;
+        for(auto [v,w]:g[u])if(du+w&lt;d[v]){
+            d[v]=du+w;q.push({d[v],v});
+        }
+    }
+    for(int i=1;i&lt;=n;i++)cout&lt;&lt;(d[i]==INF?-1:d[i])&lt;&lt;(i==n?&#x27;\n&#x27;:&#x27; &#x27;);
+}</code></pre></div><p><a href="../programs/2.4.7.2.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>存在负权边但无负环，Dijkstra 是否有一般正确性保证？</p><details><summary>查看解析</summary><p>没有，应选择支持负权的算法如 Bellman-Ford。</p></details></li><li><p>所有边权为 1 时最合适的算法？</p><details><summary>展开解析</summary><p><a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a>，时间 O(n+m)。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>在非负权图中，优先队列弹出距离 8 的 A，但当前 d[A]=5，该如何处理？</p><details><summary>给我一点提示</summary><p>这是一条旧的候选记录。</p></details><details><summary>看看答案</summary><p>跳过，避免重复扫描邻边。</p></details></li><li id="review-practice"><p>无向链 1–2–3 的边权分别为 4、2，设施设于 1、3，点 2 到最近设施的距离？</p><details><summary>展开解析</summary><p>2，到设施 3。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考资料</h2><div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/2.4.7.2-%E5%8D%95%E6%BA%90%E6%9C%80%E7%9F%AD%E8%B7%AF%EF%BC%9ABellman-Ford%E3%80%81Dijkstra%E3%80%81SPFA%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=18">PDF 第 18 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.2，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="1.4.7.2.html">1.4.7.2 广度优先搜索</a><a href="2.3.1.4.html">2.3.1.4 优先队列</a><a href="2.4.7.4.html">2.4.7.4 Floyd-Warshall算法</a><a href="2.4.7.3.html">2.4.7.3 单源次短路</a></div></section></article></div><nav><a href="2.4.7.1.html">← 上一讲</a><a href="2.4.7.3.html">下一讲 →</a></nav></main></body></html>

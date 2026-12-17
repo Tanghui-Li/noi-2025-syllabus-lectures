@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>冒泡排序 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.6.2-%E5%86%92%E6%B3%A1%E6%8E%92%E5%BA%8F.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.6.2 · 难度 3</div><h1>冒泡排序</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">相邻交换</a><a href="#chapter-2">实现与证明</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">一排同学按身高排序，只允许相邻两人交换。冒泡排序通过反复比较，让较大的元素逐渐移动到末尾。</p><p>冒泡排序每趟从左到右比较相邻项，逆序则交换。每趟结束最大未排序元素归位，逐步缩短扫描范围；没有交换即可提前结束。严格大于才交换时稳定，最坏 O(n²)。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">相邻交换</h2>
+<h3 id="能否只比较相邻元素完成排序">能否只比较相邻元素完成排序？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.6.2-%E5%86%92%E6%B3%A1%E6%8E%92%E5%BA%8F.pdf#page=2">PDF 第 2 页</a></div>
+<p>将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4,2,3,1</annotation></semantics></math> 按升序排列。每次只允许比较相邻两个元素，左边较大时交换。</p>
+<div class="center">
+
+</div>
+<p>第一趟结束，最大值 4 到达最后。</p>
+<figure class="lecture-figure"><img src="../figures/1.4.6.2-002.png" alt="能否只比较相邻元素完成排序？" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="剩余区间继续冒泡">剩余区间继续冒泡</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.6.2-%E5%86%92%E6%B3%A1%E6%8E%92%E5%BA%8F.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>每趟比较的区间缩短一格。若某趟没有交换，区间中每一对相邻元素均有序，可以提前终止。</p>
+<figure class="lecture-figure"><img src="../figures/1.4.6.2-003.png" alt="剩余区间继续冒泡" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>[4,1,3,2] 第一趟：[1,4,3,2]→[1,3,4,2]→[1,3,2,4]。第二趟将 3 移至正确位置。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>[5,1,4,2] 第一趟先交换 5、1 得 [1,5,4,2]，再交换 5、4 得 [1,4,5,2]，最后交换 5、2 得 [1,4,2,5]。最大值已归位。</p><p>以后只需处理前三项。如果某趟没有任何交换，就可以提前结束；最坏比较次数仍为二次方级别。</p></div><div data-demo="1.4.6.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现与证明</h2>
+<h3 id="冒泡排序升序">冒泡排序（升序）</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.6.2-%E5%86%92%E6%B3%A1%E6%8E%92%E5%BA%8F.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">void bubble(vector&lt;int&gt;&amp; a){
+    int n=a.size();
+    for(int r=n-1;r&gt;0;--r){
+        bool changed=false;
+        for(int j=0;j&lt;r;++j){
+            if(a[j]&gt;a[j+1]){
+                swap(a[j],a[j+1]); changed=true;
+            }
+        }
+        if(!changed) break;
+    }
+}</code></pre></div>
+<h3 id="两层循环的不变量">两层循环的不变量</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.6.2-%E5%86%92%E6%B3%A1%E6%8E%92%E5%BA%8F.pdf#page=5">PDF 第 5 页</a></div>
+<p>内层：比较位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>,</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">j,j+1</annotation></semantics></math> 后，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a[j+1]</annotation></semantics></math> 是本趟已经扫描过的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mi>.</mi><mi>.</mi><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a[0..j+1]</annotation></semantics></math> 的最大值。 外层：开始处理 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,r]</annotation></semantics></math> 时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[r+1,n-1]</annotation></semantics></math> 已经排好，且其中元素均不小于未排序部分。 因此每趟结束，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>r</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a[r]</annotation></semantics></math> 已位于最终位置。归纳得到全局有序。</p>
+<h3 id="比较交换与稳定性">比较、交换与稳定性</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.6.2-%E5%86%92%E6%B3%A1%E6%8E%92%E5%BA%8F.pdf#page=6">PDF 第 6 页</a></div>
+<p>最多比较 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>⋯</mi><mo>+</mo><mn>1</mn><mo>=</mo><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(n-1)+(n-2)+\cdots+1=n(n-1)/2</annotation></semantics></math> 次；最坏 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>，已有序时只比较 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 次。额外空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。 相邻交换仅在严格逆序时发生，每次消去一个<a class="term-first" href="2.4.4.1.html" title="序列中满足 i&lt;j 且 a[i]&gt;a[j] 的下标对。">逆序对</a>。因此交换次数等于初始逆序对数，相等键从不互换，排序稳定。<span class="term-explanations"><span class="term-explanation"><strong>逆序对：</strong>序列中满足 i&lt;j 且 a[i]&gt;a[j] 的下标对。 <a class="term-source" href="2.4.4.1.html">详见本术语课程</a></span></span></p>
+<div class="block">
+<p><span>练习</span>对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3,2,1,2</annotation></semantics></math> 写出每趟结果，并计算交换次数。</p>
+</div>
+<h3 id="每次相邻逆序交换的贡献">每次相邻逆序交换的贡献</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.6.2-%E5%86%92%E6%B3%A1%E6%8E%92%E5%BA%8F.pdf#page=7">PDF 第 7 页</a></div>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>&gt;</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">a_i&gt;a_{i+1}</annotation></semantics></math>，交换两者恰使逆序对数减少 1：其他元素与这两个值的逆序总数不变。</p>
+<p>因此标准冒泡排序的交换总数等于原<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>逆序数。例如 [3,1,2] 有 2 个逆序，恰需两次交换。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="worked-example" id="worked-example"><h3>冒泡交换次数与逆序对</h3><div class="problem"><strong>问题</strong><p>数组 [4,2,3,1]，计算逆序对数量，并解释冒泡排序交换次数。</p></div><p><strong>解法与推导。</strong>4 与 2、3、1 形成 3 对；2 与 1 一对；3 与 1 一对，共 5。每次交换相邻逆序元素只改变这两个元素之间的相对顺序，因此逆序对恰减少 1。排序结束逆序对为 0，所以共 5 次交换。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>交换次数与逆序对</h3><p>冒泡排序每次只交换相邻且逆序的两个元素，这恰消除一个逆序对，不改变它们与其他元素的相对次序关系。因此严格大于才交换时，交换总次数等于初始逆序对数。比较次数仍可能二次方，即使交换次数较少。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>已升序数组采用提前停止优化，需要几趟？</p><details><summary>查看解析</summary><p>一趟比较即可发现没有交换。</p></details></li><li><p>已严格降序的 n 元素序列需要多少次交换？</p><details><summary>展开解析</summary><p>n(n−1)/2。</p></details></li><li id="guided-practice"><p>第二趟后数组是什么？</p><details><summary>给我一点提示</summary><p>只在前三项内比较相邻元素。</p></details><details><summary>看看答案</summary><p>[1,2,4,5]。</p></details></li><li id="review-practice"><p>[3,1,2] 有几次交换？</p><details><summary>展开解析</summary><p>2 次。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.6.2-%E5%86%92%E6%B3%A1%E6%8E%92%E5%BA%8F.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.6.2，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.6.1.html">← 上一讲</a><a href="1.4.6.3.html">下一讲 →</a></nav></main></body></html>

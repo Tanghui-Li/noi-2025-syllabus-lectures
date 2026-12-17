@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>常用函数与算法模板：min、max、swap、sort | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.13.1 · 难度 3</div><h1>常用函数与算法模板：min、max、swap、sort</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">基本工具</a><a href="#chapter-2">记录排序</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">标准排序的比较函数需要满足什么规则？</p><p>std::min/max 比较两个值，std::swap 交换对象，std::sort 对随机访问<a class="term-first" href="2.2.2.1.html" title="用于定位和遍历容器元素的抽象访问对象。">迭代器</a>的半开区间 [first,last) 排序，复杂度 O(n log n) 次比较。比较器必须定义<span class="term-first" title="满足不可自比较、传递性以及不可比等价关系传递性的比较关系。">严格弱序</span>。<span class="term-explanations"><span class="term-explanation"><strong>迭代器：</strong>用于定位和遍历容器元素的抽象访问对象。 <a class="term-source" href="2.2.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>严格弱序：</strong>满足不可自比较、传递性以及不可比等价关系传递性的比较关系。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">基本工具</h2>
+<h3 id="最值与交换">最值与交换</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">int a=7,b=3;
+cout&lt;&lt;min(a,b)&lt;&lt;&#x27; &#x27;&lt;&lt;max(a,b);
+if(a&gt;b) swap(a,b);
+cout&lt;&lt;a&lt;&lt;&#x27; &#x27;&lt;&lt;b;</code></pre></div>
+<p>输出依次为 3、7、3、7。min/max 可用于 <a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 状态更新；swap 可用于排序。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p>
+<h3 id="半开区间排序">半开区间排序</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">int a[]={4,1,3,2,5};
+sort(a+1,a+4); // 4 1 2 3 5
+vector&lt;int&gt; v{4,1,3,2};
+sort(v.begin(),v.end());
+sort(v.begin(),v.end(),greater&lt;int&gt;());</code></pre></div>
+<p>右端位置不参与排序。sort 的比较次数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>。</p>
+<h3 id="只排序数组的一段">只排序数组的一段</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf#page=4">PDF 第 4 页</a></div>
+<p><a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a> [9,4,2,7,1]，<code>sort(a+1,a+4)</code> 得 [9,2,4,7,1]，仅<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> 1、2、3 参与。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<p>若需保持主<a class="term-first" href="1.2.1.1.html" title="语言预先保留并赋予特定语法意义的词。">关键字</a>相同记录的相对顺序，使用 stable_sort。<span class="term-explanations"><span class="term-explanation"><strong>关键字：</strong>语言预先保留并赋予特定语法意义的词。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>vector&lt;int&gt; a={4,1,3}; sort(a.begin(),a.end()); 得到 1,3,4。降序可用 greater&lt;int&gt;()。min(a[0],a[1]) 为 1。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>std::min、max 取极值，swap 交换对象，sort(a,a+n) 对半开区间排序。</p><p>自定义降序比较用 x.score&gt;y.score，相等时返回 false（严格弱序要求自比较为假，且比较与等价关系保持传递性）。需要相等键保持原次序时使用 stable_sort 或明确次关键字。</p></div><div data-demo="1.2.13.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">记录排序</h2>
+<h3 id="主关键字与次关键字">主关键字与次关键字</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct Item {int score,id;};
+bool cmp(const Item&amp; a,const Item&amp; b) {
+  if(a.score!=b.score) return a.score&gt;b.score;
+  return a.id&lt;b.id;
+}
+// sort(items.begin(),items.end(),cmp);</code></pre></div>
+<p>比较器表示严格先于关系，相同对象与自己比较返回 false。</p>
+<h3 id="同分记录的顺序">同分记录的顺序</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf#page=6">PDF 第 6 页</a></div>
+<p>记录 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>90</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>95</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>90</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(90,3),(95,2),(90,1)</annotation></semantics></math> 经上述比较器排序得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>95</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>90</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>90</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(95,2),(90,1),(90,3)</annotation></semantics></math>。只按分数比较时两个 90 分记录等价；需要保留其输入次序时使用 <code>stable_sort</code>。</p>
+<h3 id="最值的位置">最值的位置</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">auto it=min_element(v.begin(),v.end());
+if(it!=v.end()) cout&lt;&lt;*it&lt;&lt;&#x27; &#x27;&lt;&lt;it-v.begin();</code></pre></div>
+<p>min 返回两个值中的较小者；min_element 返回区间最小元素的迭代器。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1177">洛谷例题：P1177</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1177">P1177：排序</a></p>
+</div>
+<ul>
+<li><p>题目任务：将整数序列按非降序排列。</p></li>
+<li><p>知识点应用：标准排序函数 sort 是题目直接对应的工具。</p></li>
+<li><p>解题切入：读取序列后调用 sort 并按格式输出。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>自定义顺序与区间排序</h3><div class="problem"><strong>问题</strong><p>数组 [4,9,1,7,3] 只排序下标 1 到 3（含两端），其余保持原状。如何调用 sort？</p></div><p><strong>解法与推导。</strong>使用 sort(a.begin()+1,a.begin()+4)，排序的是半开区间 [1,4)，结果 [4,1,7,9,3]。若要求降序，传入 greater&lt;int&gt;() 或满足严格弱序的 lambda。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>从比较器推导排序结果</h3><p>将记录按得分从高到低、耗时从低到高排列，可写 if(a.score!=b.score)return a.score&gt;b.score; return a.time&lt;b.time;。对两字段完全相同的记录，两个方向均返回 false，视为排序等价。如果还需要保留输入顺序，使用 stable_sort。比较器每次调用应根据给定记录产生一致结果，不应依赖调用次数改变排序方向。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>比较器写成 a&lt;=b 适合作为 sort 的升序比较器吗？</p><details><summary>查看解析</summary><p>不适合。相同值时返回 true，违反严格弱序；应使用 a&lt;b。</p></details></li><li><p>若将结束迭代器写 a.begin()+3，会得到什么？</p><details><summary>展开解析</summary><p>只排序下标 1、2，结果 [4,1,9,7,3]。</p></details></li><li id="guided-practice"><p>比较器写 x&lt;=y 有什么问题？</p><details><summary>给我一点提示</summary><p>相等时也为真。</p></details><details><summary>看看答案</summary><p>违反严格弱序要求，排序结果无保证。</p></details></li><li id="review-practice"><p>记录 (80,2),(90,5),(90,3)，排序后次序？</p><details><summary>展开解析</summary><p>(90,3),(90,5),(80,2)。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.13.1-%E5%B8%B8%E7%94%A8%E5%87%BD%E6%95%B0%E4%B8%8E%E7%AE%97%E6%B3%95%E6%A8%A1%E6%9D%BF%EF%BC%9Amin%E3%80%81max%E3%80%81swap%E3%80%81sort.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.13.1，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.12.3.html">← 上一讲</a><a href="1.2.13.2.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>记忆化搜索 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.6.2 · 难度 6</div><h1>记忆化搜索</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">问题</a><a href="#chapter-2">算法</a><a href="#chapter-3">实现与分析</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>搜索经常遇到完全相同的子问题。<span class="term-first" title="缓存已求解的完整搜索状态，避免重复计算。">记忆化</span>把第一次计算得到的答案保存起来，后面直接使用。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>记忆化：</strong>缓存已求解的完整搜索状态，避免重复计算。</span></span></p><p>记忆化搜索将递归子问题结果存入缓存，首次求值后复用。状态必须包含决定未来答案的全部信息，依赖需终止或采用适当的循环处理。复杂度通常为不同状态数乘转移代价。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">问题</h2>
+<h3 id="待解决的问题">待解决的问题</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 递归搜索可能多次到达同一个状态。若答案只由状态本身决定，可缓存已计算结果。</p>
+</div>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>记忆化搜索在递归函数外维护缓存；</p></li>
+<li><p>首次访问状态时递归计算并保存，再次访问直接返回。</p></li>
+<li><p>状态图无环时与自顶向下 <a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 等价。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>F(n)=F(n−1)+F(n−2)，缓存每个 n 后只计算 O(n) 个状态；无缓存递归大量重复调用。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>求 Fibonacci 数时，f(5) 需要 f(4)、f(3)，而 f(4) 又需要 f(3)。保存 f(3) 后，第二次调用可以直接返回，无需再次递归。</p><p>必须用完整状态作为缓存键。若函数结果还依赖剩余预算或已选集合，那么只用当前位置作键会把不同问题错误合并。访问标记与缓存值可分开，避免将合法的 0 当作未计算。</p></div><div data-demo="2.4.6.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">算法</h2>
+<h3 id="算法步骤">算法步骤</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>状态参数必须唯一确定子问题；</p></li>
+<li><p>用未计算标记区分缓存缺失与合法答案；</p></li>
+<li><p>递归转移沿状态依赖图前进。</p></li>
+</ul>
+<h3 id="小规模示例">小规模示例</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>网格滑雪中 f[x][y] 表示从格子 (x,y) 出发的最长严格下降路径。</p></li>
+<li><p>低于当前高度的相邻格子是后继状态，缓存避免重复计算。</p></li>
+</ul>
+<h3 id="何时可以缓存搜索结果">何时可以缓存搜索结果</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>若函数 f(i,j) 的结果只由 i,j 决定，且递归依赖无环，则计算后保存结果。</p></li>
+<li><p>例如网格向右或向下走的路径数，f(i,j)=f(i-1,j)+f(i,j-1)，到边界停止。</p></li>
+<li><p>使用独立的 visited 表或可靠<a class="term-first" href="1.2.7.1.html" title="为统一边界处理而额外设置的特殊值或节点。">哨兵</a>，避免把合法结果 0 当作未计算；带有未编码历史状态时不能仅用 i,j 作缓存键。<span class="term-explanations"><span class="term-explanation"><strong>哨兵：</strong>为统一边界处理而额外设置的特殊值或节点。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与分析</h2>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">int dfs(int u){
+ if(memo[u]!=-1) return memo[u];
+ int best=1;
+ for(int v:next[u]) best=max(best,1+dfs(v));
+ return memo[u]=best;
+}</code></pre></div>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 若共有 S 个状态、每个状态<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a> T 个转移，总时间 O(ST)，空间 O(S)。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>缓存键必须完整；</p></li>
+<li><p>若<a class="term-first" href="1.4.9.1.html" title="由已知子问题答案计算新状态答案的关系。">状态转移</a>存在环，简单记忆化可能递归循环；<span class="term-explanations"><span class="term-explanation"><strong>状态转移：</strong>由已知子问题答案计算新状态答案的关系。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>多组测试需清空缓存。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="记忆化搜索的状态键">记忆化搜索的状态键</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>记忆化搜索把递归子问题的答案缓存起来；只有当状态完全相同且转移结果不依赖调用路径时，缓存才有效。</p></li>
+<li><p>例如斐波那契递归把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(n)</annotation></semantics></math> 缓存，原本指数级重复调用降为每个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 计算一次，总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+<li><p>多维状态需要完整编码所有影响后续决策的参数；漏掉一个参数会把不同子问题错误地合并。</p></li>
+</ul>
+<div class="block">
+<p><span>复杂度</span> 时间通常为“可达状态数 × 每个状态转移数”；空间包括缓存和递归栈。</p>
+</div>
+<h3 id="漏记一个维度会产生错误">漏记一个维度会产生错误</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=11">PDF 第 11 页</a></div>
+<p>求剩余容量 c、从第 i 件物品起能获得的最大收益。即使两个调用容量相同，不同 i 所剩物品不同，答案也可能不同。</p>
+<p>例如容量 2，物品为 (重量2,价值5) 与 (重量2,价值1)，从第一件开始为 5，从第二件开始为 1。缓存键必须包含 (i,c)。</p>
+<h3 id="严格下降的记忆化搜索">严格下降的记忆化搜索</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=12">PDF 第 12 页</a></div>
+<p>高度在每次递归中严格下降，所以不存在依赖环。每个格子只计算一次；对所有起点取最大值，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math>。</p>
+<div class="code-box"><pre><code class="cpp">int dfs(int x,int y){
+  int &amp;ans=memo[x][y];
+  if(ans) return ans; // 0 means not computed
+  ans=1;
+  for(int k=0;k&lt;4;++k){
+    int i=x+dx[k], j=y+dy[k];
+    if(inside(i,j) &amp;&amp; h[i][j]&lt;h[x][y])
+      ans=max(ans,1+dfs(i,j));
+  }
+  return ans;
+}</code></pre></div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="同一个格子可能被多个路径访问">同一个格子可能被多个路径访问</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=13">PDF 第 13 页</a></div>
+<p>高度<a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a>与相应最长下降路径长度： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>8</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>7</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>D</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">H=\begin{pmatrix}9&amp;6&amp;3\\8&amp;5&amp;2\\7&amp;4&amp;1\end{pmatrix},\quad D=\begin{pmatrix}5&amp;4&amp;3\\4&amp;3&amp;2\\3&amp;2&amp;1\end{pmatrix}.</annotation></semantics></math> 四邻域转移 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><msub><mo>max</mo><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><mi>D</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D(u)=1+\max_{H(v)&lt;H(u)}D(v)</annotation></semantics></math>，空候选取 0。任何递归路径上的高度严格下降，因此不会成环。 按高度升序计算与记忆化递归得到同一结果。记忆化递归每格只计算一次，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math>；若先按高度比较排序，再按序求值，则总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm\log(nm))</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="洛谷例题p1434">洛谷例题：P1434</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=14">PDF 第 14 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1434">P1434：滑雪</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>在网格中寻找严格递减路径的最大长度。</p></li>
+<li><p><strong>知识点应用：</strong>记忆化搜索缓存每个格子的最优后续路径长度。</p></li>
+<li><p><strong>解题切入：</strong>以格子坐标为状态，递归访问高度更低的邻格。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>记忆化求 DAG 路径数</h3><div class="problem"><strong>问题</strong><p>有向边 1→2、1→3、2→4、3→4、4→5，求从 1 到 5 的路径数。</p></div><p><strong>解法与推导。</strong>定义 dfs(u) 为从 u 到 5 的路径数，dfs(5)=1，其他为所有出边终点 dfs 值之和。先递归计算 4 得 1，2 得 1；处理 3 时复用 4 的缓存，得 1，最后 1 得 2。每个顶点只真正求值一次，每边扫描一次。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>记忆化搜索的缓存条件</h3><p>当函数返回值由状态参数唯一决定时，缓存才有效。若 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 还依赖已访问点集合、剩余容量或外部可变<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>，必须将相关信息纳入状态或证明其可省略。对于含环依赖的状态图，仅用“未计算”标记不足以避免递归循环。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>若函数结果依赖未纳入缓存键的全局变量，会怎样？</p><details><summary>查看解析</summary><p>可能复用不对应当前状态的结果，必须扩充状态或保证变量固定。</p></details></li><li><p>若图存在可达环，直接递归求所有 <a class="term-first" href="1.3.4.1.html" title="相邻顶点由边连接的序列，允许重复顶点及边。">walk</a> 数量会有何问题？<span class="term-explanations"><span class="term-explanation"><strong>walk：</strong>相邻顶点由边连接的序列，允许重复顶点及边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>可能有无穷多 walk 或递归不终止，需根据题意处理环及路径定义。</p></details></li><li id="guided-practice"><p>f(0)..f(10) 的记忆化 Fibonacci 至多真正求值多少个不同状态？</p><details><summary>给我一点提示</summary><p>参数只可能是 0 到 10。</p></details><details><summary>看看答案</summary><p>11 个。</p></details></li><li id="review-practice"><p>最短路搜索若只缓存当前位置，但剩余步数不同，可靠吗？</p><details><summary>展开解析</summary><p>一般不可靠。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/2.4.6.2-%E8%AE%B0%E5%BF%86%E5%8C%96%E6%90%9C%E7%B4%A2.pdf#page=15">PDF 第 15 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.6.2，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.6.1.html">← 上一讲</a><a href="2.4.6.3.html">下一讲 →</a></nav></main></body></html>

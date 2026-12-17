@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>位、字节与字 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.1.7-%E4%BD%8D%E3%80%81%E5%AD%97%E8%8A%82%E4%B8%8E%E5%AD%97.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.1.7 · 难度 1</div><h1>位、字节与字</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">位与字节</a><a href="#chapter-2">容量</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">把计算机想象成一台只认识开关状态的机器。一个开关可以表示 0 或 1，多个开关就能组成数字、字符乃至图像。</p><p>位 <span class="term-first" title="取值为 0 或 1 的基本信息单位；信息量也以 bit 计。">bit</span> 是二进制信息单位；一个<span class="term-first" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</span> byte 通常含 8 位，能表示 256 种不同位模式。字 word 是与体系结构相关的自然数据处理单位。KiB、MiB 使用 1024 的幂，kB、MB 使用 1000 的幂。<span class="term-explanations"><span class="term-explanation"><strong>bit：</strong>取值为 0 或 1 的基本信息单位；信息量也以 bit 计。</span><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">位与字节</h2>
+<h3 id="位与位权">位与位权</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.1.7-%E4%BD%8D%E3%80%81%E5%AD%97%E8%8A%82%E4%B8%8E%E5%AD%97.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>位（bit）是二进制数字，取 0 或 1。</p></li>
+<li><p>从右到左第 i 位的权值为 2 的 i 次方（i 从 0 开始）。</p></li>
+<li><p>二进制 1010 = 8 + 0 + 2 + 0 = 十进制 10。</p></li>
+</ul>
+<h3 id="字节字与机器字长">字节、字与机器字长</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.1.7-%E4%BD%8D%E3%80%81%E5%AD%97%E8%8A%82%E4%B8%8E%E5%AD%97.pdf#page=3">PDF 第 3 页</a></div>
+<p>现代竞赛环境的字节通常为 8 bit，共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>8</mn></msup><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">2^8=256</annotation></semantics></math> 种位模式。C++ 的字节是 <code>sizeof(char)</code> 所使用的单位，位数由 <code>CHAR_BIT</code> 给出。 机器字长与体系结构有关；64 位机器上的 <code>int</code> 并不一定是 64 位。</p>
+<h3 id="观察-c-类型占用">观察 C++ 类型占用</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.1.7-%E4%BD%8D%E3%80%81%E5%AD%97%E8%8A%82%E4%B8%8E%E5%AD%97.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">#include &lt;iostream&gt;
+#include &lt;climits&gt;
+int main() {
+    std::cout &lt;&lt; CHAR_BIT &lt;&lt; &#x27;\n&#x27;;
+    std::cout &lt;&lt; sizeof(int) &lt;&lt; &#x27;\n&#x27;;
+    std::cout &lt;&lt; sizeof(long long) &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<p>sizeof 的结果以 C++ 字节为单位；CHAR_BIT 给出每字节位数。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>8 位无符号整数范围为 0 至 255，16 位范围为 0 至 65535。若使用 32 位 int，每个值占 4 B；<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a> 1024 个元素占 4 KiB。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>8 个二进制位能表达 256 种不同模式。以 42 为例，二进制 00101010 中置位权值为 32、8、2，相加得 42。</p><p>同一位模式可以按整数、字符等不同约定解释。存储空间的大小决定模式数量，类型决定如何解释它。</p></div><div data-demo="1.1.7"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">容量</h2>
+<h3 id="十进制与二进制容量">十进制与二进制容量</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.1.7-%E4%BD%8D%E3%80%81%E5%AD%97%E8%8A%82%E4%B8%8E%E5%AD%97.pdf#page=5">PDF 第 5 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">B</mi></mrow><mo>=</mo><msup><mn>10</mn><mn>6</mn></msup><mspace width="0.167em"></mspace><mi mathvariant="normal">B</mi><mo>,</mo><mspace width="1.0em"></mspace><mn>1</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow><mo>=</mo><msup><mn>2</mn><mn>20</mn></msup><mspace width="0.167em"></mspace><mi mathvariant="normal">B</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">1\,\mathrm{MB}=10^6\,\mathrm B,\quad 1\,\mathrm{MiB}=2^{20}\,\mathrm B.</annotation></semantics></math></p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>（int 为 4 B）<span class="term-explanations"><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span></span></th>
+<th style="text-align: right;">字节数</th>
+<th style="text-align: right;">MiB（约）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>⋅</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">4\cdot10^6</annotation></semantics></math></td>
+<td style="text-align: right;">3.81</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>7</mn></msup><annotation encoding="application/x-tex">10^7</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>⋅</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">4\cdot10^7</annotation></semantics></math></td>
+<td style="text-align: right;">38.15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>5000</mn><mn>2</mn></msup><annotation encoding="application/x-tex">5000^2</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>8</mn></msup><annotation encoding="application/x-tex">10^8</annotation></semantics></math></td>
+<td style="text-align: right;">95.37</td>
+</tr>
+</tbody>
+</table></div>
+<p>二<a class="term-first" href="3.4.3.3.html" title="有限维向量空间任意一组基中向量的个数。">维数</a>组的元素数按两维长度的乘积计算。<span class="term-explanations"><span class="term-explanation"><strong>维数：</strong>有限维向量空间任意一组基中向量的个数。 <a class="term-source" href="3.4.3.3.html">详见本术语课程</a></span></span></p>
+<h3 id="位宽与可表示的状态">位宽与可表示的状态</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.1.7-%E4%BD%8D%E3%80%81%E5%AD%97%E8%8A%82%E4%B8%8E%E5%AD%97.pdf#page=6">PDF 第 6 页</a></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 位无符号整数可表示 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> 至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>b</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^b-1</annotation></semantics></math>。若用每一位表示一个元素是否选中，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 位可表示 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 个元素的全部 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>b</mi></msup><annotation encoding="application/x-tex">2^b</annotation></semantics></math> 个<a class="term-first" href="1.5.4.1.html" title="所有元素均属于给定集合的集合。">子集</a>。<span class="term-explanations"><span class="term-explanation"><strong>子集：</strong>所有元素均属于给定集合的集合。 <a class="term-source" href="1.5.4.1.html">详见本术语课程</a></span></span></p>
+<p><a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>估算还须考虑辅助数组、<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>栈、<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>容量以及实际评测口径。<span class="term-explanations"><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p>
+<h3 id="估算数组空间">估算数组空间</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.1.7-%E4%BD%8D%E3%80%81%E5%AD%97%E8%8A%82%E4%B8%8E%E5%AD%97.pdf#page=7">PDF 第 7 页</a></div>
+<p>若 int 占 4 字节，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math> 个 int 需 4000000 字节，约 3.815 MiB。</p>
+<p>若只存布尔状态，理想位压缩需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><msup><mn>10</mn><mn>6</mn></msup><mi>/</mi><mn>8</mn><mo stretchy="false" form="postfix">⌉</mo><mo>=</mo><mn>125000</mn></mrow><annotation encoding="application/x-tex">\lceil10^6/8\rceil=125000</annotation></semantics></math> 字节，约 122.1 KiB；实际容器可能有额外开销。</p>
+<div class="worked-example" id="worked-example"><h3>位模式与存储估算</h3><div class="problem"><strong>问题</strong><p>某程序需要保存 10⁷ 个布尔标记，以及 10⁶ 个 64 位整数。比较每标记用一个字节与按位压缩两种存储方式。</p></div><p><strong>解法与推导。</strong>逐字节标记需要 10 MB，按位存储仅需 1250000 B，约 1.19 MiB；整数数组需 8 MB，约 7.63 MiB。总元素空间分别约 17.17 MiB 和 8.82 MiB，还需为容器元数据及其他对象留空间。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>二进制位数与取值范围</h3><p>一个有 b 位的无符号整数可表示 0..2^b−1；例如 10 位可表示 0..1023。若需要保存 1000 个编号 0..999 的对象，一个编号至少 10 位。实际 C++ 类型按存储单位分配空间，而信息论中的理论位数可以更细。位数不等于十进制数字数。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>用 10 位表示非负整数，最大值是多少？</p><details><summary>查看解析</summary><p>2¹⁰−1=1023。</p></details></li><li><p>一个 64 位无符号整数可以编码多少个独立的二元开关？</p><details><summary>展开解析</summary><p>64 个；可用移位与按<a class="term-first" href="1.2.4.6.html" title="直接按整数的二进制位进行运算。">位运算</a>设置、查询相应位置。<span class="term-explanations"><span class="term-explanation"><strong>位运算：</strong>直接按整数的二进制位进行运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>三个 8 位字节能表示多少种位模式？</p><details><summary>给我一点提示</summary><p>每一位有两种独立选择。</p></details><details><summary>看看答案</summary><p>2^24=16777216。</p></details></li><li id="review-practice"><p>保存 0..1024 至少需要几位？</p><details><summary>展开解析</summary><p>11 位，因为 10 位的最大值为 1023。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.1.7-%E4%BD%8D%E3%80%81%E5%AD%97%E8%8A%82%E4%B8%8E%E5%AD%97.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.1.7，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+</ul>
+</section></article></div><nav><a href="1.1.6.html">← 上一讲</a><a href="1.1.8.html">下一讲 →</a></nav></main></body></html>

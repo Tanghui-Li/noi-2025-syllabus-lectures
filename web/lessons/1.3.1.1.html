@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>链表：单链表、双向链表、循环链表 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.1.1 · 难度 3</div><h1>链表：单链表、双向链表、循环链表</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">从数组到链表</a><a href="#chapter-2">双向与循环</a><a href="#chapter-3">应用</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">一排车厢通过连接器串在一起，拆下一节或插入一节时，只需要调整附近的连接。<span class="term-first" title="通过节点间链接表示顺序的结构。">链表</span>正是通过节点间的连接表达序列。<span class="term-explanations"><span class="term-explanation"><strong>链表：</strong>通过节点间链接表示顺序的结构。</span></span></p><p>链表用节点及链接表示序列。单链表维护 next；双向链表另有 prev；循环链表尾部链接首部。已知前驱位置时插入删除只需调整常数个链接，按<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>访问需要遍历。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">从数组到链表</h2>
+<h3 id="在序列中插入一个元素">在序列中插入一个元素</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=2">PDF 第 2 页</a></div>
+<p>序列 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">A,B,C,D</annotation></semantics></math>，要求在 B 后插入 X。连续<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>需要移动 C、D；如果每个元素都记录下一元素的位置，只需改变两条链接。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="center">
+
+</div>
+<p>新链接建立后，原来 B 到 C 的直接链接被替代。找到 B 的代价仍需单独计算。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.1.1-002.png" alt="在序列中插入一个元素" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="单链表每个结点只保存后继">单链表：每个结点只保存后继</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=3">PDF 第 3 页</a></div>
+<p>结点含数据和后继<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a> next。以 head 保存首结点，<a class="term-first" href="1.2.11.1.html" title="不指向任何对象或函数的指针值。">空指针</a>表示结束。也可以使用下标代替指针，以 0 表示空结点。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>空指针：</strong>不指向任何对象或函数的指针值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>插入：先令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>n</mi><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">next[x]=next[p]</annotation></semantics></math>，再令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">next[p]=x</annotation></semantics></math>；</p></li>
+<li><p>删除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 的后继：令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>n</mi><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>n</mi><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">next[p]=next[next[p]]</annotation></semantics></math>；</p></li>
+<li><p>访问第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个结点：从 head 逐个移动，代价 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k)</annotation></semantics></math>。</p></li>
+</ul>
+<p>已知前驱时，插入和删除均可在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> 时间完成。</p>
+<h3 id="静态单链表">静态单链表</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">int head=0,tot=0;
+int val[N],nxt[N];
+void push_front(int x){
+    ++tot; val[tot]=x;
+    nxt[tot]=head; head=tot;
+}
+void insert_after(int p,int x){
+    ++tot; val[tot]=x;
+    nxt[tot]=nxt[p]; nxt[p]=tot;
+}
+void erase_after(int p){
+    if(nxt[p]) nxt[p]=nxt[nxt[p]];
+}</code></pre></div>
+<p>数组容量须覆盖全部曾分配结点。此版本删除后不回收下标。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>A→B→C 中插入 X 于 B 后：先令 X.next=C，再令 B.next=X。删除 B 则 A.next=C。双向链表还需维护对应的 prev。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>已有 1→2→3，新节点 4 要插在 2 后面。先令 next[4]=next[2]（即 3），再令 next[2]=4，就得到 1→2→4→3。</p><p>已知前驱时插入或删除通常为 O(1)，但查找第 k 项需要沿链移动，通常为 O(k)。双向链表额外保存 prev，方便从已知节点直接向前访问。</p></div><div data-demo="1.3.1.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">双向与循环</h2>
+<h3 id="双向链表同时保存前驱和后继">双向链表：同时保存前驱和后继</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=5">PDF 第 5 页</a></div>
+<div class="center">
+
+</div>
+<p>每个结点同时记录 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>r</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">pre</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>x</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">nxt</annotation></semantics></math>。删除 B 时，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>A</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">nxt[A]=C</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">pre[C]=A</annotation></semantics></math>；不需要再从头寻找 B 的前驱。 引入头尾<a class="term-first" href="1.2.7.1.html" title="为统一边界处理而额外设置的特殊值或节点。">哨兵</a>可以统一首尾结点的处理。<span class="term-explanations"><span class="term-explanation"><strong>哨兵：</strong>为统一边界处理而额外设置的特殊值或节点。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/1.3.1.1-005.png" alt="双向链表：同时保存前驱和后继" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="插入必须维护两方向链接">插入必须维护两方向链接</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=6">PDF 第 6 页</a></div>
+<p>在 A 与 C 之间插入 B：先令 B 的前驱为 A、后继为 C，再令 A 的后继为 B、C 的前驱为 B。</p>
+<p>删除 B 时将 A、C 直接相连，再释放 B。哨兵可使首尾操作采用相同公式。</p>
+<h3 id="循环链表与哨兵">循环链表与哨兵</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=7">PDF 第 7 页</a></div>
+<p>循环链表将尾部连接到首部。双向循环链表还使首结点的前驱指向尾部。</p>
+<div class="center">
+
+</div>
+<p>以 0 为哨兵时，遍历遇到 0 结束；空表满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>p</mi><mi>r</mi><mi>e</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">nxt[0]=pre[0]=0</annotation></semantics></math>。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.1.1-007.png" alt="循环链表与哨兵" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="双向循环链表的插入与删除">双向循环链表的插入与删除</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">// initially pre[0]=nxt[0]=0
+void insert_after(int p,int x){ // x is unused
+    int q=nxt[p];
+    pre[x]=p; nxt[x]=q;
+    nxt[p]=x; pre[q]=x;
+}
+void erase(int x){ // x!=0, x is in the list
+    nxt[pre[x]]=nxt[x];
+    pre[nxt[x]]=pre[x];
+}</code></pre></div>
+<p>保存旧后继 q 后再更新链接。删除时的两个赋值使前驱与后继互相连接。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">应用</h2>
+<h3 id="p1160队列安排">P1160：队列安排</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=9">PDF 第 9 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P1160">P1160 队列安排</a>：按给定编号插入到某同学左侧或右侧，最后删除若干同学并输出剩余顺序。 直接以学生编号作为结点下标：在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 右侧插入调用 insert_after(k,x)；在左侧插入调用 insert_after(pre[k],x)。用布尔标记避免重复删除。最终从 nxt[0] 开始访问直到 0。 时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>，空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+<div class="worked-example" id="worked-example"><h3>用链表维护动态排列</h3><div class="problem"><strong>问题</strong><p>初始链表 1→2→3→4，要求把节点 3 移到节点 1 后面。假设已知目标节点及其前驱指针，列出必要修改。</p></div><p><strong>解法与推导。</strong>先从 2 后摘除 3：next[2]=next[3]=4；再令 next[3]=next[1]=2，最后 next[1]=3。结果 1→3→2→4。双向链表同时维护相应 prev，删除或插入首尾时还要更新头尾哨兵。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>双向链表删除的局部不变量</h3><p>双向链表节点 x 的前驱 p、后继 q 均存在时，删除 x 需令 next[p]=q、prev[q]=p。若 x 是首尾节点则更新头尾；使用首尾哨兵可统一这些操作。释放 x 前应确保所有需要保留的链接已转移，且不再使用旧指针。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>删除单链表尾节点时，只有尾指针是否足够做到 O(1)？</p><details><summary>查看解析</summary><p>一般不够，需要找到前驱；双向链表可利用 prev。</p></details></li><li><p>若仅给节点 3 的指针，没有前驱，单链表能否一般 O(1) 把它摘下并移动？</p><details><summary>展开解析</summary><p>不能，需要定位前驱；复制后继数据的技巧不能一般保持节点身份和尾节点语义。</p></details></li><li id="guided-practice"><p>如何从 1→2→4→3 中删除节点 4？</p><details><summary>给我一点提示</summary><p>先找到其前驱 2。</p></details><details><summary>看看答案</summary><p>令 next[2]=next[4]，若动态分配了节点，再安全释放节点 4。</p></details></li><li id="review-practice"><p>单链表只给当前节点指针，能否一般地常数时间删除自身？</p><details><summary>展开解析</summary><p>不能保证；通常还需前驱，尾节点尤甚。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.3.1.1-%E9%93%BE%E8%A1%A8%EF%BC%9A%E5%8D%95%E9%93%BE%E8%A1%A8%E3%80%81%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E3%80%81%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.1.1，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.13.2.html">← 上一讲</a><a href="1.3.1.2.html">下一讲 →</a></nav></main></body></html>

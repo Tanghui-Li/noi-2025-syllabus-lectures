@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树的孩子兄弟表示法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.2.2-%E6%A0%91%E7%9A%84%E5%AD%A9%E5%AD%90%E5%85%84%E5%BC%9F%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.2.2 · 难度 6</div><h1>树的孩子兄弟表示法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">表示</a><a href="#chapter-2">遍历</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">如何用两个<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>表示任意多孩子的有根树？<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p><p>孩子兄弟表示用 firstChild[u] 指向首个孩子，nextSibling[u] 指向下一个兄弟，把一般有根有序树表示为二叉链接结构。遍历所有孩子时沿兄弟链扫描。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">表示</h2>
+<h3 id="从孩子列表到两个链接">从孩子列表到两个链接</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.2.2-%E6%A0%91%E7%9A%84%E5%AD%A9%E5%AD%90%E5%85%84%E5%BC%9F%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<p>沿用六结点树：1 的孩子为 2、3；2 的孩子为 4、5；3 的孩子为 6。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">结点</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">first</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">next</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><code>first</code> 保存第一个孩子，<code>next</code> 保存下一个兄弟；0 为空链接。</p>
+<h3 id="为何可以恢复原有结构">为何可以恢复原有结构</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.2.2-%E6%A0%91%E7%9A%84%E5%AD%A9%E5%AD%90%E5%85%84%E5%BC%9F%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<p>从任意结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的 first 出发，不断访问 next，就能唯一得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的有序孩子列表。原树的每个非根结点恰好出现在一个列表中。</p>
+<p>在二叉结构中，first 是左链接、next 是右链接，但右链接连接原树的兄弟而非孩子。</p>
+<h3 id="兄弟链不属于原树的父子边">兄弟链不属于原树的父子边</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.2.2-%E6%A0%91%E7%9A%84%E5%AD%A9%E5%AD%90%E5%85%84%E5%BC%9F%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<p>原树根 1 有孩子 2、3、4，2 的孩子为 5。孩子兄弟表示中 first[1]=2，next[2]=3，next[3]=4，first[2]=5。</p>
+<p>恢复 1 的孩子列表时，从 first[1] 沿 next 依次得到 2、3、4；原树中 3 不是 2 的孩子。</p>
+<p>访问原树时须明确哪类链接表示孩子。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>根 A 的孩子 B、C、D：firstChild[A]=B，nextSibling[B]=C，nextSibling[C]=D。若 C 有孩子 E，则 firstChild[C]=E。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>每点保存 firstChild 与 nextSibling。若 1 的孩子为 2、3、4，firstChild[1]=2，nextSibling[2]=3，nextSibling[3]=4。</p><p>这样每节点只需两个连接，遍历孩子时从首孩子沿兄弟链前进。注意右指针表示兄弟，不是原树中的孩子；<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>统计不能误把兄弟计入当前节点后代。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><div data-demo="2.3.2.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">遍历</h2>
+<h3 id="生成原树的前序">生成原树的前序</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.2.2-%E6%A0%91%E7%9A%84%E5%AD%A9%E5%AD%90%E5%85%84%E5%BC%9F%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">void preorder(int u) {
+    cout &lt;&lt; u &lt;&lt; &#x27; &#x27;;
+    for (int v=first[u]; v; v=next[v])
+        preorder(v);
+}</code></pre></div>
+<p>从 1 开始得到 1、2、4、5、3、6。每个非根结点恰被循环访问一次，因此总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+<h3 id="常数时间向孩子列表追加结点">常数时间向孩子列表追加结点</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.2.2-%E6%A0%91%E7%9A%84%E5%AD%A9%E5%AD%90%E5%85%84%E5%BC%9F%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">void appendChild(int u, int v) {
+    next[v]=0;
+    if (first[u]==0) first[u]=v;
+    else next[last[u]]=v;
+    last[u]=v;
+}</code></pre></div>
+<p>维护 <code>last[u]</code> 为最后一个孩子。要求新结点尚未连接到其他孩子列表。</p>
+<div class="worked-example" id="worked-example"><h3>在孩子兄弟表示中插入孩子</h3><div class="problem"><strong>问题</strong><p>节点 A 有有序孩子 B、C、D，现将 X 插入 C 之后。如何维护表示？</p></div><p><strong>解法与推导。</strong>firstChild[A]=B，nextSibling[B]=C，nextSibling[C]=D。令 nextSibling[X]=D，再令 nextSibling[C]=X，其余不变。若插入第一个孩子，则 nextSibling[X]=firstChild[A]，再更新 firstChild[A]。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>从孩子兄弟表示恢复树的遍历</h3><p>若 A 的首孩子是 B，B 的右兄弟为 C，C 的右兄弟为 D；B 的首孩子为 E，则原树前序为 A,B,E,C,D。<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>函数访问 u 后，使用 for(v=firstChild[u];v!=0;v=nextSibling[v]) 依次递归各孩子。这与一般二叉树的递归存在语义区别：兄弟链是父节点的孩子列表，而非当前节点的后代。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>此表示中 nextSibling 是否表示原树的孩子边？</p><details><summary>查看解析</summary><p>不是，它是编码相邻兄弟的链接，原树的父子关系需由表示规则还原。</p></details></li><li><p>如何遍历 A 的所有孩子？</p><details><summary>展开解析</summary><p>从 firstChild[A] 开始，反复沿 nextSibling 访问直到空。</p></details></li><li id="guided-practice"><p>遍历 1 的全部孩子，访问顺序？</p><details><summary>给我一点提示</summary><p>首孩子后沿兄弟链。</p></details><details><summary>看看答案</summary><p>2、3、4。</p></details></li><li id="review-practice"><p>原树以 B 为根的子树包含哪些点？</p><details><summary>展开解析</summary><p>B 和 E；C、D 是 B 的兄弟。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.2.2-%E6%A0%91%E7%9A%84%E5%AD%A9%E5%AD%90%E5%85%84%E5%BC%9F%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.2.2，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.2.1.html">← 上一讲</a><a href="2.3.3.1.html">下一讲 →</a></nav></main></body></html>

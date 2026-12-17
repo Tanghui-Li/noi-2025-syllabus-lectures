@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Windows、Linux等操作系统的基本概念及其常见操作 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.1.2 · 难度 1</div><h1>Windows、Linux等操作系统的基本概念及其常见操作</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">进程与文件</a><a href="#chapter-2">操作</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">为什么相同的源码能在不同系统上编译，而可执行文件通常不能直接通用？</p><p><span class="term-first" title="管理硬件资源并为程序提供运行环境的系统软件。">操作系统</span>管理硬件资源，并向程序提供<span class="term-first" title="正在运行的程序实例，拥有执行状态和操作系统分配的资源。">进程</span>、虚拟<a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>、文件和设备等抽象。Windows 和 Linux 均支持多任务；Linux 通常使用以 / 为根的文件系统，Windows 常用盘符。绝对路径由根开始，相对路径从当前<span class="term-first" title="相对文件路径解析时采用的起始目录。">工作目录</span>解析。<span class="term-explanations"><span class="term-explanation"><strong>操作系统：</strong>管理硬件资源并为程序提供运行环境的系统软件。</span><span class="term-explanation"><strong>进程：</strong>正在运行的程序实例，拥有执行状态和操作系统分配的资源。</span><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>工作目录：</strong>相对文件路径解析时采用的起始目录。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">进程与文件</h2>
+<h3 id="操作系统提供什么">操作系统提供什么</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>操作系统管理硬件并为应用程序提供统一接口。</p></li>
+<li><p>进程是正在执行的程序实例；同一个程序可启动多个进程。</p></li>
+<li><p>文件系统管理文件名、目录和存储位置；账户与权限限制资源访问。</p></li>
+</ul>
+<h3 id="文件程序和进程">文件、程序和进程</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>用文件管理器新建文件夹，保存源文件，查看文件属性。</p></li>
+<li><p>双击程序或从终端启动它；运行期间在系统监视器观察其进程。</p></li>
+<li><p>程序无响应时优先正常关闭，必要时通过系统监视器结束进程。</p></li>
+</ul>
+<h3 id="同一程序启动两次">同一程序启动两次</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf#page=4">PDF 第 4 页</a></div>
+<p>一个可执行文件可以启动多个进程。每个进程有自己的执行状态和虚拟地址空间，操作系统为它们调度 <a class="term-first" href="1.1.1.html" title="执行机器指令、进行运算和控制的部件。">CPU</a>。<span class="term-explanations"><span class="term-explanation"><strong>CPU：</strong>执行机器指令、进行运算和控制的部件。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>打开两个终端，分别运行同一程序；</p></li>
+<li><p>在系统监视器中观察两个不同的进程标识；</p></li>
+<li><p>关闭其中一个，另一个仍可继续运行。</p></li>
+</ul>
+<h3 id="进程隔离与文件共享">进程隔离与文件共享</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf#page=5">PDF 第 5 页</a></div>
+<p>两个终端同时运行同一程序，全局变量初值均为 0。一个进程将变量改为 7，另一个仍读到 0，因为进程拥有独立虚拟地址空间。</p>
+<p>若两个进程都写同一文件，内容却可能相互影响。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>在 Linux 终端使用 pwd 查看位置、ls 列举目录、cd 切换目录；Windows 文件资源管理器可以显示文件扩展名、复制文件和查看属性。启动程序时，操作系统建立进程并装载可执行文件。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>操作系统管理进程、内存、文件和设备。进程是正在运行的程序实例；程序通常通过系统接口访问文件。</p><p>Windows 常用盘符路径，Linux 从根目录 / 开始；相对路径以当前工作目录为基准。编写竞赛程序时使用标准库接口，避免无必要的系统专属依赖。</p></div><div data-demo="1.1.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">操作</h2>
+<h3 id="windows-与-linux">Windows 与 Linux</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>Windows 常用资源管理器、任务管理器和 PowerShell；Linux 常用文件管理器、系统监视器和终端。</p></li>
+<li><p>Windows 常见路径 C:\Users\student；Linux 常见路径 /home/student。</p></li>
+<li><p>Linux 文件名通常区分大小写；Windows 的常见文件系统配置通常不区分。</p></li>
+</ul>
+<h3 id="两个终端的基础操作">两个终端的基础操作</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="bash"># Linux shell
+pwd
+ls
+cd Documents
+# Windows PowerShell: run separately
+Get-Location
+Get-ChildItem
+Set-Location Documents</code></pre></div>
+<p>当前工作目录决定相对文件名从哪里开始解析。</p>
+<h3 id="比赛前检查">比赛前检查</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>确认目标系统、<a class="term-first" href="1.1.8.html" title="将源程序翻译为目标代码的程序。">编译器</a>、工作目录和输入输出文件要求。<span class="term-explanations"><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></li>
+<li><p>在规定环境中编译运行一个简单程序，核对文件名大小写。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>工作目录与路径解析</h3><div class="problem"><strong>问题</strong><p>当前目录为 /home/oi，存在 data/in.txt 和 bin/solve。依次执行 cd bin、./solve &lt; ../data/in.txt &gt; out.txt，说明程序、输入和输出文件的位置。</p></div><p><strong>解法与推导。</strong>cd 仅改变当前 shell 工作目录。程序路径 ./solve 解析为 /home/oi/bin/solve；输入为 /home/oi/data/in.txt；输出为 /home/oi/bin/out.txt。重定向由 shell 设置，程序可以照常使用标准输入输出。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>当前目录是 /home/student，执行 cd work 后，相对路径 ../a.cpp 指向哪里？</p><details><summary>查看解析</summary><p>/home/student/a.cpp。.. 表示父目录。</p></details></li><li><p>从任意目录运行同一个程序，如何确保输入路径不受工作目录影响？</p><details><summary>展开解析</summary><p>使用绝对路径，或先切换到约定的工作目录再运行。</p></details></li><li id="guided-practice"><p>从 /home/student 运行程序，打开 data/in.txt，实际路径？</p><details><summary>给我一点提示</summary><p>从工作目录解析。</p></details><details><summary>看看答案</summary><p>/home/student/data/in.txt。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.1.2-Windows%E3%80%81Linux%E7%AD%89%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E5%8F%8A%E5%85%B6%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.1.2，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+</ul>
+</section></article></div><nav><a href="1.1.1.html">← 上一讲</a><a href="1.1.3.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>函数定义与调用、形参与实参 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.9.1 · 难度 2</div><h1>函数定义与调用、形参与实参</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">函数的接口</a><a href="#chapter-2">声明与应用</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">程序可能反复计算距离、求最大值或判断闰年。把这些小任务写成函数，主程序就能更接近题意。</p><p>函数定义包含返回类型、名字、<span class="term-first" title="函数定义中用于接收调用信息的参数。">形参</span>和函数体。调用时<span class="term-first" title="调用函数时实际传入的表达式或值。">实参</span>用于初始化形参，函数执行并按返回类型返回结果。函数声明允许<a class="term-first" href="1.1.8.html" title="将源程序翻译为目标代码的程序。">编译器</a>在看到定义前进行类型检查。<span class="term-explanations"><span class="term-explanation"><strong>形参：</strong>函数定义中用于接收调用信息的参数。</span><span class="term-explanation"><strong>实参：</strong>调用函数时实际传入的表达式或值。</span><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">函数的接口</h2>
+<h3 id="两次计算矩形面积">两次计算矩形面积</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">int area(int w, int h) {
+  return w * h;
+}
+int main() {
+  int a = area(3, 4);
+  int b = area(5, 2);
+  std::cout &lt;&lt; a + b;
+}</code></pre></div>
+<p>两次调用得到 12 和 10，输出 22。</p>
+<h3 id="一次函数调用的执行过程">一次函数调用的执行过程</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>int max2(int a,int b) 中 a、b 是形参；max2(7,3) 的 7、3 是实参。</p></li>
+<li><p>调用时为形参初始化，执行函数体，return 将结果交给调用者。</p></li>
+<li><p>void 函数不返回值；函数声明应在调用位置之前可见。</p></li>
+</ul>
+<h3 id="用契约验证返回值">用契约验证返回值</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=4">PDF 第 4 页</a></div>
+<p>求两个整数最小值的函数应返回其中一个且不大于另一个。对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>7</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>7</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(4,7),(7,4),(4,4)</annotation></semantics></math> 都应返回 4。</p>
+<p>接口不依赖调用者变量名，计算结果和调用者赋值是两个步骤。</p>
+<h3 id="函数调用栈与返回值">函数调用栈与返回值</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">int square(int x) { return x * x; }
+int main() {
+    int a = 3;
+    int b = square(a);
+    cout &lt;&lt; b &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<ul>
+<li><p>调用函数时，实参<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>的值用于初始化形参；函数执行到 <code>return</code> 后把结果交还调用处。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>每次调用有自己的局部变量和执行位置；函数返回后，其自动存储期局部对象<a class="term-first" href="1.2.9.3.html" title="对象存在、可按相应规则访问的时间范围。">生命周期</a>结束。<span class="term-explanations"><span class="term-explanation"><strong>生命周期：</strong>对象存在、可按相应规则访问的时间范围。 <a class="term-source" href="1.2.9.3.html">详见本术语课程</a></span></span></p></li>
+<li><p>返回类型应与函数实际结果匹配；非 <code>void</code> 函数应保证所有可能执行路径都有返回值。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>int square(int x){return x*x;} 调用 square(4) 时形参 x=4，返回 16。void 函数不返回结果值。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>int square(int x){return x*x;} 接收整数并返回平方。square(3) 中 x 获得 3，返回 9；square(5) 独立返回 25。</p><p>函数应有清楚的输入范围、返回值和<a class="term-first" href="1.2.1.1.html" title="求值时对程序状态或外部环境产生的变化，例如赋值。">副作用</a>。例如 isLeap(y) 只判断年份，主程序负责读入和输出，便于独立测试。<span class="term-explanations"><span class="term-explanation"><strong>副作用：</strong>求值时对程序状态或外部环境产生的变化，例如赋值。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.9.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">声明与应用</h2>
+<h3 id="先声明再定义">先声明，再定义</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">int square(int x);
+int main() { std::cout &lt;&lt; square(6); }
+int square(int x) { return x * x; }</code></pre></div>
+<p>调用位置能看到函数声明，定义可放在后面。</p>
+<h3 id="计算阶乘的函数">计算阶乘的函数</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">long long fact(int n) { // 0 &lt;= n &lt;= 20
+  long long ans = 1;
+  for (int i = 2; i &lt;= n; ++i) ans *= i;
+  return ans;
+}</code></pre></div>
+<p>0! = 1；输入范围保证常见 64 位 long long 可表示结果。</p>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>函数返回值类型应与返回表达式兼容。</p></li>
+<li><p>非 void 函数的所有有效执行路径都应返回值。</p></li>
+<li><p>函数声明与定义的参数类型和顺序必须一致。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 编写 <a class="term-first" href="1.5.3.5.html" title="同时整除两个整数的最大正整数（另约定 gcd(0,0)=0）。">gcd</a>(a,b) 函数，并在主函数中调用它计算多个整数的最大公约数。<span class="term-explanations"><span class="term-explanation"><strong>gcd：</strong>同时整除两个整数的最大正整数（另约定 gcd(0,0)=0）。 <a class="term-source" href="1.5.3.5.html">详见本术语课程</a></span></span></p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5739">洛谷例题：P5739</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5739">P5739：计算阶乘</a></p>
+</div>
+<ul>
+<li><p>题目任务：计算给定整数的阶乘。</p></li>
+<li><p>知识点应用：可将阶乘定义为函数，展示参数、返回值和函数调用。</p></li>
+<li><p>解题切入：编写 factorial 函数并在主程序中输出结果。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>设计返回值明确的函数</h3><div class="problem"><strong>问题</strong><p>编写函数求非负整数的数字和，主函数对每个输入调用它。给出函数的输入契约、返回值与测试。</p></div><p><strong>解法与推导。</strong>int digitSum(long long x) 在 x≥0 时初始化 s=0，while(x){s+=x%10;x/=10;}，返回 s。输入参数按值传递，原变量不受改变。测试 0→0、109→10、999→27。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>用前置条件设计函数</h3><p>函数 divide(a,b) 若返回整数商，需约定 b≠0、溢出边界及截断规则。可以把这些要求作为调用者必须满足的<span class="term-first" title="调用函数或算法前必须满足的条件。">前置条件</span>；返回值的含义则是<span class="term-first" title="函数或算法正确结束后应保证的性质。">后置条件</span>。这样主程序能够依赖清楚的接口，而非猜测函数内部行为。<span class="term-explanations"><span class="term-explanation"><strong>前置条件：</strong>调用函数或算法前必须满足的条件。</span><span class="term-explanation"><strong>后置条件：</strong>函数或算法正确结束后应保证的性质。</span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>调用 int add(int a,int b) 时 add(2,5) 的形参和实参分别是什么？</p><details><summary>查看解析</summary><p>形参是 a、b，实参是表达式 2、5。</p></details></li><li><p>函数内部何时需要使用 long long？</p><details><summary>展开解析</summary><p>参数需要容纳题目允许的大整数；数字和本身较小，可根据最大位数选择 int。</p></details></li><li id="guided-practice"><p>int f(int x,int y){return x-y;}，f(2,7) 返回什么？</p><details><summary>给我一点提示</summary><p>实参按位置绑定形参。</p></details><details><summary>看看答案</summary><p>−5。</p></details></li><li id="review-practice"><p>求<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>最大值的函数至少需要怎样的输入约定？<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>数组非空，或明确空数组时返回什么。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.9.1-%E5%87%BD%E6%95%B0%E5%AE%9A%E4%B9%89%E4%B8%8E%E8%B0%83%E7%94%A8%E3%80%81%E5%BD%A2%E5%8F%82%E4%B8%8E%E5%AE%9E%E5%8F%82.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.9.1，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.8.2.html">← 上一讲</a><a href="1.2.9.2.html">下一讲 →</a></nav></main></body></html>

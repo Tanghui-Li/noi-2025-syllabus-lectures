@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>左偏树 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.2.3.1 · 难度 8</div><h1>左偏树</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">可合并优先队列</a><a href="#chapter-2">洛谷例题</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">如果两个<a class="term-first" href="2.2.2.4.html" title="按元素优先级而非加入先后取出元素的结构。">优先队列</a>经常需要整体合并，仅靠插入和删除堆顶还不够。<span class="term-first" title="利用左偏性质限制右链长度、支持高效合并的堆结构。">左偏树</span>把合并作为最基本的操作，并控制<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>的长度。<span class="term-explanations"><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>左偏树：</strong>利用左偏性质限制右链长度、支持高效合并的堆结构。</span><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p><p>左偏树是可合并堆，满足堆序和左偏性质。令空节点距离为 0，节点距离为 1+min(左右距离)，维护左<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>距离不小于右子树。merge 选择较小根，将其右子树与另一堆合并，必要时交换左右孩子。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">可合并优先队列</h2>
+<h3 id="为什么需要可合并堆">为什么需要可合并堆</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=2">PDF 第 2 页</a></div>
+<p><strong>优先队列</strong>维护一组元素，并支持快速访问、插入和删除当前最小（或最大）元素。 普通<a class="term-first" href="2.3.3.1.html" title="满足父子间堆序关系的完全二叉树式优先队列结构。">二叉堆</a>可以在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 时间插入和删除堆顶，但将两个堆合并通常需要重新插入全部元素。<span class="term-explanations"><span class="term-explanation"><strong>二叉堆：</strong>满足父子间堆序关系的完全二叉树式优先队列结构。 <a class="term-source" href="2.3.3.1.html">详见本术语课程</a></span></span></p>
+<div class="block">
+<p><span>左偏树</span> 左偏树（Leftist Heap）是一种支持高效合并的堆。它同时满足堆序性质和左偏性质，使合并操作只沿较短的一侧递归。</p>
+</div>
+<h3 id="堆序性质">堆序性质</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=3">PDF 第 3 页</a></div>
+<p>本讲采用小根堆：每个结点的键值不大于其儿子的键值。 因而整棵树的最小值位于根结点。 合并两棵小根堆时，比较两棵树的根：</p>
+<ul>
+<li><p>根较小的树保留为合并结果的根；</p></li>
+<li><p>将另一棵树与较小根的右子树递归合并；</p></li>
+<li><p>再根据左偏性质决定是否交换左右儿子。</p></li>
+</ul>
+<p>这保证合并结果仍满足堆序性质。</p>
+<h3 id="空路径长度与左偏性质">空路径长度与左偏性质</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=4">PDF 第 4 页</a></div>
+<p><strong>空路径长度</strong>（null path length，简称 npl）定义为从结点到最近的空儿子所经过的边数。 约定空结点的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi><mi>l</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">npl=0</annotation></semantics></math>，则 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi><mi>p</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>.</mi><mi>r</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">npl(u)=npl(u.right)+1</annotation></semantics></math> （左偏树维护后，右儿子是较短一侧）。 <strong>左偏性质</strong>要求 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>.</mi><mi>l</mi><mi>e</mi><mi>f</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>n</mi><mi>p</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>.</mi><mi>r</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">npl(u.left)\ge npl(u.right).</annotation></semantics></math> 也就是说，左儿子的空路径长度不小于右儿子。</p>
+<h3 id="为什么右路径很短">为什么右路径很短</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=5">PDF 第 5 页</a></div>
+<p>从根不断沿右儿子向下形成<strong>右路径</strong>。 由左偏性质，左右子树的空路径长度满足左侧不小于右侧；因此一棵 npl 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 的左偏树至少包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>r</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^r-1</annotation></semantics></math> 个结点。 若整棵树有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个结点，则 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">r=O(\log n).</annotation></semantics></math> 合并只沿右路径递归，因此合并的递归深度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p>
+<h3 id="右链长度的归纳证明">右链长度的归纳证明</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=6">PDF 第 6 页</a></div>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s(r)</annotation></semantics></math> 为 npl 至少为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 的左偏树的最少结点数。空树给出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s(0)=0</annotation></semantics></math>。当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r&gt;0</annotation></semantics></math> 时，两儿子的 npl 均至少为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r-1</annotation></semantics></math>，故 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><msup><mn>2</mn><mi>r</mi></msup><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">s(r)\ge1+2s(r-1)\ge 2^r-1.</annotation></semantics></math> 沿右儿子行走时 npl 每次恰减 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>，所以右链恰有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 个非空结点。合并两个互不相交的堆时，每步递归消耗其中一棵输入堆右链上的一个结点，总递归步数不超过两条原右链长度之和。</p>
+<h3 id="合并算法">合并算法</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=7">PDF 第 7 页</a></div>
+<p>合并两棵左偏树 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math>：</p>
+<ol>
+<li><p>若其中一棵为空，返回另一棵。</p></li>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>e</mi><mi>y</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&gt;</mo><mi>k</mi><mi>e</mi><mi>y</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">key[x]&gt;key[y]</annotation></semantics></math>，交换 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math>，保证 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的根较小。</p></li>
+<li><p>将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的右子树与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 递归合并，作为新的右子树。</p></li>
+<li><p>若左儿子的 npl 小于右儿子的 npl，交换左右儿子。</p></li>
+<li><p>重新计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">npl[x]</annotation></semantics></math> 并返回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>。</p></li>
+</ol>
+<p>递归始终向右路径深入，交换左右儿子后仍保持左偏性质。</p>
+<h3 id="左偏性质和堆序缺一不可">左偏性质和堆序缺一不可</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=8">PDF 第 8 页</a></div>
+<p>两个小根左偏堆根键分别为 2、5。合并时取 2 为新根，递归合并它的右子树与另一棵堆；递归返回后比较两孩子的空路径长度，必要时交换。</p>
+<p>选较小根保证堆序；交换孩子保证左偏性质。两步维护的是不同不变量。</p>
+<h3 id="合并一次看看距离怎样变化">合并一次，看看距离怎样变化</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=9">PDF 第 9 页</a></div>
+<p>堆 A 的根为 2，左右孩子分别为单结点 4、6；堆 B 只有结点 3。合并时先保留根 2，再递归合并右子树 6 与 3，得到根 3、左孩子 6、空右孩子。 此时根 2 的左右孩子 npl 均为 1，可保持原方向；根 2 的 npl 为 2。 若把单结点 5 与一个空右子树合并后，使右侧 npl 大于左侧，就交换左右孩子。交换保持堆序，因为两个孩子键值都不小于父键值。</p>
+<h3 id="c结点与合并">C++：结点与合并</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=10">PDF 第 10 页</a></div>
+<div class="code-box"><pre><code class="">struct Node {
+    long long key;
+    int l=0, r=0, npl=0;
+} t[N];
+int meld(int x,int y) {
+    if(!x || !y) return x|y;
+    if(t[x].key&gt;t[y].key) swap(x,y);
+    t[x].r=meld(t[x].r,y);
+    if(t[t[x].l].npl&lt;t[t[x].r].npl)
+        swap(t[x].l,t[x].r);
+    t[x].npl=t[t[x].r].npl+1;
+    return x;
+}</code></pre></div>
+<p>代码约定编号 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> 表示空结点，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi><mi>n</mi><mi>p</mi><mi>l</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t[0].npl=0</annotation></semantics></math>；单结点的 npl 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>。</p>
+<h3 id="c插入取堆顶与删除">C++：插入、取堆顶与删除</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="">int newNode(long long x) {
+    int u=++tot;
+    t[u].key=x; t[u].l=t[u].r=0; t[u].npl=1;
+    return u;
+}
+int push(int root,long long x) {
+    return meld(root,newNode(x));
+}
+long long top(int root) {
+    return t[root].key; // root != 0
+}
+int pop(int root) {
+    if(!root) return 0;
+    return meld(t[root].l,t[root].r);
+}</code></pre></div>
+<p>删除堆顶后，<a class="term-first" href="3.4.1.1.html" title="乘法阶等于模数欧拉函数值的可逆剩余。">原根</a>结点不再属于新堆；若需要回收结点，可额外维护空闲结点池。<span class="term-explanations"><span class="term-explanation"><strong>原根：</strong>乘法阶等于模数欧拉函数值的可逆剩余。 <a class="term-source" href="3.4.1.1.html">详见本术语课程</a></span></span></p>
+<h3 id="复杂度">复杂度</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=12">PDF 第 12 页</a></div>
+<p>对含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个元素的左偏树：</p>
+<ul>
+<li><p>合并两棵堆：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>插入：将新结点视为单结点堆后合并，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>取堆顶：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。</p></li>
+<li><p>删除堆顶：合并根的左右子树，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>空间：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+</ul>
+<p>这里的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 表示参与合并的总元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>；更精确地说，合并复杂度为两棵堆右路径长度之和，即 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span></span></p>
+<h3 id="应用注意事项与练习">应用、注意事项与练习</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=13">PDF 第 13 页</a></div>
+<p>左偏树适合：</p>
+<ul>
+<li><p>多个集合各自维护优先队列，且需要频繁合并；</p></li>
+<li><p>图算法或模拟题中，需要合并局部候选集合；</p></li>
+<li><p><a class="term-first" href="2.3.2.1.html" title="维护不相交集合的合并与代表查询的数据结构。">并查集</a>维护连通块时，每个连通块还需要一个可合并堆。<span class="term-explanations"><span class="term-explanation"><strong>并查集：</strong>维护不相交集合的合并与代表查询的数据结构。 <a class="term-source" href="2.3.2.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<ol>
+<li><p>将小根堆改为大根堆，需要修改哪一处比较？</p></li>
+<li><p>证明 npl 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 的左偏树至少有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>r</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^r-1</annotation></semantics></math> 个结点。</p></li>
+<li><p>若合并时不维护左偏性质，右路径可能退化到多长？</p></li>
+<li><p>设计支持删除任意指定元素的扩展结构。</p></li>
+</ol>
+<div class="embedded-example"><p class="example-label">示例</p><p>合并根键 2 与根键 5 的两个最小左偏堆，先保留 2 为根，将其右子树和 5 所在堆递归合并，再修复左偏性质。插入可视为与单节点堆合并。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>定义空节点的距离 dist=0，非空节点 dist=min(dist[left],dist[right])+1。左偏性质要求 dist[left]≥dist[right]，所以 dist[u]=dist[right]+1。对于 dist[u]=d 的节点，其两个孩子的距离都至少为 d−1；归纳可知子树至少包含 2^d−1 个节点。于是沿右孩子到空节点最多走 O(log n) 步。</p><p>合并两棵最小左偏树时，若根值 x≤y，就保留 x 为根，递归合并 x 的右子树与整棵 y；回溯时若左距离小于右距离就交换孩子，再更新 dist。根选择保证堆序，交换保证左偏性质。递归每次沿某棵原树的右链走一步，总步数受两棵树右链长度之和限制。插入、删除根分别可归约为与单节点树合并、合并原根的两个孩子。</p></div><div data-demo="3.2.3.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">洛谷例题</h2>
+<h3 id="洛谷例题p3377">洛谷例题：P3377</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=14">PDF 第 14 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3377">P3377：可并堆</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>初始有多个小根堆，支持合并两个堆，以及删除并输出指定堆的最小值。</p></li>
+<li><p><strong>知识点应用：</strong>左偏树同时满足堆序性质和左偏性质，使合并操作沿右链递归，右链长度为对数级。</p></li>
+<li><p><strong>解题切入：</strong>合并时比较两个根，较小者保留为根，递归合并其右子树，回溯时维护距离并交换左右儿子。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>可合并优先队列的资源管理</h3><div class="problem"><strong>问题</strong><p>有多个任务组，每组维护最小截止时间；操作包括合并两组、插入任务与取出最早任务。为什么左偏树优于普通二叉堆的直接合并？</p></div><p><strong>解法与推导。</strong>普通二叉堆可把两个<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>连接后重新建堆，需 O(n+m)；左偏树利用 meld 沿右链递归，选择较小根并合并其右子树，随后交换孩子修复左偏性质，时间 O(log(n+m))。插入等价于与单节点树合并，删除堆顶等价于合并左右子树。若组编号变化，可用并查集或独立代表结构维护组根。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>可合并堆的删除操作</h3><p>左偏树删除最小根时，先取原根左右子树，再调用 merge，旧根即可释放。若任务要求删除任意节点，则仅有 merge 并不够，还需维护父链接、索引或采用其他数据结构。合并接口也必须约定是否破坏旧版本，普通实现会重接原节点。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么合并沿右链的长度为 O(log n)？</p><details><summary>查看解析</summary><p>距离为 d 的节点至少包含 2^d−1 个节点，右链距离逐步下降，因此链长至多对数级。</p></details></li><li><p>左偏树中若某节点右孩子为空，null-path distance 应为多少（空节点距离取 0）？</p><details><summary>展开解析</summary><p>1，因为取左右孩子距离的最小值再加 1。</p></details></li><li id="guided-practice"><p>dist=4 的左偏树至少有多少个节点？</p><details><summary>给我一点提示</summary><p>利用上述归纳下界。</p></details><details><summary>看看答案</summary><p>2^4−1=15。</p></details></li><li id="review-practice"><p>合并后的最小值来自哪里？</p><details><summary>展开解析</summary><p>两个原堆根值的较小者。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.2.3.1-%E5%B7%A6%E5%81%8F%E6%A0%91.pdf#page=15">PDF 第 15 页</a></div>
+<p><strong>大纲依据</strong></p>
+<ul>
+<li><p>《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》</p></li>
+<li><p>CCF NOI科学委员会全体审定，日期：2025年4月15日。</p></li>
+<li><p>对应位置：2.3.2 数据结构。 知识点：可合并堆；难度系数 8；项目编号 3.2.3.1。</p></li>
+</ul>
+<p><strong>说明</strong></p>
+<ul>
+<li><p>本讲义围绕对应知识点独立组织教学内容。</p></li>
+<li><p>术语、算法、代码与例题以本讲正文中的定义和约定为准。</p></li>
+<li><p>参考资料及延伸阅读列于本页或正文相应位置。</p></li>
+</ul>
+</section></article></div><nav><a href="3.2.2.5.html">← 上一讲</a><a href="3.2.3.2.html">下一讲 →</a></nav></main></body></html>

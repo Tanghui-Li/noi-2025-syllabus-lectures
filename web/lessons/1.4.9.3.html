@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>简单背包类型动态规划 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.9.3 · 难度 5</div><h1>简单背包类型动态规划</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">状态设计</a><a href="#chapter-2">空间优化</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">出门时背包容量有限，不同物品重量和价值不同。哪几件最值得带走？</p><p><span class="term-first" title="每件物品至多选一次的容量约束优化模型。">0/1 背包</span> f[i][j] 为前 i 件物品容量不超过 j 的最大价值。选或不选第 i 件：max(f[i−1][j],f[i−1][j−w]+v)。滚动<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>必须倒序<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>容量；<span class="term-first" title="每种物品允许重复选取的容量约束优化模型。">完全背包</span>可正序。<span class="term-explanations"><span class="term-explanation"><strong>0/1 背包：</strong>每件物品至多选一次的容量约束优化模型。</span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>完全背包：</strong>每种物品允许重复选取的容量约束优化模型。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">状态设计</h2>
+<h3 id="三件物品如何放入背包">三件物品如何放入背包</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=2">PDF 第 2 页</a></div>
+<p>容量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">W=5</annotation></semantics></math>，三件物品的重量、价值分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(2,3),(3,4),(4,5)</annotation></semantics></math>，每件至多一次。</p>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F_i(c)</annotation></semantics></math> 表示前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 件物品、容量上限 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 的最大价值。按第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 件是否选取分类： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>F</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">F_i(c)=\max(F_{i-1}(c),F_{i-1}(c-w_i)+v_i).</annotation></semantics></math> 第二项仅在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≥</mo><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">c\ge w_i</annotation></semantics></math> 时考虑。初值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F_0(c)=0</annotation></semantics></math>。</p>
+<h3 id="逐行填表">逐行填表</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">容量</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i=0</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i=1</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">i=2</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">i=3</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">7</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>每格来自上一行。最优选择为第一、第二件，价值 7；分类覆盖所有合法方案，故可按物品数归纳证明。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>容量 5，物品 (2,3),(3,4),(4,5)。最优选前两件，价值 7。时间 O(nW)，属于伪多项式复杂度。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>容量 5，物品 (2,4)、(3,5)、(5,8)。单选第三件价值 8，而前两件合起来价值 9。<a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 为每个容量记录最佳组合。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p><p>令 f[j] 为已处理物品、总重量不超过 j 的最大价值。比较不选和选当前物品两种状态。一维 0/1 背包必须从大到小更新容量，以使用上一层信息。</p></div><div data-demo="1.4.9.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">空间优化</h2>
+<h3 id="一维滚动数组">一维滚动数组</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;long long&gt; dp(W+1,0);
+for(int i=0;i&lt;n;++i)
+    for(int c=W;c&gt;=w[i];--c)
+        dp[c]=max(dp[c],dp[c-w[i]]+v[i]);</code></pre></div>
+<p>重量为正时，逆序保证较小容量仍属于上一行。时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nW)</annotation></semantics></math>，空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(W)</annotation></semantics></math>。</p>
+<h3 id="正序更新时发生什么">正序更新时发生什么</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=5">PDF 第 5 页</a></div>
+<p>一件重量 2、价值 3 的物品，容量 4。正序更新先得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">dp[2]=3</annotation></semantics></math>，随后得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">dp[4]=6</annotation></semantics></math>，相当于使用两次。</p>
+<p>完全背包允许每种物品无限选取，恰好需要本轮已经更新的较小容量： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>F</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>F</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">F_i(c)=\max(F_{i-1}(c),F_i(c-w_i)+v_i).</annotation></semantics></math></p>
+<h3 id="完全背包的一维实现">完全背包的一维实现</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;long long&gt; dp(W+1,0);
+for(int i=0;i&lt;n;++i)
+  for(int j=w[i];j&lt;=W;++j)
+    dp[j]=max(dp[j],dp[j-w[i]]+v[i]);</code></pre></div>
+<p>与 0/1 背包的唯一循环方向差异来自状态依赖关系。时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nW)</annotation></semantics></math>，空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(W)</annotation></semantics></math>。</p>
+<h3 id="恰好装满与容量上限">恰好装满与容量上限</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>若要求总重量恰为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f[0]=0</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mo>−</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">f[j]=-\infty</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">j&gt;0</annotation></semantics></math>）。只有可达前驱才能转移。</p></li>
+<li><p>容量不超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> 的模型可把所有初值设为 0；两种初值对应不同问题。</p></li>
+<li><p>完全背包通常要求每类重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_i&gt;0</annotation></semantics></math>；若某类 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_i=0,v_i&gt;0</annotation></semantics></math> 且目标为容量上限内的最大价值，则最优值无上界。</p></li>
+<li><p>若价值和可能超过 32 位整数范围，使用 <code>long long</code> 保存状态。</p></li>
+</ul>
+<h3 id="为什么不可达状态不能置零">为什么不可达状态不能置零</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=8">PDF 第 8 页</a></div>
+<p>容量 5，只有一件重量 3、价值 7 的物品。恰好装满的状态初始 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f_0=0</annotation></semantics></math>，其余为负无穷。处理后仅容量 0 和 3 可达。</p>
+<p>若把所有初值置零，容量 5 会错误地取得 7。容量上限模型中 7 却是合法答案。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 给定 n 件物品和背包容量 W，设计 0/1 背包状态并解释容量倒序枚举的原因。</p>
+</div>
+<div class="extension"><h3 id="extension">为什么完全背包必须顺序枚举容量</h3><p>同一件重量 w、价值 v 的物品，0/1 背包的转移从上一层 f_old[j−w] 取得信息，所以一维原地更新必须降序。完全背包允许继续使用当前物品，转移从本层 f_new[j−w] 取得信息，所以容量升序。</p><p>例如容量 6、仅有重量 2 价值 3 的物品。初值全为 0，降序更新后 f[2..6] 都为 3；升序更新时 f[2]=3、f[4]=f[2]+3=6、f[6]=f[4]+3=9。循环顺序直接决定模型语义。</p><p>若统计方案数，初始化通常 f[0]=1、其余 0。外层物品内层容量的完全背包统计无序多重选择；外层容量内层面值通常统计有序序列。先明确组合还是排列，再决定循环结构。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1048">洛谷例题：P1048</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1048">P1048：采药</a></p>
+</div>
+<ul>
+<li><p>题目任务：在总时间限制内选择药草，使价值总和最大。</p></li>
+<li><p>知识点应用：每株药草最多采一次，对应 0/1 背包。</p></li>
+<li><p>解题切入：按物品循环，时间容量倒序更新 dp。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>恰好装满与至多容量的区别</h3><div class="problem"><strong>问题</strong><p>容量 5，物品 (重量2,价值4)、(重量4,价值7)，各选一次。分别求至多容量和恰好装满的最优值。</p></div><p><strong>解法与推导。</strong>至多容量可选第二件，价值 7；恰好装满没有方案，因为可达重量为 0,2,4,6。若 f[j] 表示恰好重量 j 的最大价值，初值 f[0]=0、其他为负无穷，倒序更新且仅从可达<a class="term-first" href="1.4.9.1.html" title="由已知子问题答案计算新状态答案的关系。">状态转移</a>。至多容量语义可令初始 f[j]=0。<span class="term-explanations"><span class="term-explanation"><strong>状态转移：</strong>由已知子问题答案计算新状态答案的关系。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>恰好装满与容量上限</h3><p>至多容量 W 的最大价值 DP 常将 f 全部初始化 0；恰好装满时 f[0]=0，其余为负无穷，转移只允许合法前驱。两者循环方向可以相同，初始化却决定答案是否允许剩余容量。</p></div><div id="complete-program" class="program-example"><h3>恰好装满的 0/1 背包：完整实现</h3><h4>输入与约束</h4><p>输入 n、W（n≤200，W≤100000），每件物品为正重量 w 和非负价值 v≤10⁹。</p><h4>输出</h4><p>输出恰好装满 W 的最大价值，不可达输出 -1。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>3 5
+2 3
+3 4
+4 5</pre></div><div><strong>输出</strong><pre>7</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>2 5
+2 4
+4 7</pre></div><div><strong>输出</strong><pre>-1</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,W;cin&gt;&gt;n&gt;&gt;W;
+    vector&lt;long long&gt;f(W+1,-1);f[0]=0;
+    for(int i=0;i&lt;n;++i){
+        int w;long long v;cin&gt;&gt;w&gt;&gt;v;
+        for(int j=W;j&gt;=w;j--)if(f[j-w]&gt;=0)f[j]=max(f[j],f[j-w]+v);
+    }
+    cout&lt;&lt;f[W]&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div><p><a href="../programs/1.4.9.3.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>0/1 背包若容量正序更新会出现什么？</p><details><summary>查看解析</summary><p>可能读取当前物品已更新状态，导致同一件物品被多次选取。</p></details></li><li><p>为何恰好装满不能把所有初始状态置为 0？</p><details><summary>展开解析</summary><p>会把没有选任何物品却占用正重量的虚假状态视为可达。</p></details></li><li id="guided-practice"><p>容量 4，只有重量 2 价值 3 的物品，0/1 与完全背包答案？</p><details><summary>给我一点提示</summary><p>完全背包允许重复选。</p></details><details><summary>看看答案</summary><p>分别为 3、6。</p></details></li><li id="review-practice"><p>容量 5，只有重量 3 价值 10 的物品，0/1 模型两种答案？</p><details><summary>展开解析</summary><p>至多为 10，恰好装满无解。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.4.9.3-%E7%AE%80%E5%8D%95%E8%83%8C%E5%8C%85%E7%B1%BB%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.9.3，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="1.4.9.1.html">1.4.9.1 动态规划的基本思路</a><a href="2.2.2.6.html">2.2.2.6 位集合（bitset）</a><a href="2.4.8.4.html">2.4.8.4 动态规划的常用优化</a></div></section></article></div><nav><a href="1.4.9.2.html">← 上一讲</a><a href="1.4.9.4.html">下一讲 →</a></nav></main></body></html>

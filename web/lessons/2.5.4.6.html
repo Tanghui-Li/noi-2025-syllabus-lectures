@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>高斯消元法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.5.4.6 · 难度 7</div><h1>高斯消元法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">从行变换到算法</a><a href="#chapter-2">解的分类</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">一组线性方程中，如果某个变量可以用其他变量表示，就能逐步消去它。<span class="term-first" title="利用行变换消去系数以求解线性方程组等问题的方法。">高斯消元</span>把这个想法系统化，并允许处理多条方程。<span class="term-explanations"><span class="term-explanation"><strong>高斯消元：</strong>利用行变换消去系数以求解线性方程组等问题的方法。</span></span></p><p>高斯消元通过选<span class="term-first" title="消元时选作消去同列其他系数的非零元素。">主元</span>、交换行和消去主元列，将增广<a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a>化为阶梯形，再回代。实数计算常选绝对值较大主元降低误差；模<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>域使用<a class="term-first" href="2.5.2.6.html" title="与原元素相乘得到单位元的元素。">逆元</a>。一般 n×n 系统 O(n³)。<span class="term-explanations"><span class="term-explanation"><strong>主元：</strong>消元时选作消去同列其他系数的非零元素。</span><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>逆元：</strong>与原元素相乘得到单位元的元素。 <a class="term-source" href="2.5.2.6.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">从行变换到算法</h2>
+<h3 id="先用手算理解消元">先用手算理解消元</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mover><mo>→</mo><mrow><msub><mi>R</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>R</mi><mn>1</mn></msub></mrow></mover><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mo>−</mo><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mo>−</mo><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\left(\begin{array}{cc|c}1&amp;1&amp;3\\2&amp;1&amp;4\end{array}\right)
+\xrightarrow{R_2-2R_1}\left(\begin{array}{cc|c}1&amp;1&amp;3\\0&amp;-1&amp;-2\end{array}\right).</annotation></semantics></math> 选第一个非零系数作为主元，用倍加行操作消去其下方系数。剩余方程的未知量减少。</p>
+<h3 id="逐列选择主元">逐列选择主元</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>从当前列选绝对值较大的非零系数作为主元，交换到当前行；主元是用于消去其他系数的非零值。</p></li>
+<li><p>将主元行适当缩放并消去该列的其他各行，重复到列末。此 Gauss–Jordan 实现直接得到主元变量的<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>若出现系数全为零而常数非零的行，则无解；若主元数不足未知数数目且无矛盾，则存在<span class="term-first" title="线性方程组消元后可独立取值、并决定其他变量的变量。">自由变量</span>。<span class="term-explanations"><span class="term-explanation"><strong>自由变量：</strong>线性方程组消元后可独立取值、并决定其他变量的变量。</span></span></p></li>
+</ul>
+<h3 id="消元按列选择主元">消元：按列选择主元</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">// a: m rows, n+1 columns; EPS depends on scale.
+vector&lt;int&gt; where(n,-1); int row=0;
+for(int col=0;col&lt;n &amp;&amp; row&lt;m;++col){
+  int p=row;
+  for(int i=row;i&lt;m;++i)
+    if(abs(a[i][col])&gt;abs(a[p][col])) p=i;
+  if(abs(a[p][col])&lt;EPS) continue;
+  swap(a[p],a[row]); where[col]=row;
+  double z=a[row][col];
+  for(int j=col;j&lt;=n;++j) a[row][j]/=z;
+  for(int i=0;i&lt;m;++i) if(i!=row){
+    double t=a[i][col];
+    for(int j=col;j&lt;=n;++j) a[i][j]-=t*a[row][j];
+  }
+  ++row;
+}</code></pre></div>
+<div class="embedded-example"><p class="example-label">示例</p><p>2x+y=5，x−y=1。第一行减第二行的两倍得 3y=3，y=1，再得 x=2。零系数行对应非零常数时无解。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>求解 x+2y+z=7、2x+y−z=2、3x+3y+2z=13。先用第二行减第一行两倍，得 −3y−3z=−12；第三行减第一行三倍，得 −3y−z=−8。再将第三个新方程减第二个新方程，得 2z=4，所以 z=2，y=2，x=1。代入三个原方程分别得到 7、2、13。</p><p>实现时从左到右寻找主元，即用来消去同列其他非零系数的元素。交换方程顺序不会改变解集，把某方程乘非零常数或加上另一方程的倍数也不改变解集。实数计算通常选择当前列绝对值最大的候选主元以减小数值误差；素数模下则对非零主元使用乘法逆元（相乘模 p 得 1 的元素）做消元。n 元稠密方程组通常需要 O(n³) 次域运算。</p></div><div data-demo="2.5.4.6"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">解的分类</h2>
+<h3 id="为什么需要区分三种结果">为什么需要区分三种结果</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mtext mathvariant="normal">唯一解</mtext></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mtext mathvariant="normal">无解</mtext></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mtext mathvariant="normal">无穷多解（实数域）</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{c|c}
+\left(\begin{array}{cc|c}1&amp;1&amp;3\\0&amp;1&amp;2\end{array}\right)&amp;\text{唯一解}\\[3pt]
+\left(\begin{array}{cc|c}1&amp;1&amp;3\\0&amp;0&amp;1\end{array}\right)&amp;\text{无解}\\[3pt]
+\left(\begin{array}{cc|c}1&amp;1&amp;3\\0&amp;0&amp;0\end{array}\right)&amp;\text{无穷多解（实数域）}
+\end{array}</annotation></semantics></math></p>
+<h3 id="消元后的解集判定">消元后的解集判定</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<p>精确算术下，剩余行的系数为零；浮点版本将小量视为零，是依赖数值尺度的近似判定。必要时对原方程组复算残差。</p>
+<div class="code-box"><pre><code class="cpp">for(int i=row;i&lt;m;++i)
+  if(abs(a[i][n])&gt;=EPS) return 0; // inconsistent
+vector&lt;double&gt; x(n,0);
+for(int j=0;j&lt;n;++j)
+  if(where[j]&gt;=0) x[j]=a[where[j]][n];
+// x is one solution (free variables set to zero).
+return row==n?1:2; // unique / infinitely many</code></pre></div>
+<h3 id="有自由变量时恢复通解">有自由变量时恢复通解</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<p>消元后得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>z</mi><mo>=</mo><mn>3</mn><mo>,</mo><mi>y</mi><mo>−</mo><mi>z</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x+2z=3,y-z=1</annotation></semantics></math>，第三列无主元。令自由变量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">z=t</annotation></semantics></math>，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn><mo>−</mo><mn>2</mn><mi>t</mi><mo>,</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">x=3-2t,y=1+t</annotation></semantics></math>。</p>
+<p>写为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x,y,z)=(3,1,0)+t(-2,1,1)</annotation></semantics></math>。</p>
+<p>这同时给出一组特解与齐次解空间的一个基，说明无穷多解并非只能输出状态。</p>
+<h3 id="高斯消元的主元选择">高斯消元的主元选择</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>普通高斯消元只消去下方各行；本讲代码采用 Gauss–Jordan 消元，同时消去上方各行。</p></li>
+<li><p>普通高斯消元需要回代；若主元为 0，需要换行寻找非零元素；浮点计算通常采用部分主元法，选择绝对值较大的主元以提高数值稳定性。</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n\times n</annotation></semantics></math> 稠密矩阵高斯消元时间为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>、空间为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>；整数精确计算还需考虑中间数增长。</p></li>
+</ul>
+<h3 id="条件与边界">条件与边界</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>主元为 0 时不能直接除；</p></li>
+<li><p><a class="term-first" href="1.2.2.2.html" title="通过有限位有效数字和指数近似表示实数的数值格式。">浮点数</a>需 epsilon；<span class="term-explanations"><span class="term-explanation"><strong>浮点数：</strong>通过有限位有效数字和指数近似表示实数的数值格式。 <a class="term-source" href="1.2.2.2.html">详见本术语课程</a></span></span></p></li>
+<li><p>模数为合数时非零主元也未必有逆元。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p3389">洛谷例题：P3389</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3389">P3389：高斯消元法</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求解实数域线性方程组。</p></li>
+<li><p><strong>知识点应用：</strong>高斯消元把增广矩阵化为阶梯形并回代。</p></li>
+<li><p><strong>解题切入：</strong>选取主元，消去主元列，再区分唯一解、无解与无穷多解。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>消元判断唯一解、无解与无穷多解</h3><div class="problem"><strong>问题</strong><p>比较方程组 x+y=2、2x+2y=4 与 x+y=2、2x+2y=5。</p></div><p><strong>解法与推导。</strong>第二行减第一行两倍。第一组得到 0=0，只剩一个独立约束，令 y=t、x=2−t，实数解无限多。第二组得到 0=1，矛盾，无解。一般增广矩阵<a class="term-first" href="3.4.3.3.html" title="矩阵列空间或行空间的维数，亦等于消元后主元数量。">秩</a>大于系数矩阵秩时无解；相等时相容，秩等于未知数个数才唯一。<span class="term-explanations"><span class="term-explanation"><strong>秩：</strong>矩阵列空间或行空间的维数，亦等于消元后主元数量。 <a class="term-source" href="3.4.3.3.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>素数模下的消元检查</h3><p>模 p 的每个非零主元都可乘逆元化为 1，再消去同列其他系数；所有行运算需规范取模。消元后若某行系数全零但右侧非零，则无解；若自由变量为 k 个且相容，共 p^k 个解。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>若有自由变量且系统相容，实数域中解的数量？</p><details><summary>查看解析</summary><p>无限多，可用自由变量参数化。</p></details></li><li><p>在 GF(7) 中相容且有两个自由变量，解数？</p><details><summary>展开解析</summary><p>7²=49。</p></details></li><li id="guided-practice"><p>若某一列剩余系数均为 0，是否可以判定无解？</p><details><summary>给我一点提示</summary><p>区分缺少主元与出现 0=非零常数。</p></details><details><summary>看看答案</summary><p>不能。该列可能对应自由变量；只有产生矛盾行时才可判定无解。</p></details></li><li id="review-practice"><p>模 5 下相容方程组有两个自由变量，共多少解？</p><details><summary>展开解析</summary><p>25。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.5.4.6-%E9%AB%98%E6%96%AF%E6%B6%88%E5%85%83%E6%B3%95.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.5.4.6，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.5.4.5.html">← 上一讲</a><a href="3.1.1.html">下一讲 →</a></nav></main></body></html>

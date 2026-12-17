@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>字典树（Trie） | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.3.4 · 难度 6</div><h1>字典树（Trie）</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">字符串集合</a><a href="#chapter-2">插入与查询</a><a href="#chapter-3">点名例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">输入一个单词的前几个字母，就能找到所有以它开头的词。<span class="term-first" title="沿字符或位序列共享公共前缀路径的树形结构。">字典树</span>把公共前缀存成共享路径，这正是许多词典检索问题的基本结构。<span class="term-explanations"><span class="term-explanation"><strong>字典树：</strong>沿字符或位序列共享公共前缀路径的树形结构。</span></span></p><p>Trie 按字符逐层建立前缀树，边表示字符，终止标记区分完整单词与前缀。插入和查找 O(L)，空间与不同前缀及孩子表示有关。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">字符串集合</h2>
+<h3 id="怎样避免反复比较公共前缀">怎样避免反复比较公共前缀？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf#page=2">PDF 第 2 页</a></div>
+<p>词典有 <code>an</code>, <code>ant</code>, <code>and</code>, <code>bat</code>。要判断一个词是否出现，还要统计以给定<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>开头的词数。 逐一比较会重复扫描前缀。把相同前缀只存一次，便得到一棵字典树。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p>
+<div class="center">
+
+</div>
+<p>根表示空串，蓝色结点表示完整词结束。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.3.4-002.png" alt="怎样避免反复比较公共前缀？" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="结点保存什么信息">结点保存什么信息？</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf#page=3">PDF 第 3 页</a></div>
+<p>从根到一个结点的边标签连接起来，得到唯一前缀 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>。</p>
+<ul>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>h</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>c</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">ch[u][c]</annotation></semantics></math>：沿字符 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 的子结点；</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mi>n</mi><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">end[u]</annotation></semantics></math>：恰好等于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 的已插入字符串数；</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>n</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">cnt[u]</annotation></semantics></math>：以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 为前缀的已插入字符串数。</p></li>
+</ul>
+<p>例如前一页中 <code>an</code> 对应结点的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mi>n</mi><mi>d</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>c</mi><mi>n</mi><mi>t</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">end=1,cnt=3</annotation></semantics></math>。只存在路径不代表完整词存在。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>插入 cat、car、dog 后，cat 与 car 共享 c→a，随后分叉 t、r。查找 ca 只能确认前缀存在，终止标志未必为真。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>插入 cat、car、dog 后，cat 与 car 共享 c→a 路径，在第三个字母处分叉。查前缀 ca 只需要沿两条边走到对应节点；该<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>包含 cat、car 的终止节点。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p><p>维护 pass 和 end 两种计数可分别回答前缀查询与完整单词查询。对于整数最大<a class="term-first" href="1.2.4.6.html" title="对应位不同则为 1、相同则为 0 的运算。">异或</a>问题，可把字母替换为<a class="term-first" href="1.1.7.html" title="取值为 0 或 1 的基本信息单位；信息量也以 bit 计。">二进制位</a>，并从最高位沿最优分支行走。<span class="term-explanations"><span class="term-explanation"><strong>异或：</strong>对应位不同则为 1、相同则为 0 的运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span><span class="term-explanation"><strong>二进制位：</strong>取值为 0 或 1 的基本信息单位；信息量也以 bit 计。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p></div><div data-demo="2.3.3.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">插入与查询</h2>
+<h3 id="结点和插入小写字母">结点和插入（小写字母）</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct Node {
+    int ch[26]={}, end=0, cnt=0;
+};
+vector&lt;Node&gt; tr(1);
+void insert(const string&amp; s){
+    int u=0; ++tr[u].cnt;
+    for(char c:s){
+        int k=c-&#x27;a&#x27;;
+        if(!tr[u].ch[k]){
+            tr[u].ch[k]=tr.size();
+            tr.emplace_back();
+        }
+        u=tr[u].ch[k]; ++tr[u].cnt;
+    }
+    ++tr[u].end;
+}</code></pre></div>
+<p>根编号 0，子<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a> 0 表示不存在。输入限定在 a–z。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<h3 id="路径查询和两种计数">路径查询和两种计数</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">int walk(const string&amp; s){
+    int u=0;
+    for(char c:s){
+        u=tr[u].ch[c-&#x27;a&#x27;];
+        if(!u) return -1;
+    }
+    return u;
+}
+int count_word(const string&amp; s){
+    int u=walk(s); return u&lt;0?0:tr[u].end;
+}
+int count_prefix(const string&amp; s){
+    int u=walk(s); return u&lt;0?0:tr[u].cnt;
+}</code></pre></div>
+<p>查询长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 的字符串用时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(L)</annotation></semantics></math>。插入的总字符数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 时，最多产生 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S+1</annotation></semantics></math> 个结点，稠密子指针占 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>26</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(26(S+1))</annotation></semantics></math> 空间。</p>
+<h3 id="删除一个字符串后仍保留共享前缀">删除一个字符串后仍保留共享前缀</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf#page=6">PDF 第 6 页</a></div>
+<p>依次插入 a、ab、ab、ac。a 结点的前缀计数为 4、终止计数为 1；ab 结点两种计数均为 2。</p>
+<p>删除一次 ab，沿路径 a、ab 的前缀计数各减 1，ab 的终止计数减 1。只有前缀计数为零的分支才可回收。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">点名例题</h2>
+<h3 id="p2580三个查询结果">P2580：三个查询结果</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf#page=7">PDF 第 7 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P2580">P2580 于是他错误的点名开始了</a>：名单中的名字第一次出现输出 OK，重复点名输出 REPEAT，不在名单输出 WRONG。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">名单</th>
+<th style="text-align: center;"><code>an</code></th>
+<th style="text-align: center;"><code>ant</code></th>
+<th style="text-align: center;"><code>bat</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">查询</td>
+<td style="text-align: center;"><code>a</code></td>
+<td style="text-align: center;"><code>ant</code></td>
+<td style="text-align: center;"><code>ant</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">结果</td>
+<td style="text-align: center;">WRONG</td>
+<td style="text-align: center;">OK</td>
+<td style="text-align: center;">REPEAT</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>用 <code>walk</code> 定位结点后检查 end，再用一个 seen 标记记录是否已经点过名。</p>
+<h3 id="从-trie-到更复杂的字符串算法">从 Trie 到更复杂的字符串算法</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf#page=8">PDF 第 8 页</a></div>
+<p>Trie 适合固定起点的前缀匹配。若希望在长文本的每个位置同时匹配词典中的模式，可以进一步学习 <a class="term-first" href="3.3.2.3.html" title="在字典树上加入失败转移以同时匹配多个模式串的自动机。">AC 自动机</a>（3.3.2.3）。<span class="term-explanations"><span class="term-explanation"><strong>AC 自动机：</strong>在字典树上加入失败转移以同时匹配多个模式串的自动机。 <a class="term-source" href="3.3.2.3.html">详见本术语课程</a></span></span></p>
+<div class="block">
+<p><span>课堂思考</span>如何删除一次插入的字符串？怎样维护 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mi>n</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">end</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>n</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">cnt</annotation></semantics></math>，使重复字符串的计数仍正确？</p>
+</div>
+<div class="extension"><h3 id="extension">Trie 维护前缀出现次数和重复单词</h3><p>在每个节点保存 pass（经过该前缀的词数）与 end（恰好以该节点结束的词数）。插入字符串时沿字符路径增加 pass，最后 end 加 1；查询前缀 p 返回对应节点 pass，查询完整词返回 end。删除必须先验证 end&gt;0，再沿路径减少计数。</p><p>依次插入 ab、abc、ab、ac 后，a 的 pass=4，ab 的 pass=3、end=2，abc 的 pass=end=1，ac 的 pass=end=1。删除一次 ab 后，ab 的 pass=2、end=1，但 abc 仍然存在。不能因为删除单词而直接释放其终止节点的整个子树。</p><p>字符集固定为 26 时<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>转移查询快，但每节点需 26 个索引；字符集较大可用有序映射或哈希映射存实际存在的边。总节点数至多总插入字符长度加根，<a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>估算应乘实际节点结构大小。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p></div><div class="worked-example" id="worked-example"><h3>二进制 Trie 求最大异或</h3><div class="problem"><strong>问题</strong><p>集合 {3,5,10}，查询与 x=6 异或最大值。解释从最高位选择相反分支的正确性。</p></div><p><strong>解法与推导。</strong>用 4 位表示 3=0011、5=0101、10=1010、6=0110。最高位 x 为 0，存在 1 分支，优先选 10；其余位据可用分支继续。结果 6 xor 10=12，大于与 3 的 5、与 5 的 3。最高不同位的贡献大于所有低位贡献之和，故贪心成立。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>二进制 Trie 与最大异或</h3><p>将非负整数按固定位宽从最高位到最低位插入 Trie。查询给定 x 时，优先走与当前位相反的分支，因为最高不同位的贡献超过所有低位贡献之和；若无该分支再走相同位。若支持删除，需维护节点经过次数，避免走进已空分支。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>字符串集合总长度为 M，Trie 节点数上界？</p><details><summary>查看解析</summary><p>M+1（包含根），共享前缀可减少节点。</p></details></li><li><p>支持删除重复键时每个 Trie 节点还需维护什么？</p><details><summary>展开解析</summary><p>经过该节点的有效元素计数，用于区分仍可选分支和已失效分支。</p></details></li><li id="guided-practice"><p>插入 a、ab、abc 后，前缀 ab 与完整词 ab 的计数分别为多少？</p><details><summary>给我一点提示</summary><p>前缀计数包含更长单词。</p></details><details><summary>看看答案</summary><p>分别为 2 和 1。</p></details></li><li id="review-practice"><p>集合 {2,5,7}，x=1 时最大异或值？</p><details><summary>展开解析</summary><p>1 xor 7=6。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.3.4-%E5%AD%97%E5%85%B8%E6%A0%91%EF%BC%88Trie%EF%BC%89.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.3.4，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="1.2.8.2.html">1.2.8.2 string类与相关函数</a><a href="3.3.2.3.html">3.3.2.3 AC自动机</a><a href="3.3.2.5.html">3.3.2.5 后缀树</a></div></section></article></div><nav><a href="2.3.3.3.html">← 上一讲</a><a href="2.3.3.5.html">下一讲 →</a></nav></main></body></html>

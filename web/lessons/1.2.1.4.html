@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>编辑、编译、解释、调试的概念 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.1.4 · 难度 2</div><h1>编辑、编译、解释、调试的概念</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">语义</a><a href="#chapter-2">程序示例</a><a href="#chapter-3">使用细节</a><a href="#chapter-4">专题推演</a><a href="#practice">练习</a><a href="#chapter-5">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">怎样区分编译报错和程序结果错误？</p><p>编辑是修改源文本；编译将源程序转换为目标代码，解释执行由解释器实现程序语义，调试通过观察实际执行状态定位问题。语法错误、链接错误、运行错误和错误答案需要不同证据。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">语义</h2>
+<h3 id="语法与语义">语法与语义</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>编辑器修改源代码；<a class="term-first" href="1.1.8.html" title="将源程序翻译为目标代码的程序。">编译器</a>检查并翻译源代码；<a class="term-first" href="1.1.8.html" title="将目标文件与所需库组合成可执行文件的工具。">链接器</a>组合<a class="term-first" href="1.1.8.html" title="通常尚需链接的编译及汇编产物。">目标文件</a>和库。<span class="term-explanations"><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span><span class="term-explanation"><strong>链接器：</strong>将目标文件与所需库组合成可执行文件的工具。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span><span class="term-explanation"><strong>目标文件：</strong>通常尚需链接的编译及汇编产物。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></li>
+<li><p>解释器按语言实现规则执行程序；编译型与解释型是常见实现方式的概括，现代语言实现可能混合使用。</p></li>
+<li><p>调试器可设置<a class="term-first" href="2.1.5.html" title="调试器中指定的暂停执行位置。">断点</a>、单步执行和查看变量；测试通过输入样例验证输出。<span class="term-explanations"><span class="term-explanation"><strong>断点：</strong>调试器中指定的暂停执行位置。 <a class="term-source" href="2.1.5.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="使用场景">使用场景</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=3">PDF 第 3 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 程序从源代码到运行结果会经历编辑、编译、链接和执行。调试用于定位执行过程中的错误，测试用于检查程序在输入上的行为。</p>
+</div>
+<h3 id="使用规则">使用规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>语法错误和类型错误通常在编译阶段发现。</p></li>
+<li><p>未定义符号可能在链接阶段报错。</p></li>
+<li><p>越界访问、除零等可能导致运行时错误或<a class="term-first" href="1.2.2.1.html" title="语言标准对程序此种行为不规定结果，例如有符号整数溢出。">未定义行为</a>。<span class="term-explanations"><span class="term-explanation"><strong>未定义行为：</strong>语言标准对程序此种行为不规定结果，例如有符号整数溢出。 <a class="term-source" href="1.2.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>逻辑错误需要通过推理、测试和调试发现。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>程序求 1 到 n 的和却写 for(int i=1;i&lt;n;++i)，编译可以成功。n=3 时依次加入 1、2，得到 3；断点或打印 i 能确认缺少 n。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>编辑改变源文件，编译翻译代码，解释执行由解释器按语言规则执行程序或中间表示。C++ 竞赛程序通常需编译链接。</p><p>调试是定位和修复缺陷。先找最小失败用例，再观察变量和控制流。比如 n=1 的<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>求和错误可直接暴露循环漏项。修复后重复原用例及边界测试。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.1.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">程序示例</h2>
+<h3 id="一次实际排错">一次实际排错</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>输入 2 3，预期输出 5；先检查源代码能否通过编译。</p></li>
+<li><p>漏写分号：阅读编译诊断；写成 a-b：运行得到 -1，需要核对程序逻辑。</p></li>
+<li><p>调试是定位并修复错误的过程；修复后用原样例及新样例复测。</p></li>
+</ul>
+<h3 id="用最小输入定位循环错误">用最小输入定位循环错误</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=6">PDF 第 6 页</a></div>
+<p>求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>⋯</mi><mo>+</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1+\cdots+n</annotation></semantics></math> 时，若循环条件写成 <code>i&lt;n</code>，输入 3 得到 3 而非 6。观察 i 和 sum，循环只执行 1、2 两轮。</p>
+<p>改为包含上界后，用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n=0,1,3</annotation></semantics></math> 验证 0、1、6。</p>
+<h3 id="读程序与预测结果">读程序与预测结果</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>把 a+b 错写成 a-b，编译器通常不会报错；程序能运行但结果错误，这是逻辑错误。若漏写分号，则属于编译阶段的语法错误。</p></li>
+</ul>
+<h3 id="从错误信息定位源代码">从错误信息定位源代码</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ main.cpp -o main
+./main</code></pre></div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">使用细节</h2>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>编译通过不等于程序正确。</p></li>
+<li><p>应先复现错误，再缩小输入，最后定位错误语句。</p></li>
+<li><p>调试版和评测版编译选项可能不同。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 构造一个能编译但计算错误的程序，并用测试输入展示逻辑错误。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="四类开发活动的产物">四类开发活动的产物</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>编辑产生源文件，例如 <code>main.cpp</code>；编译器把源文件翻译成目标文件或可执行文件。</p></li>
+<li><p>调试是在程序运行过程中观察状态、设置断点和检查<a class="term-first" href="1.3.1.2.html" title="记录尚未返回的函数调用及所需信息的栈结构。">调用栈</a>，用于定位逻辑或运行期错误。<span class="term-explanations"><span class="term-explanation"><strong>调用栈：</strong>记录尚未返回的函数调用及所需信息的栈结构。 <a class="term-source" href="1.3.1.2.html">详见本术语课程</a></span></span></p></li>
+<li><p>解释执行由解释器读取程序并执行；C++ 常见<a class="term-first" href="1.1.11.html" title="协同完成编译、链接、调试等工作的工具集合。">工具链</a>以编译和链接方式生成本机可执行文件。<span class="term-explanations"><span class="term-explanation"><strong>工具链：</strong>协同完成编译、链接、调试等工作的工具集合。 <a class="term-source" href="1.1.11.html">详见本术语课程</a></span></span></p></li>
+<li><p>单元测试可将函数输入与预期输出逐项比较；测试通过只能说明覆盖到的情形正确，不能代替算法证明。</p></li>
+</ul>
+<div class="block">
+<p><span>错误分类</span> 语法错误看编译器诊断；链接错误看未解析符号；运行错误看异常、越界和崩溃位置；逻辑错误通过样例、边界测试和调试定位。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>四类错误的排查实验</h3><div class="problem"><strong>问题</strong><p>对一个读入 n 后计算 1..n 的和的程序，分别构造编译、链接、运行与逻辑错误。</p></div><p><strong>解法与推导。</strong>缺少分号是编译错误；调用已声明但未定义的 solve 可能是链接错误；访问数组外部可能导致运行异常或未定义行为；把循环上界写成 i&lt;n 则是逻辑错误。应分别利用编译日志、链接日志、调试器和期望输出定位。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>如果链接器报 undefined reference to f()，应优先检查什么？</p><details><summary>查看解析</summary><p>函数 f 是否有匹配的定义，以及包含该定义的目标文件是否参与链接。</p></details></li><li><p>n=1 时求和程序返回 0，最先检查哪种边界？</p><details><summary>展开解析</summary><p>循环是否实际执行一次，以及终止条件是否包含 n。</p></details></li><li id="guided-practice"><p>编译成功但答案错误，应检查什么？</p><details><summary>给我一点提示</summary><p>语法已被接受。</p></details><details><summary>看看答案</summary><p>检查输入、逻辑与边界。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考资料</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.1.4-%E7%BC%96%E8%BE%91%E3%80%81%E7%BC%96%E8%AF%91%E3%80%81%E8%A7%A3%E9%87%8A%E3%80%81%E8%B0%83%E8%AF%95%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.1.4，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.1.3.html">← 上一讲</a><a href="1.2.2.1.html">下一讲 →</a></nav></main></body></html>

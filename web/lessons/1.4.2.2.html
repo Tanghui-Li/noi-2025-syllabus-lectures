@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模拟法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.2.2-%E6%A8%A1%E6%8B%9F%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.2.2 · 难度 1</div><h1>模拟法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">从规则到状态</a><a href="#chapter-2">更新时机</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">模拟题的关键是维护准确的状态。</p><p>模拟法把题目规则逐步落实为状态及转移。定义状态变量，按规定顺序更新，记录需要的输出；多对象同时变化时可使用旧状态副本避免顺序影响。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">从规则到状态</h2>
+<h3 id="机器人走了多远">机器人走了多远？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.2.2-%E6%A8%A1%E6%8B%9F%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<p>机器人位于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math>，朝北。指令 F 前进一步，R 顺时针转 90 度。执行 F R F R F。状态只需位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y)</annotation></semantics></math> 及方向 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">d\in\{0,1,2,3\}</annotation></semantics></math>，分别对应北、东、南、西。</p>
+<h3 id="手算轨迹">手算轨迹</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.2.2-%E6%A8%A1%E6%8B%9F%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>R 只改变方向，F 只改变位置。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">指令</th>
+<th style="text-align: right;">初始</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">R</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">R</th>
+<th style="text-align: right;">F</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">x</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">y</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">d</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<figure class="lecture-figure"><img src="../figures/1.4.2.2-003.png" alt="手算轨迹" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="逐条执行指令">逐条执行指令</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.2.2-%E6%A8%A1%E6%8B%9F%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">int dx[]={0,1,0,-1},dy[]={1,0,-1,0};
+int x=0,y=0,d=0;
+for(char op:s){
+    if(op==&#x27;R&#x27;) d=(d+1)%4;
+    else if(op==&#x27;F&#x27;){x+=dx[d];y+=dy[d];}
+}</code></pre></div>
+<p>对于长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 的指令串，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(L)</annotation></semantics></math>，额外状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>机器人从 (0,0) 面朝北，F 前进一步，R 右转；指令 F R F F 后到 (2,1)，方向东。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>计分板初始 0，ADD 5、ADD 3、UNDO、ADD 2。UNDO 撤销最近尚未撤销的加分，结果依次 5、8、5、7；栈可保存生效操作。</p><p>实现前明确事件顺序、状态字段及异常情况。同一时刻多个事件按题意优先级处理。</p></div><div data-demo="1.4.2.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">更新时机</h2>
+<h3 id="同时变化的状态">同时变化的状态</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.2.2-%E6%A8%A1%E6%8B%9F%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<p>例如一排格子在每轮同时更新：若某格左邻为 1，本轮末该格变为 1。初始 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1,0,0,0]</annotation></semantics></math>。正确的一轮为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1,1,0,0]</annotation></semantics></math>；若从左向右直接覆盖，就会得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1,1,1,1]</annotation></semantics></math>。</p>
+<h3 id="同步更新和原地更新的区别">同步更新和原地更新的区别</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.2.2-%E6%A8%A1%E6%8B%9F%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<p><a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a> [1,2,3,4]，规定每个非首元素变为原值与左邻原值之和。同步更新得到 [1,3,5,7]。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<p>从左到右原地更新却得到 [1,3,6,10]，因为使用了已经更新的左邻。</p>
+<p>使用新旧数组，或从右向左更新，才能符合原规则。</p>
+<h3 id="使用新旧两个数组">使用新旧两个数组</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.2.2-%E6%A8%A1%E6%8B%9F%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; next=a;
+for(int i=1;i&lt;n;++i)
+    if(a[i-1]==1) next[i]=1;
+a.swap(next);</code></pre></div>
+<p>若题意要求同时更新，所有新状态都从旧状态计算。若事件逐条发生，则按规定顺序就地更新。</p>
+<div class="worked-example" id="worked-example"><h3>同步状态更新的模拟</h3><div class="problem"><strong>问题</strong><p>长度为 5 的环形二进制数组，初始 [1,0,0,0,0]。每轮新值等于旧状态左右邻居的<a class="term-first" href="1.2.4.6.html" title="对应位不同则为 1、相同则为 0 的运算。">异或</a>。手算两轮。<span class="term-explanations"><span class="term-explanation"><strong>异或：</strong>对应位不同则为 1、相同则为 0 的运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p></div><p><strong>解法与推导。</strong>第一轮：位置 1、4 的一个邻居为 1，得 [0,1,0,0,1]。第二轮：位置 0 两邻居均为 1，异或为 0；位置 2、3 各有一个为 1，得 [0,0,1,1,0]。应使用旧数组计算完整新数组，再交换两个缓冲区。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>若网格中所有细胞同时按邻居状态更新，直接原地逐个修改可能有什么问题？</p><details><summary>查看解析</summary><p>后处理细胞读到新旧混合状态，应使用两份网格。</p></details></li><li><p>为什么逐个原地更新会改变规则？</p><details><summary>展开解析</summary><p>后续位置会读到已经更新的邻居，而题目要求所有新值均来自上一轮状态。</p></details></li><li id="guided-practice"><p>空栈时 UNDO 如何处理？</p><details><summary>给我一点提示</summary><p>看题目规定。</p></details><details><summary>看看答案</summary><p>按题意忽略或报告错误，不能直接访问空栈顶。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.2.2-%E6%A8%A1%E6%8B%9F%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.2.2，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.2.1.html">← 上一讲</a><a href="1.4.3.1.html">下一讲 →</a></nav></main></body></html>

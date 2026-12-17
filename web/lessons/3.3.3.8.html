@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一般图的匹配 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.3.3.8 · 难度 10 · CTS</div><h1>一般图的匹配</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">概念</a><a href="#chapter-2">原理</a><a href="#chapter-3">应用</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">在<a class="term-first" href="2.3.4.2.html" title="顶点可分为两组，每条边两端分别位于不同组的图。">二分图</a>中，交替搜索可以依靠两侧顶点的天然分组。在一般图里，奇数长度的环会使这种分组失效，带花树算法需要暂时把这样的环视作一个整体。<span class="term-explanations"><span class="term-explanation"><strong>二分图：</strong>顶点可分为两组，每条边两端分别位于不同组的图。 <a class="term-source" href="2.3.4.2.html">详见本术语课程</a></span></span></p><p>一般<a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a><a class="term-first" href="3.3.3.6.html" title="使互不共享端点的匹配边数最多的方案。">最大匹配</a>可用 Edmonds 带花树算法。寻找交替<a class="term-first" href="3.3.3.6.html" title="匹配中连接两个未匹配点的交替路径；流网络中指残量为正的源汇路径。">增广路</a>时，奇环会阻碍普通二分图标号；将具有交替结构的奇环（花）缩成一个超级节点，再继续搜索，最后展开恢复增广路。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>最大匹配：</strong>使互不共享端点的匹配边数最多的方案。 <a class="term-source" href="3.3.3.6.html">详见本术语课程</a></span><span class="term-explanation"><strong>增广路：</strong>匹配中连接两个未匹配点的交替路径；流网络中指残量为正的源汇路径。 <a class="term-source" href="3.3.3.6.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">概念</h2>
+<h3 id="不要求二分结构的匹配">不要求二分结构的匹配</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=2">PDF 第 2 页</a></div>
+<p>一般图匹配不要求顶点能分成左右两部。匹配仍是一组两两没有公共端点的边；目标通常是最大基数匹配，即使匹配边数最多。二分图增广路算法直接推广会遇到<strong>奇环</strong>：奇数长度环无法像偶环一样简单地按交替边分割。Edmonds 的<strong>花朵算法</strong>（Blossom Algorithm）通过收缩奇环恢复增广路搜索。</p>
+<h3 id="交替树与增广路">交替树与增广路</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=3">PDF 第 3 页</a></div>
+<p>从未匹配根开始，沿非匹配边从偶层点向外扩展，再沿匹配边进入下一层，形成交替树。偶层点表示从根到该点的交替路径长度为偶数，奇层点为奇数。若从两个不同交替树的偶层点之间发现一条边，可以连接两棵树得到增广路；若从同一棵树的两个偶层点之间发现边，则可能形成奇环。</p>
+<h3 id="奇环为什么妨碍搜索">奇环为什么妨碍搜索</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=4">PDF 第 4 页</a></div>
+<p>在二分图中，任意环长度为偶数，因此交替树中两个偶层点之间的边不会形成奇环冲突。一般图中，两个偶层点可能通过一条边相连，形成奇数长度的交替环。若直接继续 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a>，层次奇偶性会发生冲突，可能错误判断可达性。花朵算法将这个奇环暂时视为一个超级点，保留其内部可展开结构。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>三角形中最多选一条匹配边；若三角形与外部节点相连，交替搜索可能形成<span class="term-first" title="交替搜索中需要收缩处理的特定奇环；缩花指将该环暂视为单个顶点。">奇花</span>。缩花保留从基点进入与离开的增广可能性。<span class="term-explanations"><span class="term-explanation"><strong>奇花：</strong>交替搜索中需要收缩处理的特定奇环；缩花指将该环暂视为单个顶点。</span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>设三角形顶点 a,b,c，另有外部顶点 d，边 c–d，当前匹配只有 b–c。未匹配点为 a 和 d。存在增广路 a→b→c→d，沿路的边状态依次为未匹配、已匹配、未匹配。翻转这三条边后得到匹配 {a–b,c–d}，规模由 1 增为 2。若先沿 a–c 搜索，另一条边可能暴露奇环，算法需保留经过环的正确交替方向。</p><p>奇花是交替搜索树中由两条从共同基点出发的偶层路径和一条非匹配连接边形成的奇环（去除共享前缀后）。将花收缩为一个超级顶点，继续搜索；若发现经过它的增广路，再利用奇环上的两种方向选择合法的交替路径展开。Berge（贝尔热）增广路定理指出匹配最大当且仅当不存在增广路，带花树的关键是缩花保持增广路存在性。</p></div><div data-demo="3.3.3.8"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">原理</h2>
+<h3 id="花朵与收缩">花朵与收缩</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=5">PDF 第 5 页</a></div>
+<p><strong>花朵</strong>是由一个公共基点和一条奇数长度交替环组成的结构。基点称为 base。收缩时，把花朵中的所有顶点视为一个超级点，外部边连接到超级点。搜索在<a class="term-first" href="2.4.7.8.html" title="将一个分量合并为代表点并保留分量间连接的操作。">缩点</a>图中继续；若找到增广路，再根据记录的环结构把路径展开，恢复在原图中的交替路径。收缩保留了“进入花朵后可以沿环调整匹配”的可行性信息。<span class="term-explanations"><span class="term-explanation"><strong>缩点：</strong>将一个分量合并为代表点并保留分量间连接的操作。 <a class="term-source" href="2.4.7.8.html">详见本术语课程</a></span></span></p>
+<h3 id="找-lca-并收缩花朵">找 LCA 并收缩花朵</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=6">PDF 第 6 页</a></div>
+<p>当扫描到一条连接两个偶层顶点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u,v</annotation></semantics></math> 的未匹配边时，沿交替树父<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>交替向上，寻找两者<a class="term-first" href="2.4.7.12.html" title="有根树中两个节点共同祖先中深度最大的节点。">最近公共祖先</a>（LCA），它就是花朵基点。把两条从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u,v</annotation></semantics></math> 到 base 的路径及边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u,v)</annotation></semantics></math> 合并成奇环。把环上顶点的 base 标记改为同一个代表，并将尚未访问的环内顶点加入搜索队列。实现中需维护并查式的代表信息及用于路径翻转的父指针。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>最近公共祖先：</strong>有根树中两个节点共同祖先中深度最大的节点。 <a class="term-source" href="2.4.7.12.html">详见本术语课程</a></span></span></p>
+<h3 id="收缩保持增广路存在性">收缩保持增广路存在性</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=7">PDF 第 7 页</a></div>
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 是相对于当前匹配 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>、由交替树偶层点形成的花，其基点通过交替树的偶长茎与未匹配根相连。环上除基点外的顶点均由环内匹配边覆盖。</p>
+<p>Edmonds 收缩引理：在上述条件下，原图存在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>-增广路，当且仅当缩花后的图存在相对于诱导匹配的增广路。展开时依据基点、环边与外部边的匹配状态选择合法的交替方向。</p>
+<p>这是针对交替树中形成的花的定理；证明需使用茎路径和环的奇偶结构。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">应用</h2>
+<h3 id="三角形花朵怎样展开">三角形花朵怎样展开？</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=8">PDF 第 8 页</a></div>
+<div class="center">
+
+</div>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>,</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">b,t</annotation></semantics></math> 未匹配，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">uv</annotation></semantics></math> 为匹配边。将三角形收缩为一个未匹配点后，边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">ut</annotation></semantics></math> 形成增广路。 原图可展开为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>→</mo><mi>v</mi><mo>→</mo><mi>u</mi><mo>→</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">b\to v\to u\to t</annotation></semantics></math>，边类型依次为非匹配、匹配、非匹配。翻转后匹配从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>u</mi><mi>v</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{uv\}</annotation></semantics></math> 变成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>b</mi><mi>v</mi><mo>,</mo><mi>u</mi><mi>t</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{bv,ut\}</annotation></semantics></math>。这个例子说明为何展开需要保留环内的交替方向。</p>
+<figure class="lecture-figure"><img src="../figures/3.3.3.8-008.png" alt="三角形花朵怎样展开？" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="奇环不能二染色但可以匹配">奇环不能二染色但可以匹配</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=9">PDF 第 9 页</a></div>
+<p>五边形环 1-2-3-4-5-1 的最大匹配规模为 2，例如边 1-2、3-4，剩 5 未匹配。</p>
+<p>若额外加顶点 6 与 5 相连，便可匹配三条边得到完美匹配。</p>
+<p>花朵收缩时，奇环内部保留一个可与外部增广路衔接的位置，展开时再选择相容的内部交替边。</p>
+<h3 id="edmonds-最大匹配框架">Edmonds 最大匹配框架</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=10">PDF 第 10 页</a></div>
+<p>对每个未匹配顶点作为根执行 BFS：</p>
+<ol>
+<li><p>从根开始，按交替层次扩展非匹配边。</p></li>
+<li><p>遇到未访问顶点，设置父指针；若该点未匹配，则找到增广路并翻转匹配。</p></li>
+<li><p>遇到已访问的偶层点，单根 BFS 中识别并收缩花朵；若采用多根交替森林，则不同树的偶层点可连接增广。</p></li>
+<li><p>搜索失败则当前根无法增广，尝试下一个未匹配根。</p></li>
+</ol>
+<p>每次成功增广使匹配规模增加一。</p>
+<h3 id="复杂度与实现细节">复杂度与实现细节</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=11">PDF 第 11 页</a></div>
+<p>经典一般图最大基数匹配 Blossom 算法常见实现复杂度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>。需要维护：当前匹配 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>a</mi><mi>t</mi><mi>c</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">match</annotation></semantics></math>、交替树父指针 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>、顶点 base、访问标记、队列，以及找花朵时的路径标记。实现中最容易出错的是 LCA 寻找、花朵路径收缩、父指针重写和增广路径翻转。应使用小图穷举或随机对拍验证。</p>
+<h3 id="与二分图匹配比较">与二分图匹配比较</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=12">PDF 第 12 页</a></div>
+<p><strong>练习：</strong></p>
+<ul>
+<li><p>构造一个含三角形的图，说明二分图增广搜索的奇偶层次为何冲突。</p></li>
+<li><p>在交替树中标出一朵花的基点、环内顶点和匹配边。</p></li>
+<li><p>解释收缩后如何保存展开路径所需的信息。</p></li>
+<li><p>对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">n\le 10</annotation></semantics></math> 的小图<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>所有匹配，与 Blossom 实现对拍。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<p>一般图匹配的关键突破是：遇到奇环时不放弃搜索，而是将其收缩为一个可继续处理的整体。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p6113">洛谷例题：P6113</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P6113">P6113：一般图最大匹配</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>给定一般无向图，求最大匹配。</p></li>
+<li><p><strong>知识点应用：</strong>一般图存在奇环，二分图增广路算法中的层次结构会失效；带花树算法通过收缩奇环继续搜索增广路。</p></li>
+<li><p><strong>解题切入：</strong>从未匹配点开始交替 BFS；遇到奇环时收缩为花，找到增广路后再展开。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>一般图中奇花对交替搜索的影响</h3><div class="problem"><strong>问题</strong><p>考虑三角形 a,b,c，匹配边为 b-c，a 为未匹配点。a 同时邻接 b 和 c。解释为什么普通二分图式交替 BFS 会遇到障碍。</p></div><p><strong>解法与推导。</strong>从 a 走非匹配边到 b，再沿匹配边到 c；另一条 a-c 非匹配边连接同一交替搜索树中的两个偶层顶点 a 与 c，构成奇环 a-b-c-a。它不是二分图中的合法分层结构。带花树算法将该奇环收缩为超级节点，以 a 为基点，保留与外部边连接的可能性；找到增广路后选择环内适当奇偶方向展开。核心正确性是存在增广路与缩花后存在增广路等价。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>增广路是匹配最优性的证书</h3><p>两个匹配 M 与 M&#x27; 的对称差由交替路径和交替偶环组成，因为各顶点在每个匹配中至多一条边。若 M&#x27; 比 M 大，至少有一条交替路径在 M&#x27; 中多一条边，因此它对 M 是增广路。这证明不存在增广路等价于最大匹配，也解释带花树为何专注于增广搜索。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何二分图增广算法不需要缩花？</p><details><summary>查看解析</summary><p>二分图没有奇环，交替搜索不会产生同一层类型顶点之间形成的奇花。</p></details></li><li><p>为什么花的长度必须是奇数？</p><details><summary>展开解析</summary><p>花由两条到基点的偶层交替路径与一条非匹配连接边组成，环长为偶数加一，呈交替边加一个基点。</p></details></li><li id="guided-practice"><p>上述四点图的最大匹配为什么不可能有三条边？</p><details><summary>给我一点提示</summary><p>每条匹配边占用两个不同顶点。</p></details><details><summary>看看答案</summary><p>四个顶点最多支持 floor(4/2)=2 条匹配边。</p></details></li><li id="review-practice"><p>翻转一条增广路后匹配边数增加多少？</p><details><summary>展开解析</summary><p>1。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.3.3.8-%E4%B8%80%E8%88%AC%E5%9B%BE%E7%9A%84%E5%8C%B9%E9%85%8D.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.8，难度系数 10。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Edmonds, Paths, Trees, and Flowers, Canadian Journal of Mathematics, 1965.</p></li>
+<li><p>Galil, Efficient algorithms for finding maximum matching in graphs, ACM Computing Surveys, 1986.</p></li>
+</ul>
+</section></article></div><nav><a href="3.3.3.7.html">← 上一讲</a><a href="3.3.4.1.html">下一讲 →</a></nav></main></body></html>

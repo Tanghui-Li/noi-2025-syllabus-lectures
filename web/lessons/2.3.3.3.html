@@ -1,0 +1,208 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>线段树 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.3.3 · 难度 6</div><h1>线段树</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">区间维护</a><a href="#chapter-2">懒标记</a><a href="#chapter-3">仿射标记</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考资料</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">想维护一排数字，让它们既能被修改，又能快速回答某一段的总和。<span class="term-first" title="递归划分区间并维护区间摘要的树形结构。">线段树</span>把长区间不断拆成两半，每个节点只保存自己的摘要。<span class="term-explanations"><span class="term-explanation"><strong>线段树：</strong>递归划分区间并维护区间摘要的树形结构。</span></span></p><p>线段树<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>将区间二分，节点维护可合并信息。点修改沿根到叶更新，区间查询分解为 O(log n) 个标准节点；区间修改可用<span class="term-first" title="记录已作用于当前区间但尚未传给孩子的更新操作。">懒标记</span>，在必要时下传。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>懒标记：</strong>记录已作用于当前区间但尚未传给孩子的更新操作。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">区间维护</h2>
+<h3 id="要维护的信息">要维护的信息</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 逐个处理区间中的每个元素会使单次操作达到线性时间。线段树递归划分<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>区间，并在结点维护<span class="term-first" title="表示区间查询所需信息、可按规则合并的数据。">区间摘要</span>。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>区间摘要：</strong>表示区间查询所需信息、可按规则合并的数据。</span></span></p>
+</div>
+<h3 id="结构及操作">结构及操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>结点对应区间 [l,r]，左右儿子对应两个子区间。</p></li>
+<li><p>摘要可以是和、最值或 <a class="term-first" href="1.5.3.5.html" title="同时整除两个整数的最大正整数（另约定 gcd(0,0)=0）。">gcd</a>；<span class="term-explanations"><span class="term-explanation"><strong>gcd：</strong>同时整除两个整数的最大正整数（另约定 gcd(0,0)=0）。 <a class="term-source" href="1.5.3.5.html">详见本术语课程</a></span></span></p></li>
+<li><p>懒标记记录尚未下传的整段更新。</p></li>
+</ul>
+<h3 id="操作规则">操作规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>查询时完全覆盖就返回摘要，否则递归访问相交儿子并合并。</p></li>
+<li><p>区间修改在完全覆盖时更新结点和懒标记，后续访问前再下传。</p></li>
+</ul>
+<h3 id="一次操作的过程">一次操作的过程</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>区间加 k 对区间和的影响为 k<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>区间长度；</p></li>
+<li><p>下传时给左右儿子分别加 k。</p></li>
+<li><p>乘法与加法标记同时存在时要按函数复合顺序更新。</p></li>
+</ul>
+<h3 id="区间维护建树与合并">区间维护：建树与合并</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">// sum and lazy are zero-initialized, each of size 4*n+5
+void build(int p,int l,int r){
+  lazy[p]=0;
+  if(l==r){sum[p]=a[l];return;}
+  int m=(l+r)/2;
+  build(p*2,l,m);build(p*2+1,m+1,r);
+  sum[p]=sum[p*2]+sum[p*2+1];
+}</code></pre></div>
+<p>以下使用闭区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[l,r]</annotation></semantics></math>，<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">数组下标</a>从 1 开始。调用 <code>build(1,1,n)</code>。<span class="term-explanations"><span class="term-explanation"><strong>数组下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>a=[2,5,1,4]，根和为 12，左右<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>和 7、5。区间 [2,3] 加 3 后，根和增至 18；全覆盖节点可直接更新和与标记。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>对 [1,8] 建树后，查询 [3,7] 可以分解为 [3,4]、[5,6]、[7,7] 三个标准区间。完整覆盖的节点直接读取摘要，不必继续访问叶子。</p><p>点修改只改变从叶到根的路径；区间修改则可使用懒标记，把对整个节点的操作推迟到真正访问孩子时。摘要合并和标记复合必须与题目要求的运算相容。</p></div><div data-demo="2.3.3.3"></div></div><div class="extension"><h3 id="extension">区间最大子段和的节点摘要</h3><p>为支持点修改和区间最大非空子段和查询，节点保存四个量：sum（总和）、pref（最大非空<a class="term-first" href="1.4.4.1.html" title="从序列开头累计到各位置的和。">前缀和</a>）、suff（最大非空后缀和）、best（最大非空子段和）。合并左右摘要 L,R：sum=L.sum+R.sum；pref=max(L.pref,L.sum+R.pref)；suff=max(R.suff,R.sum+L.suff)；best=max(L.best,R.best,L.suff+R.pref)。<span class="term-explanations"><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。 <a class="term-source" href="1.4.4.1.html">详见本术语课程</a></span></span></p><p>证明：最优子段要么完全位于左子树，要么完全位于右子树，要么跨越分界；跨越分界时必须由左侧某后缀与右侧某前缀拼接，最佳值即 L.suff+R.pref。单元素叶的四个量均等于元素自身，特别是负数不能初始化为 0，否则会错误允许空子段。</p><p>例 [−2,3,−1,4,−5]，整段 sum=−1，最佳前缀为 4（前四项），最佳后缀为 1（后四项之和为 1），最佳子段为 6，即 [3,−1,4]。合并不交换，查询必须按从左到右顺序组合摘要。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">懒标记</h2>
+<h3 id="区间加法的维护不变量">区间加法的维护不变量</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>结点 p 管理 [l,r]，sum[p] 是该区间真实和，tag[p] 是已经作用于当前结点、尚未传给孩子的统一增量。</p></li>
+<li><p>完全覆盖时执行 sum[p]+=d*(r-l+1)，tag[p]+=d；部分覆盖时先将标记下传给孩子。</p></li>
+<li><p>递归修改后用两个孩子的和更新父结点；查询也在必要时下传，保证返回真实值。</p></li>
+</ul>
+<h3 id="一次修改的手工过程">一次修改的手工过程</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>数组 [2,1,4,3]，根 [1,4] 保存 10，左右孩子 [1,2] 与 [3,4] 分别保存 3、7。</p></li>
+<li><p>对 [1,3] 加 2：[1,2] 整段增加 4，[3,3] 增加 2；新根和为 16。</p></li>
+<li><p>此时查询 [2,3] 必须在访问左孩子的孙结点前下传其 +2 标记，得到 3+6=9。</p></li>
+</ul>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="cpp">void apply(int p,int l,int r,long long d){
+  sum[p]+=d*(r-l+1); lazy[p]+=d;
+}
+void push(int p,int l,int r){
+  if(!lazy[p]||l==r) return; int m=(l+r)/2;
+  apply(p*2,l,m,lazy[p]); apply(p*2+1,m+1,r,lazy[p]); lazy[p]=0;
+}</code></pre></div>
+<h3 id="区间加法">区间加法</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=10">PDF 第 10 页</a></div>
+<div class="code-box"><pre><code class="cpp">void update(int p,int l,int r,int L,int R,long long d){
+  if(L&lt;=l &amp;&amp; r&lt;=R){apply(p,l,r,d);return;}
+  push(p,l,r); int m=(l+r)/2;
+  if(L&lt;=m) update(p*2,l,m,L,R,d);
+  if(R&gt;m) update(p*2+1,m+1,r,L,R,d);
+  sum[p]=sum[p*2]+sum[p*2+1];
+}</code></pre></div>
+<p>完整覆盖时维护标记；部分覆盖时先下传，再递归和重新合并。</p>
+<h3 id="区间求和">区间求和</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="cpp">long long query(int p,int l,int r,int L,int R){
+  if(L&lt;=l &amp;&amp; r&lt;=R) return sum[p];
+  push(p,l,r); int m=(l+r)/2; long long ans=0;
+  if(L&lt;=m) ans+=query(p*2,l,m,L,R);
+  if(R&gt;m) ans+=query(p*2+1,m+1,r,L,R);
+  return ans;
+}</code></pre></div>
+<p>调用时保证 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>L</mi><mo>≤</mo><mi>R</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1\le L\le R\le n</annotation></semantics></math>。两种操作均访问 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 个结点。</p>
+<h3 id="操作代价">操作代价</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 建树 O(n)，标准区间查询与修改 O(log n)，空间 O(n)。实现中分离 pull、push、modify、query 函数。</p>
+</div>
+<h3 id="边界与维护">边界与维护</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>懒标记合并顺序必须正确；</p></li>
+<li><p>区间长度不可遗漏；</p></li>
+<li><p>部分覆盖前要下传；</p></li>
+<li><p>大数值场景使用 64 位整数。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">仿射标记</h2>
+<h3 id="区间乘法与加法同时存在">区间乘法与加法同时存在</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=14">PDF 第 14 页</a></div>
+<p>设模数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>，懒标记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(m,b)</annotation></semantics></math> 表示对区间内每个值执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>↦</mo><mi>m</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">x\mapsto mx+b</annotation></semantics></math>。</p>
+<ul>
+<li><p>对长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 的区间，若其和为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>，执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u,v)</annotation></semantics></math> 后 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>←</mo><mi>u</mi><mi>S</mi><mo>+</mo><mi>k</mi><mi>v</mi><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S\gets uS+kv\pmod P</annotation></semantics></math>。</p></li>
+<li><p>旧标记先作用，新操作后作用，因此新标记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>m</mi><mo>,</mo><mi>u</mi><mi>b</mi><mo>+</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(um,ub+v)</annotation></semantics></math>。</p></li>
+<li><p>标记初值为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,0)</annotation></semantics></math>；区间乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(c,0)</annotation></semantics></math>，区间加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,c)</annotation></semantics></math>。</p></li>
+<li><p>下传时对孩子使用同一映射，合并仍是两个区间和相加。</p></li>
+</ul>
+<h3 id="两个仿射标记的复合次序">两个仿射标记的复合次序</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=15">PDF 第 15 页</a></div>
+<p>已有标记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">f(x)=2x+3</annotation></semantics></math>，随后执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>4</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">g(x)=4x+1</annotation></semantics></math>。实际变换为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>8</mn><mi>x</mi><mo>+</mo><mn>13</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>8</mn><mi>x</mi><mo>+</mo><mn>5</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">g(f(x))=8x+13,\qquad f(g(x))=8x+5.</annotation></semantics></math> 对长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>、原区间和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>，施加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b)</annotation></semantics></math> 后有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>=</mo><mi>a</mi><mi>S</mi><mo>+</mo><mi>b</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">S&#39;=aS+bL</annotation></semantics></math>。 若已有懒标记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(m,c)</annotation></semantics></math>，新操作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b)</annotation></semantics></math> 必须更新为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>m</mi><mo>,</mo><mi>a</mi><mi>c</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(am,ac+b)</annotation></semantics></math>。下传后父标记恢复为恒等 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,0)</annotation></semantics></math>。 练习：先区间加 3 再乘 2，和先乘 2 再加 3 有何不同？</p>
+<h3 id="仿射标记怎样下传到孩子">仿射标记怎样下传到孩子</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=16">PDF 第 16 页</a></div>
+<p>结点管理四个元素 [1,2,3,4]，先整段加 3 再整段乘 2。父结点和由 10 变为 44，待下传标记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,6)</annotation></semantics></math>。</p>
+<p>当只查询左半段时，将标记下传：左孩子和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>3</mn><mo>+</mo><mn>6</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">2\cdot3+6\cdot2=18</annotation></semantics></math>，右孩子和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>7</mn><mo>+</mo><mn>6</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>26</mn></mrow><annotation encoding="application/x-tex">2\cdot7+6\cdot2=26</annotation></semantics></math>，二者相加仍为 44。</p>
+<p>下传后父标记恢复为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,0)</annotation></semantics></math>，避免重复施加。</p>
+<h3 id="线段树结点摘要与懒标记复合">线段树结点摘要与懒标记复合</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=17">PDF 第 17 页</a></div>
+<ul>
+<li><p>线段树结点保存其区间的摘要；父结点摘要由左右孩子摘要通过结合运算合并，例如区间和使用加法、区间最大值使用 max。</p></li>
+<li><p>懒标记表示尚未下传到孩子的区间变换；若先执行变换 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>，再执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>，合成标记应为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>∘</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">g\circ f</annotation></semantics></math>，顺序不能颠倒。</p></li>
+<li><p>对区间和，区间加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 要增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo></mrow><annotation encoding="application/x-tex">d\times</annotation></semantics></math> 区间长度；区间乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 要把和乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>。混合加乘时可用仿射映射 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>↦</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">x\mapsto ax+b</annotation></semantics></math> 统一维护。</p></li>
+</ul>
+<div class="block">
+<p><span>测试</span> 先对整个区间加 2，再对子区间乘 3；与先乘 3 再加 2 的结果不同，可用该例检查懒标记合并顺序。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p3372">洛谷例题：P3372</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=18">PDF 第 18 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3372">P3372：线段树 1</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>支持区间增加与区间求和。</p></li>
+<li><p><strong>知识点应用：</strong>线段树维护区间和，懒标记延迟下传整段修改。</p></li>
+<li><p><strong>解题切入：</strong>区间完全覆盖时更新结点和标记，部分覆盖时先 push 再递归。</p></li>
+</ul>
+<h3 id="洛谷例题p3373">洛谷例题：P3373</h3>
+<div class="source-frame" id="pdf-frame-19" data-pdf-frame="19"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=19">PDF 第 19 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3373">P3373：线段树 2</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>支持区间乘、区间加与区间求和，查询答案对给定正整数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 取模。</p></li>
+<li><p><strong>知识点应用：</strong>乘法和加法标记需要按函数复合顺序更新。</p></li>
+<li><p><strong>解题切入：</strong>使用仿射标记，区间和、乘法标记和加法标记均按模 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 维护，复合及下传的乘积须使用足够宽的中间类型。单位标记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>m</mi></mrow><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1\bmod m,0)</annotation></semantics></math>。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>懒标记的组合次序</h3><div class="problem"><strong>问题</strong><p>线段树同时支持区间赋值和区间加法。一个节点先收到“赋值 4”，再收到“加 3”，后收到“赋值 2”。如何合成标记？</p></div><p><strong>解法与推导。</strong>可用 hasSet、setValue、addValue。赋值操作覆盖此前所有待下传操作，令 setValue=x、addValue=0；加法在有赋值标记时可直接增加 setValue，否则累加 addValue。上述序列最终等价于整段赋值 2。节点和同步更新为 len×2。下传时保持父节点操作的时间顺序。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>区间修改与查询是否相容</h3><p>若查询为区间最大值、最小值及和，区间加 c 时三种摘要分别变为 max+c、min+c、sum+c·len，因此可以直接更新节点并积累懒标记。若修改为取平方，原区间和不再足以确定新和，例如 [1,3] 与 [2,2] 的和均为 4，平方和却分别为 10、8。设计线段树时先验证节点摘要能否支持整段操作，再决定需要保存哪些额外信息。</p></div><div id="complete-program" class="program-example"><h3>懒标记线段树：区间赋值、区间加、区间和：完整实现</h3><h4>输入与约束</h4><p>输入 n,q（1≤n,q≤200000）和 n 个初值；操作 1 l r x 表示加法，2 l r x 表示赋值，3 l r 表示求和。所有初值、x 绝对值≤10000，保证中间值在 long long 范围内。</p><h4>输出</h4><p>逐行输出操作 3 的区间和。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>4 5
+1 2 3 4
+2 1 3 4
+1 2 4 3
+3 1 4
+2 2 3 2
+3 1 4</pre></div><div><strong>输出</strong><pre>25
+15</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>1 4
+-1
+1 1 1 3
+2 1 1 0
+1 1 1 -4
+3 1 1</pre></div><div><strong>输出</strong><pre>-4</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+struct Seg{
+    struct Node{long long sum=0,set=0,add=0;bool has=false;};
+    vector&lt;Node&gt; t;vector&lt;long long&gt;a;int n;
+    Seg(vector&lt;long long&gt; a):t(4*a.size()),a(move(a)),n((int)this-&gt;a.size()-1){build(1,1,n);}
+    void pull(int p){t[p].sum=t[p*2].sum+t[p*2+1].sum;}
+    void build(int p,int l,int r){
+        if(l==r){t[p].sum=a[l];return;}
+        int m=(l+r)/2;build(p*2,l,m);build(p*2+1,m+1,r);pull(p);
+    }
+    void assign(int p,int len,long long x){t[p]={x*len,x,0,true};}
+    void plus(int p,int len,long long x){
+        t[p].sum+=x*len;
+        if(t[p].has)t[p].set+=x;else t[p].add+=x;
+    }
+    void push(int p,int l,int r){
+        int m=(l+r)/2,L=m-l+1,R=r-m;
+        if(t[p].has){assign(p*2,L,t[p].set);assign(p*2+1,R,t[p].set);t[p].has=false;}
+        if(t[p].add){plus(p*2,L,t[p].add);plus(p*2+1,R,t[p].add);t[p].add=0;}
+    }
+    void update(int p,int l,int r,int L,int R,long long x,bool set){
+        if(L&lt;=l&amp;&amp;r&lt;=R){if(set)assign(p,r-l+1,x);else plus(p,r-l+1,x);return;}
+        push(p,l,r);int m=(l+r)/2;
+        if(L&lt;=m)update(p*2,l,m,L,R,x,set);
+        if(R&gt;m)update(p*2+1,m+1,r,L,R,x,set);
+        pull(p);
+    }
+    long long query(int p,int l,int r,int L,int R){
+        if(L&lt;=l&amp;&amp;r&lt;=R)return t[p].sum;
+        push(p,l,r);int m=(l+r)/2;long long res=0;
+        if(L&lt;=m)res+=query(p*2,l,m,L,R);
+        if(R&gt;m)res+=query(p*2+1,m+1,r,L,R);
+        return res;
+    }
+};
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,q;cin&gt;&gt;n&gt;&gt;q;vector&lt;long long&gt;a(n+1);
+    for(int i=1;i&lt;=n;i++)cin&gt;&gt;a[i];
+    Seg s(a);
+    while(q--){
+        int op,l,r;cin&gt;&gt;op&gt;&gt;l&gt;&gt;r;
+        if(op==3)cout&lt;&lt;s.query(1,1,n,l,r)&lt;&lt;&#x27;\n&#x27;;
+        else{long long x;cin&gt;&gt;x;s.update(1,1,n,l,r,x,op==2);}
+    }
+}</code></pre></div><p><a href="../programs/2.3.3.3.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>维护区间加与区间和时，节点长度 len 加 x，应怎样更新节点和？</p><details><summary>查看解析</summary><p>sum+=x*len，lazy+=x。</p></details></li><li><p>如果先加 3 再赋值 4，与先赋值 4 再加 3 是否等价？</p><details><summary>展开解析</summary><p>不等价，前者结果 4，后者 7；标记组合必须考虑非交换性。</p></details></li><li id="guided-practice"><p>若整个 [1,8] 都加 3，根的区间和应增加多少？</p><details><summary>给我一点提示</summary><p>每个元素都增加 3，共 8 项。</p></details><details><summary>看看答案</summary><p>24。若有懒标记，根的摘要直接更新即可。</p></details></li><li id="review-practice"><p>若节点只维护最大值，区间统一乘负数后能直接算新最大值吗？</p><details><summary>展开解析</summary><p>通常不能；新最大值来自原最小值，至少还需维护最小值。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考资料</h2><div class="source-frame" id="pdf-frame-20" data-pdf-frame="20"><a href="../../pdf/2.3.3.3-%E7%BA%BF%E6%AE%B5%E6%A0%91.pdf#page=20">PDF 第 20 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.3.3，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="1.4.4.1.html">1.4.4.1 前缀和</a><a href="2.3.3.2.html">2.3.3.2 树状数组</a><a href="3.2.4.1.html">3.2.4.1 可持久化线段树</a><a href="3.2.2.1.html">3.2.2.1 树链剖分</a></div></section></article></div><nav><a href="2.3.3.2.html">← 上一讲</a><a href="2.3.3.4.html">下一讲 →</a></nav></main></body></html>

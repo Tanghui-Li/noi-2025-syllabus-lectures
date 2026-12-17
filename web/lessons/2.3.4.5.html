@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>连通图与强连通图 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.4.5 · 难度 7</div><h1>连通图与强连通图</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">结构</a><a href="#chapter-2">操作</a><a href="#chapter-3">实现与代价</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">无向连通与有向强连通有何区别？</p><p><a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>中互相可达形成连通分量；<a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>中双向可达形成<span class="term-first" title="有向图中任意两点相互可达的极大顶点集合。">强连通分量</span>（SCC）。将每个 SCC 缩成一点得到 <a class="term-first" href="2.3.4.4.html" title="不含有向环的有向图。">DAG</a>，否则<a class="term-first" href="2.4.7.8.html" title="将一个分量合并为代表点并保留分量间连接的操作。">缩点</a>图的环意味着这些分量本应合并。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>强连通分量：</strong>有向图中任意两点相互可达的极大顶点集合。</span><span class="term-explanation"><strong>DAG：</strong>不含有向环的有向图。 <a class="term-source" href="2.3.4.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>缩点：</strong>将一个分量合并为代表点并保留分量间连接的操作。 <a class="term-source" href="2.4.7.8.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">结构</h2>
+<h3 id="要维护的信息">要维护的信息</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 无向图连通分量与有向图强连通分量描述不同的可达关系。强连通分量缩点后得到的凝聚图一定是 DAG。</p>
+</div>
+<h3 id="结构及操作">结构及操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>无向图连通是任意两点之间存在路径；</p></li>
+<li><p>有向图强连通是任意两点互相可达。</p></li>
+<li><p>强连通分量是极大的强连通子图。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>1→2→3→1，3→4，4→5→4，则 SCC 为 {1,2,3}、{4,5}，缩点后只有从前者到后者的边。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>无向图中两点间存在路径即连通；有向图强连通要求任意两点相互可达。边 1→2→3 使底层无向图连通，却不强连通。</p><p>加入 3→1 后三个点可互相到达，构成一个强连通分量。强连通是等价关系，可将每个最大分量缩成一点，形成 DAG。</p></div><div data-demo="2.3.4.5"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">操作</h2>
+<h3 id="操作规则">操作规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>无向连通分量用 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a>/<a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 标记；<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p></li>
+<li><p>强连通分量可用 <a class="term-first" href="2.4.7.8.html" title="利用原图 DFS 离开顺序及反图遍历求强连通分量的算法。">Kosaraju</a> 两次 DFS 或 Tarjan 一次 DFS。<span class="term-explanations"><span class="term-explanation"><strong>Kosaraju：</strong>利用原图 DFS 离开顺序及反图遍历求强连通分量的算法。 <a class="term-source" href="2.4.7.8.html">详见本术语课程</a></span></span></p></li>
+<li><p>Tarjan 维护 <a class="term-first" href="2.4.7.10.html" title="按深度优先遍历的首次访问顺序分配的编号。">dfn</a>、<a class="term-first" href="2.4.7.9.html" title="无向图 DFS 中记录当前子树可经树边和至多一条返祖边到达的最早访问编号。">low</a> 和栈。<span class="term-explanations"><span class="term-explanation"><strong>dfn：</strong>按深度优先遍历的首次访问顺序分配的编号。 <a class="term-source" href="2.4.7.10.html">详见本术语课程</a></span><span class="term-explanation"><strong>low：</strong>无向图 DFS 中记录当前子树可经树边和至多一条返祖边到达的最早访问编号。 <a class="term-source" href="2.4.7.9.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="一次操作的过程">一次操作的过程</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>有向环上的顶点彼此可达，属于同一 SCC；</p></li>
+<li><p>将每个 SCC 缩成一个点后，环内部边消失，分量间关系无环。</p></li>
+</ul>
+<h3 id="连通与强连通的区别">连通与强连通的区别</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>无向图只要求任意两点之间存在路径；有向图强连通要求任意两点互相可达。</p></li>
+<li><p>图 1→2→3 只有三个单点强连通分量；加边 3→1 后三点同属一个分量。</p></li>
+<li><p>将每个强连通分量缩成一个点后得到 DAG；若缩点图有环，环上的分量应是同一个强连通分量。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与代价</h2>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">void tarjan(int u){ dfn[u]=low[u]=++tim; st.push(u); in[u]=1;
+ for(int v:g[u]) if(!dfn[v]) tarjan(v),low[u]=min(low[u],low[v]);
+ else if(in[v]) low[u]=min(low[u],dfn[v]);
+ if(low[u]==dfn[u]){ /* pop one SCC */ }
+}</code></pre></div>
+<h3 id="操作代价">操作代价</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 求连通分量或 SCC 均可 O(n+m)；缩点图最多保留原图的 O(m) 条边。</p>
+</div>
+<h3 id="边界与维护">边界与维护</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>Tarjan 只有对仍在栈中的已访问顶点才用 dfn 更新 low；</p></li>
+<li><p>无向图需按边编号处理父边和<a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">平行边</a>。<span class="term-explanations"><span class="term-explanation"><strong>平行边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="强连通分量的缩点图">强连通分量的缩点图</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>强连通分量（SCC）是极大的顶点集合，其中任意两点互相可达；SCC 把有向图划分成互不相交的分量。</p></li>
+<li><p>把每个 SCC 缩成一个点，分量间边形成的缩点图一定是 DAG；若缩点图仍有环，则环上的分量应属于同一 SCC。</p></li>
+<li><p>Tarjan 算法用 DFS 序、low 值和栈识别 SCC；Kosaraju 算法通过原图和反图的两次 DFS 求分量。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="从原图得到缩点图">从原图得到缩点图</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=11">PDF 第 11 页</a></div>
+<p>有向边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>→</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>→</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>→</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>→</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo>→</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo>→</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>→</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1\to2,2\to1,2\to3,1\to3,3\to4,4\to3,4\to5</annotation></semantics></math>。 强连通分量为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mi>B</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mi>C</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>5</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">A=\{1,2\}, B=\{3,4\}, C=\{5\}</annotation></semantics></math>，缩点后为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>B</mi><mo>→</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">A\to B\to C</annotation></semantics></math>。 跨分量的两条边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>→</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>→</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2\to3,1\to3</annotation></semantics></math> 同时映射为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\to B</annotation></semantics></math>。求可达性或最大权路径时可去重；若题目统计原边选择数，则要明确是否保留重边。 缩点 DAG 的<a class="term-first" href="2.4.7.5.html" title="有向无环图中每条边起点均排在终点之前的顺序。">拓扑序</a>给出分量级依赖关系。<span class="term-explanations"><span class="term-explanation"><strong>拓扑序：</strong>有向无环图中每条边起点均排在终点之前的顺序。 <a class="term-source" href="2.4.7.5.html">详见本术语课程</a></span></span></p>
+<h3 id="缩点后的重边与权值语义">缩点后的重边与权值语义</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=12">PDF 第 12 页</a></div>
+<p>若 1、2 互相可达，3、4 互相可达，并有边 1 到 3 和 2 到 4，则凝聚图仅两个分量，方向为前者到后者。</p>
+<p>求最长点权路径时可把每个分量的顶点权求和（问题需允许收集所有顶点），平行边可去重；若统计边区分的路径，则可能需要保留重数。</p>
+<h3 id="洛谷例题p3387">洛谷例题：P3387</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3387">P3387：缩点</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求强连通分量并缩点，在缩点 DAG 上求最大权路径。</p></li>
+<li><p><strong>知识点应用：</strong>Tarjan 求 SCC，缩点后进行 DAG <a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">动态规划</a>。<span class="term-explanations"><span class="term-explanation"><strong>动态规划：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>先求 SCC 编号，再构造分量间边并按拓扑序 DP。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>缩点后进行路径 DP</h3><div class="problem"><strong>问题</strong><p>有向图边 1→2、2→1、2→3、3→4、4→3、4→5。每个点权为 1，允许重复走边但每点只计一次，求从 1 出发最多访问几个不同顶点。</p></div><p><strong>解法与推导。</strong>SCC 为 {1,2}、{3,4}、{5}，缩点得到一条 DAG 链，节点权分别 2,2,1。强连通分量内部可以从任意进入点走到所有点并到达指定出口，因此转为 DAG 最大权路径，答案 5。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>缩点后的图为何无环</h3><p>将有向图的每个强连通分量收缩成一个顶点。若缩点图存在由多个分量构成的有向环，环上各分量之间均可相互到达，因此原本应属于同一强连通分量，产生矛盾。缩点图必为 DAG，可在其上做拓扑动态规划。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>有向图弱连通是否意味着强连通？</p><details><summary>查看解析</summary><p>不意味着。例如 1→2 只有单向可达。</p></details></li><li><p>若原题要求<a class="term-first" href="1.3.4.1.html" title="不重复经过顶点的路径。">简单路径</a>，能直接把 SCC 权值全部相加吗？<span class="term-explanations"><span class="term-explanation"><strong>简单路径：</strong>不重复经过顶点的路径。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>不能保证，强连通只保证可达，不保证存在遍历所有点的简单路径。</p></details></li><li id="guided-practice"><p>仅有 1→2、2→1、2→3，强连通分量？</p><details><summary>给我一点提示</summary><p>3 无法回到前两点。</p></details><details><summary>看看答案</summary><p>{1,2}、{3}。</p></details></li><li id="review-practice"><p>两个不同强连通分量能否同时存在彼此方向的边？</p><details><summary>展开解析</summary><p>不能。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.3.4.5-%E8%BF%9E%E9%80%9A%E5%9B%BE%E4%B8%8E%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.4.5，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.4.4.html">← 上一讲</a><a href="2.3.4.6.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>计算机网络和Internet的基本概念 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.1.3-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%92%8CInternet%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.1.3 · 难度 1</div><h1>计算机网络和Internet的基本概念</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">连接</a><a href="#chapter-2">访问与评测</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">浏览器输入域名后怎样找到服务器？</p><p>计算机网络通过<a class="term-first" href="3.4.10.3.html" title="分布式参与者根据各自输入和已有消息决定后续通信与输出的规则。">通信协议</a>交换数据。<span class="term-first" title="网络中用于标识接口并参与寻址的数字地址。">IP 地址</span>用于寻址和路由，TCP 提供可靠有序的<a class="term-first" href="1.1.7.html" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</a>流，UDP 提供数据报服务；<span class="term-first" title="查询域名所对应的地址等记录的分布式系统。">DNS</span> 将域名解析为地址等记录，<span class="term-first" title="客户端与服务器交换请求及响应的应用层协议。">HTTP</span>/<span class="term-first" title="通常通过 TLS 提供加密、完整性保护和身份认证的 HTTP 通信。">HTTPS</span> 用于应用层网页通信。局域网和互联网分别描述局部网络与互联网络。<span class="term-explanations"><span class="term-explanation"><strong>通信协议：</strong>分布式参与者根据各自输入和已有消息决定后续通信与输出的规则。 <a class="term-source" href="3.4.10.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>IP 地址：</strong>网络中用于标识接口并参与寻址的数字地址。</span><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span><span class="term-explanation"><strong>DNS：</strong>查询域名所对应的地址等记录的分布式系统。</span><span class="term-explanation"><strong>HTTP：</strong>客户端与服务器交换请求及响应的应用层协议。</span><span class="term-explanation"><strong>HTTPS：</strong>通常通过 TLS 提供加密、完整性保护和身份认证的 HTTP 通信。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">连接</h2>
+<h3 id="设备如何连接">设备如何连接</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.1.3-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%92%8CInternet%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>局域网（LAN）连接较小范围内设备；互联网由大量互联网络构成。</p></li>
+<li><p>IP 地址用于网络层寻址，路由器把数据包转发到其他网络。</p></li>
+<li><p><span class="term-first" title="通信双方共同遵守的数据格式和交互规则。">协议</span>是通信双方遵循的规则；TCP 提供可靠有序的字节流。<span class="term-explanations"><span class="term-explanation"><strong>协议：</strong>通信双方共同遵守的数据格式和交互规则。</span></span></p></li>
+</ul>
+<h3 id="拆解一个-url">拆解一个 URL</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.1.3-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%92%8CInternet%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=3">PDF 第 3 页</a></div>
+<p><code>https://example.com/problem/1</code></p>
+<ul>
+<li><p><code>https</code>：协议；</p></li>
+<li><p><code>example.com</code>：域名；</p></li>
+<li><p><code>/problem/1</code>：资源路径。</p></li>
+</ul>
+<p>DNS 查询域名记录；应用使用解析得到的地址建立连接。HTTPS 使用 <span class="term-first" title="在网络连接上提供加密及身份认证等保护的协议。">TLS</span> 提供加密、完整性保护与服务器身份认证。<span class="term-explanations"><span class="term-explanation"><strong>TLS：</strong>在网络连接上提供加密及身份认证等保护的协议。</span></span></p>
+<h3 id="ip端口与传输层">IP、端口与传输层</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.1.3-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%92%8CInternet%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>IP 地址标识网络接口的网络层位置；端口号标识主机上的传输层端点。一个服务通常由协议、IP 地址和端口共同定位。</p></li>
+<li><p>TCP 提供面向连接、可靠、有序的字节流；UDP 提供数据报传输，不保证送达和顺序。</p></li>
+<li><p>HTTP 是应用层协议；HTTPS 在 HTTP 与传输层之间加入 TLS，提供加密、完整性保护和服务器身份认证。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>输入网址后，浏览器通常先查询 DNS，再与服务器建立连接并发出 HTTP 请求（HTTPS 使用加密认证）。路由器在网络之间转发分组；同一网页资源可能分多次传输。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>DNS（域名系统）查询域名对应的地址记录。IP 地址用于网络寻址，端口用于定位通信端点。HTTP 是交换请求和响应的协议，HTTPS 通常利用 TLS 加密并验证服务器身份。</p><p>打开网页可能需要多次请求；断网、名称解析失败和服务器错误发生于不同环节。排查时逐步确认网络连接、地址查询、服务器响应。</p></div><div data-demo="1.1.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">访问与评测</h2>
+<h3 id="一次传统-https-访问">一次传统 HTTPS 访问</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.1.3-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%92%8CInternet%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=5">PDF 第 5 页</a></div>
+<ol>
+<li><p>查询 DNS，得到目标地址（也可能使用缓存）；</p></li>
+<li><p>建立 TCP 连接和 TLS 会话；</p></li>
+<li><p>发送 HTTP 请求，接收响应状态与内容；</p></li>
+<li><p>浏览器解析页面，并按需请求其他资源。</p></li>
+</ol>
+<p>HTTP/3 使用基于 UDP 的 QUIC；上述步骤对应常见的 HTTP/1.1 或 HTTP/2。</p>
+<h3 id="定位网络请求失败的环节">定位网络请求失败的环节</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.1.3-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%92%8CInternet%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=6">PDF 第 6 页</a></div>
+<p>域名可解析但无法建立连接时，检查网络路径、端口与服务状态。收到 HTTP 404 则已获得应用层响应，应检查请求路径。</p>
+<p>DNS、连接、TLS、HTTP 分别承担不同职责。</p>
+<h3 id="在线评测与网络性能">在线评测与网络性能</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.1.3-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%92%8CInternet%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>在线评测系统接收源码，在服务器编译、执行、比较输出并返回结果。</p></li>
+<li><p>带宽是单位时间可传输的数据量；延迟是通信所需时间。</p></li>
+<li><p>提交成功与程序通过是两个不同事件；网络延迟不会直接变成评测程序的 <a class="term-first" href="1.1.1.html" title="执行机器指令、进行运算和控制的部件。">CPU</a> 用时。<span class="term-explanations"><span class="term-explanation"><strong>CPU：</strong>执行机器指令、进行运算和控制的部件。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>分层理解一次网页访问</h3><div class="problem"><strong>问题</strong><p>同学能够连接校园网，也能 ping 通服务器 IP，但浏览器访问域名失败。列出定位问题的分层检查顺序。</p></div><p><strong>解法与推导。</strong>先检查 IP 配置和到目标的连通性，再查 DNS 是否返回正确地址；若解析正常，检查服务器端口、TCP 连接和 HTTPS 握手，最后检查 HTTP 状态。ICMP 成功并不保证 TCP 端口或网页服务正常。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>域名解析失败但仍能 ping 通一个已知 IP，优先排查哪个环节？</p><details><summary>查看解析</summary><p>DNS 配置或解析服务；也需结合实际网络环境检查，ping 成功只表明相应 ICMP 可达。</p></details></li><li><p>下载一个 10 MiB 文件时，为什么不能简单认为传输时间等于文件大小除以网卡标称速率？</p><details><summary>展开解析</summary><p>实际吞吐受瓶颈链路、协议开销、拥塞、服务器速度与丢包影响。</p></details></li><li id="guided-practice"><p>能访问 IP 但域名打不开，检查什么？</p><details><summary>给我一点提示</summary><p>两种访问方式的区别。</p></details><details><summary>看看答案</summary><p>检查 DNS 解析，同时考虑服务器是否要求正确的域名。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.1.3-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%92%8CInternet%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.1.3，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+</ul>
+</section></article></div><nav><a href="1.1.2.html">← 上一讲</a><a href="1.1.4.html">下一讲 →</a></nav></main></body></html>

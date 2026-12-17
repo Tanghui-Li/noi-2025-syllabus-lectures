@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>算法概念 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.1.1-%E7%AE%97%E6%B3%95%E6%A6%82%E5%BF%B5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.1.1 · 难度 1</div><h1>算法概念</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">算法与规格</a><a href="#chapter-2">正确性与效率</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">怎样证明一个算法对所有合法输入都正确？</p><p>算法是对一类输入求解指定问题的有限、明确步骤。正确性要求对所有合法输入得到规定结果，终止性要求有限步结束；效率以输入规模与资源消耗描述。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">算法与规格</h2>
+<h3 id="求一列整数的最大值">求一列整数的最大值</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.1.1-%E7%AE%97%E6%B3%95%E6%A6%82%E5%BF%B5.pdf#page=2">PDF 第 2 页</a></div>
+<p>输入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\ge1</annotation></semantics></math> 个整数，输出其最大值。示例 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>5</mn><mo>,</mo><mo>−</mo><mn>2</mn><mo>,</mo><mo>−</mo><mn>8</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-5,-2,-8,-1)</annotation></semantics></math>。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">扫描位置</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">元素</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">-5</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">-8</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">当前最大</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">-5</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>初始化为第一个元素，依次比较剩余元素。</p>
+<h3 id="完整实现">完整实现</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.1.1-%E7%AE%97%E6%B3%95%E6%A6%82%E5%BF%B5.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">#include &lt;iostream&gt;
+int main(){
+    int n; std::cin&gt;&gt;n; // n &gt;= 1
+    int mx; std::cin&gt;&gt;mx;
+    for(int i=1;i&lt;n;++i){
+        int x; std::cin&gt;&gt;x;
+        if(x&gt;mx) mx=x;
+    }
+    std::cout&lt;&lt;mx&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<div class="embedded-example"><p class="example-label">示例</p><p>求最大值：令 best 为首元素，依次与后续元素比较并更新。<a class="term-first" href="1.4.5.1.html" title="每次循环迭代前后都成立、用于论证程序正确性的性质。">循环不变量</a>是 best 等于已处理前缀最大值，遍历结束即为答案。<span class="term-explanations"><span class="term-explanation"><strong>循环不变量：</strong>每次循环迭代前后都成立、用于论证程序正确性的性质。 <a class="term-source" href="1.4.5.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>求非空<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>最大值，初始取首项，再逐个比较。处理前 k 项后，当前值恰为这 k 项最大值，这就是循环不变量。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><p>算法还需要终止，明确输入输出范围及资源开销。该算法比较 n−1 次，只需常数额外空间。</p></div><div data-demo="1.4.1.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">正确性与效率</h2>
+<h3 id="初始化保持终止">初始化、保持、终止</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.1.1-%E7%AE%97%E6%B3%95%E6%A6%82%E5%BF%B5.pdf#page=4">PDF 第 4 页</a></div>
+<p>处理完前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 个元素后，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>x</mi><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">mx=\max(a_1,\ldots,a_i)</annotation></semantics></math>。</p>
+<ul>
+<li><p>初始 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i=1</annotation></semantics></math>，命题成立。</p></li>
+<li><p>若下一项更大则替换，否则保留最大值；命题继续成立。</p></li>
+<li><p>每轮 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 增加 1，最终 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i=n</annotation></semantics></math>，故算法终止且输出满足规格。</p></li>
+</ul>
+<h3 id="比较次数与空间">比较次数与空间</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.1.1-%E7%AE%97%E6%B3%95%E6%A6%82%E5%BF%B5.pdf#page=5">PDF 第 5 页</a></div>
+<p>执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 次大小比较，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Theta(n)</annotation></semantics></math>，额外空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。在仅允许比较的模型中，对互不相同的输入，除最大元素外，每个元素都必须至少输掉一次比较；一次比较至多淘汰一个候选，所以最坏至少需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 次。</p>
+<h3 id="从最大值推广到同时求最小值">从最大值推广到同时求最小值</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.1.1-%E7%AE%97%E6%B3%95%E6%A6%82%E5%BF%B5.pdf#page=6">PDF 第 6 页</a></div>
+<p>每两个元素先比较一次，较小者与当前最小值比较、较大者与当前最大值比较。</p>
+<p>偶数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 时第一对只需 1 次，之后每对 3 次，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>n</mi><mi>/</mi><mn>2</mn><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3n/2-2</annotation></semantics></math> 次比较，比独立两遍的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2n-2</annotation></semantics></math> 次少。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.1.1-%E7%AE%97%E6%B3%95%E6%A6%82%E5%BF%B5.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 写出求数组最小值的算法，并说明循环不变量和复杂度。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>用循环不变量证明算法</h3><div class="problem"><strong>问题</strong><p>给定非空数组，要求返回最左侧最大值的<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>。设计单遍算法并证明其正确性。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><p><strong>解法与推导。</strong>初始化 best=0，扫描 i=1..n−1，仅当 a[i]&gt;a[best] 时更新 best。不变量：每轮开始时 best 是已处理前缀中最大值最早出现的位置。新元素更大则成为唯一更优候选，等大则保留先前位置。时间 O(n)，辅助空间 O(1)。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>全为负数时 best 初始化为 0 有何问题？</p><details><summary>查看解析</summary><p>可能输出输入中不存在的 0；应初始化为首元素或适当下界。</p></details></li><li><p>把更新条件改成 &gt;= 会返回哪个最大值？</p><details><summary>展开解析</summary><p>最右侧最大值的下标。</p></details></li><li id="guided-practice"><p>全负数组能否初始化最大值为 0？</p><details><summary>给我一点提示</summary><p>答案必须来自输入。</p></details><details><summary>看看答案</summary><p>不能，会错误输出 0。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.1.1-%E7%AE%97%E6%B3%95%E6%A6%82%E5%BF%B5.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.1.1，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.4.3.html">← 上一讲</a><a href="1.4.1.2.html">下一讲 →</a></nav></main></body></html>

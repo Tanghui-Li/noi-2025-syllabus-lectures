@@ -1,0 +1,190 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>网络流 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.3.3.4 · 难度 8</div><h1>网络流</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">流量与残量网络</a><a href="#chapter-2">Dinic</a><a href="#chapter-3">最大流建模</a><a href="#chapter-4">费用流</a><a href="#chapter-5">实现细节</a><a href="#practice">练习</a><a href="#chapter-6">参考资料</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">想象供水管网，每条管道都有容量限制，分叉点不能凭空产生或消失水流。<span class="term-first" title="满足容量和流量守恒约束的最大源汇净流量。">最大流</span>就是求从水源到终点最多能送多少水。<span class="term-explanations"><span class="term-explanation"><strong>最大流：</strong>满足容量和流量守恒约束的最大源汇净流量。</span></span></p><p><span class="term-first" title="在有容量限制的网络中满足中间点流量守恒的流量分配模型。">网络流</span>在有向容量网络中满足容量约束及中间节点流守恒，目标是最大化源汇流量。<span class="term-first" title="记录当前流还可增加或撤销多少流量的网络。">残量网络</span>记录可增广及可撤销流量。最大流<span class="term-first" title="分开源汇时，源侧到汇侧边容量和最小的划分。">最小割</span>定理说明最优流量等于最小 s-t 割容量；<span class="term-first" title="重复构建残量分层网络并求阻塞流的最大流算法。">Dinic</span> 使用 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 分层与<span class="term-first" title="使当前分层网络中每条源汇路径至少有一条边饱和的流。">阻塞流</span>。<span class="term-explanations"><span class="term-explanation"><strong>网络流：</strong>在有容量限制的网络中满足中间点流量守恒的流量分配模型。</span><span class="term-explanation"><strong>残量网络：</strong>记录当前流还可增加或撤销多少流量的网络。</span><span class="term-explanation"><strong>最小割：</strong>分开源汇时，源侧到汇侧边容量和最小的划分。</span><span class="term-explanation"><strong>Dinic：</strong>重复构建残量分层网络并求阻塞流的最大流算法。</span><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>阻塞流：</strong>使当前分层网络中每条源汇路径至少有一条边饱和的流。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">流量与残量网络</h2>
+<h3 id="容量网络中的流量分配">容量网络中的流量分配</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=2">PDF 第 2 页</a></div>
+<p><strong>流网络</strong>是带源点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>、汇点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 和非负边容量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(u,v)</annotation></semantics></math> 的<a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>。流量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(u,v)</annotation></semantics></math> 满足容量约束 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">0\le f(u,v)\le c(u,v)</annotation></semantics></math>，并在除源汇外的每个顶点满足流量守恒：流入总量等于流出总量。流的值是源点流出的净流量。<strong>最大流问题</strong>要求使流值最大。<span class="term-explanations"><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="残量网络与反向边">残量网络与反向边</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=3">PDF 第 3 页</a></div>
+<p>给定当前流 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>，边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u,v)</annotation></semantics></math> 的正向剩余容量为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c(u,v)-f(u,v)</annotation></semantics></math>；同时可以沿反向边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v,u)</annotation></semantics></math> 撤销最多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(u,v)</annotation></semantics></math> 的已有流量。由这些可继续调整的容量构成<strong>残量网络</strong>。反向边是算法能够修正先前选择的关键：一次增广可能改变已有流量路径，而不只是不断添加新路径。</p>
+<h3 id="残量边为什么不可省略">残量边为什么不可省略</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>设原图有 s→a、s→b、a→b、a→t、b→t 五条单位容量边。先沿 s→a→b→t 送 1 单位流。</p></li>
+<li><p>此时 s→b→a→t 是残量路径；中间的 b→a 为反向边，撤销 a→b 上的 1 单位流。</p></li>
+<li><p>最终流量为 2，等价于分别沿 s→a→t 和 s→b→t 送流。</p></li>
+</ul>
+<h3 id="一次残量反向增广的演算">一次残量反向增广的演算</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=5">PDF 第 5 页</a></div>
+<p>容量均为 1 的边：s 到 a、s 到 b、a 到 b、a 到 t、b 到 t。先沿 s-a-b-t 增广 1。</p>
+<p>此时残量网络出现 b 到 a 的反向边，可沿 s-b-a-t 再增广 1，撤回 a 到 b 上的旧流。</p>
+<p>最终两条路径 s-a-t、s-b-t 同时有流，总流量 2。</p>
+<h3 id="增广路与最大流最小割">增广路与最大流最小割</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=6">PDF 第 6 页</a></div>
+<p><strong><a class="term-first" href="3.3.3.6.html" title="匹配中连接两个未匹配点的交替路径；流网络中指残量为正的源汇路径。">增广路</a></strong>是残量网络中从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 的路径，其瓶颈容量为路径上最小残量。沿路径增加瓶颈流量可提高流值。<strong>割</strong>是把顶点划分为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>,</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">S,T</annotation></semantics></math> 两部分且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>∈</mo><mi>S</mi><mo>,</mo><mi>t</mi><mo>∈</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">s\in S,t\in T</annotation></semantics></math>；割容量为从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 指向 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> 的边容量之和。最大流最小割定理：最大流值等于最小割容量；当残量网络中不存在增广路时，当前流为最大流。<span class="term-explanations"><span class="term-explanation"><strong>增广路：</strong>匹配中连接两个未匹配点的交替路径；流网络中指残量为正的源汇路径。 <a class="term-source" href="3.3.3.6.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>s→a 容量 3，s→b 容量 2，a→t 容量 2，b→t 容量 3，a→b 容量 1。先沿两条直达路径送 4，再沿 s-a-b-t 送 1，最大流 5。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>s→a 容量 4、s→b 容量 3，a→t 容量 2、b→t 容量 5，另有 a→b 容量 2。可以沿 s→a→t 送 2，s→a→b→t 送 2，s→b→t 送 3，总流 7。源点出边总容量恰为 7，所以已达最优。</p><p>残量网络允许通过反向边撤回早先的分配，这是后续增广能修正局部选择的原因。最大流结束时，残量图中源点可达集合还给出一个最小割。</p></div><div data-demo="3.3.3.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">Dinic</h2>
+<h3 id="dinic-的分层网络">Dinic 的分层网络</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=7">PDF 第 7 页</a></div>
+<p>Dinic 算法先用 BFS 在残量网络中计算从源点出发的最短距离，称为层次 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>e</mi><mi>v</mi><mi>e</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">level[v]</annotation></semantics></math>。只保留满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>e</mi><mi>v</mi><mi>e</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>l</mi><mi>e</mi><mi>v</mi><mi>e</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">level[v]=level[u]+1</annotation></semantics></math> 的残量边，得到<strong>分层网络</strong>。随后 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 沿分层边寻找增广流，直到无法继续，得到阻塞流：分层网络中不存在从源到汇的剩余增广路。再重新 BFS，直到汇点不可达。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="当前弧优化">当前弧优化</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=8">PDF 第 8 页</a></div>
+<p>DFS 中维护每个顶点当前正在检查的边编号 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>u</mi><mi>r</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">cur[u]</annotation></semantics></math>，称为<strong>当前弧</strong>。若某条边已无法继续产生增广流，后续 DFS 不必重新检查它。每次 DFS 从当前弧继续，避免重复扫描无效边。实现常用边<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>存储正反向边，正反边编号互为<a class="term-first" href="1.2.4.6.html" title="对应位不同则为 1、相同则为 0 的运算。">异或</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>，便于更新 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mtext mathvariant="normal">cap</mtext></msup><mo>−</mo><mo>=</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">e^\text{cap}\mathrel{-}=f</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mtext mathvariant="normal">rev.cap</mtext></msup><mo>+</mo><mo>=</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">e^\text{rev.cap}\mathrel{+}=f</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>异或：</strong>对应位不同则为 1、相同则为 0 的运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p>
+<h3 id="dinic-的正确性与复杂度">Dinic 的正确性与复杂度</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=9">PDF 第 9 页</a></div>
+<p>BFS 层次严格沿残量边递增，因此分层网络中的路径是残量网络中的最短增广路。阻塞流完成后，当前最短距离层次上的所有增广路都被消除；下一轮最短增广路长度严格增加。算法最终在不存在增广路时终止，由最大流最小割定理得到最大流。一般整数容量网络中，Dinic 常见上界为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>V</mi><mn>2</mn></msup><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(V^2E)</annotation></semantics></math>；<a class="term-first" href="3.3.3.6.html" title="在二分图中选择互不共享端点的边。">二分图匹配</a>网络等特殊结构有更好的界。<span class="term-explanations"><span class="term-explanation"><strong>二分图匹配：</strong>在二分图中选择互不共享端点的边。 <a class="term-source" href="3.3.3.6.html">详见本术语课程</a></span></span></p>
+<h3 id="残量边的存储">残量边的存储</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=10">PDF 第 10 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct E {int to,rev; long long cap;};
+vector&lt;vector&lt;E&gt;&gt; g;
+void add(int u,int v,long long c){
+  // assume u != v; self-loops can be discarded for max flow
+  E a{v,(int)g[v].size(),c};
+  E b{u,(int)g[u].size(),0};
+  g[u].push_back(a);g[v].push_back(b);
+}</code></pre></div>
+<p>每条原始有向边拥有自己的反向残量边。允许<a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">平行边</a>；若有<a class="term-first" href="1.3.4.1.html" title="起点与终点相同的边。">自环</a>，最大流建模时可直接忽略。<span class="term-explanations"><span class="term-explanation"><strong>平行边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>自环：</strong>起点与终点相同的边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="分层与当前弧">分层与当前弧</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool bfs(int s,int t){
+  fill(level.begin(),level.end(),-1);
+  queue&lt;int&gt; q; q.push(s);level[s]=0;
+  while(!q.empty()){
+    int u=q.front();q.pop();
+    for(auto &amp;e:g[u]) if(e.cap&gt;0 &amp;&amp; level[e.to]&lt;0){
+      level[e.to]=level[u]+1;q.push(e.to);
+    }
+  }
+  return level[t]&gt;=0;
+}</code></pre></div>
+<p><code>level</code> 与 <code>cur</code> 的长度均为顶点数。</p>
+<h3 id="沿层次图发送流量">沿层次图发送流量</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="cpp">long long dfs(int u,int t,long long lim){
+  if(u==t || lim==0) return lim;
+  for(int &amp;i=cur[u];i&lt;(int)g[u].size();++i){
+    E &amp;e=g[u][i];
+    if(e.cap&gt;0 &amp;&amp; level[e.to]==level[u]+1){
+      long long f=dfs(e.to,t,min(lim,e.cap));
+      if(f){e.cap-=f;g[e.to][e.rev].cap+=f;return f;}
+    }
+  }
+  return 0;
+}</code></pre></div>
+<p>引用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 会记录当前弧的位置；若当前弧仍可送流，成功返回时不提前跳过它。</p>
+<h3 id="主循环与最小割">主循环与最小割</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=13">PDF 第 13 页</a></div>
+<div class="code-box"><pre><code class="cpp">long long maxflow(int s,int t){ // s != t
+  long long ans=0,f;
+  while(bfs(s,t)){
+    fill(cur.begin(),cur.end(),0);
+    while((f=dfs(s,t,INF))&gt;0) ans+=f;
+  }
+  return ans;
+}</code></pre></div>
+<p>取足够大的 <code>INF</code>；最终 BFS 从源点可达的顶点构成一个最小割的源点侧。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">最大流建模</h2>
+<h3 id="最大流建模中的容量语义">最大流建模中的容量语义</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>源点代表资源供给端，汇点代表需求接收端；中间边容量表达资源、任务、通道或选择的上限。</p></li>
+<li><p>二分图匹配可设源到左部容量 1、左到右的可选边容量 1、右部到汇容量 1；最大流值等于<a class="term-first" href="3.3.3.6.html" title="使互不共享端点的匹配边数最多的方案。">最大匹配</a>边数。<span class="term-explanations"><span class="term-explanation"><strong>最大匹配：</strong>使互不共享端点的匹配边数最多的方案。 <a class="term-source" href="3.3.3.6.html">详见本术语课程</a></span></span></p></li>
+<li><p>多个约束同时作用时，可通过拆点和容量边表达顶点容量；建模后应检查每单位流是否对应一个合法方案，反向边是否能撤销先前选择。</p></li>
+</ul>
+<h3 id="洛谷例题p3376">洛谷例题：P3376</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=15">PDF 第 15 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3376">P3376：最大流</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>给定有向网络、源点和汇点，求最大流量。</p></li>
+<li><p><strong>知识点应用：</strong>最大流通过残量网络上的增广路不断增加流量；Dinic 用 BFS 分层图和 DFS 当前弧优化增广。</p></li>
+<li><p><strong>解题切入：</strong>建立反向边维护残量，重复构造层次图并在层次图上发送阻塞流。</p></li>
+</ul>
+<h3 id="洛谷例题p2762">洛谷例题：P2762</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=16">PDF 第 16 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P2762">P2762：太空飞行计划问题</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>选择若干实验以获得收益，同时需要购买实验所需设备，求最大净收益并输出方案。</p></li>
+<li><p><strong>知识点应用：</strong>将实验收益和设备成本建模为最大权闭合子图，再转化为 s-t 最小割／最大流。</p></li>
+<li><p><strong>解题切入：</strong>源点连接正收益实验，负收益设备连接汇点，实验到所需设备连无限容量边；最小割给出最优选择。</p></li>
+</ul>
+<h3 id="为何最小割给出最大净收益">为何最小割给出最大净收益</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=17">PDF 第 17 页</a></div>
+<p>设实验收益总和为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>，源点侧代表选择的实验和购买的设备。将依赖边容量设为大于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> 的数。因为把所有实验和设备留在汇点侧的割容量为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>，最小割不会切断依赖边，故选择的每项实验均配有所需设备。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cap</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>,</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∉</mo><mi>S</mi></mrow></munder><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><mi>P</mi><mo>−</mo><mtext mathvariant="normal">净收益</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{cap}(S,T)=\sum_{i\notin S}p_i+\sum_{j\in S}c_j=P-\text{净收益}.</annotation></semantics></math> 因此最大净收益为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>−</mo><mo>mincut</mo></mrow><annotation encoding="application/x-tex">P-\operatorname{mincut}</annotation></semantics></math>。最大流结束后，从源点沿正残量边可达的顶点给出一组最优选择。</p>
+<div class="extension"><h3 id="extension">下界、容量与费用：选择合适的网络流模型</h3><p>普通最大流只限制 0≤f≤c，并最大化源汇净流量。若要求每条边至少运输 l，则可令 f=l+g，得到 0≤g≤c−l；固定的下界部分会使各节点产生流量盈余或亏损。引入超级源汇，将这些不平衡量转成必须饱和的边，通过最大流检查可行性。</p><p>设 b[v]=Σ入边下界−Σ出边下界，则剩余流需要满足 Σ出 g−Σ入 g=b[v]。若 b[v]&gt;0，加超级源 S&#x27;→v 容量 b[v]；若 b[v]&lt;0，加 v→T&#x27; 容量 −b[v]。当 S&#x27; 的所有出边被饱和时，g 与原下界合成满足守恒的流。带原源汇的可行流通常另加 t→s 的辅助边。</p><p>若任务还要求在最大流量中最小化费用，则引入每单位流的费用，残量反边费用取相反数，以便撤销流量时同步撤销费用。模型中容量、流量、费用分别表达不同约束，不能仅通过修改 Dinic 的 BFS 优先级得到一般最小费用最大流。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">费用流</h2>
+<h3 id="最小费用最大流">最小费用最大流</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=18">PDF 第 18 页</a></div>
+<p>若每条边还有单位费用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w(u,v)</annotation></semantics></math>，目标是在最大流值下使总费用最小，得到<strong>最小费用最大流</strong>。残量网络的反向边费用为负数。可反复寻找单位费用最短增广路；存在负边时可用 Bellman–Ford（重复<a class="term-first" href="2.4.7.2.html" title="利用经一条边得到的候选距离尝试改善当前距离标签。">松弛</a>所有边，最多进行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">V-1</annotation></semantics></math> 轮，可处理负边），或维护顶点势能 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">h[v]</annotation></semantics></math>，把边费用改写为约化费用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>h</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">w_h(u,v)=w(u,v)+h[u]-h[v]</annotation></semantics></math>，使可达残量边的约化费用非负后用 <a class="term-first" href="2.4.7.2.html" title="通过依次确定最小候选距离求非负权图单源最短路的算法。">Dijkstra</a>（适用于非负<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>的单源最短路算法）。每轮更新势能以保持该性质。逐次最短路法从零流开始时要求初始残量网络无负费用环（或先求给定流值的最小费用流）；一般<a class="term-first" href="2.4.7.2.html" title="边权之和为负的有向环。">负环</a>可能需额外消环。<span class="term-explanations"><span class="term-explanation"><strong>松弛：</strong>利用经一条边得到的候选距离尝试改善当前距离标签。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>Dijkstra：</strong>通过依次确定最小候选距离求非负权图单源最短路的算法。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>负环：</strong>边权之和为负的有向环。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">实现细节</h2>
+<h3 id="建模与实现检查">建模与实现检查</h3>
+<div class="source-frame" id="pdf-frame-19" data-pdf-frame="19"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=19">PDF 第 19 页</a></div>
+<p><strong>建模：</strong>二分图匹配可把左部连源、右部连汇，容量均设为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>；顶点不相交路径、任务分配等也可通过容量表达限制。<strong>练习：</strong></p>
+<ul>
+<li><p>证明反向边允许撤销已有流量。</p></li>
+<li><p>手工执行一次 BFS 分层与 DFS 增广。</p></li>
+<li><p>从最终残量网络恢复一个最小割。</p></li>
+<li><p>说明为什么无向边建模时需要正确设置两条方向边的初始容量。</p></li>
+</ul>
+<p>实现中最重要的是残量边配对、容量更新、当前弧和整数范围。</p>
+<div class="worked-example" id="worked-example"><h3>从最大流到最小割的建模证明</h3><div class="problem"><strong>问题</strong><p>三个任务 A、B、C 收益分别为 6、5、4；设备 X、Y 成本分别为 7、3。A 依赖 X，B 依赖 X 和 Y，C 依赖 Y。求最大净收益。</p></div><p><strong>解法与推导。</strong>建立源到任务的容量边 6,5,4，设备到汇点容量 7,3，任务到依赖设备的容量设为大于 15。任意最小割不会切断依赖边，因为全留在汇侧的割容量仅 15。源侧选任务和设备，割容量=未选收益+已选成本=15−净收益。全部选取净收益 15−10=5；只选 C 得 1，只选 A 得 −1，选 A,B 得 1，选 B,C 得 −1，选 A,C 得 0，其他不优。因此最大净收益 5、最小割 10。最大流结束后残量可达源侧给出一组最优方案。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>最大流结果的最小割证书</h3><p>最大流结束时，从源点沿残量容量大于零的边搜索可达集合 S，汇点不在其中。所有从 S 指向其补集的原边已饱和，反向跨割原边流量为零，因此流值等于割容量。这给出了可独立检查的最优性证书。</p></div><div id="complete-program" class="program-example"><h3>Dinic：最大流与最小割：完整实现</h3><h4>输入与约束</h4><p>输入 n,m,s,t（2≤n≤2000，m≤20000，s≠t），m 行 u,v,c（0≤c≤10⁹），有向边，允许重边。</p><h4>输出</h4><p>输出最大流值。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>4 5 1 4
+1 2 3
+1 3 2
+2 4 2
+3 4 3
+2 3 1</pre></div><div><strong>输出</strong><pre>5</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>3 1 1 3
+1 2 7</pre></div><div><strong>输出</strong><pre>0</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll=long long;
+struct Dinic{
+    struct E{int to,rev;ll cap;};
+    vector&lt;vector&lt;E&gt;&gt;g;vector&lt;int&gt;level,cur;
+    Dinic(int n):g(n+1),level(n+1),cur(n+1){}
+    void add(int u,int v,ll c){
+        if(u==v)return;
+        E a{v,(int)g[v].size(),c},b{u,(int)g[u].size(),0};
+        g[u].push_back(a);g[v].push_back(b);
+    }
+    bool bfs(int s,int t){
+        fill(level.begin(),level.end(),-1);
+        queue&lt;int&gt;q;q.push(s);level[s]=0;
+        while(!q.empty()){
+            int u=q.front();q.pop();
+            for(auto&amp;e:g[u])if(e.cap&gt;0&amp;&amp;level[e.to]&lt;0){level[e.to]=level[u]+1;q.push(e.to);}
+        }
+        return level[t]&gt;=0;
+    }
+    ll dfs(int u,int t,ll lim){
+        if(u==t)return lim;
+        for(int&amp;i=cur[u];i&lt;(int)g[u].size();++i){
+            E&amp;e=g[u][i];
+            if(e.cap&gt;0&amp;&amp;level[e.to]==level[u]+1){
+                ll f=dfs(e.to,t,min(lim,e.cap));
+                if(f){e.cap-=f;g[e.to][e.rev].cap+=f;return f;}
+            }
+        }
+        return 0;
+    }
+    ll flow(int s,int t){
+        ll ans=0;
+        while(bfs(s,t)){
+            fill(cur.begin(),cur.end(),0);
+            while(ll f=dfs(s,t,LLONG_MAX/4))ans+=f;
+        }
+        return ans;
+    }
+};
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m,s,t;cin&gt;&gt;n&gt;&gt;m&gt;&gt;s&gt;&gt;t;Dinic d(n);
+    while(m--){int u,v;ll c;cin&gt;&gt;u&gt;&gt;v&gt;&gt;c;d.add(u,v,c);}
+    cout&lt;&lt;d.flow(s,t)&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div><p><a href="../programs/3.3.3.4.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么残量网络必须保留反向边？</p><details><summary>查看解析</summary><p>后续增广可能需要撤销此前流量，以重新分配容量并达到全局最优。</p></details></li><li><p>依赖容量能否只设为 1？</p><details><summary>展开解析</summary><p>不能，割可能以很小代价切断依赖，使选中的任务缺少必要设备，破坏模型对应关系。</p></details></li><li id="guided-practice"><p>若删除 a→b，最大流变成多少？</p><details><summary>给我一点提示</summary><p>分别看两条独立路径的瓶颈。</p></details><details><summary>看看答案</summary><p>2+3=5。</p></details></li><li id="review-practice"><p>最大流值为 8，找到容量 8 的割意味着什么？</p><details><summary>展开解析</summary><p>已经达到最优。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考资料</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-20" data-pdf-frame="20"><a href="../../pdf/3.3.3.4-%E7%BD%91%E7%BB%9C%E6%B5%81.pdf#page=20">PDF 第 20 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.4，难度系数 8。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Ahuja, Magnanti, Orlin, Network Flows: Theory, Algorithms, and Applications, 1993.</p></li>
+<li><p>OI Wiki：网络流、最大流、Dinic。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="1.4.7.2.html">1.4.7.2 广度优先搜索</a><a href="2.4.7.2.html">2.4.7.2 单源最短路：Bellman-Ford、Dijkstra、SPFA等算法</a><a href="3.3.3.6.html">3.3.3.6 匈牙利算法</a><a href="3.3.3.7.html">3.3.3.7 KM算法</a></div></section></article></div><nav><a href="3.3.3.3.html">← 上一讲</a><a href="3.3.3.5.html">下一讲 →</a></nav></main></body></html>

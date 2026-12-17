@@ -1,0 +1,258 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>块状链表 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.2.1.1 · 难度 8</div><h1>块状链表</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">问题与结构</a><a href="#chapter-2">专题推演</a><a href="#chapter-3">推导与实例</a><a href="#chapter-4">洛谷例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">大量序列插入删除时，如何在<a class="term-first" href="1.3.1.1.html" title="通过节点间链接表示顺序的结构。">链表</a>和<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>之间取得折中？<span class="term-explanations"><span class="term-explanation"><strong>链表：</strong>通过节点间链接表示顺序的结构。 <a class="term-source" href="1.3.1.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><p><span class="term-first" title="将序列分成小数组块、并以链表连接各块的数据结构。">块状链表</span>将序列分成若干块，每块内部连续存储，块之间使用链表或索引连接。块大小选约 sqrt(n)，按位置查找通过跳块，块内修改后可分裂或合并以维持规模。适合动态序列插入、删除及区间统计。<span class="term-explanations"><span class="term-explanation"><strong>块状链表：</strong>将序列分成小数组块、并以链表连接各块的数据结构。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">问题与结构</h2>
+<h3 id="为什么需要块状链表">为什么需要块状链表</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=2">PDF 第 2 页</a></div>
+<p>维护一个会频繁插入、删除和查询的动态序列。</p>
+<ul>
+<li><p>数组支持 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> 随机访问，但在中间插入或删除元素通常需要移动 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 个元素。</p></li>
+<li><p>链表支持已知位置附近的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> 插入和删除，但按<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>访问第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个元素需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 时间。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="block">
+<p><span>块状链表</span> 将序列切分为若干个连续的小数组，称为<strong>块</strong>；块内顺序存储元素，块与块之间再按顺序连接。</p>
+</div>
+<p>它用块数和块内长度之间的平衡，兼顾随机定位与局部修改。</p>
+<h3 id="块块长与块间顺序">块、块长与块间顺序</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=3">PDF 第 3 页</a></div>
+<p>设块大小的目标值为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>，序列被表示为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mi>B</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">‖</mo><msub><mi>B</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">‖</mo><mi>⋯</mi><mo stretchy="false" form="postfix">‖</mo><msub><mi>B</mi><mi>m</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">A=B_1\Vert B_2\Vert\cdots\Vert B_m,</annotation></semantics></math> 其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math> 是一个小数组，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo stretchy="false" form="postfix">‖</mo><annotation encoding="application/x-tex">\Vert</annotation></semantics></math> 表示按顺序拼接。</p>
+<ul>
+<li><p>每个块保存一段连续的原序列元素。</p></li>
+<li><p>块按原序列顺序排列；块内元素也保持原有相对顺序。</p></li>
+<li><p>通常让块长保持在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Theta(B)</annotation></semantics></math>，块数保持在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Theta(n/B)</annotation></semantics></math>。</p></li>
+<li><p>可以额外维护每个块的元素和、最大值等摘要信息。</p></li>
+</ul>
+<div class="block">
+<p><span>核心不变量</span> 从第一个块开始依次连接所有块，得到的序列始终等于逻辑上的动态序列。</p>
+</div>
+<h3 id="为什么块大小取平方根量级">为什么块大小取平方根量级</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=4">PDF 第 4 页</a></div>
+<p>设总长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>，块大小为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>。</p>
+<ul>
+<li><p>定位目标块：顺序扫描约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">n/B</annotation></semantics></math> 个块。</p></li>
+<li><p>在目标块内定位或移动元素：最多处理约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 个元素。</p></li>
+</ul>
+<p>因而一次基本操作的代价可估计为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>n</mi><mi>B</mi></mfrac><mo>+</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">T(B)=O\left(\frac{n}{B}+B\right).</annotation></semantics></math> 当两项处于同一量级时，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>≈</mo><mi>n</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">B\approx n/B</annotation></semantics></math>，得到 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>Θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mi>n</mi></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mi>n</mi></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B=\Theta(\sqrt n),\qquad T(B)=O(\sqrt n).</annotation></semantics></math> 这是平衡两类开销的经典选择；实际实现可根据操作比例调整常数。</p>
+<h3 id="按下标定位">按下标定位</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=5">PDF 第 5 页</a></div>
+<p>采用从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> 开始的下标。若目标位置为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>，从第一个块开始累加块长。</p>
+<ol>
+<li><p>若剩余位置小于当前块长，目标就在当前块内。</p></li>
+<li><p>否则减去当前块长，继续检查下一个块。</p></li>
+<li><p>对插入操作，位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">p=n</annotation></semantics></math> 表示在整个序列末尾插入。</p></li>
+</ol>
+<div class="block">
+<p><span>复杂度</span> 块数约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">n/B</annotation></semantics></math>，块内定位最多扫描 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 个元素，因此定位和局部修改均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo>+</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n/B+B)</annotation></semantics></math>。</p>
+</div>
+<p>若维护块长的<a class="term-first" href="1.4.4.1.html" title="从序列开头累计到各位置的和。">前缀和</a>并用二分查找定位块，可将块定位降至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log(n/B))</annotation></semantics></math>，但更新前缀信息需要额外设计。<span class="term-explanations"><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。 <a class="term-source" href="1.4.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="插入删除与分裂">插入、删除与分裂</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=6">PDF 第 6 页</a></div>
+<p><strong>插入：</strong>定位到块 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math> 的局部位置，在小数组中插入元素，并更新块摘要。</p>
+<ul>
+<li><p>若块长超过上界，例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>B</mi></mrow><annotation encoding="application/x-tex">2B</annotation></semantics></math>，将块从中间分成两个块。</p></li>
+<li><p>两个新块的拼接顺序与原块完全一致。</p></li>
+</ul>
+<p><strong>删除：</strong>定位元素并从所在块删除，再更新块摘要。</p>
+<ul>
+<li><p>若块长低于下界，例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">B/2</annotation></semantics></math>，尝试与相邻块合并。</p></li>
+<li><p>若两块总长超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>B</mi></mrow><annotation encoding="application/x-tex">2B</annotation></semantics></math>，将其元素重新均分为两个块。</p></li>
+</ul>
+<p>分裂与合并使块长维持在合理范围，避免块数随操作历史失控。</p>
+<h3 id="块分裂后的下标定位">块分裂后的下标定位</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=7">PDF 第 7 页</a></div>
+<p>块长依次为 3、4、2，查询零基位置 6：跳过第一块 3 项，在第二块局部下标 3。</p>
+<p>若第二块分裂为长度 2 和 2，下标 6 则位于新第三块局部下标 1。</p>
+<p>逻辑位置由前面所有块长度之和决定；插入删除不能把旧块编号永久作为位置。</p>
+<h3 id="区间查询以区间和为例">区间查询：以区间和为例</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=8">PDF 第 8 页</a></div>
+<p>每个块维护一个摘要值 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><msub><mi>B</mi><mi>i</mi></msub></mrow></munder><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">S_i=\sum_{x\in B_i}x.</annotation></semantics></math> 查询半开区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[l,r)</annotation></semantics></math> 的和时：</p>
+<ul>
+<li><p>对完全落在查询区间内的块，直接累加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>。</p></li>
+<li><p>对左右边界所在的块，只扫描块内实际相交的元素。</p></li>
+</ul>
+<p>因为边界块最多两个，边界扫描总计 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(B)</annotation></semantics></math>；中间完整块最多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n/B)</annotation></semantics></math> 个。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo>+</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mi>n</mi></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">T_{\mathrm{sum}}=O(B+n/B)=O(\sqrt n).</annotation></semantics></math> 若元素被修改，必须同步更新其所在块的摘要。</p>
+<h3 id="实现中的维护信息">实现中的维护信息</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=9">PDF 第 9 页</a></div>
+<p>对于仅支持序列操作的实现，可以维护：</p>
+<ul>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>l</mi><mi>o</mi><mi>c</mi><mi>k</mi><mi>s</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">blocks[i]</annotation></semantics></math>：第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 个块中的元素。</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>u</mi><mi>m</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">sum[i]</annotation></semantics></math>：第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 个块中所有元素的和。</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>：整个序列的元素总数。</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>：目标块大小。</p></li>
+</ul>
+<p>对于不同问题，还可以维护块内有序数组、最大值、最小值、频数表或<a class="term-first" href="2.3.3.3.html" title="记录已作用于当前区间但尚未传给孩子的更新操作。">懒标记</a>。<span class="term-explanations"><span class="term-explanation"><strong>懒标记：</strong>记录已作用于当前区间但尚未传给孩子的更新操作。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span></span></p>
+<div class="block">
+<p><span>设计原则</span> 块摘要必须能够在局部修改后高效更新，并且能够合并完整块的查询结果。</p>
+</div>
+<h3 id="c结构与按下标定位">C++：结构与按下标定位</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=10">PDF 第 10 页</a></div>
+<div class="code-box"><pre><code class="">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+struct BlockList {
+    int B, n = 0;
+    vector&lt;vector&lt;ll&gt;&gt; a;
+    vector&lt;ll&gt; s;
+    BlockList(int b=450):B(b) {
+        a.push_back({}); s.push_back(0);
+    }
+    pair&lt;int,int&gt; locate(int p,bool ins) const {
+        if(ins &amp;&amp; p==n)
+            return {(int)a.size()-1,(int)a.back().size()};
+        for(int i=0;i&lt;(int)a.size();++i) {
+            if(p&lt;(int)a[i].size() ||
+               (ins &amp;&amp; p==(int)a[i].size())) return {i,p};
+            p-=a[i].size();
+        }
+        return {(int)a.size()-1,(int)a.back().size()};
+    }</code></pre></div>
+<h3 id="c访问修改与分裂">C++：访问、修改与分裂</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="">    ll at(int p) const {
+        auto [k,t]=locate(p,false); return a[k][t];
+    }
+    void set(int p,ll x) {
+        auto [k,t]=locate(p,false);
+        s[k]+=x-a[k][t]; a[k][t]=x;
+    }
+    void split(int k) {
+        if((int)a[k].size()&lt;=2*B) return;
+        vector&lt;ll&gt; t(a[k].begin()+B,a[k].end());
+        a[k].erase(a[k].begin()+B,a[k].end());
+        s[k]=accumulate(a[k].begin(),a[k].end(),0LL);
+        ll z=accumulate(t.begin(),t.end(),0LL);
+        a.insert(a.begin()+k+1,move(t));
+        s.insert(s.begin()+k+1,z);
+    }
+    void insert(int p,ll x) {
+        auto [k,t]=locate(p,true);
+        a[k].insert(a[k].begin()+t,x);
+        s[k]+=x; ++n; split(k);
+    }</code></pre></div>
+<h3 id="c块重平衡">C++：块重平衡</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="">    void rebalance(int k) {
+        while(a.size()&gt;1 &amp;&amp; a[k].size()&lt;B/2) {
+            int j=(k+1&lt;(int)a.size()?k+1:k-1);
+            int x=min(k,j), y=max(k,j);
+            vector&lt;ll&gt; v=a[x];
+            v.insert(v.end(),a[y].begin(),a[y].end());
+            if(v.size()&lt;=2*B) {
+                a[x]=move(v); s[x]+=s[y];
+                a.erase(a.begin()+y); s.erase(s.begin()+y);
+                k=x;
+            } else {
+                int mid=v.size()/2;
+                a[x].assign(v.begin(),v.begin()+mid);
+                a[y].assign(v.begin()+mid,v.end());
+                s[x]=accumulate(a[x].begin(),a[x].end(),0LL);
+                s[y]=accumulate(a[y].begin(),a[y].end(),0LL);
+                break;
+            }
+        }
+    }</code></pre></div>
+<h3 id="c删除元素">C++：删除元素</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=13">PDF 第 13 页</a></div>
+<div class="code-box"><pre><code class="">    void erase(int p) {
+        auto [k,t]=locate(p,false);
+        s[k]-=a[k][t];
+        a[k].erase(a[k].begin()+t); --n;
+        if(a[k].empty() &amp;&amp; a.size()&gt;1) {
+            a.erase(a.begin()+k); s.erase(s.begin()+k);
+            k=min(k,(int)a.size()-1);
+        }
+        rebalance(k);
+    }</code></pre></div>
+<p>删除后若块长过小，尝试与相邻块合并；合并后仍过小则继续处理。</p>
+<h3 id="重平衡与规模变化">重平衡与规模变化</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=14">PDF 第 14 页</a></div>
+<p>取整数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">B\ge2</annotation></semantics></math>，块长超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>B</mi></mrow><annotation encoding="application/x-tex">2B</annotation></semantics></math> 时分裂；多块时，删除使某块长度低于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>B</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor B/2\rfloor</annotation></semantics></math> 就与邻块合并或均分。</p>
+<ul>
+<li><p>从合法状态出发，一次删除至多产生一个过小块，合并或均分后恢复下界。</p></li>
+<li><p>vector 保存块描述符时，插入或删除一个块还需移动 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n/B+1)</annotation></semantics></math> 个描述符。</p></li>
+<li><p>固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 的操作上界为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo>+</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(B+n/B+1)</annotation></semantics></math>。</p></li>
+</ul>
+<p>当长度变为上次重建时的两倍或一半，重新选取块长并重建（小规模取常数下界）。一次重建为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，相邻两次重建之间有线性数量的长度修改，故额外摊还代价为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。</p>
+<h3 id="c区间和">C++：区间和</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=15">PDF 第 15 页</a></div>
+<div class="code-box"><pre><code class="">    ll rangeSum(int l,int r) const { // [l,r)
+        ll ans=0; int pos=0;
+        for(int i=0;i&lt;(int)a.size();++i) {
+            int L=max(l,pos), R=min(r,pos+(int)a[i].size());
+            if(L&lt;R) {
+                if(L==pos &amp;&amp; R==pos+(int)a[i].size()) ans+=s[i];
+                else for(int j=L-pos;j&lt;R-pos;++j) ans+=a[i][j];
+            }
+            pos+=a[i].size();
+            if(pos&gt;=r) break;
+        }
+        return ans;
+    }
+};</code></pre></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>a</mi><mi>n</mi><mi>g</mi><mi>e</mi><mi>S</mi><mi>u</mi><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">rangeSum(l,r)</annotation></semantics></math> 查询半开区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[l,r)</annotation></semantics></math>；实际使用时需检查 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>l</mi><mo>≤</mo><mi>r</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le l\le r\le n</annotation></semantics></math>。</p>
+<h3 id="复杂度与适用范围">复杂度与适用范围</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=16">PDF 第 16 页</a></div>
+<p>在块长维持于约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>B</mi><mi>/</mi><mn>2</mn><mo>,</mo><mn>2</mn><mi>B</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[B/2,2B]</annotation></semantics></math>、且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>Θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mi>n</mi></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B=\Theta(\sqrt n)</annotation></semantics></math> 的条件下：</p>
+<ul>
+<li><p>按下标访问、插入、删除：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo>+</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n/B+B)</annotation></semantics></math>。</p></li>
+<li><p>区间和：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo>+</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n/B+B)</annotation></semantics></math>。</p></li>
+<li><p>空间：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+n/B)</annotation></semantics></math>，即 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+</ul>
+<p>块状链表适合：</p>
+<ul>
+<li><p>序列中间插入、删除较频繁；</p></li>
+<li><p>需要按位置访问，同时又希望降低数组搬移成本；</p></li>
+<li><p>每个块可以维护有用的聚合信息。</p></li>
+</ul>
+<p>若序列长度长期大幅变化，可周期性重建并重新设定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>。操作复杂度依赖块大小和块维护策略；当需要严格的对数复杂度时，可考虑平衡树等结构。</p>
+<h3 id="练习">练习</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=17">PDF 第 17 页</a></div>
+<ol>
+<li><p>将块摘要从区间和改为区间最大值，需要修改哪些操作？</p></li>
+<li><p>若查询操作远多于插入和删除，如何利用块内有序结构支持区间计数？</p></li>
+<li><p>证明分裂和合并后块长仍满足设定的上下界，必要时调整合并策略。</p></li>
+<li><p>比较块状链表、隐式 <a class="term-first" href="2.3.3.6.html" title="同时满足搜索键的二叉搜索树顺序和随机优先级堆序的平衡树。">Treap</a> 与平衡<a class="term-first" href="1.3.3.4.html" title="左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。">二叉搜索树</a>在动态序列问题中的适用场景。<span class="term-explanations"><span class="term-explanation"><strong>Treap：</strong>同时满足搜索键的二叉搜索树顺序和随机优先级堆序的平衡树。 <a class="term-source" href="2.3.3.6.html">详见本术语课程</a></span><span class="term-explanation"><strong>二叉搜索树：</strong>左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。 <a class="term-source" href="1.3.3.4.html">详见本术语课程</a></span></span></p></li>
+</ol>
+<div class="embedded-example"><p class="example-label">示例</p><p>序列 1..12 分为 [1,2,3,4]、[5,6,7,8]、[9,10,11,12]。在位置 6 插入 x，只需定位第二块并在块内移动；若块过大则拆成两块。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>块状链表将连续元素放进小数组块，块间通过链接连接。定位第 k 项时跳过整块长度，到达目标块后再访问内部位置。</p><p>设总长 n、典型块长 B，定位约 O(n/B)，块内插删 O(B)。块过大可拆分，过小可合并并维护规模约束；平衡两项取 B≈√n。</p></div><div data-demo="3.2.1.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">专题推演</h2>
+<h3 id="块状链表的块分裂与合并">块状链表的块分裂与合并</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=18">PDF 第 18 页</a></div>
+<ul>
+<li><p>把序列分成若干块，每块保存一段连续元素；块内可用数组或 vector，块之间用链表连接。</p></li>
+<li><p>插入使某块长度超过上限 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>B</mi></mrow><annotation encoding="application/x-tex">2B</annotation></semantics></math> 时，把块分成两块；删除后块过小时可与相邻块合并或重新分配元素。</p></li>
+<li><p>若块长约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>、块数约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">n/B</annotation></semantics></math>，定位块的线性扫描约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>/</mi><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n/B)</annotation></semantics></math>，块内移动约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(B)</annotation></semantics></math>；取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>≈</mo><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">B\approx\sqrt n</annotation></semantics></math> 可使两项平衡。</p></li>
+</ul>
+<div class="block">
+<p><span>维护检查</span> 每次分裂或合并后更新块长度、前驱后继<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>和总元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>；边界块可能不足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>，不能假设所有块等长。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span></span></p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">推导与实例</h2>
+<h3 id="块分裂的操作轨迹">块分裂的操作轨迹</h3>
+<div class="source-frame" id="pdf-frame-19" data-pdf-frame="19"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=19">PDF 第 19 页</a></div>
+<ul>
+<li><p>设 B=3，初始块为 [1,2,3]、[4,5,6]。在第一块插入 7、8、9、10 后，块长达到 7。</p></li>
+<li><p>以第 3 个位置为界分裂成两个块，按原顺序链接，并分别重算块和。</p></li>
+<li><p>若删除导致块长低于下界，合并或重新分配相邻块；当总规模变化几个量级时，可重新选择 B 并重建。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">洛谷例题</h2>
+<h3 id="洛谷例题p13981">洛谷例题：P13981</h3>
+<div class="source-frame" id="pdf-frame-20" data-pdf-frame="20"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=20">PDF 第 20 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P13981">P13981：数列分块入门 6</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>维护一个序列，支持在指定位置插入元素，以及按位置查询元素。</p></li>
+<li><p><strong>知识点应用：</strong>块状链表把序列分成多个小块，块间用链表连接，块内用数组存储；插入后通过分裂或重构控制块长。</p></li>
+<li><p><strong>解题切入：</strong>先定位目标块，再在块内插入；块长超过阈值时分裂，保持单次操作的均摊复杂度。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>动态序列的块分裂与合并</h3><div class="problem"><strong>问题</strong><p>块状链表以 B=4 为目标块长，允许块长不超过 2B。初始三块 [1,2,3,4]、[5,6,7,8]、[9,10,11,12]，连续在第二块前部插入五个元素。如何维护规模？</p></div><p><strong>解法与推导。</strong>定位插入位置时逐块扣除长度，进入目标块后移动局部元素。该块增至 9 项时拆成长度 4 与 5 的两块，保持块间顺序。若删除造成相邻小块总长度≤B 或满足选定合并阈值，可以合并。维护块长上界和块数 O(n/B) 是复杂度成立的关键，必要时周期性重构。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>若块大小 B，定位位置与块内插入的典型代价分别是多少？</p><details><summary>查看解析</summary><p>O(n/B) 与 O(B)，取 B≈sqrt(n) 平衡二者。</p></details></li><li><p>若只分裂从不合并，持续删除后会怎样？</p><details><summary>展开解析</summary><p>可能产生大量空块或极小块，定位代价无法继续保证 O(n/B)。</p></details></li><li id="guided-practice"><p>n=10000、B=100 时，一次定位最多经过约多少完整块？</p><details><summary>给我一点提示</summary><p>n/B。</p></details><details><summary>看看答案</summary><p>约 100 块（取决于实际块大小约束）。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-21" data-pdf-frame="21"><a href="../../pdf/3.2.1.1-%E5%9D%97%E7%8A%B6%E9%93%BE%E8%A1%A8.pdf#page=21">PDF 第 21 页</a></div>
+<p><strong>大纲依据</strong></p>
+<ul>
+<li><p>《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》</p></li>
+<li><p>CCF NOI科学委员会全体审定，日期：2025年4月15日。</p></li>
+<li><p>对应位置：2.3.2 数据结构。 知识点：线性结构；难度系数 8；项目编号 3.2.1.1。</p></li>
+</ul>
+<p><strong>说明</strong></p>
+<ul>
+<li><p>本讲义围绕对应知识点独立组织教学内容。</p></li>
+<li><p>术语、算法、代码与例题以本讲正文中的定义和约定为准。</p></li>
+<li><p>参考资料及延伸阅读列于本页或正文相应位置。</p></li>
+</ul>
+</section></article></div><nav><a href="3.1.1.html">← 上一讲</a><a href="3.2.2.1.html">下一讲 →</a></nav></main></body></html>

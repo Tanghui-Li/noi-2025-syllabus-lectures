@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>for语句、while语句、do while语句 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.3.3 · 难度 2</div><h1>for语句、while语句、do while语句</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">重复计算</a><a href="#chapter-2">循环设计</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">求 1 到 100 的和，可以写一百项<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>，也可以只写一次累加动作，让计算机重复执行。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p><p>for 包含初始化、条件和迭代，while 在每轮前判断条件，do while 在每轮后判断。<a class="term-first" href="1.4.5.1.html" title="每次循环迭代前后都成立、用于论证程序正确性的性质。">循环不变量</a>描述每次迭代前后保持的性质，终止条件负责退出。<span class="term-explanations"><span class="term-explanation"><strong>循环不变量：</strong>每次循环迭代前后都成立、用于论证程序正确性的性质。 <a class="term-source" href="1.4.5.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">重复计算</h2>
+<h3 id="逐项累加">逐项累加</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=2">PDF 第 2 页</a></div>
+<p>求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mi>⋯</mi><mo>+</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1+2+\cdots+n</annotation></semantics></math>，维护当前整数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 与累加值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">已处理项数</th>
+<th style="text-align: center;">0</th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">10</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>处理下一项：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>←</mo><mi>s</mi><mo>+</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">s\leftarrow s+i</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>←</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i\leftarrow i+1</annotation></semantics></math>。</p>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">long long sum=0;
+for(int i=1;i&lt;=n;++i) sum+=i;
+// while 版本：
+int i=1;
+while(i&lt;=n){ sum+=i; ++i; }</code></pre></div>
+<h3 id="循环的执行顺序与终止">循环的执行顺序与终止</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p><code>for</code> 适合次数或计数变量明确的循环；<code>while</code> 适合由条件控制的重复；<code>do while</code> 至少执行一次循环体。</p></li>
+<li><p>循环由初始化、条件判断、循环体和更新组成；必须明确哪个变量推动状态变化并最终使条件为假。</p></li>
+<li><p>对半开区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0,n)</annotation></semantics></math>，常写 <code>for(int i=0;i&lt;n;++i)</code>，恰好执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 次。</p></li>
+</ul>
+<div class="block">
+<p><span>手工跟踪</span> 令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n=3</annotation></semantics></math>，记录每次循环开始时的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>：0、1、2；执行更新后变为 3，条件 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i&lt;n</annotation></semantics></math> 不成立，循环结束。</p>
+</div>
+<h3 id="三种循环的进入条件">三种循环的进入条件</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>for 循环按初始化、条件判断、循环体、更新的顺序执行。</p></li>
+<li><p>while 先判断再执行，条件初始为假时执行零次；do while 先执行再判断，至少执行一次。</p></li>
+<li><p>例如 n=0 时 while(i&lt;n) 不进入；do {...} while(i&lt;n); 仍进入一次。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>int s=0; for(int i=1;i&lt;=n;++i) s+=i;。每次进入循环时 s 等于 1 到 i−1 的和；结束时 i=n+1，得到目标。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>从 s=0 开始，for(int i=1;i&lt;=4;++i) s+=i;。四轮中 i 为 1、2、3、4，s 为 1、3、6、10。i 更新为 5 后条件为假，循环退出。</p><p>while 通常需要自己安排初始化和更新；do while 至少执行一次循环体。先问自己：重复次数是否明确？循环体是否必须至少执行一次？</p></div><div data-demo="1.2.3.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">循环设计</h2>
+<h3 id="while由输入控制">while：由输入控制</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">int x;
+long long sum = 0;
+while (std::cin &gt;&gt; x &amp;&amp; x != 0) {
+  sum += x;
+}</code></pre></div>
+<p>输入以 0 或 EOF 结束。每次读入成功且非零才累加。</p>
+<h3 id="do-while至少执行一次">do while：至少执行一次</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">int x;
+do {
+  if (!(std::cin &gt;&gt; x)) return 0;
+} while (x &lt; 1 || x &gt; 100);</code></pre></div>
+<p>先读取，再判断是否需要重复。</p>
+<h3 id="计数循环的证明">计数循环的证明</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=8">PDF 第 8 页</a></div>
+<p>进入第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 次求和循环前，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mi>j</mi></mrow><annotation encoding="application/x-tex">s=\sum_{j=1}^{i-1}j</annotation></semantics></math>。执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>←</mo><mi>s</mi><mo>+</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">s\leftarrow s+i</annotation></semantics></math> 后得到前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 项之和。更新 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 后不变量保持；终止时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i=n+1</annotation></semantics></math>，故答案正确。</p>
+<h3 id="步长改变执行次数">步长改变执行次数</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=9">PDF 第 9 页</a></div>
+<p>从 i=0 开始，每轮加 2，条件 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">i&lt;7</annotation></semantics></math>。访问 0、2、4、6，退出时 i=8，共 4 轮。</p>
+<p>一般非负 n、条件 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i&lt;n</annotation></semantics></math> 时执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mi>n</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n/2\rceil</annotation></semantics></math> 轮；改为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i\le n</annotation></semantics></math> 时偶数 n 会多访问一次。</p>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>i&lt;=n 与 i&lt;n 的边界不同。</p></li>
+<li><p>循环体中修改循环变量可能导致跳过元素或死循环。</p></li>
+<li><p>do-while 的条件在循环体之后判断。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 分别用 for 和 while 计算一个整数的十进制位数，并处理输入为 0 的情况。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5722">洛谷例题：P5722</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5722">P5722：数列求和</a></p>
+</div>
+<ul>
+<li><p>题目任务：读入正整数 n，使用循环计算从 1 到 n 的整数和。</p></li>
+<li><p>知识点应用：循环控制重复累加。</p></li>
+<li><p>解题切入：用 for 循环<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a> 1 至 n 并累加。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>循环不变量与终止条件</h3><div class="problem"><strong>问题</strong><p>计算正整数 n 的十进制位数，用 while 逐次整除 10。设计循环不变量，并处理 n=0。</p></div><p><strong>解法与推导。</strong>令 t=n、cnt=0；while(t&gt;0) 中 t/=10、++cnt。每轮后 t 是去掉原数最低 cnt 位后的商。t 降低至 0 时结束。若 n=0，位数应为 1，可单独判断或用 do while。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>循环结束条件的设计</h3><p>求最小的 k 使 2^k≥n，可从 p=1,k=0 开始，while(p&lt;n){p*=2;++k;}。循环每次使 p 翻倍，若 n≥1，则最终得到答案。大整数范围下乘二可能溢出，应预先检查上界或改用安全的等价判定。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>初始 x=0，while(x&gt;0) 和 do {++x;} while(x&lt;0) 分别执行几次？</p><details><summary>查看解析</summary><p>前者 0 次，后者 1 次。</p></details></li><li><p>若循环条件写 t&gt;=0，结果如何？</p><details><summary>展开解析</summary><p>t 变成 0 后永远保持 0，循环不会终止。</p></details></li><li id="guided-practice"><p>for(int i=2;i&lt;10;i+=3) 中 i 依次是多少？</p><details><summary>给我一点提示</summary><p>每次进入循环前判断 i&lt;10。</p></details><details><summary>看看答案</summary><p>2、5、8，共三次。</p></details></li><li id="review-practice"><p>n=17 时 k 为多少？</p><details><summary>展开解析</summary><p>5，因为 16&lt;17≤32。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/1.2.3.3-for%E8%AF%AD%E5%8F%A5%E3%80%81while%E8%AF%AD%E5%8F%A5%E3%80%81do%20while%E8%AF%AD%E5%8F%A5.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.3.3，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.3.2.html">← 上一讲</a><a href="1.2.3.4.html">下一讲 →</a></nav></main></body></html>

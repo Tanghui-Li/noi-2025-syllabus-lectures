@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>哈夫曼树的定义和构造、哈夫曼编码 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.3.3 · 难度 4</div><h1>哈夫曼树的定义和构造、哈夫曼编码</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">编码问题</a><a href="#chapter-2">贪心构造</a><a href="#chapter-3">实现与应用</a><a href="#practice">练习</a><a href="#chapter-4">参考资料</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">如何给常见字符分配更短的编码？</p><p><span class="term-first" title="给定叶权时使带权路径长度最小的二叉树。">哈夫曼树</span>最小化带权外部路径长度 Σ wᵢdᵢ。每次合并最小两个权值并把和放回<a class="term-first" href="2.2.2.4.html" title="按元素优先级而非加入先后取出元素的结构。">优先队列</a>；交换论证说明最小权值可安排为最深兄弟，收缩后归纳得到最优。编码按边标 0/1，叶子编码构成<span class="term-first" title="任意一个完整码字都不是另一完整码字真前缀的编码。">前缀码</span>。<span class="term-explanations"><span class="term-explanation"><strong>哈夫曼树：</strong>给定叶权时使带权路径长度最小的二叉树。</span><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>前缀码：</strong>任意一个完整码字都不是另一完整码字真前缀的编码。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">编码问题</h2>
+<h3 id="要维护的信息">要维护的信息</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 哈夫曼树为带权符号构造最优前缀编码，使高频符号使用较短编码，降低加权平均编码长度。</p>
+</div>
+<h3 id="结构及操作">结构及操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p><span class="term-first" title="各叶权乘以根到该叶的路径长度后求和。">带权路径长度</span>是每个<a class="term-first" href="1.3.2.1.html" title="有根树中没有孩子的节点。">叶结点</a>权值乘以根到该叶路径长度后求和。<span class="term-explanations"><span class="term-explanation"><strong>带权路径长度：</strong>各叶权乘以根到该叶的路径长度后求和。</span><span class="term-explanation"><strong>叶结点：</strong>有根树中没有孩子的节点。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>前缀编码要求任何一个符号的编码都不是另一个符号编码的前缀。</p></li>
+<li><p>哈夫曼树是通过反复合并权值最小的两个结点构造的二叉树。</p></li>
+<li><p>编码时向左边记 0、向右边记 1；具体左右约定可互换。</p></li>
+</ul>
+<h3 id="操作规则">操作规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>把每个符号作为一个叶结点，权值为出现频率。</p></li>
+<li><p>每次取出权值最小的两个结点，创建权值为两者之和的新父结点。</p></li>
+<li><p>将新结点放回集合，直到只剩一个根。</p></li>
+<li><p>从根到叶的路径标签构成该符号的编码。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">贪心构造</h2>
+<h3 id="一次操作的过程">一次操作的过程</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>权值为 5、7、10、15：先合并 5 和 7 得 12，再合并 10 和 12 得 22，最后合并 15 和 22 得 37。</p></li>
+</ul>
+<h3 id="权值合并与带权路径长度">权值合并与带权路径长度</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>权值 5、7、10、15：先合并 5+7=12，再合并 10+12=22，再合并 15+22=37。</p></li>
+<li><p>每次合并使两棵<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>中所有叶结点深度增加 1，所以带权路径长度等于 12+22+37=71。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>左边标 0、右边标 1，根到叶的路径给出前缀编码；任何叶的编码都不是另一叶编码的前缀。</p></li>
+</ul>
+<h3 id="哈夫曼树的合并代价">哈夫曼树的合并代价</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>权值为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">2,3,7,9</annotation></semantics></math> 的四个叶子，每次取最小的两棵树合并：先合并 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">2+3=5</annotation></semantics></math>，再合并 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>7</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">5+7=12</annotation></semantics></math>，最后合并 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">9+12=21</annotation></semantics></math>。</p></li>
+<li><p>总带权路径长度等于每次合并权值之和：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>12</mn><mo>+</mo><mn>21</mn><mo>=</mo><mn>38</mn></mrow><annotation encoding="application/x-tex">5+12+21=38</annotation></semantics></math>；等价于每个叶子权值乘其深度后求和。</p></li>
+<li><p>小根堆支持反复取出最小两项并插入和，<a class="term-first" href="2.4.1.1.html" title="算法操作数量随输入规模增长的趋势。">时间复杂度</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>时间复杂度：</strong>算法操作数量随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="block">
+<p><span>编码性质</span> 哈夫曼编码是前缀码：任何字符编码都不是另一个字符编码的前缀，因此可以从左到右唯一解码。</p>
+</div>
+<h3 id="为何合并两个最小权值">为何合并两个最小权值</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>设所有叶权非负。最优前缀树可取为满二叉树：若内部结点只有一个孩子，可压缩这条边。</p></li>
+<li><p>最深处存在一对兄弟叶。交换叶的权值不会改变树形；将两个最小权值移到这两个最深位置，带权路径长度不会增加。</p></li>
+<li><p>收缩这对叶得到权值为两者之和的新叶。原树代价等于收缩树代价加两权之和；收缩树必须最优。</p></li>
+<li><p>对叶数归纳，即得反复合并两最小权值的最优性。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>权值 2、3、7、9：合并 2+3=5、5+7=12、9+12=21，总代价 5+12+21=38。建树 O(n log n)。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>A,B,C,D 权值 5,2,1,1。合并 C,D 得 2，再与 B 合并得 4，最后与 A 合并得 9。编码长度为 1,2,3,3，总长度 15。</p><p>前缀码要求任何完整编码不是另一完整编码的前缀，因此可连续解码。相同权值可产生多种最优树；单字符情况需按<a class="term-first" href="1.1.3.html" title="通信双方共同遵守的数据格式和交互规则。">协议</a>约定编码。<span class="term-explanations"><span class="term-explanation"><strong>协议：</strong>通信双方共同遵守的数据格式和交互规则。 <a class="term-source" href="1.1.3.html">详见本术语课程</a></span></span></p></div><div data-demo="1.3.3.3"></div></div><div class="extension"><h3 id="extension">哈夫曼贪心的交换论证</h3><p>设一棵最优满二叉编码树中最深的两个兄弟叶为 x,y。将权值最小的两个符号 a,b 交换到这两个叶上，代价不会增加：将较小权放到较深位置、较大权放到较浅位置，差值为 (w_small−w_large)(d_deep−d_shallow)≤0。由此存在一棵最优树使最小两权成为兄弟。</p><p>将这两个叶收缩成权值 w_a+w_b 的新叶。原树带权路径长度比收缩后恰好多 w_a+w_b，因此对收缩问题继续最优构造，就得到原问题的最优构造。这给出了归纳证明。</p><p>例如权值 1,1,2,5,9，合并序列为 1+1=2、2+2=4、4+5=9、9+9=18，总代价 33。每次合并值等于该层新增的全部叶权贡献，因此直接累计合并值即可计算最小带权路径长度。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与应用</h2>
+<h3 id="四种字符的编码代价">四种字符的编码代价</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=9">PDF 第 9 页</a></div>
+<p>频次为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>:</mo><mn>2</mn><mo>,</mo><mi>B</mi><mo>:</mo><mn>3</mn><mo>,</mo><mi>C</mi><mo>:</mo><mn>7</mn><mo>,</mo><mi>D</mi><mo>:</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">A:2,B:3,C:7,D:8</annotation></semantics></math>，每次合并最轻的两棵树： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>5</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>5</mn><mo>+</mo><mn>7</mn><mo>=</mo><mn>12</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>8</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>20</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">2+3=5,\quad5+7=12,\quad8+12=20.</annotation></semantics></math></p>
+<div class="center">
+
+</div>
+<p>带权路径长为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>+</mo><mn>2</mn><mo>⋅</mo><mn>7</mn><mo>+</mo><mn>3</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>37</mn></mrow><annotation encoding="application/x-tex">8+2\cdot7+3\cdot(2+3)=37</annotation></semantics></math>，亦等于合并权值之和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>12</mn><mo>+</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">5+12+20</annotation></semantics></math>。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.3.3-009.png" alt="四种字符的编码代价" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="相同频率时的多种最优树">相同频率时的多种最优树</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=10">PDF 第 10 页</a></div>
+<p>四个字符频率均为 1，任意两两合并再合并两棵树均得到 4 个深度为 2 的叶子，总代价 8。</p>
+<p>因此哈夫曼树不一定唯一；不同的同权选取或左右子树交换可能产生不同码字，但最优带权路径长度相同。</p>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="cpp">// weights is a nonempty vector&lt;long long&gt;
+long long cost=0;
+while(weights.size()&gt;1){
+  sort(weights.begin(),weights.end());
+  long long w=weights[0]+weights[1];
+  cost+=w;
+  weights.erase(weights.begin(),weights.begin()+2);
+  weights.push_back(w);
+}</code></pre></div>
+<h3 id="操作代价">操作代价</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>分析</span> 每轮排序的直接实现需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^2\log n)</annotation></semantics></math> 时间；每轮线性选出最小两项则为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>；树有 n 个叶结点时总共有 2n−1 个结点。</p>
+</div>
+<h3 id="边界与维护">边界与维护</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>每次必须取当前最小的两个权值。</p></li>
+<li><p>编码长度等于根到叶的边数。</p></li>
+<li><p>单个符号时需要约定编码形式；实际编码还需保存树或码表。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=14">PDF 第 14 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 给定 4 个字符及其频率，手工构造哈夫曼树，计算每个字符的编码和加权路径长度。</p>
+</div>
+<h3 id="洛谷例题p1090">洛谷例题：P1090</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=15">PDF 第 15 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1090">P1090：合并果子</a></p>
+</div>
+<ul>
+<li><p>题目任务：每次合并两堆果子，代价为两堆重量之和，求最小总代价。</p></li>
+<li><p>知识点应用：哈夫曼算法每次合并当前最小的两堆。</p></li>
+<li><p>解题切入：反复选出两个最小值并将和放回；本讲采用排序实现。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>比较定长与哈夫曼编码</h3><div class="problem"><strong>问题</strong><p>四个符号 A、B、C、D 的出现频数分别为 8、4、2、2。比较定长二位编码与哈夫曼编码的总位数。</p></div><p><strong>解法与推导。</strong>先合并 C,D 得权 4，再将两个权 4 的子树合并得 8，最后和 A 合并得 16。叶深分别为 1、2、3、3，一组编码 A=0、B=10、C=110、D=111，总位数 8+8+6+6=28；定长为 16×2=32 位，不计码表开销。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>用交换论证理解哈夫曼贪心</h3><p>最优满二叉前缀编码树可选择使两个最小权重叶子位于最深处且互为兄弟：交换叶子标签时，将较小权重移向较深位置不会增大总代价。合并这两个叶子后得到一个权重为两者之和的新叶子，原总代价等于缩小问题的代价加合并权重。<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>即得哈夫曼算法。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>权值 1、1、2、4 的最小带权路径长度？</p><details><summary>查看解析</summary><p>合并 1+1=2、2+2=4、4+4=8，总计 14。</p></details></li><li><p>为什么这种编码无需分隔符即可唯一解码？</p><details><summary>展开解析</summary><p>所有符号编码均为树叶路径，任何合法码字都不是另一合法码字的前缀。</p></details></li><li id="guided-practice"><p>三次合并权值之和？</p><details><summary>给我一点提示</summary><p>累计每次合并。</p></details><details><summary>看看答案</summary><p>2+4+9=15。</p></details></li><li id="review-practice"><p>权重 1、2、4 的最小带权路径长度？</p><details><summary>展开解析</summary><p>先合并 1、2，再合并 3、4，总代价 3+7=10。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考资料</h2><div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/1.3.3.3-%E5%93%88%E5%A4%AB%E6%9B%BC%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0%E3%80%81%E5%93%88%E5%A4%AB%E6%9B%BC%E7%BC%96%E7%A0%81.pdf#page=16">PDF 第 16 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.3.3，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="1.4.3.1.html">1.4.3.1 贪心法</a><a href="2.3.3.1.html">2.3.3.1 二叉堆</a><a href="2.3.1.4.html">2.3.1.4 优先队列</a></div></section></article></div><nav><a href="1.3.3.2.html">← 上一讲</a><a href="1.3.3.4.html">下一讲 →</a></nav></main></body></html>

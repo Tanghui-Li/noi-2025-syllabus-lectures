@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>匈牙利算法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.3.3.6 · 难度 8</div><h1>匈牙利算法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">概念</a><a href="#chapter-2">原理</a><a href="#chapter-3">应用</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">给同学分配不同实验设备，每位同学只能使用自己熟悉的设备，怎样让尽可能多的人得到设备？这可以建模为<a class="term-first" href="2.3.4.2.html" title="顶点可分为两组，每条边两端分别位于不同组的图。">二分图</a><span class="term-first" title="使互不共享端点的匹配边数最多的方案。">最大匹配</span>。<span class="term-explanations"><span class="term-explanation"><strong>二分图：</strong>顶点可分为两组，每条边两端分别位于不同组的图。 <a class="term-source" href="2.3.4.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>最大匹配：</strong>使互不共享端点的匹配边数最多的方案。</span></span></p><p>二分图最大匹配的<span class="term-first" title="匹配中连接两个未匹配点的交替路径；流网络中指残量为正的源汇路径。">增广路</span>算法（竞赛常称匈牙利算法）从未匹配左点出发，沿非匹配边到右点，再沿匹配边回左点，直到找到未匹配右点。翻转路径上的匹配状态使匹配数增加 1。不存在增广路时匹配最大。<span class="term-explanations"><span class="term-explanation"><strong>增广路：</strong>匹配中连接两个未匹配点的交替路径；流网络中指残量为正的源汇路径。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">概念</h2>
+<h3 id="二分图最大匹配">二分图最大匹配</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<p><strong>匹配</strong>是图中一组两两没有公共端点的边。<strong>二分图</strong>的顶点分为左部 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 和右部 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>，边只连接左右两侧。最大匹配要求所选边数最多。匹配中的顶点称为已匹配点，否则称为未匹配点。匈牙利算法通过反复寻找<strong>增广路</strong>，求二分图最大基数匹配。</p>
+<h3 id="交替路与增广路">交替路与增广路</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<p>相对于当前匹配，路径上的边若在匹配中与不在匹配中交替出现，则称为<strong>交替路</strong>。若一条交替路两端都是未匹配点，则称为增广路。沿增广路把未匹配边加入、把匹配边删除，匹配边数增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>。Berge 定理指出：一个匹配是最大匹配，当且仅当不存在增广路。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>左点 A、B，右点 X、Y，边 A-X、A-Y、B-X。若先匹配 A-X，处理 B 时可走 B-X-A-Y，翻转后匹配 B-X 与 A-Y，得到大小 2。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>A 可以用 X 或 Y，B 只能用 X。若最初把 X 分给 A，B 会落空。沿 B→X→A→Y 的交替路径调整，让 A 改用 Y，B 使用 X，即可匹配两人。</p><p>增广路从未匹配点开始，在非匹配边与匹配边间交替，最终到达另一侧未匹配点。翻转边的匹配状态使匹配规模恰增加 1。没有增广路时匹配已最大。</p></div><div data-demo="3.3.3.6"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">原理</h2>
+<h3 id="dfs-寻找增广路">DFS 寻找增广路</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<p>从左部未匹配点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 出发，尝试访问其相邻右点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 尚未匹配，则直接匹配；若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 已匹配给左点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">u&#39;</annotation></semantics></math>，则<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>尝试为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">u&#39;</annotation></semantics></math> 寻找新的右点。若递归成功，就把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 改匹配给 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>。每次 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 使用访问标记防止同一轮重复访问右点。每个左点最多发起一次增广尝试。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="经典-dfs-代码">经典 DFS 代码</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool dfs(int u){
+  for(int v: g[u]){
+    if(vis[v]) continue;
+    vis[v]=true;
+    if(matchR[v]==0 || dfs(matchR[v])){
+      matchR[v]=u;
+      return true;
+    }
+  }
+  return false;
+}
+int ans=0;
+for(int u=1;u&lt;=nL;u++){
+  fill(vis.begin(),vis.end(),false);
+  if(dfs(u)) ++ans;
+}</code></pre></div>
+<p>此实现用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> 表示右点未匹配。若顶点编号可能为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>，应改用独立的<a class="term-first" href="1.2.7.1.html" title="为统一边界处理而额外设置的特殊值或节点。">哨兵</a>或可选类型。<span class="term-explanations"><span class="term-explanation"><strong>哨兵：</strong>为统一边界处理而额外设置的特殊值或节点。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">应用</h2>
+<h3 id="每次增广使匹配规模增加一">每次增广使匹配规模增加一</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<p>按左点顺序处理，维护已处理左点诱导的子图上的最大匹配。加入新左点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 后，最大匹配规模至多增加一。</p>
+<ul>
+<li><p>若从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 找到增广路，翻转边后规模增加一，达到新上界。</p></li>
+<li><p>若找不到，则旧匹配在新图中也没有增广路：任何新增增广路必须以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 为未匹配端点，否则旧图中已存在增广路。</p></li>
+</ul>
+<p>由 Berge 定理，归纳得处理所有左点后的匹配是最大匹配。</p>
+<h3 id="为何不能只寻找未匹配邻点">为何不能只寻找未匹配邻点</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<p>左点 A 连接右点 1、2，B 只连接 1。若先匹配 A-1，再处理 B 时右点 1 已占用。</p>
+<p>沿交替路 B-1-A-2 翻转后得到 B-1、A-2，两点都被匹配。</p>
+<p>增广的关键是允许重新安排旧匹配，而非只接受尚未使用的右点。</p>
+<h3 id="复杂度及模型转换">复杂度及模型转换</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<p>经典 DFS 版匈牙利算法<a class="term-first" href="2.4.1.1.html" title="算法操作数量随输入规模增长的趋势。">时间复杂度</a>为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>V</mi><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(VE)</annotation></semantics></math>，更精确地说每个左点最多一次 DFS，每次最多扫描图中边。适用于规模中等的二分图最大基数匹配。常见建模：任务与人员分配、棋盘格覆盖、学生与项目匹配、集合元素的两两配对。若图很大，可使用 Hopcroft–Karp 算法将复杂度改善到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>E</mi><msqrt><mi>V</mi></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(E\sqrt V)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>时间复杂度：</strong>算法操作数量随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p>
+<h3 id="实现检查与练习">实现检查与练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=9">PDF 第 9 页</a></div>
+<p><strong>练习：</strong></p>
+<ul>
+<li><p>对一个三左点、三右点的二分图手工找出增广路。</p></li>
+<li><p>解释为什么每轮 DFS 要清空右点访问标记。</p></li>
+<li><p>给出一个例子说明贪心地为每个左点选择第一个可用右点可能不是最大匹配。</p></li>
+<li><p>将“每个任务至多分配给一个人、每个人至多承担一个任务”建模为<span class="term-first" title="在二分图中选择互不共享端点的边。">二分图匹配</span>。<span class="term-explanations"><span class="term-explanation"><strong>二分图匹配：</strong>在二分图中选择互不共享端点的边。</span></span></p></li>
+</ul>
+<p>匈牙利算法的关键不是局部选边，而是允许沿交替路重新安排已有匹配。</p>
+<h3 id="一条增广路如何增加匹配">一条增广路如何增加匹配</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>左点 a,b，右点 x,y；已有 a-x，另有边 a-y、b-x。</p></li>
+<li><p>从未匹配 b 出发走 b→x（未匹配边），x→a（已匹配边反向），a→y（未匹配边）。</p></li>
+<li><p>翻转路径上边的匹配状态后得到 b-x、a-y 两条匹配边，匹配规模从 1 增至 2。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="匈牙利算法的交替路">匈牙利算法的交替路</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>对二分图当前匹配，从左部未匹配点出发，沿未匹配边到右部，再沿匹配边返回左部，寻找交替路。</p></li>
+<li><p>若找到通向未匹配右点的增广路，把路径上的匹配边与未匹配边状态全部翻转，匹配数增加 1。</p></li>
+<li><p>DFS 实现常对右部顶点使用本轮访问标记；每次尝试重新匹配时要避免重复访问同一右点。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="洛谷例题p3386">洛谷例题：P3386</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3386">P3386：二分图最大匹配</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>给定二分图，求最大匹配的边数。</p></li>
+<li><p><strong>知识点应用：</strong>匈牙利算法通过寻找增广路扩大匹配；若找到交替路，就可以翻转匹配边与非匹配边。</p></li>
+<li><p><strong>解题切入：</strong>从左部每个未匹配点出发 DFS 搜索增广路，用访问标记避免重复访问右部点。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>用增广路修正局部匹配</h3><div class="problem"><strong>问题</strong><p>左部 A,B,C，右部 X,Y,Z，边为 A-X,A-Y,B-X,C-Y,C-Z。初始匹配 A-X、C-Y，如何增广得到完美匹配？</p></div><p><strong>解法与推导。</strong>从未匹配左点 B 出发沿非匹配边到 X，沿匹配边 X→A 回左部，再走 A→Y、Y→C、C→Z。Z 未匹配，得到增广路 B-X-A-Y-C-Z。翻转沿途匹配状态后得到 B-X、A-Y、C-Z，共 3 条匹配边。增广路中非匹配边比匹配边多一条，翻转保持每顶点度至多 1 并增加匹配数。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>匹配与最小顶点覆盖的构造</h3><p>在二分图最大匹配完成后，从所有未匹配左点出发，沿非匹配边左→右、匹配边右→左交替可达，记可达集合 Z。最小<a class="term-first" href="3.3.3.5.html" title="使图中每条边至少有一个端点被选中的顶点集合。">顶点覆盖</a>为 (L\Z)∪(R∩Z)，大小等于最大匹配边数（König 定理）。该构造依赖匹配确实最大。<span class="term-explanations"><span class="term-explanation"><strong>顶点覆盖：</strong>使图中每条边至少有一个端点被选中的顶点集合。 <a class="term-source" href="3.3.3.5.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>每次尝试左点时为何要重置右点访问标记？</p><details><summary>查看解析</summary><p>不同增广搜索的匹配状态和可达路径可能改变；标记只用于避免当前搜索重复访问。</p></details></li><li><p>如何由最大匹配构造二分图最小点覆盖？</p><details><summary>展开解析</summary><p>从未匹配左点沿交替路径求可达集合 Z，取 (左部\Z)∪(右部∩Z)，其大小等于最大匹配。</p></details></li><li id="guided-practice"><p>若再加入 C 且只能用 Y，设备仍只有 X、Y，最大匹配是多少？</p><details><summary>给我一点提示</summary><p>匹配边不能共用设备端点。</p></details><details><summary>看看答案</summary><p>2。</p></details></li><li id="review-practice"><p>有完美匹配且左侧所有点均匹配，Z 初始为空，得到哪个覆盖？</p><details><summary>展开解析</summary><p>整个左侧。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.3.3.6-%E5%8C%88%E7%89%99%E5%88%A9%E7%AE%97%E6%B3%95.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.3.6，难度系数 8。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Kuhn, The Hungarian method for the assignment problem, 1955（算法思想的经典来源之一）。</p></li>
+<li><p>OI Wiki：二分图最大匹配。</p></li>
+</ul>
+</section></article></div><nav><a href="3.3.3.5.html">← 上一讲</a><a href="3.3.3.7.html">下一讲 →</a></nav></main></body></html>

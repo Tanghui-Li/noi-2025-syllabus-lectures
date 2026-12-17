@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>有向无环图的拓扑排序 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.5 · 难度 6</div><h1>有向无环图的拓扑排序</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">依赖关系</a><a href="#chapter-2">Kahn 算法</a><a href="#chapter-3">DAG 上的动态规划</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">学习课程有先修关系，安装软件也有依赖关系。要安排一个合法顺序，可以先从所有没有未完成前置任务的项目开始。</p><p>Kahn <span class="term-first" title="有向无环图中每条边起点均排在终点之前的顺序。">拓扑排序</span>维护剩余<span class="term-first" title="进入或离开某顶点的有向边数。">入度</span>，将所有入度零点入队，取出 u 后删除其出边并更新邻居入度。若输出不足 n 个顶点，则存在有向环。复杂度 O(n+m)。<span class="term-explanations"><span class="term-explanation"><strong>拓扑排序：</strong>有向无环图中每条边起点均排在终点之前的顺序。</span><span class="term-explanation"><strong>入度：</strong>进入或离开某顶点的有向边数。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">依赖关系</h2>
+<h3 id="先修课程约束">先修课程约束</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>1 与 2 均须先于 3，3 须先于 4。合法拓扑序有 1,2,3,4 和 2,1,3,4。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.5-002.png" alt="先修课程约束" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>拓扑序是顶点线性排列，使每条边 u→v 中 u 排在 v 前。</p></li>
+<li><p><a class="term-first" href="2.3.4.4.html" title="不含有向环的有向图。">DAG</a> 存在拓扑序，当且仅当图无环。<span class="term-explanations"><span class="term-explanation"><strong>DAG：</strong>不含有向环的有向图。 <a class="term-source" href="2.3.4.4.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>边 1→3、2→3、3→4，初始队列含 1、2，处理两者后 3 入队，再处理 4。序列 1,2,3,4 或 2,1,3,4 均合法。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>设 A→C、B→C、C→D。初始 A、B 入度为 0，任选一个处理并删除出边；处理完两者后 C 入度才变为 0，最后处理 D。得到 A,B,C,D 或 B,A,C,D。</p><p>Kahn 算法用队列保存当前零入度节点。若队列为空但仍有未处理节点，剩余子图包含有向环，无法给出拓扑序。</p></div><div data-demo="2.4.7.5"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">Kahn 算法</h2>
+<h3 id="删除零入度顶点">删除零入度顶点</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">处理前队列</th>
+<th style="text-align: center;">取出</th>
+<th style="text-align: center;">新入队</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1,2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">无</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">无</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>入度维护的是剩余子图中的入边数。每次删除顶点及其所有出边。</p>
+<h3 id="拓扑排序检测有向环">拓扑排序检测有向环</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>Kahn 算法先统计入度，把所有入度为 0 的顶点入队；弹出顶点并删除其出边，邻点入度降为 0 时入队。</p></li>
+<li><p>若最终输出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个顶点，得到拓扑序；若少于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个，剩余子图中每个顶点入度至少为 1，必含有向环。</p></li>
+<li><p>拓扑序可能不唯一；若每一步队列中始终只有一个顶点，则拓扑序唯一。</p></li>
+</ul>
+<h3 id="拓扑序何时唯一">拓扑序何时唯一</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=6">PDF 第 6 页</a></div>
+<p>图中边 1 到 3、2 到 3，初始零入度集合为 1、2，可任选其一，故至少有两种拓扑序。</p>
+<p>在 Kahn 算法每一步若恰有一个可选点，则所有位置都被强制确定，拓扑序唯一；若某步有多个，可选择不同点得到不同序列。</p>
+<h3 id="拓扑排序">拓扑排序</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=7">PDF 第 7 页</a></div>
+<p>若同时有多个零入度点，任选其中一个均可继续得到拓扑序（在 DAG 中），所以拓扑序不唯一。</p>
+<div class="code-box"><pre><code class="cpp">queue&lt;int&gt; q;
+for(int u=1;u&lt;=n;++u) if(!deg[u]) q.push(u);
+vector&lt;int&gt; order; bool unique=true;
+while(!q.empty()){
+  if(q.size()&gt;1) unique=false;
+  int u=q.front();q.pop(); order.push_back(u);
+  for(int v:g[u]) if(--deg[v]==0) q.push(v);
+}
+bool acyclic=(int)order.size()==n;
+unique=unique &amp;&amp; acyclic;</code></pre></div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">DAG 上的动态规划</h2>
+<h3 id="统计从源到汇的路径数">统计从源到汇的路径数</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=8">PDF 第 8 页</a></div>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[v]</annotation></semantics></math> 为所有源点到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的路径数，初始每个源点为 1，其余为 0。沿拓扑序遍历每条边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>，执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[v]\mathrel{+}=f[u]</annotation></semantics></math>。</p>
+<p>前图中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>1</mn><mo>,</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>2</mn><mo>,</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">f[1]=f[2]=1,f[3]=2,f[4]=2</annotation></semantics></math>。汇点 4 的值即总数。</p>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 拓扑排序 O(n+m)；一次 DAG 线性 <a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 通常 O(n+m)。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p><a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">平行边</a>要分别计入并减少入度；<span class="term-explanations"><span class="term-explanation"><strong>平行边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>图不连通时所有入度为 0 的点都要入队；</p></li>
+<li><p>拓扑序不一定唯一。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p4017">洛谷例题：P4017</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P4017">P4017：最大食物链计数</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>在 DAG 中统计源点到汇点的路径数量。</p></li>
+<li><p><strong>知识点应用：</strong>拓扑排序保证路径计数的前驱状态已经计算。</p></li>
+<li><p><strong>解题切入：</strong>按拓扑序沿边转移并对模数取模。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>拓扑序与唯一性判断</h3><div class="problem"><strong>问题</strong><p>依赖边 1→3、2→3、3→4、4→5。Kahn 算法如何判断拓扑序是否唯一？</p></div><p><strong>解法与推导。</strong>初始零入度集合 {1,2}，已经有两种合法选择，故拓扑序不唯一，例如 1,2,3,4,5 和 2,1,3,4,5。对 DAG，若每一步都恰有一个零入度候选，则顺序被唯一确定；若输出不足 n，则图有环，不存在拓扑序。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>拓扑序不唯一时的字典序</h3><p>Kahn 算法每次从零入度候选中取一点。若要求字典序最小拓扑序，用<a class="term-first" href="2.3.3.1.html" title="满足父子间堆序关系的完全二叉树式优先队列结构。">最小堆</a>替代普通队列，每一步选择编号最小的可行顶点。若同时存在两个零入度点，则两者均可作为当前首项，拓扑序不唯一。<span class="term-explanations"><span class="term-explanation"><strong>最小堆：</strong>满足父子间堆序关系的完全二叉树式优先队列结构。 <a class="term-source" href="2.3.3.1.html">详见本术语课程</a></span></span></p></div><div id="complete-program" class="program-example"><h3>字典序最小拓扑排序：完整实现</h3><h4>输入与约束</h4><p>输入 n,m（n≤200000,m≤400000），再输入有向边 u,v。</p><h4>输出</h4><p>若无环，输出字典序最小的拓扑序；否则输出 CYCLE。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>5 4
+1 3
+2 3
+3 4
+4 5</pre></div><div><strong>输出</strong><pre>1 2 3 4 5</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>2 2
+1 2
+2 1</pre></div><div><strong>输出</strong><pre>CYCLE</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,m;cin&gt;&gt;n&gt;&gt;m;
+    vector&lt;vector&lt;int&gt;&gt;g(n+1);vector&lt;int&gt;deg(n+1),ans;
+    while(m--){int u,v;cin&gt;&gt;u&gt;&gt;v;g[u].push_back(v);deg[v]++;}
+    priority_queue&lt;int,vector&lt;int&gt;,greater&lt;int&gt;&gt;q;
+    for(int i=1;i&lt;=n;i++)if(!deg[i])q.push(i);
+    while(!q.empty()){
+        int u=q.top();q.pop();ans.push_back(u);
+        for(int v:g[u])if(--deg[v]==0)q.push(v);
+    }
+    if((int)ans.size()!=n){cout&lt;&lt;&quot;CYCLE\n&quot;;return 0;}
+    for(int i=0;i&lt;n;i++)cout&lt;&lt;ans[i]&lt;&lt;(i+1==n?&#x27;\n&#x27;:&#x27; &#x27;);
+}</code></pre></div><p><a href="../programs/2.4.7.5.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>要求字典序最小拓扑序怎么办？</p><details><summary>查看解析</summary><p>将普通队列换成最小堆，每次取最小的可用顶点。</p></details></li><li><p>如何得到字典序最小的拓扑序？</p><details><summary>展开解析</summary><p>用最小<a class="term-first" href="2.2.2.4.html" title="按元素优先级而非加入先后取出元素的结构。">优先队列</a>维护所有当前零入度点。<span class="term-explanations"><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>添加 D→A 后还有合法顺序吗？</p><details><summary>给我一点提示</summary><p>检查是否形成有向环。</p></details><details><summary>看看答案</summary><p>没有，A→C→D→A 形成环。</p></details></li><li id="review-practice"><p>边 1→3、2→3 的字典序最小拓扑序？</p><details><summary>展开解析</summary><p>1,2,3。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.7.5-%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE%E7%9A%84%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.5，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.7.4.html">← 上一讲</a><a href="2.4.7.6.html">下一讲 →</a></nav></main></body></html>

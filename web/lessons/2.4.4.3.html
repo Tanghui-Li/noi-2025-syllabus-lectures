@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>堆排序 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.4.3 · 难度 6</div><h1>堆排序</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">从堆到排序</a><a href="#chapter-2">实现与证明</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">堆排序怎样同时利用堆的极值与<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>末端？<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><p>堆排序先 O(n) 建<a class="term-first" href="2.3.3.1.html" title="满足父子间堆序关系的完全二叉树式优先队列结构。">最大堆</a>，再反复交换堆顶与当前末尾，缩小堆并下沉恢复堆序。总时间 O(n log n)，可用 O(1) 额外空间，通常不稳定。<span class="term-explanations"><span class="term-explanation"><strong>最大堆：</strong>满足父子间堆序关系的完全二叉树式优先队列结构。 <a class="term-source" href="2.3.3.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">从堆到排序</h2>
+<h3 id="如何不断取出最大值">如何不断取出最大值？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf#page=2">PDF 第 2 页</a></div>
+<p>数组 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4,2,3,1</annotation></semantics></math> 已经是大根堆。根是当前最大值，将它交换到末尾，再把堆的长度减一。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">时刻</th>
+<th style="text-align: center;">堆区间</th>
+<th style="text-align: center;">固定后缀</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">初始</td>
+<td style="text-align: center;">4,2,3,1</td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">交换、下滤后</td>
+<td style="text-align: center;">3,2,1</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">下一轮</td>
+<td style="text-align: center;">2,1</td>
+<td style="text-align: center;">3,4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">下一轮</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2,3,4</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>被移出的元素按非降序排列，且不小于堆内任意元素。</p>
+<h3 id="一次下滤">一次下滤</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>交换后只有根可能违反堆序。选择较大的孩子交换，新的违反位置只能在被下移的结点。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.4.3-003.png" alt="一次下滤" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>[3,1,4,2] 建堆得 [4,2,3,1]（一种合法堆）；交换首尾后 4 归位，再恢复前三元素堆序。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>先将数组建成最大堆，交换堆顶和最后一个有效元素，缩短堆长，再下沉修复。每轮将当前最大值放入正确的末尾位置。</p><p>[4,1,3,2] 建最大堆可得 [4,2,3,1]，交换根末尾后 [1,2,3,4]，有效堆长 3，下沉为 [3,2,1,4]。总时间 O(n log n)，原地实现额外 O(1)。</p></div><div data-demo="2.4.4.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现与证明</h2>
+<h3 id="下滤">下滤</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf#page=4">PDF 第 4 页</a></div>
+<p>有效堆区间为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0,n)</annotation></semantics></math>。</p>
+<div class="code-box"><pre><code class="cpp">void down(vector&lt;int&gt;&amp; a,int i,int n){
+    while(i&lt;n/2){
+        int j=2*i+1;
+        if(j+1&lt;n &amp;&amp; a[j+1]&gt;a[j]) ++j;
+        if(a[i]&gt;=a[j]) break;
+        swap(a[i],a[j]); i=j;
+    }
+}</code></pre></div>
+<h3 id="完整堆排序">完整堆排序</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf#page=5">PDF 第 5 页</a></div>
+<p>先从最后一个内部结点开始建堆。</p>
+<div class="code-box"><pre><code class="cpp">void heapsort(vector&lt;int&gt;&amp; a){
+    int n=a.size();
+    for(int i=n/2-1;i&gt;=0;--i) down(a,i,n);
+    for(int len=n;len&gt;1;--len){
+        swap(a[0],a[len-1]);
+        down(a,0,len-1);
+    }
+}</code></pre></div>
+<h3 id="不变量与复杂度">不变量与复杂度</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf#page=6">PDF 第 6 页</a></div>
+<p>每轮开始时：堆内满足大根堆性质；堆外后缀已排好且不小于堆内任意元素。取出最大值并下滤恢复堆序，两条性质都保持。终止时全数组有序。</p>
+<ul>
+<li><p>自底向上建堆 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>；排序 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>，额外空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。</p></li>
+<li><p>不稳定：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msub><mn>2</mn><mi>a</mi></msub><mo>,</mo><msub><mn>2</mn><mi>b</mi></msub><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[2_a,2_b,1]</annotation></semantics></math> 经排序变为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><msub><mn>2</mn><mi>b</mi></msub><mo>,</mo><msub><mn>2</mn><mi>a</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[1,2_b,2_a]</annotation></semantics></math>。</p></li>
+</ul>
+<h3 id="排序区间缩小而堆区间保持堆序">排序区间缩小而堆区间保持堆序</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf#page=7">PDF 第 7 页</a></div>
+<p>大根堆 [9,5,7,2,3]，交换堆顶与末尾，得 [3,5,7,2,9]；只在前四项下滤，得到 [7,5,3,2,9]。</p>
+<p>末尾 9 已位于最终位置。每轮堆大小减 1，不能将已排序后缀重新纳入下滤。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1177">洛谷例题：P1177</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1177">P1177：排序</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>将整数序列按非降序排列。</p></li>
+<li><p><strong>知识点应用：</strong>堆排序可用大根堆反复取最大值，最坏时间 O(n log n)。</p></li>
+<li><p><strong>解题切入：</strong>建堆后反复交换堆顶与末尾，并缩小堆区间。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>原地堆排序的两个区间</h3><div class="problem"><strong>问题</strong><p>最大堆 [9,7,8,2,5,3]，执行两轮取顶归位。</p></div><p><strong>解法与推导。</strong>第一轮交换 9 与 3，堆大小 5，下沉 3 与 8 交换，得到 [8,7,3,2,5,9]。第二轮交换 8 与 5，堆大小 4，下沉 5 与 7 交换，得到 [7,5,3,2,8,9]。后缀已经处于最终升序位置，前缀继续保持最大堆。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>线性建堆的成本</h3><p>自底向上建堆时，高度至少 h 的节点数量不超过 n/2^h。一个节点下沉的成本至多与高度成正比，因此总成本由 nΣ_{h≥1}2^(-h)=n 控制，为 O(n)。随后逐次取出堆顶才是 O(n log n) 的主要来源。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么建堆可为 O(n) 而不是 O(n log n)？</p><details><summary>查看解析</summary><p>底层节点高度小，按各高度节点数加权求和为 O(n)。</p></details></li><li><p>为什么下沉过程不得访问已排序后缀？</p><details><summary>展开解析</summary><p>后缀元素已归位，不再属于有效堆，参与比较会破坏排序不变量。</p></details></li><li id="guided-practice"><p>为什么建最大堆而不是最小堆可直接得到升序？</p><details><summary>给我一点提示</summary><p>每轮填充的是剩余数组最右端。</p></details><details><summary>看看答案</summary><p>最大值应放最右。</p></details></li><li id="review-practice"><p>建堆是否需要逐个插入 n 次？</p><details><summary>展开解析</summary><p>不需要，自底向上可在线性时间建堆。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考资料</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.4.3-%E5%A0%86%E6%8E%92%E5%BA%8F.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.4.3，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.4.2.html">← 上一讲</a><a href="2.4.4.4.html">下一讲 →</a></nav></main></body></html>

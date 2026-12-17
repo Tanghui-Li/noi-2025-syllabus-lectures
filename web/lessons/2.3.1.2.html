@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双端队列 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.1.2 · 难度 5</div><h1>双端队列</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">结构</a><a href="#chapter-2">实现与应用</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><a class="term-first" href="2.2.2.4.html" title="可从两端插入和删除元素的队列。">双端队列</a>怎样以常数时间从两端操作？<span class="term-explanations"><span class="term-explanation"><strong>双端队列：</strong>可从两端插入和删除元素的队列。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span></span></p><p>双端队列允许首尾两端插入和删除。循环<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>可维护首位置和长度，使四类操作均为 O(1)；deque 也提供成熟实现。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">结构</h2>
+<h3 id="长度为-8-的循环缓冲区">长度为 8 的循环缓冲区</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf#page=2">PDF 第 2 页</a></div>
+<p>当前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>6</mn><mo>,</mo><mi>s</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">h=6,s=4</annotation></semantics></math>，逻辑顺序为<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">6,7,0,1</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">下标</th>
+<th style="text-align: center;">0</th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+<th style="text-align: center;">5</th>
+<th style="text-align: center;">6</th>
+<th style="text-align: center;">7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">元素</td>
+<td style="text-align: center;">c</td>
+<td style="text-align: center;">d</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: center;">a</td>
+<td style="text-align: center;">b</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 个逻辑元素在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>+</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>C</mi></mrow></mrow><annotation encoding="application/x-tex">(h+i)\bmod C</annotation></semantics></math>；<a class="term-first" href="2.2.2.1.html" title="有效区间结束之后的位置，用于比较和边界表示，不可解引用。">尾后位置</a>为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>+</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>C</mi></mrow></mrow><annotation encoding="application/x-tex">(h+s)\bmod C</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math> 表示空，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">s=C</annotation></semantics></math> 表示满。<span class="term-explanations"><span class="term-explanation"><strong>尾后位置：</strong>有效区间结束之后的位置，用于比较和边界表示，不可解引用。 <a class="term-source" href="2.2.2.1.html">详见本术语课程</a></span></span></p>
+<h3 id="四种操作的下标变化">四种操作的下标变化</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf#page=3">PDF 第 3 页</a></div>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">操作</th>
+<th style="text-align: left;">变化</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">头部插入</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>←</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>+</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>C</mi></mrow></mrow><annotation encoding="application/x-tex">h\gets(h+C-1)\bmod C</annotation></semantics></math>，写入，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s+1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">尾部插入</td>
+<td style="text-align: left;">写入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>+</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>C</mi></mrow></mrow><annotation encoding="application/x-tex">(h+s)\bmod C</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s+1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">头部删除</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>←</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>C</mi></mrow></mrow><annotation encoding="application/x-tex">h\gets(h+1)\bmod C</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s-1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">尾部删除</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s-1</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>插入要求未满，删除要求非空。</p>
+<h3 id="同一环形缓冲区的两端演算">同一环形缓冲区的两端演算</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf#page=4">PDF 第 4 页</a></div>
+<p>容量 5，head=0、size=0。尾插 A、B 后，头插 C，使 head=4、逻辑序列为 C,A,B；尾删 B 后序列 C,A。</p>
+<p>此时有效位置为 4、0。头尾位置由 head 与 size 计算，不需要移动中间元素。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>从空队列执行 push_back(2),push_front(1),push_back(3),pop_front()，得到 [2,3]。首位置可用 (head−1+capacity)%capacity 向前移动。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>用循环数组维护 head 和 size，尾端写入位置 (head+size)%cap。前端插入先 head=(head+cap−1)%cap，再写入。</p><p>删除前端令 head=(head+1)%cap，删除后端只减 size。记录 size 可区分空与满；容量固定时插入前检查是否已满。</p></div><div data-demo="2.3.1.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现与应用</h2>
+<h3 id="固定容量的循环-deque">固定容量的循环 deque</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct Deque {
+    int a[8], h=0, s=0;
+    bool push_front(int x) {
+        if(s==8) return false;
+        h=(h+7)%8; a[h]=x; ++s; return true;
+    }
+    bool push_back(int x) {
+        if(s==8) return false;
+        a[(h+s)%8]=x; ++s; return true;
+    }
+    bool pop_front() {
+        if(!s) return false;
+        h=(h+1)%8; --s; return true;
+    }
+    bool pop_back() { if(!s) return false; --s; return true; }
+};</code></pre></div>
+<p>固定容量下每次操作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>；标准库 <code>deque</code> 自动管理空间。</p>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">deque&lt;int&gt; q;
+q.push_front(3); q.push_back(8);
+int x=q.front(); q.pop_front();
+int y=q.back(); q.pop_back();</code></pre></div>
+<h3 id="双端队列的窗口操作">双端队列的窗口操作</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>双端队列支持队首和队尾插入、删除；滑动窗口中可从队首删除过期下标，从队尾删除不可能成为答案的下标。</p></li>
+<li><p>求长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 的窗口最大值时，维护下标递增、对应值单调递减的队列；新元素入队前删除队尾所有不大于它的元素。</p></li>
+<li><p>每个下标最多入队和出队一次，因此总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，而不是每个窗口重新扫描 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个元素。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1886">洛谷例题：P1886</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1886">P1886：滑动窗口</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求每个长度为 k 的窗口最小值和最大值。</p></li>
+<li><p><strong>知识点应用：</strong>双端队列支持从两端维护候选元素，窗口过期元素从队首删除。</p></li>
+<li><p><strong>解题切入：</strong>用下标保存候选，按窗口左端点更新队首。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>双端队列与 0-1 BFS</h3><div class="problem"><strong>问题</strong><p>图中 s→a 权 1、s→b 权 0、b→a 权 0、a→t 权 1。求最短路并解释 deque 的作用。</p></div><p><strong>解法与推导。</strong>初始 d[s]=0。<a class="term-first" href="2.4.7.2.html" title="利用经一条边得到的候选距离尝试改善当前距离标签。">松弛</a> a 得 1 放队尾，b 得 0 放队首；处理 b 时将 a 降为 0 放队首；再由 a 到 t 得 1。双端队列使零权更新优先处理、单位权更新延后，从而按非降距离推进。实现应处理已过期记录或适当访问标记。<span class="term-explanations"><span class="term-explanation"><strong>松弛：</strong>利用经一条边得到的候选距离尝试改善当前距离标签。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>用双端队列做 0-1 BFS</h3><p>若图<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>仅为 0 或 1，普通 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 的<a class="term-first" href="1.3.1.3.html" title="最先加入的元素最先被移出。">先进先出</a>顺序不足以保证距离顺序。维护 deque，每当距离通过 0 权边改善，就把节点加入队首；通过 1 权边改善则加入队尾。队列中的有效距离按非减顺序处理，因而可在线性时间级别求最短路。实现时应处理过时记录，避免不必要的重复扩展。这是双端队列不只是两端插删的算法用途。<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>先进先出：</strong>最先加入的元素最先被移出。 <a class="term-source" href="1.3.1.3.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>需要同时从两端删除元素的任务可用什么结构？</p><details><summary>查看解析</summary><p>双端队列，避免线性搬动。</p></details></li><li><p>边权为 0、1、2 时可直接照搬吗？</p><details><summary>展开解析</summary><p>不能直接保证相同队列顺序，需桶式方法或一般 <a class="term-first" href="2.4.7.2.html" title="通过依次确定最小候选距离求非负权图单源最短路的算法。">Dijkstra</a>。<span class="term-explanations"><span class="term-explanation"><strong>Dijkstra：</strong>通过依次确定最小候选距离求非负权图单源最短路的算法。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>cap=5,head=4,size=2，有效位置？</p><details><summary>给我一点提示</summary><p>从 head 环绕。</p></details><details><summary>看看答案</summary><p>4、0。</p></details></li><li id="review-practice"><p>当前距离为 5，松弛一条 0 权边和一条 1 权边，分别插哪端？</p><details><summary>展开解析</summary><p>距离 5 的新记录插队首，距离 6 的插队尾。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.1.2-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.1.2，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.1.1.html">← 上一讲</a><a href="2.3.1.3.html">下一讲 →</a></nav></main></body></html>

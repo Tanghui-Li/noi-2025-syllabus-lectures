@@ -1,0 +1,206 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>k-d树 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.2.2.4 · 难度 9</div><h1>k-d树</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">多维点集与空间划分</a><a href="#chapter-2">专题推演</a><a href="#chapter-3">推导与实例</a><a href="#chapter-4">洛谷例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">地图上有许多设施，要寻找距离查询点最近的一个。如果每次计算所有距离会很慢，<span class="term-first" title="递归按坐标轴划分点集并维护空间范围的树结构。">k-d 树</span>通过空间划分排除整片不可能更优的区域。<span class="term-explanations"><span class="term-explanation"><strong>k-d 树：</strong>递归按坐标轴划分点集并维护空间范围的树结构。</span></span></p><p>k-d 树<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>选择坐标维度并按中位数划分点集，节点维护<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a><span class="term-first" title="包含一组点的轴对齐矩形或高维长方体。">包围盒</span>。范围查询利用包围盒排除不相交子树；最近邻搜索用点到盒的最小可能距离剪枝。高维或不利分布下复杂度可能退化。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>包围盒：</strong>包含一组点的轴对齐矩形或高维长方体。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">多维点集与空间划分</h2>
+<h3 id="从一维有序结构到多维空间">从一维有序结构到多维空间</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=2">PDF 第 2 页</a></div>
+<p>给定平面上的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p_i=(x_i,y_i)</annotation></semantics></math>，需要支持：</p>
+<ul>
+<li><p>查询离给定点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 最近的点；</p></li>
+<li><p>查询矩形区域内有多少点；</p></li>
+<li><p>插入新点或删除已有点（动态版本需要额外维护）。</p></li>
+</ul>
+<p>一维平衡树可以按一个键值排序；二维点同时具有两个坐标，单一排序无法完整表达空间邻近关系。</p>
+<div class="block">
+<p><span>k-d 树</span> k-d 树（k-dimensional tree）是一种按坐标维度交替划分 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 维空间的二叉树，用于组织多维点集。</p>
+</div>
+<h3 id="交替选择划分维度">交替选择划分维度</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=3">PDF 第 3 页</a></div>
+<p>在二维情形中，结点可以按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 坐标或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 坐标划分：</p>
+<ul>
+<li><p>按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 划分：左子树点的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 坐标不大于分<a class="term-first" href="2.4.7.9.html" title="删除后使无向图连通分量数增加的顶点。">割点</a>，右子树点不小于分割点。<span class="term-explanations"><span class="term-explanation"><strong>割点：</strong>删除后使无向图连通分量数增加的顶点。 <a class="term-source" href="2.4.7.9.html">详见本术语课程</a></span></span></p></li>
+<li><p>按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 划分：类似地按纵坐标分成两部分。</p></li>
+<li><p>常见构建方式在深度奇偶之间交替选择 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 维度。</p></li>
+</ul>
+<p><strong>中位数</strong>是排序后位于中间位置的元素。每次选取当前维度的中位数作为结点，可以让左右子树的点数尽量接近。</p>
+<h3 id="包围盒">包围盒</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=4">PDF 第 4 页</a></div>
+<p>每棵子树维护一个<strong>轴对齐包围盒</strong>（AABB）：各坐标维度分别记录最小值和最大值。 二维包围盒为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mo>min</mo></msub><mo>,</mo><msub><mi>x</mi><mo>max</mo></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mo>min</mo></msub><mo>,</mo><msub><mi>y</mi><mo>max</mo></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">[x_{\min},x_{\max}]\times[y_{\min},y_{\max}].</annotation></semantics></math> 它包含该子树中的所有点。</p>
+<ul>
+<li><p>若查询矩形与包围盒不相交，可以直接跳过整棵子树。</p></li>
+<li><p>若包围盒完全位于查询矩形中，可以直接计入该子树的点数（若维护了子树大小）。</p></li>
+<li><p>最近点查询可以计算查询点到包围盒的最小可能距离。</p></li>
+</ul>
+<h3 id="最近邻查询的剪枝">最近邻查询的剪枝</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=5">PDF 第 5 页</a></div>
+<p>给定查询点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>x</mi></msub><mo>,</mo><msub><mi>q</mi><mi>y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q=(q_x,q_y)</annotation></semantics></math>，欧氏距离平方为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>d</mi><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>x</mi></msub><mo>−</mo><msub><mi>q</mi><mi>x</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>y</mi></msub><mo>−</mo><msub><mi>q</mi><mi>y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">d^2(p,q)=(p_x-q_x)^2+(p_y-q_y)^2.</annotation></semantics></math> 对包围盒计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 到矩形的最短距离平方 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">LB</annotation></semantics></math>：每个维度若落在区间外，就取到最近边界的距离；若落在区间内，该维度贡献为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>。 若当前最优距离为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">best</annotation></semantics></math> 且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>B</mi><mo>≥</mo><mi>b</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">LB\ge best</annotation></semantics></math>，该子树不可能产生更近的点，可以剪枝。</p>
+<div class="block">
+<p><span>分支限界</span> 分支限界是利用一个子问题的乐观下界或上界，判断它是否可能改进当前答案，从而跳过该子问题。</p>
+</div>
+<h3 id="构建过程">构建过程</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=6">PDF 第 6 页</a></div>
+<p>对当前点区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[l,r)</annotation></semantics></math>：</p>
+<ol>
+<li><p>根据当前深度选择划分维度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">dim</annotation></semantics></math>。</p></li>
+<li><p>选出该维度的中位数位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>i</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">mid</annotation></semantics></math>。</p></li>
+<li><p>将中位数点存入当前结点。</p></li>
+<li><p>递归构建左右两部分点集。</p></li>
+<li><p>合并当前点与左右子树的包围盒。</p></li>
+</ol>
+<p>C++ 的 <code>nth_element</code> 会将第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>i</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">mid</annotation></semantics></math> 个元素放到其完全排序后应处的位置，并保证左右两侧满足分区关系；它不要求把整个区间排序。 使用它可避免每层完整排序。</p>
+<h3 id="c点与结点结构">C++：点与结点结构</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="">struct Point { long long x,y; };
+struct Node {
+    Point p;
+    int lc=-1, rc=-1;
+    long long minx,maxx,miny,maxy;
+    int size=1;
+};
+vector&lt;Point&gt; pts;
+vector&lt;Node&gt; tr;</code></pre></div>
+<p>每个结点保存一个实际点、左右子树编号，以及整棵子树的轴对齐包围盒。</p>
+<h3 id="c合并包围盒">C++：合并包围盒</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="">void pull(int u) {
+    auto &amp;a=tr[u];
+    a.minx=a.maxx=a.p.x;
+    a.miny=a.maxy=a.p.y; a.size=1;
+    for(int v:{a.lc,a.rc}) if(v!=-1) {
+        a.minx=min(a.minx,tr[v].minx);
+        a.maxx=max(a.maxx,tr[v].maxx);
+        a.miny=min(a.miny,tr[v].miny);
+        a.maxy=max(a.maxy,tr[v].maxy);
+        a.size+=tr[v].size;
+    }
+}</code></pre></div>
+<h3 id="c按中位数递归构建">C++：按中位数递归构建</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="">int build(int l,int r,int dim) { // [l,r)
+    if(l&gt;=r) return -1;
+    int mid=(l+r)/2;
+    nth_element(pts.begin()+l,pts.begin()+mid,pts.begin()+r,
+      [dim](const Point&amp; a,const Point&amp; b) {
+        return dim==0 ? a.x&lt;b.x : a.y&lt;b.y;
+      });
+    int u=tr.size(); tr.push_back(Node{});
+    tr[u].p=pts[mid];
+    int lc=build(l,mid,dim^1);
+    int rc=build(mid+1,r,dim^1);
+    tr[u].lc=lc; tr[u].rc=rc;
+    pull(u); return u;
+}</code></pre></div>
+<p>这里的 <code>dim1̂</code> 在两个维度之间切换；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>m</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">dim=0</annotation></semantics></math> 表示 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 维，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>m</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">dim=1</annotation></semantics></math> 表示 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 维。</p>
+<h3 id="包围盒到查询点的距离">包围盒到查询点的距离</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=10">PDF 第 10 页</a></div>
+<p>对一维区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>L</mi><mo>,</mo><mi>R</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[L,R]</annotation></semantics></math>，查询坐标为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，定义 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>,</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>L</mi><mo>,</mo><mi>R</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>L</mi><mo>−</mo><mi>q</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>&lt;</mo><mi>L</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>L</mi><mo>≤</mo><mi>q</mi><mo>≤</mo><mi>R</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>−</mo><mi>R</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>q</mi><mo>&gt;</mo><mi>R</mi><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\delta(q,[L,R])=\begin{cases}
+      L-q,&amp;q&lt;L,\\
+      0,&amp;L\le q\le R,\\
+      q-R,&amp;q&gt;R.
+    \end{cases}</annotation></semantics></math> 二维包围盒的距离下界为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>B</mi><mo>=</mo><mi>δ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>x</mi></msub><mo>,</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mo>min</mo></msub><mo>,</mo><msub><mi>x</mi><mo>max</mo></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>δ</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>y</mi></msub><mo>,</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mo>min</mo></msub><mo>,</mo><msub><mi>y</mi><mo>max</mo></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">LB=\delta(q_x,[x_{\min},x_{\max}])^2+
+       \delta(q_y,[y_{\min},y_{\max}])^2.</annotation></semantics></math> 这是查询点到该子树任意点的距离平方的下界，可用于安全剪枝。</p>
+<h3 id="用下界决定搜索顺序">用下界决定搜索顺序</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=11">PDF 第 11 页</a></div>
+<p>查询点 (5,1)，包围盒 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">[0,2]\times[0,3]</annotation></semantics></math>。x 方向至少距离 3，y 已在区间内，因此最小平方距离为 9。</p>
+<p>若当前最优平方距离为 4，则该子树不可能改善答案。</p>
+<p>若需返回所有同距最近点，等于最优时不能直接剪枝。</p>
+<h3 id="最近邻查询递归框架">最近邻查询：递归框架</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="">long long dist2(Point a,Point b) {
+    long long dx=a.x-b.x, dy=a.y-b.y;
+    return dx*dx+dy*dy;
+}
+long long boxDist(int u,Point q) {
+    auto d=[](long long x,long long L,long long R) {
+        if(x&lt;L) return L-x;
+        if(x&gt;R) return x-R;
+        return 0LL;
+    };
+    long long dx=d(q.x,tr[u].minx,tr[u].maxx);
+    long long dy=d(q.y,tr[u].miny,tr[u].maxy);
+    return dx*dx+dy*dy;
+}
+void query(int u,Point q,long long &amp;best) {
+    if(u==-1 || boxDist(u,q)&gt;=best) return;
+    best=min(best,dist2(tr[u].p,q));
+    int a=tr[u].lc,b=tr[u].rc;
+    if(a!=-1 &amp;&amp; b!=-1 &amp;&amp; boxDist(a,q)&gt;boxDist(b,q)) swap(a,b);
+    query(a,q,best); query(b,q,best);
+}</code></pre></div>
+<h3 id="剪枝的正确性与矩形计数">剪枝的正确性与矩形计数</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=13">PDF 第 13 页</a></div>
+<p>设查询点到当前已找到点的最小距离平方为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">best</annotation></semantics></math>。由于包围盒包含子树全部点，其距离下界 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">LB</annotation></semantics></math> 满足 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>B</mi><mo>≤</mo><munder><mo>min</mo><mrow><mi>p</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> 属于子树</mtext></mrow></mrow></munder><mo stretchy="false" form="postfix">∥</mo><mi>q</mi><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">LB\le \min_{p\text{ 属于子树}}\|q-p\|^2.</annotation></semantics></math> 当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>B</mi><mo>≥</mo><mi>b</mi><mi>e</mi><mi>s</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">LB\ge best</annotation></semantics></math> 时，子树中不可能出现更小距离；仅求最小值时可直接剪枝。</p>
+<ul>
+<li><p>查询矩形与包围盒不相交：返回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>。</p></li>
+<li><p>查询矩形完全包含包围盒：返回子树大小。</p></li>
+<li><p>否则判断当前点，并递归两个儿子。</p></li>
+</ul>
+<p>前面的距离代码假设坐标绝对值不超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>9</mn></msup><annotation encoding="application/x-tex">10^9</annotation></semantics></math>，距离平方至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>⋅</mo><msup><mn>10</mn><mn>18</mn></msup></mrow><annotation encoding="application/x-tex">8\cdot10^{18}</annotation></semantics></math>，初始 best 取 LLONG_MAX。</p>
+<h3 id="复杂度与性能特点">复杂度与性能特点</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=14">PDF 第 14 页</a></div>
+<p>对平衡构建的静态 k-d 树：</p>
+<ul>
+<li><p>构建：使用中位数划分时，常见实现为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>。</p></li>
+<li><p>空间：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，每个点对应一个结点。</p></li>
+<li><p>最近邻与区域查询：数据分布良好时通常显著少于遍历全部点；最坏情况仍可能达到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+</ul>
+<p>查询效率取决于包围盒是否足够紧，以及查询区域与点集的分布。 动态插入、删除可能使树失衡，常见方案是局部重建或周期性重建。</p>
+<h3 id="练习与应用">练习与应用</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=15">PDF 第 15 页</a></div>
+<ol>
+<li><p>将二维最近邻查询扩展到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 维空间，写出包围盒距离下界。</p></li>
+<li><p>如何用包围盒剪枝统计矩形区域中的点数？</p></li>
+<li><p>若所有点几乎<a class="term-first" href="1.5.2.2.html" title="若干点位于同一条直线上。">共线</a>，交替按坐标中位数划分可能出现什么问题？<span class="term-explanations"><span class="term-explanation"><strong>共线：</strong>若干点位于同一条直线上。 <a class="term-source" href="1.5.2.2.html">详见本术语课程</a></span></span></p></li>
+<li><p>比较 k-d 树与网格划分、R 树在空间查询中的适用条件。</p></li>
+</ol>
+<p>常见应用包括最近邻搜索、空间范围查询、计算几何与部分机器学习中的邻近点检索。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>二维点按 x 中位数分左右，再在子树按 y 分割。查询点 q 到盒 [xmin,xmax]×[ymin,ymax] 的最小平方距离，是各坐标到对应区间的距离平方之和。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>二维点集可按 x 坐标的中位数分成两半，再在子树中按 y 坐标划分。每个子树额外维护覆盖其全部点的最小轴对齐矩形。查询时比较点到矩形的距离下界。</p><p>若下界已不小于当前最佳距离，该子树不可能严格改善结果。访问下界较小的一侧有助于更早获得好答案，但最坏情况仍可能访问所有点。</p></div><div data-demo="3.2.2.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">专题推演</h2>
+<h3 id="kd-tree-的包围盒剪枝">KD-Tree 的包围盒剪枝</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=16">PDF 第 16 页</a></div>
+<ul>
+<li><p>KD-Tree 递归按某一维坐标划分点集，结点保存子树点集的轴对齐包围盒（每一维的最小值和最大值）。</p></li>
+<li><p>查询最近点时，先计算查询点到包围盒的最小可能距离；若该下界不小于当前最优距离，整棵子树都可剪掉。</p></li>
+<li><p>交替维度或按<a class="term-first" href="3.4.5.2.html" title="随机变量与其期望之差的平方的期望。">方差</a>较大的维度划分可改善树形；平均表现依赖数据分布，最坏情况下仍可能退化到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>；数据分布极不均匀时，需考虑重建或平衡策略。<span class="term-explanations"><span class="term-explanation"><strong>方差：</strong>随机变量与其期望之差的平方的期望。 <a class="term-source" href="3.4.5.2.html">详见本术语课程</a></span></span></p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">推导与实例</h2>
+<h3 id="包围盒给出的距离下界">包围盒给出的距离下界</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=17">PDF 第 17 页</a></div>
+<ul>
+<li><p>查询点 q=(4,5)，子树的所有点均在矩形 [0,2]<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>[1,3] 内。</p></li>
+<li><p>q 到该矩形的最短距离平方为 (4-2)²+(5-3)²=8；任何内部点到 q 的距离平方都至少为 8。</p></li>
+<li><p>若当前已找到距离平方为 6 的点，就可跳过整个子树。对均匀分布常有效，最坏查询仍可能访问全部结点。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">洛谷例题</h2>
+<h3 id="洛谷例题p4148">洛谷例题：P4148</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=18">PDF 第 18 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P4148">P4148：简单题</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>在二维平面上动态插入点，并查询一个矩形区域内所有点权之和。</p></li>
+<li><p><strong>知识点应用：</strong>KD-Tree 按维度递归划分空间，并在每个结点维护子树点集的坐标包围盒与权值和；这是二维动态数点与矩形求和的典型应用。</p></li>
+<li><p><strong>解题切入：</strong>查询矩形与包围盒完全包含时直接返回子树和，完全不相交时剪枝，否则递归处理；插入点时沿划分维度下降并更新包围盒与子树和。</p></li>
+</ul>
+<h3 id="洛谷例题p4169">洛谷例题：P4169</h3>
+<div class="source-frame" id="pdf-frame-19" data-pdf-frame="19"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=19">PDF 第 19 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P4169">P4169：天使玩偶／SJY 摆棋子</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>动态加入二维平面上的点，并询问给定点到已有点的最小<a class="term-first" href="2.4.6.3.html" title="两个点各坐标差的绝对值之和。">曼哈顿距离</a>。<span class="term-explanations"><span class="term-explanation"><strong>曼哈顿距离：</strong>两个点各坐标差的绝对值之和。 <a class="term-source" href="2.4.6.3.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>知识点应用：</strong>KD-Tree 用子树包围盒估计查询点到整个子树的最小距离，以此决定是否继续搜索。</p></li>
+<li><p><strong>解题切入：</strong>先访问更可能包含最近点的子树，再用当前最优距离剪枝另一侧；也可研究 <a class="term-first" href="3.3.1.3.html" title="递归划分，并在合并阶段统计跨半区贡献的分治方法。">CDQ 分治</a>解法。<span class="term-explanations"><span class="term-explanation"><strong>CDQ 分治：</strong>递归划分，并在合并阶段统计跨半区贡献的分治方法。 <a class="term-source" href="3.3.1.3.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>最近邻查询的包围盒剪枝</h3><div class="problem"><strong>问题</strong><p>二维查询点 q=(3,4)，当前最优平方距离为 5。两个待访问子树的包围盒分别为 [0,2]×[0,2] 和 [7,9]×[3,6]，判断是否可剪枝。</p></div><p><strong>解法与推导。</strong>对第一个盒，x 距区间最近为 1，y 距区间最近为 2，下界为 1²+2²=5；第二盒下界为 4²+0²=16。若只需最小距离，两个子树均不可能严格改进当前值；若需<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>所有并列最近点，第一个盒仍需考虑。包围盒下界是连续区域最小距离，不一定有实际数据点达到。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>最近点查询中的包围盒下界</h3><p>二维 k-d 树给每个子树维护坐标范围 [xmin,xmax]×[ymin,ymax]。查询点 q 到矩形的最小平方距离为两个坐标到对应闭区间的距离平方和。若下界已大于当前最佳距离，则整棵子树可剪枝；如需确定相等距离的编号优先级，还需谨慎处理等号。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何优先访问距离下界较小的子树？</p><details><summary>查看解析</summary><p>更可能先找到较近候选，收紧当前最优距离，从而剪掉更多其他子树。</p></details></li><li><p>盒内包含查询点时距离下界是多少？</p><details><summary>展开解析</summary><p>0，此时不能仅凭盒的位置排除子树。</p></details></li><li id="guided-practice"><p>查询点 (0,0)，包围盒 [3,5]×[4,8] 的最小平方距离？</p><details><summary>给我一点提示</summary><p>最近矩形点为 (3,4)。</p></details><details><summary>看看答案</summary><p>25。</p></details></li><li id="review-practice"><p>点 (0,0) 到矩形 [2,4]×[-1,3] 的最小平方距离？</p><details><summary>展开解析</summary><p>4。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-20" data-pdf-frame="20"><a href="../../pdf/3.2.2.4-k-d%E6%A0%91.pdf#page=20">PDF 第 20 页</a></div>
+<p><strong>大纲依据</strong></p>
+<ul>
+<li><p>《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》</p></li>
+<li><p>CCF NOI科学委员会全体审定，日期：2025年4月15日。</p></li>
+<li><p>对应位置：2.3.2 数据结构。 知识点：复杂树；难度系数 9；项目编号 3.2.2.4。</p></li>
+</ul>
+<p><strong>说明</strong></p>
+<ul>
+<li><p>本讲义围绕对应知识点独立组织教学内容。</p></li>
+<li><p>术语、算法、代码与例题以本讲正文中的定义和约定为准。</p></li>
+<li><p>参考资料及延伸阅读列于本页或正文相应位置。</p></li>
+</ul>
+</section></article></div><nav><a href="3.2.2.3.html">← 上一讲</a><a href="3.2.2.5.html">下一讲 →</a></nav></main></body></html>

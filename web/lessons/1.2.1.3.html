@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>头文件与名字空间的概念 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.1.3-%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%8E%E5%90%8D%E5%AD%97%E7%A9%BA%E9%97%B4%E7%9A%84%E6%A6%82%E5%BF%B5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.1.3 · 难度 2</div><h1>头文件与名字空间的概念</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">使用库</a><a href="#chapter-2">名字空间</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">当程序越来越长时，我们会把代码放进多个文件，也会使用别人写好的工具。<span class="term-first" title="通常保存声明、模板等供其他源文件包含的文件。">头文件</span>和<span class="term-first" title="用于组织名字并避免命名冲突的语言机制。">命名空间</span>让这些代码能够有条理地合作。<span class="term-explanations"><span class="term-explanation"><strong>头文件：</strong>通常保存声明、模板等供其他源文件包含的文件。</span><span class="term-explanation"><strong>命名空间：</strong>用于组织名字并避免命名冲突的语言机制。</span></span></p><p>头文件向源程序提供声明和模板定义，#include 是<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a>指令。标准库名字通常位于 std 名字空间；std::cout 使用限定名，using 声明可引入指定名字。不同名字空间可以包含同名实体。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">使用库</h2>
+<h3 id="一个使用标准库的程序">一个使用标准库的程序</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.1.3-%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%8E%E5%90%8D%E5%AD%97%E7%A9%BA%E9%97%B4%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+int main(){
+    std::vector&lt;int&gt; a{3,1,2};
+    std::sort(a.begin(),a.end());
+    for(int x:a) std::cout&lt;&lt;x&lt;&lt;&#x27; &#x27;;
+}</code></pre></div>
+<p>输出 1 2 3。三个头文件分别提供输入输出、<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>和算法接口。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p>
+<h3 id="头文件如何参与编译">头文件如何参与编译</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.1.3-%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%8E%E5%90%8D%E5%AD%97%E7%A9%BA%E9%97%B4%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=3">PDF 第 3 页</a></div>
+<p>预处理器处理 <code>#include</code> 指令，使头文件内容进入<span class="term-first" title="源文件连同预处理展开的内容，作为一次编译处理的单位。">翻译单元</span>。<a class="term-first" href="1.1.8.html" title="将源程序翻译为目标代码的程序。">编译器</a>据此检查名称及参数类型；所需的库实现可能由<a class="term-first" href="1.1.8.html" title="将目标文件与所需库组合成可执行文件的工具。">链接器</a>提供。<span class="term-explanations"><span class="term-explanation"><strong>翻译单元：</strong>源文件连同预处理展开的内容，作为一次编译处理的单位。</span><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span><span class="term-explanation"><strong>链接器：</strong>将目标文件与所需库组合成可执行文件的工具。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">头文件</th>
+<th style="text-align: left;">典型名称</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">iostream</td>
+<td style="text-align: left;"><code>std::cin, std::cout</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">vector</td>
+<td style="text-align: left;"><code>std::vector</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">algorithm</td>
+<td style="text-align: left;"><code>std::sort</code></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="embedded-example"><p class="example-label">示例</p><p>#include &lt;iostream&gt; 后使用 std::cout &lt;&lt; 42;；#include &lt;algorithm&gt; 后使用 std::sort。名字空间限定能区分 std::count 与用户定义的 count。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>例如 std::sort(a.begin(),a.end()) 需要包含 &lt;algorithm&gt;。头文件让编译器知道所需的声明；std:: 则指出 sort 所在的命名空间。两件事分别解决“知道这个实体”和“找到正确的名字”。</p><p>可以在较小<a class="term-first" href="1.2.9.3.html" title="名字在程序文本中可以被使用的范围。">作用域</a>写 using std::cout;，使后续代码省略 std:: 前缀。如果自己也定义同名函数，显式限定 std::max 或 my::max 可以避免混淆。<span class="term-explanations"><span class="term-explanation"><strong>作用域：</strong>名字在程序文本中可以被使用的范围。 <a class="term-source" href="1.2.9.3.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.1.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">名字空间</h2>
+<h3 id="同名函数如何共存">同名函数如何共存</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.1.3-%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%8E%E5%90%8D%E5%AD%97%E7%A9%BA%E9%97%B4%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">namespace A { int f(){ return 1; } }
+namespace B { int f(){ return 2; } }
+int main(){
+    std::cout&lt;&lt;A::f()+B::f();
+}</code></pre></div>
+<p>假定已包含 iostream。限定名用于区分不同名字空间中的同名函数，输出 3。</p>
+<h3 id="由参数类型选择重载">由参数类型选择重载</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.1.3-%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%8E%E5%90%8D%E5%AD%97%E7%A9%BA%E9%97%B4%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=5">PDF 第 5 页</a></div>
+<p>包含 cmath 与 cstdlib 后，<code>std::abs(-3)</code> 返回整数 3，<code>std::abs(-2.5)</code> 返回<a class="term-first" href="1.2.2.2.html" title="通过有限位有效数字和指数近似表示实数的数值格式。">浮点数</a> 2.5。<span class="term-explanations"><span class="term-explanation"><strong>浮点数：</strong>通过有限位有效数字和指数近似表示实数的数值格式。 <a class="term-source" href="1.2.2.2.html">详见本术语课程</a></span></span></p>
+<p>编译器依据<a class="term-first" href="1.2.9.1.html" title="调用函数时实际传入的表达式或值。">实参</a>类型进行重载决议，限定名明确名字空间。<span class="term-explanations"><span class="term-explanation"><strong>实参：</strong>调用函数时实际传入的表达式或值。 <a class="term-source" href="1.2.9.1.html">详见本术语课程</a></span></span></p>
+<h3 id="引入名字的两种方式">引入名字的两种方式</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.1.3-%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%8E%E5%90%8D%E5%AD%97%E7%A9%BA%E9%97%B4%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=6">PDF 第 6 页</a></div>
+<p><code>using std::cout;</code> 引入指定名称；<code>using namespace std;</code> 使该名字空间的名称参与非限定查找。前者影响范围较小。</p>
+<p>查找不到 vector 时，分别检查头文件与名字空间限定。<code>bits/stdc++.h</code> 是 GNU 扩展，标准头文件更易移植。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.1.3-%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%8E%E5%90%8D%E5%AD%97%E7%A9%BA%E9%97%B4%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 写出一个不使用 using namespace std 的程序，显式使用 std::string、std::cin 和 std::cout。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>从声明到名字解析</h3><div class="problem"><strong>问题</strong><p>用户自己定义了 int max(int,int)，同时引入 std 名字空间。怎样清晰调用标准库 max，并避免复杂项目中名字冲突？</p></div><p><strong>解法与推导。</strong>包含 &lt;algorithm&gt;，使用 std::max(a,b) 明确指定标准库实体；用户函数可放入 namespace my 并调用 my::max。限定名在不同命名空间存在同名实体时提供清晰选择。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>跨源文件的声明与定义</h3><p>头文件可写 int add(int,int);，另一个源文件提供函数定义。调用文件包含头文件后编译器知道接口，链接时还需把定义所在<a class="term-first" href="1.1.8.html" title="通常尚需链接的编译及汇编产物。">目标文件</a>一起加入。多个文件共享头文件时通常用包含保护或 #pragma once 防止同一翻译单元重复包含。<span class="term-explanations"><span class="term-explanation"><strong>目标文件：</strong>通常尚需链接的编译及汇编产物。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么只写 cout 可能编译失败？</p><details><summary>查看解析</summary><p>没有引入 std::cout，或缺少相应头文件；使用 #include &lt;iostream&gt; 与 std::cout。</p></details></li><li><p>#include &lt;vector&gt; 是否自动使 vector 这个名字在全局作用域可见？</p><details><summary>展开解析</summary><p>不会；使用 std::vector，或在适当作用域内 using std::vector。</p></details></li><li id="guided-practice"><p>包含 &lt;vector&gt; 后，直接写 vector&lt;int&gt; a; 就一定能编译吗？</p><details><summary>给我一点提示</summary><p>想想 vector 的声明所在的命名空间。</p></details><details><summary>看看答案</summary><p>还需要 std::vector&lt;int&gt;，或者适当的 using 声明。</p></details></li><li id="review-practice"><p>只有声明、没有任何定义却调用 add，会在哪一步失败？</p><details><summary>展开解析</summary><p>通常在链接阶段出现未定义引用。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.1.3-%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%8E%E5%90%8D%E5%AD%97%E7%A9%BA%E9%97%B4%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.1.3，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.1.2.html">← 上一讲</a><a href="1.2.1.4.html">下一讲 →</a></nav></main></body></html>

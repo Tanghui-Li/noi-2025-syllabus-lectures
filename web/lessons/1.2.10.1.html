@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>结构体 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.10.1 · 难度 3</div><h1>结构体</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">记录与对象</a><a href="#chapter-2">记录处理</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">保存选手的信息时，姓名、编号、分数属于同一条记录。<span class="term-first" title="将多个相关字段组织为一种自定义类型的机制。">结构体</span>让这些相关字段成为一个整体，排序或传参时不会丢失对应关系。<span class="term-explanations"><span class="term-explanation"><strong>结构体：</strong>将多个相关字段组织为一种自定义类型的机制。</span></span></p><p>struct 将不同类型的成员组织为一个类型。每个对象具有独立成员，默认成员访问权限为 public；可定义成员函数并初始化对象。实际对象大小可能包含对齐填充。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">记录与对象</h2>
+<h3 id="怎样保存三科成绩">怎样保存三科成绩？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">姓名</th>
+<th style="text-align: right;">语文</th>
+<th style="text-align: right;">数学</th>
+<th style="text-align: right;">英语</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Lin</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wang</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Zhao</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">85</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>每一行是一个对象。若使用独立<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>，交换记录时须同步移动各字段；结构体允许整体赋值。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="定义类型与创建对象">定义类型与创建对象</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct Student {
+  string name;
+  int chinese, math, english;
+};
+Student a{&quot;Lin&quot;,80,95,90};
+Student b=a;
+b.math=100;
+cout&lt;&lt;a.math&lt;&lt;&#x27; &#x27;&lt;&lt;b.math; // 95 100</code></pre></div>
+<p>点运算符访问成员；复制对象时各成员的值被复制。</p>
+<h3 id="计算总分">计算总分</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">int total(const Student&amp; s) {
+  return s.chinese+s.math+s.english;
+}</code></pre></div>
+<p>常量引用避免复制整个对象。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>struct Student{int id,score;}; Student s{7,95}; s.score+=2;。用 vector&lt;Student&gt; 存储记录，可按 score 排序。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>可以声明 struct Player{int id,score;}; 并使用 vector&lt;Player&gt; 保存所有选手。a[i].score 取得某人的分数，a[i].id 取得编号。</p><p>按分数降序、编号升序排序时，比较器先比较 score，不等则较大者在前；相等才比较 id。相同记录比较应返回 false，满足<a class="term-first" href="1.2.13.1.html" title="满足不可自比较、传递性以及不可比等价关系传递性的比较关系。">严格弱序</a>。<span class="term-explanations"><span class="term-explanation"><strong>严格弱序：</strong>满足不可自比较、传递性以及不可比等价关系传递性的比较关系。 <a class="term-source" href="1.2.13.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.10.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">记录处理</h2>
+<h3 id="选出第一名">选出第一名</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">int n; cin&gt;&gt;n; // n &gt;= 1
+Student best;
+for(int i=0;i&lt;n;++i) {
+  Student s;
+  cin&gt;&gt;s.name&gt;&gt;s.chinese&gt;&gt;s.math&gt;&gt;s.english;
+  if(i==0 || total(s)&gt;total(best)) best=s;
+}
+cout&lt;&lt;best.name&lt;&lt;&#x27; &#x27;&lt;&lt;best.chinese&lt;&lt;&#x27; &#x27;
+    &lt;&lt;best.math&lt;&lt;&#x27; &#x27;&lt;&lt;best.english;</code></pre></div>
+<p>每次保留已读记录中总分最大的第一名；同分时保留先出现者。</p>
+<h3 id="若需要完整排名">若需要完整排名</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">stable_sort(v.begin(),v.end(),
+  [](const Student&amp; a,const Student&amp; b) {
+    return total(a)&gt;total(b);
+  });</code></pre></div>
+<p><a class="term-first" href="1.4.6.1.html" title="相同排序键的元素在排序后保持原相对顺序。">稳定排序</a>保留同分者的原顺序；比较关系须严格。<span class="term-explanations"><span class="term-explanation"><strong>稳定排序：</strong>相同排序键的元素在排序后保持原相对顺序。 <a class="term-source" href="1.4.6.1.html">详见本术语课程</a></span></span></p>
+<h3 id="比较规则与数据定义">比较规则与数据定义</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=7">PDF 第 7 页</a></div>
+<p>记录 (编号,总分) 为 (1,250)、(2,260)、(3,260)。按总分降序、编号升序得到 2、3、1。</p>
+<p>增加某科成绩作为次<a class="term-first" href="1.2.1.1.html" title="语言预先保留并赋予特定语法意义的词。">关键字</a>时，数据字段与比较政策可以分别调整。<span class="term-explanations"><span class="term-explanation"><strong>关键字：</strong>语言预先保留并赋予特定语法意义的词。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+<h3 id="其他复合记录">其他复合记录</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=8">PDF 第 8 页</a></div>
+<p>点、边、学生等均可定义为结构体；结构体可嵌套。成员布局还受对齐与填充影响，不能仅凭成员大小之和推断 <code>sizeof</code>。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5740">洛谷例题：P5740</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5740">P5740：最厉害的学生</a></p>
+</div>
+<ul>
+<li><p>题目任务：根据多科成绩计算总分并找出最优学生。</p></li>
+<li><p>知识点应用：结构体适合把姓名与多科成绩组织为一条记录。</p></li>
+<li><p>解题切入：为每位学生保存字段，再按总分和题目规则比较。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>记录排序与数据建模</h3><div class="problem"><strong>问题</strong><p>学生记录包含 id、数学分数和信息学分数，要求按总分降序、id 升序输出。如何使用结构体完成？</p></div><p><strong>解法与推导。</strong>struct Student{int id,math,oi;}; 使用 vector&lt;Student&gt; 保存记录。比较器先计算两人的总分（必要时转 long long），总分不等按大到小，否则 id 按小到大。结构体保持各字段随排序整体移动。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>结构体记录与排序</h3><p>用 struct Student{int id,score;}; 保存记录。按 score 降序、id 升序的比较函数应先比较分数，若相同再比较 id。结构体的整体复制保留字段对应关系，比单独排序分数数组更不容易弄乱记录。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>如何访问 Student 数组 a 的第 3 个元素的 id？</p><details><summary>查看解析</summary><p>a[2].id。</p></details></li><li><p>如果使用三个彼此独立的数组并只排序总分，会丢失什么？</p><details><summary>展开解析</summary><p>总分与学生编号、各科分数的对应关系，需同时维护排列索引或整体记录。</p></details></li><li id="guided-practice"><p>记录 (id,score) 为 (3,90),(1,90),(2,95)，排序后编号顺序？</p><details><summary>给我一点提示</summary><p>先比较成绩，再比较编号。</p></details><details><summary>看看答案</summary><p>2、1、3。</p></details></li><li id="review-practice"><p>(id,score) 为 (2,90),(1,90),(3,95)，排序编号？</p><details><summary>展开解析</summary><p>3,1,2。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.10.1-%E7%BB%93%E6%9E%84%E4%BD%93.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.10.1，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.9.4.html">← 上一讲</a><a href="1.2.10.2.html">下一讲 →</a></nav></main></body></html>

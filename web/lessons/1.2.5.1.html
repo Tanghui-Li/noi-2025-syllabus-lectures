@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>绝对值函数、四舍五入函数、下取整函数、上取整函数、平方根函数、常用三角函数、对数函数、指数函数 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.5.1 · 难度 3</div><h1>绝对值函数、四舍五入函数、下取整函数、上取整函数、平方根函数、常用三角函数、对数函数、指数函数</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">语义</a><a href="#chapter-2">程序示例</a><a href="#chapter-3">使用细节</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">取整函数对负数有什么差异？</p><p>&lt;cmath&gt; 提供 abs、round、floor、ceil、sqrt、sin、cos、tan、log、log2、exp、pow 等函数。floor 向负无穷取整，ceil 向正无穷取整，round 半整数远离零；三角函数参数使用<span class="term-first" title="以圆弧长度除以半径定义的角度单位，一周为 2π 弧度。">弧度</span>。<a class="term-first" href="1.5.2.1.html" title="函数或表达式允许的输入集合。">定义域</a>与浮点误差需要结合题目处理。<span class="term-explanations"><span class="term-explanation"><strong>弧度：</strong>以圆弧长度除以半径定义的角度单位，一周为 2π 弧度。</span><span class="term-explanation"><strong>定义域：</strong>函数或表达式允许的输入集合。 <a class="term-source" href="1.5.2.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">语义</h2>
+<h3 id="语法与语义">语法与语义</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>&lt;cmath&gt; 提供 abs、sqrt、sin、cos、tan、log、log10、exp、pow、floor、ceil、round 等函数。</p></li>
+<li><p>三角函数的角度参数通常使用弧度；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math> 弧度等于 180 度。</p></li>
+<li><p>floor 向负无穷取整，ceil 向正无穷取整，round 按规则舍入到最近整数。</p></li>
+</ul>
+<h3 id="使用场景">使用场景</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=3">PDF 第 3 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 数学库函数为常见数值计算提供标准实现，避免重复编写基础数学操作。</p>
+</div>
+<h3 id="使用规则">使用规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>先包含 &lt;cmath&gt;，根据参数类型选择函数重载。</p></li>
+<li><p>角度转换为弧度：rad=degree*pi/180。</p></li>
+<li><p>对数函数要求输入在定义域内；sqrt 对负实数输入不返回实数结果。</p></li>
+<li><p>浮点结果按题目要求设置误差和输出精度。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>floor(-2.3)=-3，ceil(-2.3)=-2，round(-2.5)=-3；sqrt(9)=3，log2(8)=3。整数快速幂或整数平方根问题宜用精确整数算法。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>&lt;cmath&gt; 中 floor(-2.3)=-3，ceil(-2.3)=-2，round(-2.5)=-3（中点远离零）；整数转换向零截断。</p><p>sqrt 要求实数输入非负；log 是自然对数，三角函数通常用弧度。整数平方根可先浮点估计再以整数比较校正，避免边界误差。</p></div><div data-demo="1.2.5.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">程序示例</h2>
+<h3 id="常用函数的输入和返回值">常用函数的输入和返回值</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>floor(-2.3)=-3，ceil(-2.3)=-2，round(-2.5)=-3；强制转换为 int 向零截断。</p></li>
+<li><p>sqrt(x) 要求实数 x 非负；log(x) 为自然对数，要求 x&gt;0；log10 为常用对数。</p></li>
+<li><p>sin、cos、tan 的角度使用弧度；180 度等于圆周率弧度。pow 的返回值通常是<a class="term-first" href="1.2.2.2.html" title="通过有限位有效数字和指数近似表示实数的数值格式。">浮点数</a>。<span class="term-explanations"><span class="term-explanation"><strong>浮点数：</strong>通过有限位有效数字和指数近似表示实数的数值格式。 <a class="term-source" href="1.2.2.2.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="读程序与预测结果">读程序与预测结果</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>直角三角形两直角边为 3 和 4，斜边可用 sqrt(3*3+4*4) 得到 5。</p></li>
+</ul>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">double pi=acos(-1.0);
+double rad=60.0*pi/180.0;
+double y=sin(rad);
+double z=sqrt(3.0*3+4.0*4);
+cout&lt;&lt;fixed&lt;&lt;setprecision(6)&lt;&lt;z;</code></pre></div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">使用细节</h2>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>sin、cos 等函数的输入单位是弧度。</p></li>
+<li><p>log 是自然对数，log10 是常用对数。</p></li>
+<li><p>整数参数传给 sqrt 前可能发生类型转换；计算<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>时注意溢出。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 读入角度，输出对应的正弦值，要求保留 6 位小数。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="浮点函数的输入域与精度">浮点函数的输入域与精度</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p><code>abs</code> 处理整数或浮点绝对值；<code>floor</code> 向负无穷取整，<code>ceil</code> 向正无穷取整，<code>round</code> 按最近整数舍入。</p></li>
+<li><p><code>sqrt(x)</code> 要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math>；<code>log(x)</code> 要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math>；三角函数通常以弧度为单位。 <code>round</code> 在恰好半整数时远离 0 舍入，例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>round</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>1.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\operatorname{round}(-1.5)=-2</annotation></semantics></math>。</p></li>
+<li><p>角度转弧度：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mrow><mi>r</mi><mi>a</mi><mi>d</mi></mrow></msub><mo>=</mo><msub><mi>θ</mi><mrow><mi>d</mi><mi>e</mi><mi>g</mi></mrow></msub><mi>π</mi><mi>/</mi><mn>180</mn></mrow><annotation encoding="application/x-tex">\theta_{rad}=\theta_{deg}\pi/180</annotation></semantics></math>；<code>pow(a,b)</code> 计算幂，但整数大幂需注意精度和溢出。</p></li>
+</ul>
+<div class="code-box"><pre><code class="cpp">const double PI = acos(-1.0);
+double rad = 60.0 * PI / 180.0;
+double y = sin(rad); // 约为 sqrt(3)/2</code></pre></div>
+<h3 id="负数上的取整函数">负数上的取整函数</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=11">PDF 第 11 页</a></div>
+<p>对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo>−</mo><mn>2.7</mn></mrow><annotation encoding="application/x-tex">x=-2.7</annotation></semantics></math>，floor 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math>、ceil 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>、round 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math>，转换为 int 则向零截断为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>。</p>
+<p>对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">-2.5</annotation></semantics></math>，round 的中点规则仍给 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math>。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="从距离函数到面积计算">从距离函数到面积计算</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=12">PDF 第 12 页</a></div>
+<p>两点的距离可写成 <code>hypot(dx,dy)</code>，它避免直接平方再相加时的某些中间溢出。设三角形三边为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3,4,5</annotation></semantics></math>，半周长为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">s=6</annotation></semantics></math>，面积为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>6</mn><mo>⋅</mo><mn>3</mn><mo>⋅</mo><mn>2</mn><mo>⋅</mo><mn>1</mn></mrow></msqrt><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\sqrt{6\cdot3\cdot2\cdot1}=6</annotation></semantics></math>。</p>
+<div class="code-box"><pre><code class="cpp">double a=3,b=4,c=hypot(a,b);
+double s=(a+b+c)/2;
+cout &lt;&lt; fixed &lt;&lt; setprecision(1)
+     &lt;&lt; sqrt(s*(s-a)*(s-b)*(s-c));</code></pre></div>
+<h3 id="洛谷例题p5708">洛谷例题：P5708</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5708">P5708：三角形面积</a></p>
+</div>
+<ul>
+<li><p>题目任务：根据三边计算三角形面积。</p></li>
+<li><p>知识点应用：sqrt、浮点运算和数学公式直接用于求面积。</p></li>
+<li><p>解题切入：用海伦公式计算半周长和面积。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>从数学函数到整数答案</h3><div class="problem"><strong>问题</strong><p>求满足 k²≤n 的最大非负整数 k，n 可达 10¹⁸。使用 sqrt 得到初值后如何确保精确？</p></div><p><strong>解法与推导。</strong>浮点平方根可能在整数边界附近舍入。可先取 k=(long long)sqrtl((long double)n)，随后用更宽整数计算 (k+1)² 与 k² 并向上或向下修正；也可以直接二分，用 k≤n/k（k&gt;0）避免乘法溢出。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>整数平方根的精确修正</h3><p>求非负整数 n 的整数平方根，即最大的满足 k²≤n 的整数 k。浮点 sqrt 可提供初值，但在大整数边界处可能舍入。对正整数 k 使用 k≤n/k 检查，避免 k*k 溢出；再检查 k+1 是否仍满足条件，必要时修正。n=0 单独处理。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>角度 90° 代入 sin 应怎样转换？</p><details><summary>查看解析</summary><p>sin(90×π/180)=sin(π/2)，约为 1。</p></details></li><li><p>若 n=999999999999999999，整数平方根是多少？</p><details><summary>展开解析</summary><p>999999999，因为 10⁹ 的平方为 10¹⁸，略大于 n。</p></details></li><li id="guided-practice"><p>floor(-0.1)、ceil(-0.1)、int(-0.1)？</p><details><summary>给我一点提示</summary><p>向下、向上、向零。</p></details><details><summary>看看答案</summary><p>−1、0、0。</p></details></li><li id="review-practice"><p>n=26 的整数平方根？</p><details><summary>展开解析</summary><p>5，因为 25≤26&lt;36。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/1.2.5.1-%E7%BB%9D%E5%AF%B9%E5%80%BC%E5%87%BD%E6%95%B0%E3%80%81%E5%9B%9B%E8%88%8D%E4%BA%94%E5%85%A5%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8B%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E4%B8%8A%E5%8F%96%E6%95%B4%E5%87%BD%E6%95%B0%E3%80%81%E5%B9%B3%E6%96%B9%E6%A0%B9%E5%87%BD%E6%95%B0%E3%80%81%E5%B8%B8%E7%94%A8%E4%B8%89%E8%A7%92%E5%87%BD%E6%95%B0%E3%80%81%E5%AF%B9%E6%95%B0%E5%87%BD%E6%95%B0%E3%80%81%E6%8C%87%E6%95%B0%E5%87%BD%E6%95%B0.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.5.1，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.4.6.html">← 上一讲</a><a href="1.2.6.1.html">下一讲 →</a></nav></main></body></html>

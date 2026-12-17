@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>差分 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.4.2 · 难度 4</div><h1>差分</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">一维差分</a><a href="#chapter-2">二维差分</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">老师要给名单上若干连续范围的同学加分。差分把每次变化记录成两个边界事件，最后统一恢复每个人的分数。</p><p>差分 d[i]=a[i]−a[i−1]，取 a[0]=0。给闭区间 [l,r] 加 x，只修改 d[l]+=x、d[r+1]−=x；最终前缀累加恢<a class="term-first" href="2.5.1.1.html" title="形如 a+bi 的数，其中 a,b 为实数且 i²=−1。">复数</a>组。适合批量区间修改后统一查询。<span class="term-explanations"><span class="term-explanation"><strong>复数：</strong>形如 a+bi 的数，其中 a,b 为实数且 i²=−1。 <a class="term-source" href="2.5.1.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">一维差分</h2>
+<h3 id="五个数上的两次区间修改">五个数上的两次区间修改</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=2">PDF 第 2 页</a></div>
+<p>原<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,1,3,0,4)</annotation></semantics></math>，先给 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[2,4]</annotation></semantics></math> 加 3，再给 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[3,5]</annotation></semantics></math> 减 1。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="center">
+<div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">原值</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">第一次</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">第二次</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>直接逐项更新最多需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math> 时间；若只需要最终数组，可以仅记录变化的边界。</p>
+<h3 id="前缀和与差分互为逆操作">前缀和与差分互为逆操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=3">PDF 第 3 页</a></div>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a_0=0</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">d_i=a_i-a_{i-1}</annotation></semantics></math>，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></msubsup><msub><mi>d</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">a_i=\sum_{j=1}^{i}d_j</annotation></semantics></math>。 在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>l</mi></msub><annotation encoding="application/x-tex">d_l</annotation></semantics></math> 加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 使后缀 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[l,n]</annotation></semantics></math> 全部增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>；在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>r</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">d_{r+1}</annotation></semantics></math> 减 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 抵消 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 之后的影响。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">原差分</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">两次修改后</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">恢复</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h3 id="读入更新与恢复">读入、更新与恢复</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;long long&gt; d(n+2);
+long long prev=0;
+for(int i=1;i&lt;=n;++i){
+    long long x; cin&gt;&gt;x; d[i]=x-prev; prev=x;
+}
+while(m--){
+    int l,r; long long x; cin&gt;&gt;l&gt;&gt;r&gt;&gt;x;
+    d[l]+=x; d[r+1]-=x;
+}
+long long cur=0;
+for(int i=1;i&lt;=n;++i){ cur+=d[i]; cout&lt;&lt;cur&lt;&lt;&#x27; &#x27;; }</code></pre></div>
+<p>时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>，空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>；预留右端点之后的位置。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>a=[2,2,5,1]，d=[2,0,3,−4]。对 [2,3] 加 3，d 变为 [2,3,3,−7]，还原为 [2,5,8,1]。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>初始 [3,3,3,3,3]，差分 [3,0,0,0,0]。对 [2,4] 加 2，修改 d[2]+=2、d[5]−=2，累加得 [3,5,5,5,3]。</p><p>左端开启变化，右端之后关闭变化，多次更新可以叠加。1 基数组常开 n+2 项以记录 r=n 的关闭事件。</p></div><div data-demo="1.4.4.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">二维差分</h2>
+<h3 id="二维差分-1">二维差分</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>设矩形<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>从 1 开始，且第 0 行、第 0 列为零。定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">d_{ij}=a_{ij}-a_{i-1,j}-a_{i,j-1}+a_{i-1,j-1}</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">[x_1,x_2]\times[y_1,y_2]</annotation></semantics></math> 加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，更新四角：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub></mrow></msub><mo>+</mo><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">d_{x_1,y_1}{+}=v</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>1</mn><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub></mrow></msub><mo>−</mo><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">d_{x_2+1,y_1}{-}=v</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">d_{x_1,y_2+1}{-}=v</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>1</mn><mo>,</mo><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">d_{x_2+1,y_2+1}{+}=v</annotation></semantics></math>。</p></li>
+<li><p>恢复时按行、列递增：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">a_{ij}=d_{ij}+a_{i-1,j}+a_{i,j-1}-a_{i-1,j-1}</annotation></semantics></math>。每次更新 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>，恢复 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math>。</p></li>
+</ul>
+<h3 id="二维差分的初始化和恢复">二维差分的初始化和恢复</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">for(int i=1;i&lt;=n;++i)
+  for(int j=1;j&lt;=m;++j)
+    d[i][j]=a[i][j]-a[i-1][j]-a[i][j-1]+a[i-1][j-1];
+// Apply four-corner modifications to d.
+for(int i=1;i&lt;=n;++i)
+  for(int j=1;j&lt;=m;++j)
+    d[i][j]+=d[i-1][j]+d[i][j-1]-d[i-1][j-1];</code></pre></div>
+<p>第 0 行和第 0 列为零，预留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>m</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1,m+1</annotation></semantics></math> 边界。</p>
+<h3 id="差分的哨兵为何必要">差分的哨兵为何必要</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=7">PDF 第 7 页</a></div>
+<p>长度为 4 的零数组，对闭区间 [2,4] 加 5。<span class="term-first" title="记录相邻元素之差的数组，累加即可恢复原序列。">差分数组</span>的第 2 项加 5，第 5 项减 5。<span class="term-explanations"><span class="term-explanation"><strong>差分数组：</strong>记录相邻元素之差的数组，累加即可恢复原序列。</span></span></p>
+<p>恢复前 4 项为 [0,5,5,5]；第 5 项是边界<a class="term-first" href="1.2.7.1.html" title="为统一边界处理而额外设置的特殊值或节点。">哨兵</a>，不属于答案。分配 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n+2</annotation></semantics></math> 个位置可统一处理触及右端的更新。<span class="term-explanations"><span class="term-explanation"><strong>哨兵：</strong>为统一边界处理而额外设置的特殊值或节点。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 给定 n 个初始值和 m 次区间加操作，使用差分数组输出最终序列。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p2367">洛谷例题：P2367</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P2367">P2367：语文成绩</a></p>
+</div>
+<ul>
+<li><p>题目任务：对多个区间内的成绩执行增加操作，求最终成绩的最小值。</p></li>
+<li><p>知识点应用：区间增加可转化为差分数组两个端点的修改。</p></li>
+<li><p>解题切入：建立差分数组，处理所有区间操作后做<a class="term-first" href="1.4.4.1.html" title="从序列开头累计到各位置的和。">前缀和</a>恢复成绩。<span class="term-explanations"><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。 <a class="term-source" href="1.4.4.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>多次区间更新的端点贡献</h3><div class="problem"><strong>问题</strong><p>长度 5 的零数组，依次对 [1,3] 加 2、[2,5] 加 4、[3,3] 减 1。利用差分手算最终数组。</p></div><p><strong>解法与推导。</strong>维护 d[1..6]。第一次使 d₁+=2,d₄−=2；第二次 d₂+=4,d₆−=4；第三次 d₃−=1,d₄+=1。得到 d=[2,4,−1,−1,0,−4]，前五项累加为 [2,6,5,4,4]。每次修改 O(1)，统一恢复 O(n)。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>差分与在线查询的取舍</h3><p>差分支持区间加 O(1)，最终恢复需 O(n)。若每次修改后立即询问某点，可将差分数组交给<a class="term-first" href="2.3.3.2.html" title="利用二进制分块维护前缀统计和点修改的数据结构。">树状数组</a>维护前缀和，使单次修改和查询均 O(log n)。如果还要求区间总和，则需要进一步维护加权差分。<span class="term-explanations"><span class="term-explanation"><strong>树状数组：</strong>利用二进制分块维护前缀统计和点修改的数据结构。 <a class="term-source" href="2.3.3.2.html">详见本术语课程</a></span></span></p></div><div id="complete-program" class="program-example"><h3>批量区间加法：完整实现</h3><h4>输入与约束</h4><p>输入 n、q（均不超过 200000），初始数组全为 0。每次输入合法闭区间 l,r 与增量 x（|x|≤10⁹）。</p><h4>输出</h4><p>输出全部操作完成后的 n 项。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>5 3
+1 3 2
+2 5 4
+3 3 -1</pre></div><div><strong>输出</strong><pre>2 6 5 4 4</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>1 1
+1 1 -8</pre></div><div><strong>输出</strong><pre>-8</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,q;cin&gt;&gt;n&gt;&gt;q;
+    vector&lt;long long&gt;d(n+2);
+    while(q--){int l,r;long long x;cin&gt;&gt;l&gt;&gt;r&gt;&gt;x;d[l]+=x;d[r+1]-=x;}
+    long long cur=0;
+    for(int i=1;i&lt;=n;i++){cur+=d[i];cout&lt;&lt;cur&lt;&lt;(i==n?&#x27;\n&#x27;:&#x27; &#x27;);}
+}</code></pre></div><p><a href="../programs/1.4.4.2.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>对整个长度 n 的数组加 4，需要修改哪些位置？</p><details><summary>查看解析</summary><p>d[1]+=4，若维护哨兵则 d[n+1]−=4。</p></details></li><li><p>若每次修改后立即查询任意区间和，应选择何种扩展？</p><details><summary>展开解析</summary><p>可使用支持区间加和区间和的两个树状数组或带<a class="term-first" href="2.3.3.3.html" title="记录已作用于当前区间但尚未传给孩子的更新操作。">懒标记</a>的<a class="term-first" href="2.3.3.3.html" title="递归划分区间并维护区间摘要的树形结构。">线段树</a>。<span class="term-explanations"><span class="term-explanation"><strong>懒标记：</strong>记录已作用于当前区间但尚未传给孩子的更新操作。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>线段树：</strong>递归划分区间并维护区间摘要的树形结构。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>长度 4 的零数组，[1,4] 加 3，再对 [2,2] 减 1，结果？</p><details><summary>给我一点提示</summary><p>分别记录两个区间的起止事件。</p></details><details><summary>看看答案</summary><p>[3,2,3,3]。</p></details></li><li id="review-practice"><p>仅有一次最终输出，是否必须上树状数组？</p><details><summary>展开解析</summary><p>不必，普通差分即可。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.4.4.2-%E5%B7%AE%E5%88%86.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.4.2，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.4.1.html">← 上一讲</a><a href="1.4.5.1.html">下一讲 →</a></nav></main></body></html>

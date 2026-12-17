@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>类的概念及简单应用 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.2.1.1-%E7%B1%BB%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8F%8A%E7%AE%80%E5%8D%95%E5%BA%94%E7%94%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.2.1.1 · 难度 6</div><h1>类的概念及简单应用</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">对象与接口</a><a href="#chapter-2">构造与不变量</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">类怎样把数据与操作组合起来？</p><p>类把数据和操作<span class="term-first" title="将数据和相关操作组织在一起，通过约定接口访问。">封装</span>为类型。class 默认访问权限 private，public 定义对外接口；<span class="term-first" title="创建类对象时用于初始化其状态的特殊成员函数。">构造函数</span>初始化对象，成员函数可维护数据不变量。struct 与 class 的主要默认规则差异是成员及继承访问权限。<span class="term-explanations"><span class="term-explanation"><strong>封装：</strong>将数据和相关操作组织在一起，通过约定接口访问。</span><span class="term-explanation"><strong>构造函数：</strong>创建类对象时用于初始化其状态的特殊成员函数。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">对象与接口</h2>
+<h3 id="一个计数器应如何工作">一个计数器应如何工作？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.2.1.1-%E7%B1%BB%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8F%8A%E7%AE%80%E5%8D%95%E5%BA%94%E7%94%A8.pdf#page=2">PDF 第 2 页</a></div>
+<p>需要一个只允许递增和清零的计数器。状态为当前计数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v\ge0</annotation></semantics></math>；公开操作为递增、清零、查询。由初始状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v=0</annotation></semantics></math> 开始，合法操作应始终保持非负。</p>
+<h3 id="类定义">类定义</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.2.1.1-%E7%B1%BB%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8F%8A%E7%AE%80%E5%8D%95%E5%BA%94%E7%94%A8.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">class Counter {
+  long long value=0;
+public:
+  void add() { ++value; }
+  void reset() { value=0; }
+  long long get() const { return value; }
+};</code></pre></div>
+<p>private（class 默认访问级别）限制外部直接修改成员；假定计数不超过类型上界。</p>
+<h3 id="两个对象分别维护状态">两个对象分别维护状态</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.2.1.1-%E7%B1%BB%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8F%8A%E7%AE%80%E5%8D%95%E5%BA%94%E7%94%A8.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">Counter a,b;
+a.add(); a.add(); b.add();
+cout&lt;&lt;a.get()&lt;&lt;&#x27; &#x27;&lt;&lt;b.get(); // 2 1
+a.reset();
+cout&lt;&lt;a.get()&lt;&lt;&#x27; &#x27;&lt;&lt;b.get(); // 0 1</code></pre></div>
+<p>同一个类描述操作，两个实例分别保存自己的状态。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>class Counter{int n=0;public:void inc(){++n;} int get()const{return n;}};。对象 Counter c; c.inc(); c.get() 返回 1。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>例如 Counter 保存私有 int value=0，公开 inc() 与 get()。使用者通过 inc 修改、get 读取，不需了解内部表示。</p><p>构造函数建立合法初始状态，成员函数维护约束。例如容量固定的<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>应在插入前检查剩余容量。封装能使错误更容易限定在某个模块。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p></div><div data-demo="2.2.1.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">构造与不变量</h2>
+<h3 id="构造函数初始化容量">构造函数初始化容量</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.2.1.1-%E7%B1%BB%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8F%8A%E7%AE%80%E5%8D%95%E5%BA%94%E7%94%A8.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">class Bag {
+  int used=0, cap;
+public:
+  explicit Bag(int c):cap(c) {} // c &gt;= 0
+  bool insert() {
+    if(used==cap) return false;
+    ++used; return true;
+  }
+  int size() const {return used;}
+};</code></pre></div>
+<p>构造后 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>u</mi><mi>s</mi><mi>e</mi><mi>d</mi><mo>≤</mo><mi>c</mi><mi>a</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">0\le used\le cap</annotation></semantics></math>，insert 的条件保证不变量成立。</p>
+<h3 id="让成员函数维持对象不变量">让成员函数维持对象不变量</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.2.1.1-%E7%B1%BB%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8F%8A%E7%AE%80%E5%8D%95%E5%BA%94%E7%94%A8.pdf#page=6">PDF 第 6 页</a></div>
+<p>有容量为 5 的计数器，合法状态是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>c</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>t</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">0\le count\le5</annotation></semantics></math>。从 4 执行增加得到 5；再增加应报告失败且保持 5。</p>
+<p>将 count 设为私有成员，让增减方法统一检查边界。构造函数建立不变量，随后每个公开操作都需保持它。</p>
+<h3 id="类与结构体的联系">类与结构体的联系</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.2.1.1-%E7%B1%BB%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8F%8A%E7%AE%80%E5%8D%95%E5%BA%94%E7%94%A8.pdf#page=7">PDF 第 7 页</a></div>
+<p>C++ 的 struct 与 class 均可有构造函数、成员函数、访问控制；主要默认差异是成员与基类访问级别。用类组织<a class="term-first" href="2.3.2.1.html" title="维护不相交集合的合并与代表查询的数据结构。">并查集</a>、<a class="term-first" href="2.3.3.3.html" title="递归划分区间并维护区间摘要的树形结构。">线段树</a>等数据结构时，可将<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>和实现细节封装在接口之后。<span class="term-explanations"><span class="term-explanation"><strong>并查集：</strong>维护不相交集合的合并与代表查询的数据结构。 <a class="term-source" href="2.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>线段树：</strong>递归划分区间并维护区间摘要的树形结构。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="worked-example" id="worked-example"><h3>封装一个具有不变量的计数器</h3><div class="problem"><strong>问题</strong><p>设计非负计数器，支持 add(delta)、value()，且不允许状态变成负数。</p></div><p><strong>解法与推导。</strong>将内部 long long cnt 设为 private，构造时初始化为 0。add 先检查增量与范围，只有新状态非负且可表示时才更新；value() const 返回当前值。这样外部无法绕过接口破坏不变量，失败策略可选择返回 bool 或抛出异常。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何让 n 为 private？</p><details><summary>查看解析</summary><p>外部只能通过接口改变状态，便于维护合法值和实现细节。</p></details></li><li><p>如果 cnt 为 public，接口还能保证非负吗？</p><details><summary>展开解析</summary><p>不能，调用者可以直接赋予负值。</p></details></li><li id="guided-practice"><p>为何不直接让外部随意写 size？</p><details><summary>给我一点提示</summary><p>size 应与实际元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>一致。<span class="term-explanations"><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span></span></p></details><details><summary>看看答案</summary><p>通过接口维护一致性，避免无效状态。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.2.1.1-%E7%B1%BB%E7%9A%84%E6%A6%82%E5%BF%B5%E5%8F%8A%E7%AE%80%E5%8D%95%E5%BA%94%E7%94%A8.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.2.1.1，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="2.1.5.html">← 上一讲</a><a href="2.2.1.2.html">下一讲 →</a></nav></main></body></html>

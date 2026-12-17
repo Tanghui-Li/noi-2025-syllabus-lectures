@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>逻辑运算：与（&amp;&amp;）、或（||）、非（!） | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.4.3 · 难度 1</div><h1>逻辑运算：与（&amp;&amp;）、或（||）、非（!）</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">逻辑运算</a><a href="#chapter-2">短路</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">判断坐标是否在地图内，往往要同时检查几个条件。逻辑运算把它们组合成一个可判断的<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p><p>逻辑与要求两个条件都真，逻辑或要求至少一个为真，逻辑非反转真假。&amp;&amp; 和 || 从左到右<span class="term-first" title="逻辑运算的结果已确定时不再求值右侧操作数。">短路求值</span>，左侧足以确定结果时不执行右侧。<span class="term-explanations"><span class="term-explanation"><strong>短路求值：</strong>逻辑运算的结果已确定时不再求值右侧操作数。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">逻辑运算</h2>
+<h3 id="用多个条件表示一个判断">用多个条件表示一个判断</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf#page=2">PDF 第 2 页</a></div>
+<p>判断整数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 是否为正偶数，需要同时满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>2</mn></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\bmod2=0</annotation></semantics></math>。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">A</th>
+<th style="text-align: center;">B</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∧</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\land B</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∨</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\lor B</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>非运算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>¬</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">\lnot A</annotation></semantics></math> 交换真假。</p>
+<h3 id="条件的等价变换">条件的等价变换</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf#page=3">PDF 第 3 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>¬</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∧</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>¬</mo><mi>A</mi><mo>∨</mo><mo>¬</mo><mi>B</mi><mo>,</mo><mspace width="2.0em"></mspace><mo>¬</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∨</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>¬</mo><mi>A</mi><mo>∧</mo><mo>¬</mo><mi>B</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\neg(A\land B)=\neg A\lor\neg B,\qquad
+\neg(A\lor B)=\neg A\land\neg B.</annotation></semantics></math> 例如“不在合法区间”可表示为 <code>i &lt; 0 || i &gt;= n</code>；也可以写作 <code>!(i &gt;= 0 &amp;&amp; i &lt; n)</code>。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>判断可整除：b!=0 &amp;&amp; a%b==0，若 b=0 则右边不执行。德摩根律给出 !(A&amp;&amp;B) 等价于 !A||!B。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>网格 (r,c) 合法的条件为 r&gt;=0 &amp;&amp; r&lt;H &amp;&amp; c&gt;=0 &amp;&amp; c&lt;W。若还需判断该格是否为障碍，可以把访问放在边界条件后，利用 &amp;&amp; 短路。</p><p>逻辑或表示至少一个条件成立，逻辑非表示取反。复杂条件可以拆成有意义的<a class="term-first" href="1.2.2.4.html" title="仅取 true 与 false 两种逻辑值的值或变量。">布尔变量</a>，让每个判断更容易测试。<span class="term-explanations"><span class="term-explanation"><strong>布尔变量：</strong>仅取 true 与 false 两种逻辑值的值或变量。 <a class="term-source" href="1.2.2.4.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.4.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">短路</h2>
+<h3 id="逻辑真值与短路">逻辑真值与短路</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>与：两个条件都真时为真；或：至少一个真时为真；非：交换真与假。</p></li>
+<li><p><code>a &amp;&amp; b</code> 在 a 为假时不求值 b；<code>a b</code> 在 a 为真时不求值 b。</p></li>
+<li><p>因此 i&gt;=0 &amp;&amp; i&lt;n &amp;&amp; a[i]==x 可以先检查<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>，再访问<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="逐项检查整除条件">逐项检查整除条件</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">// x and y have type int.
+bool divides = x != 0 &amp;&amp;
+               (x == -1 || y % x == 0);</code></pre></div>
+<p>左侧为假时不求余；除数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> 时直接为真，也避开最小有符号整数除以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> 的不可表示商。</p>
+<h3 id="短路求值与条件保护">短路求值与条件保护</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">if (0 &lt;= i &amp;&amp; i &lt; n &amp;&amp; a[i] != 0) {
+    // 此处访问 a[i] 安全
+}</code></pre></div>
+<ul>
+<li><p><code>&amp;&amp;</code> 从左到右求值，遇到假即停止；<code>||</code> 遇到真即停止。</p></li>
+<li><p>短路求值可以把<a class="term-first" href="1.2.9.1.html" title="调用函数或算法前必须满足的条件。">前置条件</a>写在前面，保护可能越界或产生非法运算的表达式。<span class="term-explanations"><span class="term-explanation"><strong>前置条件：</strong>调用函数或算法前必须满足的条件。 <a class="term-source" href="1.2.9.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><a class="term-first" href="1.2.4.6.html" title="直接按整数的二进制位进行运算。">位运算</a> <code>&amp;</code>、<code>|</code> 不具有短路语义；不要把它们当作逻辑运算符使用。<span class="term-explanations"><span class="term-explanation"><strong>位运算：</strong>直接按整数的二进制位进行运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="block">
+<p><span>检查</span> 若右侧表达式可能除以零、访问数组或<a class="term-first" href="1.2.11.1.html" title="通过指针访问其指向对象的操作。">解引用</a><a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>，应先确认左侧条件确实能阻止非法执行。<span class="term-explanations"><span class="term-explanation"><strong>解引用：</strong>通过指针访问其指向对象的操作。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="条件顺序保护数组访问">条件顺序保护数组访问</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf#page=7">PDF 第 7 页</a></div>
+<p>寻找首个非零元素，使用条件 <code>i&lt;n &amp;&amp; a[i]==0</code> 继续扫描。</p>
+<p>当 i=n 时左操作数为 false，右侧不求值；反过来可能先访问越界元素。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 用短路求值写出一个不会在 b=0 时执行 a%b 的条件表达式。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>短路求值与安全边界</h3><div class="problem"><strong>问题</strong><p>数组下标 i 可能等于 n，如何在查找过程中检查 a[i]==target 并保证越界访问不发生？</p></div><p><strong>解法与推导。</strong>写 i&lt;n &amp;&amp; a[i]==target；若还允许负下标，先写 0&lt;=i &amp;&amp; i&lt;n &amp;&amp; a[i]==target。&amp;&amp; 的内建逻辑短路确保前面条件不满足时后面不执行。若使用 | 或 &amp;，两个操作数通常都会求值。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>短路如何保护数组访问</h3><p>判断网格邻居时写 r&gt;=0 &amp;&amp; r&lt;H &amp;&amp; c&gt;=0 &amp;&amp; c&lt;W &amp;&amp; a[r][c]!=&#x27;#&#x27;，前面四项为假时末尾不会求值。若把访问放在最前面，可能先越界，再发现条件不合法。逻辑表达式既描述真假关系，也决定部分计算是否发生。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>x=0，执行 x!=0 &amp;&amp; 10/x&gt;1 是否求值除法？</p><details><summary>查看解析</summary><p>不求值，左侧为 false，整个表达式直接为 false。</p></details></li><li><p>表达式 i&lt;n || a[i]==target 能保护越界吗？</p><details><summary>展开解析</summary><p>不能，i&gt;=n 时左侧为假，恰好会继续访问 a[i]。</p></details></li><li id="guided-practice"><p>H=3,W=4，坐标 (2,4) 合法吗？</p><details><summary>给我一点提示</summary><p>0 基下标的最后一列是 W−1。</p></details><details><summary>看看答案</summary><p>不合法，因为 c&lt;W 不成立。</p></details></li><li id="review-practice"><p>a!=0 &amp;&amp; b/a&gt;2 在 a=0 时会除零吗？</p><details><summary>展开解析</summary><p>不会，右操作数不会求值。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.4.3-%E9%80%BB%E8%BE%91%E8%BF%90%E7%AE%97%EF%BC%9A%E4%B8%8E%EF%BC%88%26%26%EF%BC%89%E3%80%81%E6%88%96%EF%BC%88%EF%BD%9C%EF%BD%9C%EF%BC%89%E3%80%81%E9%9D%9E%EF%BC%88%21%EF%BC%89.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.4.3，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.4.2.html">← 上一讲</a><a href="1.2.4.4.html">下一讲 →</a></nav></main></body></html>

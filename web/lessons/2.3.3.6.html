@@ -1,0 +1,141 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>平衡树：AVL、Treap、Splay等 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.3.6 · 难度 8</div><h1>平衡树：AVL、Treap、Splay等</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">结构</a><a href="#chapter-2">操作</a><a href="#chapter-3">实现与代价</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">普通<a class="term-first" href="1.3.3.4.html" title="左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。">二叉搜索树</a>若按递增顺序插入，会退化为链。平衡树的任务是在保留搜索顺序的同时，防止路径长期过长。<span class="term-explanations"><span class="term-explanation"><strong>二叉搜索树：</strong>左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。 <a class="term-source" href="1.3.3.4.html">详见本术语课程</a></span></span></p><p>平衡搜索树通过限制<a class="term-first" href="1.3.2.1.html" title="从根到最深叶的最大距离，需统一按边数或节点数计量。">树高</a>或摊还分析保证高效操作。<span class="term-first" title="每个节点左右子树高度差绝对值不超过一的平衡二叉搜索树。">AVL</span> 保持左右高度差至多 1；<span class="term-first" title="同时满足搜索键的二叉搜索树顺序和随机优先级堆序的平衡树。">Treap</span> 同时满足键 BST 序和随机优先级堆序；<span class="term-first" title="通过旋转将访问节点移到根、保证摊还复杂度的搜索树。">Splay</span> 用旋转将访问节点移到根，操作摊还 O(log n)。<span class="term-explanations"><span class="term-explanation"><strong>树高：</strong>从根到最深叶的最大距离，需统一按边数或节点数计量。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>AVL：</strong>每个节点左右子树高度差绝对值不超过一的平衡二叉搜索树。</span><span class="term-explanation"><strong>Treap：</strong>同时满足搜索键的二叉搜索树顺序和随机优先级堆序的平衡树。</span><span class="term-explanation"><strong>Splay：</strong>通过旋转将访问节点移到根、保证摊还复杂度的搜索树。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">结构</h2>
+<h3 id="要维护的信息">要维护的信息</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 动态有序集合需要在插入删除后仍保持较短搜索路径。平衡树通过限制树高或摊还调整维持高效操作。</p>
+</div>
+<h3 id="结构及操作">结构及操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>AVL 树限制左右<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>高度差；<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>Treap 同时满足 BST 键序和随机优先级堆序；</p></li>
+<li><p>Splay 通过旋转把最近访问结点伸展到根。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>右旋以左孩子 y 为新根，将 y 的右子树转为<a class="term-first" href="3.4.1.1.html" title="乘法阶等于模数欧拉函数值的可逆剩余。">原根</a> x 的左子树，再令 y.right=x；中序序列保持不变。AVL 可用单旋或双旋恢复平衡。<span class="term-explanations"><span class="term-explanation"><strong>原根：</strong>乘法阶等于模数欧拉函数值的可逆剩余。 <a class="term-source" href="3.4.1.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>以 Treap 为例，每个节点除了搜索键 key，还保存独立随机优先级 priority。它同时满足键的二叉搜索树顺序与优先级的堆序。键 2、5、8 分别赋予优先级 7、1、4（越小越靠上）时，根是键 5，左孩子为 2，右孩子为 8。给定互异的键及优先级，这棵树的结构是唯一的。</p><p>Treap 的 split(T,x) 把树分为键≤x 和键&gt;x 的两棵树；merge(A,B) 假定 A 的所有键小于 B 的所有键，选择优先级较小的根，再<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>合并靠近分界的子树。随机独立优先级使期望树高为 O(log n)，两种操作的期望时间也为 O(log n)。若需要重复键，可保存出现次数，或把键与唯一编号组成有序对。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p></div><div data-demo="2.3.3.6"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">操作</h2>
+<h3 id="操作规则">操作规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>AVL 插入删除后更新高度并旋转；</p></li>
+<li><p>Treap 按键搜索、按随机优先级旋转；</p></li>
+<li><p>Splay 使用 zig、zig-zig、zig-zag。</p></li>
+<li><p>维护子树大小可支持排名和第 k 小。</p></li>
+</ul>
+<h3 id="一次操作的过程">一次操作的过程</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>在可重集合中插入 x、查询排名和前驱：搜索路径累计左子树大小；</p></li>
+<li><p>删除目标结点时合并左右子树或旋转目标结点。</p></li>
+</ul>
+<h3 id="旋转保持二叉搜索树顺序">旋转保持二叉搜索树顺序</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>以结点 x 的右孩子 y 为轴左旋：将 y 提为局部根，x 成为 y 的左孩子，原 y 的左子树变为 x 的右子树。</p></li>
+<li><p>中序遍历仍依次经过 x 的左子树、x、中间子树、y、y 的右子树，因此键的顺序不变。</p></li>
+<li><p>AVL 利用高度差选旋转；Treap 利用随机优先级维护堆序；Splay 把访问结点旋转至根。</p></li>
+</ul>
+<h3 id="三种平衡机制的区别">三种平衡机制的区别</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>AVL 对每个结点要求左右高度差绝对值不超过 1；违反时根据失衡方向做单旋或双旋。</p></li>
+<li><p>Treap 的键满足搜索树顺序，独立随机优先级满足堆序；旋转或分裂合并恢复不变量。</p></li>
+<li><p>Splay 根据结点与父、祖父的位置选择 zig、zig-zig 或 zig-zag；单次可能线性，但序列摊还为对数级。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与代价</h2>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">// Treap node stores key, priority, size, count and children.
+void pull(int p){
+  sz[p]=sz[ch[p][0]]+sz[ch[p][1]]+cnt[p];
+}
+// After rotation: pull(oldRoot), then pull(newRoot).</code></pre></div>
+<h3 id="操作代价">操作代价</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> AVL 基本操作最坏 O(log n)，随机 Treap 期望 O(log n)；Splay 单次最坏 O(n)，但操作序列摊还 O(log n)。</p>
+</div>
+<h3 id="边界与维护">边界与维护</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>旋转后需自底向上更新子树大小；</p></li>
+<li><p>随机优先级应独立于键；</p></li>
+<li><p>重复键统一用计数或稳定次序处理。</p></li>
+</ul>
+<h3 id="三种平衡方法的区别">三种平衡方法的区别</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>AVL：每个结点左右子树高度差至多 1。插入或删除后沿<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>更新高度；失衡处用单旋或双旋修复，最坏高度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>Treap：键值满足二叉搜索树顺序，独立随机优先级满足堆序。旋转保持中序序列，期望高度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>Splay：访问结点后反复旋转到根；单次可能线性，但一系列操作具有对数<a class="term-first" href="2.3.3.2.html" title="对一系列操作的总成本求平均所得的渐近开销，不要求输入随机。">摊还复杂度</a>。<span class="term-explanations"><span class="term-explanation"><strong>摊还复杂度：</strong>对一系列操作的总成本求平均所得的渐近开销，不要求输入随机。 <a class="term-source" href="2.3.3.2.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="旋转为什么不破坏搜索顺序">旋转为什么不破坏搜索顺序</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=12">PDF 第 12 页</a></div>
+<p>中序遍历在旋转前后均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>x</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">A,x,B,y,C</annotation></semantics></math>，因此键值的有序性不变。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.3.6-012.png" alt="旋转为什么不破坏搜索顺序" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="treap-插入旋转修复堆序">Treap 插入：旋转修复堆序</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=13">PDF 第 13 页</a></div>
+<div class="code-box"><pre><code class="cpp">// node 0 is empty; smaller priority means higher
+void insert(int &amp;p,int key){
+  if(!p){p=newnode(key);return;}
+  if(key==val[p]) {++cnt[p];pull(p);return;}
+  int d=key&gt;val[p];
+  insert(ch[p][d],key);
+  if(pri[ch[p][d]]&lt;pri[p]) rotate(p,d);
+  pull(p);
+}</code></pre></div>
+<p><code>rotate(p,d)</code> 将方向 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 的孩子旋转为新的子树根，并更新两结点维护信息；<code>newnode</code> 分配结点并生成随机优先级。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="平衡树旋转的局部保持">平衡树旋转的局部保持</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>旋转改变局部父子关系，但保持中序遍历序列不变，因此不破坏二叉搜索树的键值顺序。</p></li>
+<li><p>AVL 树通过维护高度差不超过 1 保证高度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>；Treap 以随机优先级维护堆序，期望高度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>；Splay 通过伸展操作获得均摊复杂度。</p></li>
+<li><p>旋转后必须更新受影响结点的子树大小、高度、区间和等附加信息，更新顺序通常先子结点再父结点。</p></li>
+</ul>
+<div class="block">
+<p><span>核验</span> 每次旋转后检查中序序列不变、父子<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>互相一致、平衡信息正确；只检查搜索树顺序不足以发现维护字段错误。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="treap-旋转">Treap 旋转</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=15">PDF 第 15 页</a></div>
+<p>插入时保证每次递归使用稳定的结点存储（例如预分配<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>），旋转后先更新下降的旧根，再更新上升的新根。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="code-box"><pre><code class="cpp">// d identifies the child promoted to the root.
+void rotate(int &amp;p,int d){
+  int q=ch[p][d];
+  ch[p][d]=ch[q][d^1];
+  ch[q][d^1]=p;
+  pull(p); pull(q); p=q;
+}</code></pre></div>
+<h3 id="严格排名与第-k-小">严格排名与第 k 小</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=16">PDF 第 16 页</a></div>
+<div class="code-box"><pre><code class="cpp">int rankLess(int p,int x){
+  if(!p) return 0;
+  if(x&lt;=val[p]) return rankLess(ch[p][0],x);
+  return sz[ch[p][0]]+cnt[p]+rankLess(ch[p][1],x);
+}
+int kth(int p,int k){ // 1 &lt;= k &lt;= sz[p]
+  int l=sz[ch[p][0]];
+  if(k&lt;=l) return kth(ch[p][0],k);
+  if(k&lt;=l+cnt[p]) return val[p];
+  return kth(ch[p][1],k-l-cnt[p]);
+}</code></pre></div>
+<h3 id="重复键如何进入排名查询">重复键如何进入排名查询</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=17">PDF 第 17 页</a></div>
+<p>平衡树保存键 2、4、4、7。严格排名 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>a</mi><mi>n</mi><mi>k</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>#</mi><mo stretchy="false" form="prefix">{</mo><mi>x</mi><mo>&lt;</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">rank(4)=1+\#\{x&lt;4\}=2</annotation></semantics></math>；第 2、3 小均为 4。</p>
+<p>结点保存重复次数 cnt 与子树大小 size，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>i</mi><mi>z</mi><mi>e</mi><mo>=</mo><mi>c</mi><mi>n</mi><mi>t</mi><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><msub><mi>e</mi><mi>L</mi></msub><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><msub><mi>e</mi><mi>R</mi></msub></mrow><annotation encoding="application/x-tex">size=cnt+size_L+size_R</annotation></semantics></math>。若 k 落入左子树之后的 cnt 个位置，直接返回当前键。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="洛谷例题p3369">洛谷例题：P3369</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=18">PDF 第 18 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3369">P3369：普通平衡树</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>维护可重集合，支持插入、删除、排名、第 k 小、前驱和后继。</p></li>
+<li><p><strong>知识点应用：</strong>AVL、Treap 或 Splay 可在动态修改后维护有序统计信息。</p></li>
+<li><p><strong>解题切入：</strong>以 Treap 或 Splay 实现，并维护子树大小与重复键计数。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>AVL 双旋与搜索顺序</h3><div class="problem"><strong>问题</strong><p>向空 AVL 依次插入 30、10、20。如何修复失衡？</p></div><p><strong>解法与推导。</strong>插入 20 后 30 左子树过高，而其左孩子 10 向右偏，是 LR 型。先对 10 左旋，使 20 成为该子树根，再对 30 右旋，最终根 20、左孩子 10、右孩子 30。两次旋转均保持中序序列 10,20,30。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>旋转保持中序而改变深度</h3><p>设 x 的右孩子为 y，y 的左子树为 B。左旋后 y 成为子树根，x 成为 y 左孩子，B 转为 x 的右孩子；所有键的中序仍是 A,x,B,y,C。AVL 用旋转修复高度，Treap 修复优先级，Splay 则把访问点移到根附近。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>Splay 是否保证每次操作最坏 O(log n)？</p><details><summary>查看解析</summary><p>不保证单次；对操作序列有摊还对数界。</p></details></li><li><p>如果插入顺序为 30、20、10，需要哪种旋转？</p><details><summary>展开解析</summary><p>对 30 单次右旋，即 LL 型修复。</p></details></li><li id="guided-practice"><p>能否直接用 merge 合并键集合 {1,9} 与 {3,7}？</p><details><summary>给我一点提示</summary><p>检查 merge 的键范围前提。</p></details><details><summary>看看答案</summary><p>不能直接使用；两集合交错，不满足一棵树所有键均小于另一棵树所有键的条件。</p></details></li><li id="review-practice"><p>旋转会改变节点键的中序排列吗？</p><details><summary>展开解析</summary><p>不会。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-19" data-pdf-frame="19"><a href="../../pdf/2.3.3.6-%E5%B9%B3%E8%A1%A1%E6%A0%91%EF%BC%9AAVL%E3%80%81Treap%E3%80%81Splay%E7%AD%89.pdf#page=19">PDF 第 19 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.3.6，难度系数 [8]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.3.5.html">← 上一讲</a><a href="2.3.4.1.html">下一讲 →</a></nav></main></body></html>

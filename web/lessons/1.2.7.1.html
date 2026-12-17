@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数组与数组下标 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.7.1 · 难度 1</div><h1>数组与数组下标</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">数组表示</a><a href="#chapter-2">遍历与边界</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">保存全班 40 人的分数时，定义 40 个不同名字的变量很麻烦。<span class="term-first" title="按编号访问的一组同类型元素。">数组</span>让我们用同一个名字和不同的<span class="term-first" title="用于定位数组元素的位置编号。">下标</span>来访问每个人的数据。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。</span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。</span></span></p><p>数组保存固定数量同类型元素，连续存储；C++ 原生数组下标从 0 开始，长度 n 的合法下标为 0 至 n−1。访问越界属于<a class="term-first" href="1.2.2.1.html" title="语言标准对程序此种行为不规定结果，例如有符号整数溢出。">未定义行为</a>。<span class="term-explanations"><span class="term-explanation"><strong>未定义行为：</strong>语言标准对程序此种行为不规定结果，例如有符号整数溢出。 <a class="term-source" href="1.2.2.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">数组表示</h2>
+<h3 id="如何保存五个成绩">如何保存五个成绩</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p><code>a[1]</code> 表示第二个元素 91。</p>
+<figure class="lecture-figure"><img src="../figures/1.2.7.1-002.png" alt="如何保存五个成绩" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="数组在内存中的位置">数组在内存中的位置</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>int a[4]={3,1,4,1} 包含 4 个连续存放的 int 元素，下标范围 0 到 3。</p></li>
+<li><p>若 int 占 4 <a class="term-first" href="1.1.7.html" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</a>，a[2] 与 a[0] 的起始地址相差 8 字节。<span class="term-explanations"><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p></li>
+<li><p>数组下标从 0 开始只是 C++ 的约定；比赛中也可刻意从 1 使用，但要额外分配一个位置。</p></li>
+</ul>
+<h3 id="数组下标与内存布局">数组下标与内存布局</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>C++ 数组下标从 0 开始，长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的数组合法下标是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0,1,\ldots,n-1</annotation></semantics></math>。</p></li>
+<li><p>一<a class="term-first" href="3.4.3.3.html" title="有限维向量空间任意一组基中向量的个数。">维数</a>组元素连续存储，若首元素地址为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>、元素大小为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>，则第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 个元素地址为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mi>i</mi><mo>⋅</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">p+i\cdot s</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>维数：</strong>有限维向量空间任意一组基中向量的个数。 <a class="term-source" href="3.4.3.3.html">详见本术语课程</a></span></span></p></li>
+<li><p>越界访问不受语言保证，可能破坏其他数据或产生未定义行为；使用循环时统一采用半开区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0,n)</annotation></semantics></math> 可减少错误。</p></li>
+</ul>
+<div class="block">
+<p><span>边界测试</span> 对长度为 1、长度为 0（若允许）以及最大长度分别检查循环初值、终止条件和下标范围。</p>
+</div>
+<h3 id="半开区间的长度">半开区间的长度</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=5">PDF 第 5 页</a></div>
+<p>长度为 5 的数组下标 0 至 4；若元素占 4 字节，下标 3 地址是首地址加 12。</p>
+<p>扫描 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[l,r)</annotation></semantics></math> 共访问 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mi>l</mi></mrow><annotation encoding="application/x-tex">r-l</annotation></semantics></math> 次，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">l=r</annotation></semantics></math> 表示空区间，整个数组为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0,n)</annotation></semantics></math>。</p>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">int a[5] = {2,4,6,8,10};
+for(int i=0;i&lt;5;++i) cout&lt;&lt;a[i]&lt;&lt;&quot; &quot;;</code></pre></div>
+<div class="embedded-example"><p class="example-label">示例</p><p>int a[4]={5,2,9,7}; a[2] 为 9，a[1]=6 后数组为 5,6,9,7。下标 i 对应相对首元素偏移 i*sizeof(int)。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>int a[5]={9,7,8,6,10}; 中 a[0]=9、a[4]=10。遍历 i=0..4，累加得 40；修改 a[2]=5 只会影响第三项。</p><p>vector 可在运行时确定大小。无论采用哪种<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>，都要统一 0 基或 1 基编号，并据此确定循环边界。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.7.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">遍历与边界</h2>
+<h3 id="逆序遍历">逆序遍历</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">int a[] = {8, 3, 9, 2};
+int n = 4;
+for (int i = n - 1; i &gt;= 0; --i)
+  std::cout &lt;&lt; a[i] &lt;&lt; &#x27; &#x27;;</code></pre></div>
+<p>输出 2、9、3、8。使用有符号下标。</p>
+<h3 id="运行期长度">运行期长度</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">int n; std::cin &gt;&gt; n;
+std::vector&lt;int&gt; a(n);
+for (int i = 0; i &lt; n; ++i) std::cin &gt;&gt; a[i];</code></pre></div>
+<p>假设 n 非负。标准 C++ 的内建局部数组长度须为常量<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+<h3 id="行为与限制">行为与限制</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>分析</span> 数组下标随机访问 O(1)；遍历 n 个元素 O(n)；长度为 n、元素大小为 b 字节时，主体存储 O(nb)。</p>
+</div>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 定义一个长度为 10 的整数数组，读入数据后输出第一个、最后一个和中间元素。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1427">洛谷例题：P1427</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1427">P1427：小鱼的数字游戏</a></p>
+</div>
+<ul>
+<li><p>题目任务：读入一串整数并按要求逆序输出。</p></li>
+<li><p>知识点应用：数组存储序列，反向下标遍历完成逆序输出。</p></li>
+<li><p>解题切入：先读入数组，再从最后一个有效位置向前输出。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>下标映射与边界</h3><div class="problem"><strong>问题</strong><p>给定数组 a=[8,3,6,1,9]，要反转它。写出交换位置的规则，并说明循环次数。</p></div><p><strong>解法与推导。</strong>0 基数组中位置 i 的镜像是 n−1−i。对 i=0..floor(n/2)−1 交换 a[i] 和 a[n−1−i]，得到 [9,1,6,3,8]。奇数长度的中间元素无需移动。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>数组边界与哨兵</h3><p>数组扫描常用一个额外位置保存<span class="term-first" title="为统一边界处理而额外设置的特殊值或节点。">哨兵</span>，例如计算<a class="term-first" href="1.4.4.1.html" title="从序列开头累计到各位置的和。">前缀和</a>时声明 s[n+1] 并令 s[0]=0，s[i+1]=s[i]+a[i]。哨兵是为简化边界而额外设置的值，并不代表真实数据。若使用 vector，需要按实际访问的最大下标分配空间。<span class="term-explanations"><span class="term-explanation"><strong>哨兵：</strong>为统一边界处理而额外设置的特殊值或节点。</span><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。 <a class="term-source" href="1.4.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>长度为 5 的数组最后一个元素下标是多少？</p><details><summary>查看解析</summary><p>4。</p></details></li><li><p>n=0 时如何避免无符号 n−1 下溢？</p><details><summary>展开解析</summary><p>循环条件采用 i&lt;n/2，只有实际进入循环时才计算 n−1−i。</p></details></li><li id="guided-practice"><p>长度为 6 的 0 基数组，反转时下标 1 与哪个位置交换？</p><details><summary>给我一点提示</summary><p>镜像下标为 n−1−i。</p></details><details><summary>看看答案</summary><p>下标 4。</p></details></li><li id="review-practice"><p>长度 n 的 0 基数组建立前缀和需要多少项？</p><details><summary>展开解析</summary><p>n+1 项。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.7.1-%E6%95%B0%E7%BB%84%E4%B8%8E%E6%95%B0%E7%BB%84%E4%B8%8B%E6%A0%87.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.7.1，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.6.3.html">← 上一讲</a><a href="1.2.7.2.html">下一讲 →</a></nav></main></body></html>

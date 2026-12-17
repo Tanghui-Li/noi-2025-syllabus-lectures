@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树上差分、子树和与倍增 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.11 · 难度 6</div><h1>树上差分、子树和与倍增</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">子树与路径</a><a href="#chapter-2">点差分与边差分</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">如果很多操作都要求给树上整条路径加权，逐条遍历路径会很慢。<span class="term-first" title="以端点与共同祖先附近的增减记录树上路径修改，再后序汇总节点或边的贡献。">树上差分</span>把一次操作压缩成几个节点的增减，最后统一后序汇总。<span class="term-explanations"><span class="term-explanation"><strong>树上差分：</strong>以端点与共同祖先附近的增减记录树上路径修改，再后序汇总节点或边的贡献。</span></span></p><p><a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>和可通过后序聚合或 <a class="term-first" href="2.4.7.10.html" title="按深度优先遍历的首次访问顺序分配的编号。">DFS 序</a>区间查询。树上点差分对路径 u-v 加 x：d[u]+=x,d[v]+=x,d[lca]−=x,d[parent(lca)]−=x（父存在时），后序求和恢复点贡献。<a class="term-first" href="1.4.3.5.html" title="预处理二的幂次对应的操作，再按二进制组合。">倍增</a>用于快速<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>定位。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>DFS 序：</strong>按深度优先遍历的首次访问顺序分配的编号。 <a class="term-source" href="2.4.7.10.html">详见本术语课程</a></span><span class="term-explanation"><strong>倍增：</strong>预处理二的幂次对应的操作，再按二进制组合。 <a class="term-source" href="1.4.3.5.html">详见本术语课程</a></span><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">子树与路径</h2>
+<h3 id="从多次路径加法出发">从多次路径加法出发</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>在路径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>→</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">4\to6</annotation></semantics></math> 上每个点加 1。若每次逐点修改，最坏总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nq)</annotation></semantics></math>；离线差分只记录几个端点。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.11-002.png" alt="从多次路径加法出发" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="子树和回顾">子树和回顾</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=3">PDF 第 3 页</a></div>
+<p>根为 1，先序为 1,2,4,5,3,6。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>i</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">tin[u]</annotation></semantics></math> 为进入序号，则子树对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>t</mi><mi>i</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>t</mi><mi>i</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>s</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[tin[u],tin[u]+sz[u]-1]</annotation></semantics></math>。静态点权的子树和可以用序列<a class="term-first" href="1.4.4.1.html" title="从序列开头累计到各位置的和。">前缀和</a>求得。<span class="term-explanations"><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。 <a class="term-source" href="1.4.4.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>根 1 的孩子 2、3，路径 2→3 加 1：d[2]=1,d[3]=1,d[1]=−1；后序累加后 1、2、3 均为 1。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>点差分与边差分的区别在于是否将<a class="term-first" href="2.4.7.12.html" title="有根树中两个节点共同祖先中深度最大的节点。">最近公共祖先</a>本身计入路径。对路径 u..v 加 x，令 w=LCA(u,v)，点差分执行 d[u]+=x,d[v]+=x,d[w]−=x，并在 w 非根时 d[parent[w]]−=x。后序将每个节点的差分贡献汇入父亲，所得值就是节点被路径覆盖的总权。<span class="term-explanations"><span class="term-explanation"><strong>最近公共祖先：</strong>有根树中两个节点共同祖先中深度最大的节点。 <a class="term-source" href="2.4.7.12.html">详见本术语课程</a></span></span></p><p>例如根 1 的孩子为 2、3，2 的孩子为 4、5。给路径 4..5 加 3，w=2，因此 d4=d5=3,d2=−3,d1=−3。后序后节点 4、5、2 都得到 3，根得到 0。若改用边差分 d[w]−=2x，则节点 2 的汇总为 0，因为它代表边 (1,2)，该边并不在更新路径上。</p></div><div data-demo="2.4.7.11"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">点差分与边差分</h2>
+<h3 id="点差分与边差分-1">点差分与边差分</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>路径 u-v 加 x，设 l=LCA(u,v)。点差分为 d[u]+=x、d[v]+=x、d[l]-=x、d[parent(l)]-=x。</p></li>
+<li><p>后序累加子树 d 值即可得到每个点被加的总量；根父亲的虚拟编号 0 不计入答案。</p></li>
+<li><p>边差分改为 d[u]+=x、d[v]+=x、d[l]-=2*x；累加后 d[v] 对应父亲到 v 的边增量。</p></li>
+</ul>
+<h3 id="点差分的手算过程">点差分的手算过程</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=5">PDF 第 5 页</a></div>
+<p>对路径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>→</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">4\to6</annotation></semantics></math> 加 1，LCA 为 1。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">结点</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">初始差分</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">后序累加</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>另令虚拟父结点 0 的差分减 1，不计入真实结点答案。边差分只将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">d[1]</annotation></semantics></math> 减 2，累加后根为 0，其余值对应父边。</p>
+<h3 id="边差分与点差分为何不同">边差分与点差分为何不同</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=6">PDF 第 6 页</a></div>
+<p>路径 x 到 y，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>l</mi><mi>c</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z=lca(x,y)</annotation></semantics></math>。边差分为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>x</mi></msub><mo>+</mo><mo>+</mo><mo>,</mo><msub><mi>d</mi><mi>y</mi></msub><mo>+</mo><mo>+</mo><mo>,</mo><msub><mi>d</mi><mi>z</mi></msub><mo>−</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">d_x++,d_y++,d_z-=2</annotation></semantics></math>；每个非根结点汇总值表示它与父亲之间的边被覆盖次数。</p>
+<p>点差分则在 z 及其父结点各减 1。根的父亲可用<a class="term-first" href="1.2.7.1.html" title="为统一边界处理而额外设置的特殊值或节点。">哨兵</a> 0，汇总时忽略哨兵。<span class="term-explanations"><span class="term-explanation"><strong>哨兵：</strong>为统一边界处理而额外设置的特殊值或节点。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="树上差分的正确性">树上差分的正确性</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>z</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">I_z(x)</annotation></semantics></math> 表示 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 是否在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 的子树内，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mo>lca</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w=\operatorname{lca}(u,v)</annotation></semantics></math>。后序累加后点差分的贡献为</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>z</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>I</mi><mi>z</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>I</mi><mi>z</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>I</mi><mi>z</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mi>a</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x\bigl(I_z(u)+I_z(v)-I_z(w)-I_z(parent(w))\bigr)</annotation></semantics></math>。</p></li>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">z=w</annotation></semantics></math>，系数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>1</mn><mo>−</mo><mn>0</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2-1-0=1</annotation></semantics></math>；若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> 的严格祖先，系数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>1</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2-1-1=0</annotation></semantics></math>。</p></li>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> 下方，系数恰为其子树包含端点的数量（0 或 1）；所以恰好路径结点获得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>。边差分用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn><msub><mi>I</mi><mi>z</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-2I_z(w)</annotation></semantics></math>，恰好去掉 LCA 本身的贡献。</p></li>
+</ul>
+<h3 id="统一的后序汇总">统一的后序汇总</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">void collect(int u, int p) {
+  for (int v : g[u]) if (v != p) {
+    collect(v, u);
+    d[u] += d[v];
+  }
+}</code></pre></div>
+<p>对所有询问设置差分后，只需执行一次后序 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a>。点差分读取 d[u]；边差分读取子结点的 d[u]。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> DFS 与差分累加 O(n)；倍增<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a> O(n log n)，单次祖先跳转 O(log n)。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>点权路径与<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>路径差分公式不同；<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>根的父亲初始化要一致；</p></li>
+<li><p>子树区间依赖 DFS 序定义。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p3128">洛谷例题：P3128</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3128">P3128：Max Flow</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>多次给树上两点路径加权，求经过权值最大的顶点。</p></li>
+<li><p><strong>知识点应用：</strong>树上差分把路径增加转化为端点与 LCA 处的少量标记。</p></li>
+<li><p><strong>解题切入：</strong>对每次路径加更新<a class="term-first" href="1.4.4.2.html" title="记录相邻元素之差的数组，累加即可恢复原序列。">差分数组</a>，最后后序累加统计点权。<span class="term-explanations"><span class="term-explanation"><strong>差分数组：</strong>记录相邻元素之差的数组，累加即可恢复原序列。 <a class="term-source" href="1.4.4.2.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>树上边差分的具体演算</h3><div class="problem"><strong>问题</strong><p>根 1 的孩子 2、3，2 的孩子 4、5。两次路径更新：4→3 加 2，5→4 加 1。求每条边贡献。</p></div><p><strong>解法与推导。</strong>边差分每次 d[u]+=x,d[v]+=x,d[lca]−=2x。第一次 d4+=2,d3+=2,d1−=4；第二次 d5+=1,d4+=1,d2−=2。后序累加：4=3、5=1、3=2、2=−2+3+1=2。故边 (2,4)=3、(2,5)=1、(1,2)=2、(1,3)=2。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>子树和与 DFS 序的结合</h3><p>固定根后给每点首次访问编号 tin[u] 并记录 size[u]。子树恰对应 [tin[u],tin[u]+size[u]−1]，将点权按该编号排列后，点修改与子树求和可归约为<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>问题。静态用前缀和，动态用 <a class="term-first" href="2.3.3.2.html" title="利用二进制分块维护前缀统计和点修改的数据结构。">BIT</a> 或<a class="term-first" href="2.3.3.3.html" title="递归划分区间并维护区间摘要的树形结构。">线段树</a>。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>BIT：</strong>利用二进制分块维护前缀统计和点修改的数据结构。 <a class="term-source" href="2.3.3.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>线段树：</strong>递归划分区间并维护区间摘要的树形结构。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>边差分为何常在 LCA 处减 2x？</p><details><summary>查看解析</summary><p>每条边由较深端子树累计表示，LCA 上方的边不应计入，令 d[lca]−=2x。</p></details></li><li><p>为什么根的累计值应为 0？</p><details><summary>展开解析</summary><p>每条路径更新向端点加 2x、向 LCA 减 2x，全树差分总和为 0。</p></details></li><li id="guided-practice"><p>若给单点路径 u..u 加 5，点差分最终影响哪些点？</p><details><summary>给我一点提示</summary><p>此时 w=u，将端点及 LCA 的三次更新合并。</p></details><details><summary>看看答案</summary><p>仅 u 增加 5；其父亲处的 −5 恰好抵消向上的贡献。</p></details></li><li id="review-practice"><p>叶子的 size 与区间长度？</p><details><summary>展开解析</summary><p>均为 1。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.7.11-%E6%A0%91%E4%B8%8A%E5%B7%AE%E5%88%86%E3%80%81%E5%AD%90%E6%A0%91%E5%92%8C%E4%B8%8E%E5%80%8D%E5%A2%9E.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.11，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.7.10.html">← 上一讲</a><a href="2.4.7.12.html">下一讲 →</a></nav></main></body></html>

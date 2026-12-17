@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>动态规划的常用优化 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.8.4 · 难度 8</div><h1>动态规划的常用优化</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">问题</a><a href="#chapter-2">算法</a><a href="#chapter-3">实现与分析</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 优化的目标是减少状态、转移数量或存储，而不是简单减少循环。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p><p>DP 优化从转移结构降低计算代价：前缀最值、<a class="term-first" href="2.3.1.3.html" title="按键值保持单调顺序、淘汰过期或被支配候选的队列。">单调队列</a>、<a class="term-first" href="3.3.4.2.html" title="把 DP 转移化为直线最值查询并维护候选直线的方法。">斜率优化</a>、<a class="term-first" href="2.4.3.1.html" title="将问题分成较小子问题，求解后合并结果。">分治</a>优化等分别依赖特定性质。先写出正确朴素转移，再证明候选维护或决策单调性。<span class="term-explanations"><span class="term-explanation"><strong>单调队列：</strong>按键值保持单调顺序、淘汰过期或被支配候选的队列。 <a class="term-source" href="2.3.1.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>斜率优化：</strong>把 DP 转移化为直线最值查询并维护候选直线的方法。 <a class="term-source" href="3.3.4.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>分治：</strong>将问题分成较小子问题，求解后合并结果。 <a class="term-source" href="2.4.3.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">问题</h2>
+<h3 id="待解决的问题">待解决的问题</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> DP 瓶颈通常来自状态数量或每个状态的转移数量。优化应从转移结构中寻找可复用信息。</p>
+</div>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>常见优化包括滚动<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>、<a class="term-first" href="1.4.4.1.html" title="从序列开头累计到各位置的和。">前缀和</a>优化区间求和、单调队列优化有界背包、二进制拆分多重背包，<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。 <a class="term-source" href="1.4.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>以及跳过不可达状态。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>f[i]=a[i]+max(f[j])，其中 i−k≤j&lt;i，可用单调队列维护滑动窗口最大值，将 O(nk) 降为 O(n)。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>背包一维滚动节省空间；窗口最小值转移可用单调队列将 O(nK) 降至 O(n)；若候选决策随状态单调，还可缩小<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>区间。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p><p>每一种优化都依赖状态语义或额外性质。应先实现朴素转移作为小规模参考，再验证优化结果；不能仅凭决策在若干样例中单调就作为证明。</p></div><div data-demo="2.4.8.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">算法</h2>
+<h3 id="算法步骤">算法步骤</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>滚动数组删除不再需要的历史层；</p></li>
+<li><p>前缀和把区间求和转为两个前缀值之差；</p></li>
+<li><p>单调队列维护窗口最优转移候选；</p></li>
+<li><p>二进制拆分把有限数量物品转成若干 0/1 物品。</p></li>
+</ul>
+<h3 id="小规模示例">小规模示例</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>多重背包可按重量模数分组，转化为滑动窗口最大值，再用单调队列在线性时间处理一类物品。</p></li>
+</ul>
+<h3 id="有界背包转化为窗口最大值">有界背包转化为窗口最大值</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>一类物品重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w&gt;0</annotation></semantics></math>、价值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>、最多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 件；固定余数 r，把容量写作 j=r+tw。</p></li>
+<li><p>新状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>t</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mo>max</mo><mrow><mn>0</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>t</mi><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>k</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g[t]=\max_{0\le k\le\min(c,t)}(f[t-k]+kv)</annotation></semantics></math>；令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>t</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">s=t-k</annotation></semantics></math>，窗口为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\max(0,t-c),t]</annotation></semantics></math>，转移为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>v</mi><mo>+</mo><msub><mo>max</mo><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>s</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mi>s</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">tv+\max_s(f[s]-sv)</annotation></semantics></math>。</p></li>
+<li><p>窗口随 t 右移，用单调队列维护 f[s]-sv 的最大值，可将该类物品的转移降至 O(W)。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与分析</h2>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 前缀和常把区间枚举降为 O(1)；单调队列优化可将一类有界背包从 O(Wm) 降至 O(W)。</p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>先写出朴素转移，再证明候选可删除或合并；</p></li>
+<li><p>本讲不提前展开 NOI 级复杂 DP 模型优化专题。</p></li>
+</ul>
+<h3 id="滚动数组空间优化的依据">滚动数组：空间优化的依据</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=9">PDF 第 9 页</a></div>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[i][j]</annotation></semantics></math> 只依赖上一层 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mo>⋅</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[i-1][\cdot]</annotation></semantics></math>，可使用两个数组保存新旧两层，完成一层后交换。</p>
+<ul>
+<li><p>空间从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math> 降为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(m)</annotation></semantics></math>，<a class="term-first" href="2.4.1.1.html" title="算法操作数量随输入规模增长的趋势。">时间复杂度</a>不变。<span class="term-explanations"><span class="term-explanation"><strong>时间复杂度：</strong>算法操作数量随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>若直接用同一数组，需要证明更新方向不会覆盖尚未读取的旧状态。例如 <a class="term-first" href="1.4.9.3.html" title="每件物品至多选一次的容量约束优化模型。">0/1 背包</a>倒序。<span class="term-explanations"><span class="term-explanation"><strong>0/1 背包：</strong>每件物品至多选一次的容量约束优化模型。 <a class="term-source" href="1.4.9.3.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="前缀和优化转移">前缀和优化转移</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=10">PDF 第 10 页</a></div>
+<p>考虑计数型转移 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo>,</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[i][j]=\sum_{k=0}^{\min(j,c_i)}f[i-1][j-k]</annotation></semantics></math>，表示第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 类可取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>i</mi></msub><annotation encoding="application/x-tex">c_i</annotation></semantics></math> 件。</p>
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>u</mi><mo>=</mo><mn>0</mn></mrow><mi>t</mi></msubsup><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">S(t)=\sum_{u=0}^{t}f[i-1][u]</annotation></semantics></math>，约定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&lt;0</annotation></semantics></math> 时为 0，则 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>S</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f[i][j]=S(j)-S(j-c_i-1).</annotation></semantics></math> 逐项求和每个状态需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(c_i+1)</annotation></semantics></math>，<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a>前缀和后每个状态只需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p>
+<h3 id="单调队列优化滑动窗口最大值">单调队列优化滑动窗口最大值</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=11">PDF 第 11 页</a></div>
+<p>若转移写成 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><munder><mo>max</mo><mrow><mi>i</mi><mo>−</mo><mi>k</mi><mo>≤</mo><mi>j</mi><mo>&lt;</mo><mi>i</mi></mrow></munder><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">f[i]=a_i+\max_{i-k\le j&lt;i} f[j],</annotation></semantics></math> 并且已知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[0]</annotation></semantics></math>，可在队列中保存候选<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>。队首总是窗口内 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[j]</annotation></semantics></math> 最大的位置。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[i]</annotation></semantics></math> 前删除队首过期下标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>&lt;</mo><mi>i</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j&lt;i-k</annotation></semantics></math>。</p></li>
+<li><p>得到新值后，从队尾删除所有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≤</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[j]\le f[i]</annotation></semantics></math> 的下标，再插入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>。</p></li>
+<li><p>每个下标进队一次、出队至多一次，总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\ge1</annotation></semantics></math>。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="dp-优化的前提条件">DP 优化的前提条件</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>滚动数组利用状态只依赖有限层的性质压缩空间；单调队列优化需要转移候选具有可维护的单调结构。</p></li>
+<li><p>决策单调性、<a class="term-first" href="3.3.4.2.html" title="代价矩阵满足特定交叉和不等式的结构性质，可用于证明决策单调性。">四边形不等式</a>、凸性等性质可支持分治优化、<a class="term-first" href="3.3.4.2.html" title="利用区间 DP 最优分割点的单调范围缩小枚举的优化。">Knuth 优化</a>或斜率优化，但必须证明对应条件。<span class="term-explanations"><span class="term-explanation"><strong>四边形不等式：</strong>代价矩阵满足特定交叉和不等式的结构性质，可用于证明决策单调性。 <a class="term-source" href="3.3.4.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>Knuth 优化：</strong>利用区间 DP 最优分割点的单调范围缩小枚举的优化。 <a class="term-source" href="3.3.4.2.html">详见本术语课程</a></span></span></p></li>
+<li><p>优化前先写出朴素转移和状态语义；优化后的数据结构应维护“哪些候选仍可能成为最优”这一不变量。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="多重背包的线性转移">多重背包的线性转移</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=13">PDF 第 13 页</a></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[j]</annotation></semantics></math> 表示容量上限为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 的最大价值，使用旧层 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>，新层 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w&gt;0</annotation></semantics></math>。</p>
+<div class="code-box"><pre><code class="cpp">vector&lt;long long&gt; g=f;
+for(int r=0;r&lt;w &amp;&amp; r&lt;=W;++r){
+  deque&lt;int&gt; q;
+  auto val=[&amp;](int s){return f[r+s*w]-1LL*s*v;};
+  for(int t=0;t&lt;=(W-r)/w;++t){
+    while(!q.empty() &amp;&amp; q.front()&lt;t-c) q.pop_front();
+    while(!q.empty() &amp;&amp; val(q.back())&lt;=val(t)) q.pop_back();
+    q.push_back(t);
+    g[r+t*w]=val(q.front())+1LL*t*v;
+  }
+}
+f.swap(g);</code></pre></div>
+<p>每个容量下标只进出队一次；单类物品 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(W)</annotation></semantics></math>。</p>
+<h3 id="同余类中的单调队列演算">同余类中的单调队列演算</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=14">PDF 第 14 页</a></div>
+<p>取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>v</mi><mo>=</mo><mn>3</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">w=2,v=3,c=2</annotation></semantics></math>，观察偶数容量。旧层 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>t</mi></msub><annotation encoding="application/x-tex">g_t</annotation></semantics></math> 对应容量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">2t</annotation></semantics></math>。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>t</mi></msub><annotation encoding="application/x-tex">g_t</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>t</mi></msub><mo>−</mo><mn>3</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">g_t-3t</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">合法 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0–1</td>
+<td style="text-align: right;">0–2</td>
+<td style="text-align: right;">1–3</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">新层</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>转移为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>t</mi><mo>+</mo><msub><mo>max</mo><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>g</mi><mi>j</mi></msub><mo>−</mo><mn>3</mn><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">3t+\max_{\max(0,t-2)\le j\le t}(g_j-3j)</annotation></semantics></math>。 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">t=3</annotation></semantics></math> 时先弹出下标 0，再插入键为 0 的下标 3；它支配此前的负键候选。</p>
+<h3 id="洛谷例题p1776">洛谷例题：P1776</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=15">PDF 第 15 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1776">P1776：宝物筛选</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>多重背包中每种物品有数量上限，求最大价值。</p></li>
+<li><p><strong>知识点应用：</strong>按重量模数分组，用单调队列优化每类物品的转移。</p></li>
+<li><p><strong>解题切入：</strong>将转移写成滑动窗口最大值，再维护单调队列。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>从窗口 DP 到单调队列</h3><div class="problem"><strong>问题</strong><p>给定 K≥1，f[0]=0，对于 i≥1，f[i]=a[i]+min{f[j]:max(0,i−K)≤j&lt;i}。如何证明单调队列优化？这里 j 是合法前驱下标。</p></div><p><strong>解法与推导。</strong>初始队列含下标 0。计算 f[i] 前，先从队首删除 j&lt;i−K 的过期下标，此时队首为窗口内最小 f 候选。得到 f[i] 后，若 f[i]≤队尾 f[j]，则 i 更晚过期且值不大于 j。未来任何仍含 j 的合法窗口也包含 i，因此 j 再不会优于 i，可以弹出。最后把 i 入队，供下一轮使用。每个下标入队一次、出队至多一次，转移总时间 O(n)，队列占 O(K+1) 空间（保留 f 数组时另计 O(n)）。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>优化前后使用相同的状态定义</h3><p>设 f[i]=min{f[j]+c[i] : i−K≤j&lt;i}。窗口内 f[j] 的最小值可由单调队列维护，使每个下标最多进入、离开一次。更新时先删除已过期下标，再取队首计算 f[i]，最后把 i 插入。若把 i 提前插入，就可能错误地使用尚未计算的当前状态。优化证明需明确候选区间、有效性和更新顺序。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么不能对任意<a class="term-first" href="1.4.9.4.html" title="以连续区间为状态、常按长度递增求解的动态规划。">区间 DP</a> 直接使用分治优化？<span class="term-explanations"><span class="term-explanation"><strong>区间 DP：</strong>以连续区间为状态、常按长度递增求解的动态规划。 <a class="term-source" href="1.4.9.4.html">详见本术语课程</a></span></span></p><details><summary>查看解析</summary><p>需要证明最优决策位置单调等条件；一般转移不具备该性质。</p></details></li><li><p>若转移额外含随 i、j 变化的任意 w(i,j)，仍可直接使用该队列吗？</p><details><summary>展开解析</summary><p>不一定，候选相对优劣可能随 i 改变，需重新证明支配关系。</p></details></li><li id="guided-practice"><p>滚动数组一定减少时间复杂度吗？</p><details><summary>给我一点提示</summary><p>转移仍可能全部执行。</p></details><details><summary>看看答案</summary><p>不一定，通常主要减少空间。</p></details></li><li id="review-practice"><p>K=2，计算 f[5] 时合法的前驱下标？</p><details><summary>展开解析</summary><p>3、4；不包括 5。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/2.4.8.4-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E7%9A%84%E5%B8%B8%E7%94%A8%E4%BC%98%E5%8C%96.pdf#page=16">PDF 第 16 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.8.4，难度系数 [8]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.8.3.html">← 上一讲</a><a href="2.5.1.1.html">下一讲 →</a></nav></main></body></html>

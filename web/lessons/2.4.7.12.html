@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最近公共祖先 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.12 · 难度 6</div><h1>最近公共祖先</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">公共祖先</a><a href="#chapter-2">倍增表与查询</a><a href="#chapter-3">距离与复杂度</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">两个人在树形家谱中分别沿父亲向上走，第一次共同遇到的最近<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>，就是<span class="term-first" title="有根树中两个节点共同祖先中深度最大的节点。">最近公共祖先</span>。树上距离和许多路径查询都从这个点出发。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>最近公共祖先：</strong>有根树中两个节点共同祖先中深度最大的节点。</span></span></p><p>最近公共祖先 LCA 是两个节点公共祖先中深度最大者。<a class="term-first" href="1.4.3.5.html" title="预处理二的幂次对应的操作，再按二进制组合。">倍增</a>先把较深节点抬到相同深度，再从高到低同时跳到不同祖先，最后取父亲。<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a> O(n log n)，查询 O(log n)。<span class="term-explanations"><span class="term-explanation"><strong>倍增：</strong>预处理二的幂次对应的操作，再按二进制组合。 <a class="term-source" href="1.4.3.5.html">详见本术语课程</a></span><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">公共祖先</h2>
+<h3 id="两个结点的路径在哪里汇合">两个结点的路径在哪里汇合</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>lca</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\operatorname{lca}(4,5)=2</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>lca</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\operatorname{lca}(4,6)=1</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>lca</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\operatorname{lca}(2,4)=2</annotation></semantics></math>。最近公共祖先是两点公共祖先中深度最大的一个。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.12-002.png" alt="两个结点的路径在哪里汇合" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="直接向上走的方法">直接向上走的方法</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=3">PDF 第 3 页</a></div>
+<p>先将较深的结点沿父<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>提升到同一深度。若仍不相同，再同时沿父指针上移，直到相遇。正确性来自根到结点的唯一路径。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<p>每次只走一条边，最坏 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。利用倍增将连续上移压缩成若干次幂长度跳跃。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>根 1，孩子 2、3，2 的孩子 4、5：LCA(4,5)=2，LCA(4,3)=1。树上距离为 dep[u]+dep[v]−2dep[lca]。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>根 1 的孩子为 2、3，2 的孩子为 4、5。LCA(4,5)=2，LCA(4,3)=1。若深度分别为 2、1，则 4 到 3 的距离为 2+1−2×0=3。</p><p>倍增预处理每个节点向上跳 2^k 步的祖先。查询先将深度较大的节点抬到同一层，再从高位向低位同时跳跃，直到二者父节点相同。</p></div><div data-demo="2.4.7.12"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">倍增表与查询</h2>
+<h3 id="预处理祖先表">预处理祖先表</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=4">PDF 第 4 页</a></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>p</mi><mi>a</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">up[u][0]=parent[u]</annotation></semantics></math>；根的父亲为 0，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">up[0][k]=0</annotation></semantics></math>。递推： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">up[u][k]=up[up[u][k-1]][k-1].</annotation></semantics></math></p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">结点</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">up[u][0]</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">up[u][1]</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>由小到大计算幂次。</p>
+<h3 id="倍增-lca-的两阶段">倍增 LCA 的两阶段</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>up[u][k] 为 u 向上 2^k 步到达的祖先，先用深度差将两个点提到同一深度。</p></li>
+<li><p>若此时 u=v，直接返回；否则从大到小<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a> k，只有 up[u][k]!=up[v][k] 时才同时提升。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>最终两点处于 LCA 的不同孩子分支，返回 up[u][0]；预处理 O(n log n)，每次查询 O(log n)。</p></li>
+</ul>
+<h3 id="同步提升的正确性">同步提升的正确性</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>深度对齐后，若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u=v</annotation></semantics></math>，该点即 LCA。否则两点深度相同且均严格位于 LCA 下方。</p></li>
+<li><p>设两点到 LCA 的距离为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>。同时向上走 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>k</mi></msup><annotation encoding="application/x-tex">2^k</annotation></semantics></math> 步后祖先不同，当且仅当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup><mo>&lt;</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">2^k&lt;d</annotation></semantics></math>（超过根的祖先用同一<a class="term-first" href="1.2.7.1.html" title="为统一边界处理而额外设置的特殊值或节点。">哨兵</a>表示）。<span class="term-explanations"><span class="term-explanation"><strong>哨兵：</strong>为统一边界处理而额外设置的特殊值或节点。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>从大到小尝试幂次等价于构造 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d-1</annotation></semantics></math> 的二进制分解；最终两点距 LCA 恰为一步，返回共同父结点。</p></li>
+</ul>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">int lca(int u,int v){
+ if(dep[u]&lt;dep[v]) swap(u,v);
+ for(int k=LOG-1;k&gt;=0;k--) if(dep[u]-(1&lt;&lt;k)&gt;=dep[v]) u=up[u][k];
+ if(u==v) return u;
+ for(int k=LOG-1;k&gt;=0;k--) if(up[u][k]!=up[v][k]) u=up[u][k],v=up[v][k];
+ return up[u][0];
+}</code></pre></div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">距离与复杂度</h2>
+<h3 id="lca-如何用于路径长度">LCA 如何用于路径长度</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=8">PDF 第 8 页</a></div>
+<p>无权树以边数计深度： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>dist</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mn>2</mn><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mo>lca</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{dist}(u,v)=dep[u]+dep[v]-2dep[\operatorname{lca}(u,v)].</annotation></semantics></math> 若为带权树，使用根到结点的带权距离替换深度。倍增表的提升仍使用边数深度。</p>
+<h3 id="换根后的最近公共祖先">换根后的最近公共祖先</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=9">PDF 第 9 页</a></div>
+<p>固定根 r 预处理 LCA。若查询改用根 t，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>L</mi><mi>C</mi><msub><mi>A</mi><mi>r</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>b</mi><mo>=</mo><mi>L</mi><mi>C</mi><msub><mi>A</mi><mi>r</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>c</mi><mo>=</mo><mi>L</mi><mi>C</mi><msub><mi>A</mi><mi>r</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a=LCA_r(u,v),b=LCA_r(u,t),c=LCA_r(v,t)</annotation></semantics></math>。</p>
+<p>三者中深度最大的结点就是新根下 u、v 的 LCA：它是三条两两路径的公共交会点。</p>
+<p>因此无需为每个新根重建倍增表。</p>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 预处理 O(n log n)，单次查询 O(log n)，空间 O(n log n)。</p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>祖先表最高层需覆盖最大深度；</p></li>
+<li><p>根的祖先初始化一致；</p></li>
+<li><p>深度对齐后再同步跳，避免越过 LCA。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p3379">洛谷例题：P3379</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3379">P3379：最近公共祖先（LCA）</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>多次查询树上两点的最近公共祖先。</p></li>
+<li><p><strong>知识点应用：</strong>倍增预处理 2 的 k 次幂级祖先，先提升深度再同步向上跳。</p></li>
+<li><p><strong>解题切入：</strong>预处理 up[u][k]，查询时对齐深度并从大 k 到小 k 跳跃。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>使用 LCA 查询树上距离</h3><div class="problem"><strong>问题</strong><p>根树中 depth[8]=5、depth[9]=4，LCA(8,9)=3 且 depth[3]=2，求距离。</p></div><p><strong>解法与推导。</strong>根到两点路径共享根至 LCA 的前缀，分别从总长度中扣除共同部分，得 dist=5+4−2×2=5。带权树可使用根到点的权值距离 D，公式 D[u]+D[v]−2D[lca] 同样成立。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>倍增 LCA 的跳跃不变量</h3><p>先将深点提升到与浅点同深；若已重合即为 LCA。否则从大到小枚举 k，只有 up[k][u]≠up[k][v] 时才同时上跳，保持两点仍在 LCA 下方的不同分支。最后它们的父亲相同，即所求。</p></div><div id="complete-program" class="program-example"><h3>倍增 LCA 与树上距离：完整实现</h3><h4>输入与约束</h4><p>输入 n,q（n,q≤200000）、n−1 条无向树边（根为 1），随后 q 组 u,v。</p><h4>输出</h4><p>每行输出 LCA 和两点间的边数。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>5 3
+1 2
+1 3
+2 4
+2 5
+4 5
+4 3
+2 2</pre></div><div><strong>输出</strong><pre>2 2
+1 3
+2 0</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>1 1
+1 1</pre></div><div><strong>输出</strong><pre>1 0</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,q;cin&gt;&gt;n&gt;&gt;q;int K=1;while((1LL&lt;&lt;K)&lt;=n)++K;
+    vector&lt;vector&lt;int&gt;&gt;g(n+1),up(K,vector&lt;int&gt;(n+1));
+    vector&lt;int&gt;dep(n+1,-1);
+    for(int i=1;i&lt;n;i++){int u,v;cin&gt;&gt;u&gt;&gt;v;g[u].push_back(v);g[v].push_back(u);}
+    queue&lt;int&gt;b;b.push(1);dep[1]=0;up[0][1]=1;
+    while(!b.empty()){
+        int u=b.front();b.pop();
+        for(int v:g[u])if(dep[v]&lt;0){dep[v]=dep[u]+1;up[0][v]=u;b.push(v);}
+    }
+    for(int k=1;k&lt;K;k++)for(int v=1;v&lt;=n;v++)up[k][v]=up[k-1][up[k-1][v]];
+    auto lca=[&amp;](int u,int v){
+        if(dep[u]&lt;dep[v])swap(u,v);
+        int d=dep[u]-dep[v];
+        for(int k=0;k&lt;K;k++)if((d&gt;&gt;k)&amp;1)u=up[k][u];
+        if(u==v)return u;
+        for(int k=K-1;k&gt;=0;k--)if(up[k][u]!=up[k][v]){u=up[k][u];v=up[k][v];}
+        return up[0][u];
+    };
+    while(q--){int u,v;cin&gt;&gt;u&gt;&gt;v;int w=lca(u,v);cout&lt;&lt;w&lt;&lt;&#x27; &#x27;&lt;&lt;dep[u]+dep[v]-2*dep[w]&lt;&lt;&#x27;\n&#x27;;}
+}</code></pre></div><p><a href="../programs/2.4.7.12.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>若 u 是 v 的祖先，LCA(u,v) 是谁？</p><details><summary>查看解析</summary><p>u。</p></details></li><li><p>查询从 u 到 v 路径上的第 k 个顶点（0 基），如何利用倍增？</p><details><summary>展开解析</summary><p>令 a=depth[u]−depth[lca]，若 k≤a，则从 u 向上跳 k；否则从 v 向上跳 dist(u,v)−k（按边数）。</p></details></li><li id="guided-practice"><p>LCA(u,u) 是谁？</p><details><summary>给我一点提示</summary><p>节点自身也属于自己的祖先。</p></details><details><summary>看看答案</summary><p>u。</p></details></li><li id="review-practice"><p>一方本来就是另一方祖先时如何处理？</p><details><summary>展开解析</summary><p>对齐深度后立即相等并返回。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2><div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.4.7.12-%E6%9C%80%E8%BF%91%E5%85%AC%E5%85%B1%E7%A5%96%E5%85%88.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.12，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.7.11.html">← 上一讲</a><a href="2.4.8.1.html">下一讲 →</a></nav></main></body></html>

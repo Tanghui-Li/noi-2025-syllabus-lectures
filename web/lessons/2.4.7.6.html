@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>欧拉道路和欧拉回路 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.6 · 难度 6</div><h1>欧拉道路和欧拉回路</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">度数与连通性</a><a href="#chapter-2">回路拼接</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><a class="term-first" href="2.3.4.3.html" title="恰好经过每条边一次的游走。">欧拉道路</a>怎样构造而不是仅判断存在？<span class="term-explanations"><span class="term-explanation"><strong>欧拉道路：</strong>恰好经过每条边一次的游走。 <a class="term-source" href="2.3.4.3.html">详见本术语课程</a></span></span></p><p>Hierholzer 算法沿未使用边不断走，无法继续时将当前顶点加入答案并回退，最终逆序得到欧拉道路。应先满足度数与连通性条件；无向边的两个记录共享使用标记。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">度数与连通性</h2>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>欧拉道路起终点可不同；</p></li>
+<li><p><a class="term-first" href="2.3.4.3.html" title="起点与终点相同且恰好经过每条边一次的游走。">欧拉回路</a>起终点相同。<span class="term-explanations"><span class="term-explanation"><strong>欧拉回路：</strong>起点与终点相同且恰好经过每条边一次的游走。 <a class="term-source" href="2.3.4.3.html">详见本术语课程</a></span></span></p></li>
+<li><p><a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>要求非零度顶点连通且奇度点数为 0 或 2；<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>考察<a class="term-first" href="2.4.7.5.html" title="进入或离开某顶点的有向边数。">入度</a>与出度差。<span class="term-explanations"><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>入度：</strong>进入或离开某顶点的有向边数。 <a class="term-source" href="2.4.7.5.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="小规模示例">小规模示例</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>有向图欧拉回路要求每点入度等于出度；</p></li>
+<li><p>欧拉道路要求一个点出度比入度多 1、另一个点入度多 1，其余相等。</p></li>
+</ul>
+<h3 id="为什么内部顶点的度数是偶数">为什么内部顶点的度数是偶数</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=4">PDF 第 4 页</a></div>
+<p>无向欧拉道路每次进入内部顶点都要从另一条边离开，因此其使用的边可两两配对。起点与终点若不同，各有一条不能配对的边；所有其他顶点度数为偶数。对有向图，相应条件是内部顶点入度等于出度。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>三角形从 1 出发依次走 1→2→3→1，回退加入序列，逆序即原回路。利用当前边<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>，每条边只检查常数次。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>Hierholzer 算法沿未使用边走，走不动就将当前节点加入答案并回退。最后逆序输出。无向边需要用同一边编号标记两条邻接记录。</p><p>例如三角形加边 3–4，从奇度点 3 出发可得到 3,1,2,3,4。构造前检查有边节点连通及度数条件；有向图改查入度、出度差与相应连通性。</p></div><div data-demo="2.4.7.6"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">回路拼接</h2>
+<h3 id="两条回路如何拼接">两条回路如何拼接</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=5">PDF 第 5 页</a></div>
+<div class="center">
+
+</div>
+<p>先走 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1,2,3,1</annotation></semantics></math>，在 3 处插入尚未使用的回路 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3,4,5,3</annotation></semantics></math>，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1,2,3,4,5,3,1</annotation></semantics></math>。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.6-005.png" alt="两条回路如何拼接" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="平行边需要独立访问标记">平行边需要独立访问标记</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=6">PDF 第 6 页</a></div>
+<p>无向图只有顶点 1、2，之间有两条<a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">平行边</a>。欧拉回路为 1-2-1，两次行走使用不同边。<span class="term-explanations"><span class="term-explanation"><strong>平行边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<p>Hierholzer 中每条原边有独立编号；其两条邻接记录共享访问标记。只记录端点是否已访问会丢失另一条平行边。</p>
+<h3 id="hierholzer-算法为何逆序输出">Hierholzer 算法为何逆序输出</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>从合法起点开始沿未使用边走，使用边后将其标记；直到当前点没有可走边，再将点加入答案并回退。</p></li>
+<li><p>在存在欧拉道路的连通边集内，回退序列相当于把若干闭合回路拼接到主道路。</p></li>
+<li><p>最终反转输出点序列；无向边的两个邻接项必须共用同一个边编号，确保只使用一次。</p></li>
+</ul>
+<h3 id="用显式栈构造欧拉道路">用显式栈构造欧拉道路</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=8">PDF 第 8 页</a></div>
+<p>先检查度数条件、选择合法起点。边编号为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>m</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0,\ldots,m-1</annotation></semantics></math>；最终若顶点序列长度不为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m+1</annotation></semantics></math>，则未覆盖全部边。</p>
+<div class="code-box"><pre><code class="cpp">// g[u] contains (v,id); undirected copies share id.
+vector&lt;int&gt; st{start},path,ptr(n+1);
+vector&lt;bool&gt; used(m);
+while(!st.empty()){
+  int u=st.back(), &amp;i=ptr[u];
+  while(i&lt;(int)g[u].size() &amp;&amp; used[g[u][i].second]) ++i;
+  if(i==(int)g[u].size()){
+    path.push_back(u);st.pop_back();
+  }else{
+    auto [v,id]=g[u][i++];used[id]=true;st.push_back(v);
+  }
+}
+reverse(path.begin(),path.end());</code></pre></div>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 判定与构造 O(n+m)；若要求字典序最小，排序<a class="term-first" href="1.3.4.3.html" title="为每个顶点保存其出边或相邻顶点的列表。">邻接表</a>会增加排序成本。<span class="term-explanations"><span class="term-explanation"><strong>邻接表：</strong>为每个顶点保存其出边或相邻顶点的列表。 <a class="term-source" href="1.3.4.3.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>度数条件不能替代连通性；</p></li>
+<li><p>无向边在两端各存一次但只能使用一次；</p></li>
+<li><p>孤立点需单独处理。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p7771">洛谷例题：P7771</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P7771">P7771：欧拉路径</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求有向图字典序最小的欧拉路径。</p></li>
+<li><p><strong>知识点应用：</strong>入度出度条件用于判断起点终点，Hierholzer 负责构造。</p></li>
+<li><p><strong>解题切入：</strong>按目标编号排序邻接边，沿未使用边深入并逆序输出。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>Hierholzer 的回退输出</h3><div class="problem"><strong>问题</strong><p>图由两个共享顶点 1 的环 1–2–3–1、1–4–5–1 构成。说明为什么算法在无法继续时才记录顶点。</p></div><p><strong>解法与推导。</strong>先沿第一个环返回 1，此时还有未使用边 1–4，因此继续走第二个环。若某支走到暂时无边的点，将其加入输出并回退，可在回退过程中拼接后来发现的环。逆转回退序列后得到 1,2,3,1,4,5,1 等合法回路。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>有向欧拉道路的度数条件</h3><p>有向图存在使用每条边恰一次的欧拉道路，要求所有非零度顶点在忽略方向后连通，且起点出度比入度多 1、终点入度比出度多 1，其余平衡；欧拉回路则全部平衡。满足条件后可用 Hierholzer 算法构造。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>无向图恰有两个奇度顶点时，起点应选哪里？</p><details><summary>查看解析</summary><p>其中一个奇度顶点，另一奇度顶点成为终点。</p></details></li><li><p>为何不能只在首次访问顶点时标记并禁止再次访问？</p><details><summary>展开解析</summary><p>欧拉道路约束的是边不重复，顶点可以重复经过。</p></details></li><li id="guided-practice"><p>三角形从 2 开始能否形成欧拉回路？</p><details><summary>给我一点提示</summary><p>所有点偶度且连通。</p></details><details><summary>看看答案</summary><p>能，例如 2,1,3,2。</p></details></li><li id="review-practice"><p>只有边 a→b、b→c 时起终点？</p><details><summary>展开解析</summary><p>a 和 c。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.7.6-%E6%AC%A7%E6%8B%89%E9%81%93%E8%B7%AF%E5%92%8C%E6%AC%A7%E6%8B%89%E5%9B%9E%E8%B7%AF.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.6，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.7.5.html">← 上一讲</a><a href="2.4.7.7.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多层循环语句 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.3.4 · 难度 3</div><h1>多层循环语句</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">矩形枚举</a><a href="#chapter-2">三角形枚举</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">一张乘法表有许多行，每行又有许多列。外层循环决定正在处理哪一行，内层循环依次处理这一行的各项。</p><p>嵌套循环中，外层迭代每推进一次，内层通常从初始状态重新运行。迭代次数可通过求和计算；<a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a>扫描、<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>数对和三角形输出都是典型用途。<span class="term-explanations"><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">矩形枚举</h2>
+<h3 id="依次访问-3-行-4-列">依次访问 3 行 4 列</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">for (int i = 0; i &lt; 3; ++i) {
+  for (int j = 0; j &lt; 4; ++j)
+    std::cout &lt;&lt; &#x27;(&#x27; &lt;&lt; i &lt;&lt; &#x27;,&#x27; &lt;&lt; j &lt;&lt; &quot;) &quot;;
+  std::cout &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<p>外层控制行，内层控制列。</p>
+<h3 id="访问顺序">访问顺序</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th style="text-align: center;">0</th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">12</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>外层每执行一次，内层重新初始化并完成四次迭代。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>for(int i=0;i&lt;n;++i) for(int j=i+1;j&lt;n;++j) 访问每个无序<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>对一次，共 n(n−1)/2 次。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>for(int i=1;i&lt;=3;i++) for(int j=1;j&lt;=i;j++) 输出 (i,j)，依次得到 (1,1)、(2,1)、(2,2)、(3,1)、(3,2)、(3,3)。内层上界随外层变化，总次数为 1+2+3。</p><p>当循环规模依赖其他变量时，直接把所有上界相乘往往过于粗略。先写出每次外层迭代对应的内层工作量，再求和，可得到更准确的复杂度。</p></div><div data-demo="1.2.3.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">三角形枚举</h2>
+<h3 id="数清循环体执行次数">数清循环体执行次数</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>i 从 0 到 3，j 从 0 到 2，每个 i 对应 3 次内层循环，总计 12 次。</p></li>
+<li><p>若 j 从 i+1 到 n-1，则总次数为 (n-1)+(n-2)+...+1=n(n-1)/2。</p></li>
+<li><p>内层循环变量应在每次进入时正确初始化；break 只退出所在的最内层循环。</p></li>
+</ul>
+<h3 id="嵌套循环的次数计算">嵌套循环的次数计算</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">for (int i = 0; i &lt; n; ++i)
+    for (int j = 0; j &lt; i; ++j)
+        ++cnt;</code></pre></div>
+<ul>
+<li><p>外层 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0,1,\ldots,n-1</annotation></semantics></math>；固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 时内层执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 次。</p></li>
+<li><p>总执行次数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>1</mn><mo>+</mo><mi>⋯</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">0+1+\cdots +(n-1)=n(n-1)/2</annotation></semantics></math>，因此<a class="term-first" href="2.4.1.1.html" title="算法操作数量随输入规模增长的趋势。">时间复杂度</a>为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>时间复杂度：</strong>算法操作数量随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>若内层每次都执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 次，总次数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mn>2</mn></msup><annotation encoding="application/x-tex">n^2</annotation></semantics></math>；若内层变量每次减半，需用几何级数或对数估算。</p></li>
+</ul>
+<div class="block">
+<p><span>复杂度判断</span> 不要只看循环嵌套层数；应计算每层循环的实际范围和彼此依赖关系。</p>
+</div>
+<h3 id="枚举每个无序下标对">枚举每个无序下标对</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">for (int i = 0; i &lt; n; ++i)
+  for (int j = i + 1; j &lt; n; ++j)
+    std::cout &lt;&lt; i &lt;&lt; &#x27; &#x27; &lt;&lt; j &lt;&lt; &#x27;\n&#x27;;</code></pre></div>
+<p>每对下标满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i&lt;j</annotation></semantics></math>，恰被枚举一次，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">n(n-1)/2</annotation></semantics></math> 对。</p>
+<h3 id="把二重枚举化为一次累加">把二重枚举化为一次累加</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=7">PDF 第 7 页</a></div>
+<p>求所有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i&lt;j</annotation></semantics></math> 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><msub><mi>a</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">a_i+a_j</annotation></semantics></math> 之和。每个元素恰与另外 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 个元素配对，故总和为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(n-1)\sum_i a_i</annotation></semantics></math>。</p>
+<p><a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a> 2、3、5 的三对之和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>7</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">5+7+8=20</annotation></semantics></math>，等于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">2(2+3+5)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="提前结束多层搜索">提前结束多层搜索</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool contains(const std::vector&lt;std::vector&lt;int&gt;&gt;&amp; a,
+              int x) {
+  for (const auto&amp; row : a)
+    for (int v : row)
+      if (v == x) return true;
+  return false;
+}</code></pre></div>
+<p>return 直接结束函数；break 仅结束最近的循环。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 计算三重循环 i、j、k 均满足 0<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\le</annotation></semantics></math>i&lt;j&lt;k&lt;n 时的执行次数，并给出渐进复杂度。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>枚举不重复的三元组</h3><div class="problem"><strong>问题</strong><p>给定 n 个不同下标，枚举 i&lt;j&lt;k。写出三层循环边界并推导总次数。</p></div><p><strong>解法与推导。</strong>外层 i 从 0 到 n−3，j 从 i+1 到 n−2，k 从 j+1 到 n−1。每个三元素下标集合唯一按升序出现，故次数为 C(n,3)=n(n−1)(n−2)/6。对于 n&lt;3，循环无合法三元组。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>枚举不同下标对</h3><p>双层循环 i 从 0 到 n−1，j 从 i+1 到 n−1，恰枚举每对不同下标一次。内层次数为 n−1,n−2,…,0，总量 n(n−1)/2。若要求有序对则两层都遍历所有位置并排除 i=j，数量翻倍；题意中的顺序约定直接影响答案。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>n=5 时，内层迭代次数依次为多少？总次数？</p><details><summary>查看解析</summary><p>4、3、2、1、0，共 10 次。</p></details></li><li><p>n=1000 时约有多少次迭代？</p><details><summary>展开解析</summary><p>166167000 次，具体时间还取决于内层代价。</p></details></li><li id="guided-practice"><p>外层 i=1..5，内层 j=i..5，总共执行几次？</p><details><summary>给我一点提示</summary><p>各轮内层长度为 5、4、3、2、1。</p></details><details><summary>看看答案</summary><p>15 次。</p></details></li><li id="review-practice"><p>n=6 的无序不同下标对数？</p><details><summary>展开解析</summary><p>15。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.3.4-%E5%A4%9A%E5%B1%82%E5%BE%AA%E7%8E%AF%E8%AF%AD%E5%8F%A5.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.3.4，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.3.3.html">← 上一讲</a><a href="1.2.4.1.html">下一讲 →</a></nav></main></body></html>

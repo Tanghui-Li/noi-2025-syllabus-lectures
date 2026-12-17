@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树的表示与存储 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.2.2 · 难度 4</div><h1>树的表示与存储</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">三种表示</a><a href="#chapter-2">定根</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">同一棵树怎样选择存储结构？</p><p>树可用边表、<a class="term-first" href="1.3.4.3.html" title="为每个顶点保存其出边或相邻顶点的列表。">邻接表</a>、父亲<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>或孩子列表存储。无根树常用邻接表，根树可以通过 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 计算 parent 和 depth。遍历时跳过父节点即可防止沿无向边返回。<span class="term-explanations"><span class="term-explanation"><strong>邻接表：</strong>为每个顶点保存其出边或相邻顶点的列表。 <a class="term-source" href="1.3.4.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">三种表示</h2>
+<h3 id="给定一棵树">给定一棵树</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>输入无向边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1,2),(1,3),(2,4),(2,5),(3,6)</annotation></semantics></math>。指定根 1，怎样保存父子关系？</p>
+<figure class="lecture-figure"><img src="../figures/1.3.2.2-002.png" alt="给定一棵树" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="父数组与孩子表">父数组与孩子表</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">u</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">parent[u]</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>孩子列表为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mn>2</mn><mo>:</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mn>3</mn><mo>:</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>6</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">1:[2,3],2:[4,5],3:[6]</annotation></semantics></math>，其余为空。父数组适合向上走，孩子表适合向下走。</p>
+<h3 id="从父数组生成孩子表">从父数组生成孩子表</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;vector&lt;int&gt;&gt; children(n+1);
+for(int u=1;u&lt;=n;++u)
+    if(parent[u]) children[parent[u]].push_back(u);</code></pre></div>
+<p>根的父亲编号为 0。每个非根结点加入一次。</p>
+<h3 id="无向邻接表">无向邻接表</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;vector&lt;int&gt;&gt; g(n+1);
+for(int i=1;i&lt;n;++i){
+    int u,v; cin&gt;&gt;u&gt;&gt;v;
+    g[u].push_back(v);
+    g[v].push_back(u);
+}</code></pre></div>
+<p>无向边记录两次，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">2(n-1)</annotation></semantics></math> 个邻接项。尚未定根时优先使用这种表示。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>边 1–2、1–3、3–4 的邻接表为 1:[2,3]，2:[1]，3:[1,4]，4:[3]。根为 1 时 parent[4]=3。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>根 1 的孩子为 2、3，2 的孩子为 4。父亲数组为 0,1,1,2；孩子列表中 children[1]=[2,3]、children[2]=[4]。</p><p>无向树边可存成邻接表，再由根遍历得到父亲、深度和<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>大小。树遍历时跳过父亲即可，普通图还需访问标记。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.3.2.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">定根</h2>
+<h3 id="从任意-root-开始-bfs">从任意 root 开始 BFS</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; parent(n+1),depth(n+1);
+queue&lt;int&gt; q; q.push(root);
+while(!q.empty()){
+    int u=q.front(); q.pop();
+    for(int v:g[u]) if(v!=parent[u]){
+        parent[v]=u; depth[v]=depth[u]+1;
+        q.push(v);
+    }
+}</code></pre></div>
+<p>根深度为 0。树的路径唯一性保证每点仅访问一次；一般图还需访问标记。</p>
+<h3 id="代价与表示选择">代价与表示选择</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=7">PDF 第 7 页</a></div>
+<p>三种表示空间均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。父数组查父亲为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>；孩子表<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>下一层耗时与孩子数成正比；邻接表可以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 完成定根。对需要换根的题目，应保存原始无向边。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p>
+<h3 id="如何从边表恢复父数组">如何从边表恢复父数组</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=8">PDF 第 8 页</a></div>
+<p>边为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1,2),(1,3),(2,4),(2,5),(3,6)</annotation></semantics></math>。从 4 开始 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a>，依次发现 2、1、5、3、6（按编号访问邻居）。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p>
+<p>父数组按 1 至 6 的顺序为 2、4、1、0、2、3。给定任意根，遍历一次即可获得定根表示。</p>
+<div class="worked-example" id="worked-example"><h3>从父数组恢复子树</h3><div class="problem"><strong>问题</strong><p>父数组 p=[0,1,1,2,2,4]（编号 1..6，0 表示无父节点）。求各点孩子列表和子树大小。</p></div><p><strong>解法与推导。</strong>孩子：1→2,3；2→4,5；4→6。后序聚合 size[u]=1+Σsize[v]。叶 3、5、6 大小为 1，4 为 2，2 为 4，根 1 为 6。建孩子列表和后序遍历共 O(n) 时间。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>从无向边表恢复有根树</h3><p>树的边以无向邻接表保存时，任选根 r，DFS(u,p) 遍历所有不等于父节点 p 的邻居。树中任意两点之间只有一条<a class="term-first" href="1.3.4.1.html" title="不重复经过顶点的路径。">简单路径</a>，因此无需额外 visited 即可避免重复访问；若输入可能含环则需要访问标记。<span class="term-explanations"><span class="term-explanation"><strong>简单路径：</strong>不重复经过顶点的路径。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>n 点树的双向邻接表共有多少条邻接记录？</p><details><summary>查看解析</summary><p>2(n−1)，每条边存储两次。</p></details></li><li><p>若还要求子树权值和，怎样修改递推？</p><details><summary>展开解析</summary><p>将常数 1 替换为节点自身权值 w[u]。</p></details></li><li id="guided-practice"><p>n 点无向树的邻接表边记录数？</p><details><summary>给我一点提示</summary><p>每条边保存两次。</p></details><details><summary>看看答案</summary><p>2(n−1)。</p></details></li><li id="review-practice"><p>n 个节点的无向树邻接表有多少条邻接记录？</p><details><summary>展开解析</summary><p>2(n−1)。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.3.2.2-%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.2.2，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.2.1.html">← 上一讲</a><a href="1.3.2.3.html">下一讲 →</a></nav></main></body></html>

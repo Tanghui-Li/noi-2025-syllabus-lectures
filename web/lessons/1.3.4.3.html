@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图的表示与存储：邻接表 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.4.3-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8%EF%BC%9A%E9%82%BB%E6%8E%A5%E8%A1%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.4.3 · 难度 4</div><h1>图的表示与存储：邻接表</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">邻接表</a><a href="#chapter-2">反图应用</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">城市之间往往只存在少量道路。如果为每对城市都开一个格子，会有很多空白。<span class="term-first" title="为每个顶点保存其出边或相邻顶点的列表。">邻接表</span>只记录真正存在的连接。<span class="term-explanations"><span class="term-explanation"><strong>邻接表：</strong>为每个顶点保存其出边或相邻顶点的列表。</span></span></p><p>邻接表为每个顶点保存出边列表，可使用 vector&lt;vector&lt;int&gt;&gt; 或链式前向星。空间 O(n+m)，扫描 u 的所有邻边 O(deg(u))。无向边通常存双向记录。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">邻接表</h2>
+<h3 id="只存真正存在的边">只存真正存在的边</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.4.3-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8%EF%BC%9A%E9%82%BB%E6%8E%A5%E8%A1%A8.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>邻接列表：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>:</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mn>2</mn><mo>:</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mn>3</mn><mo>:</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mn>4</mn><mo>:</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="0.222em"></mspace><mn>5</mn><mo>:</mo><mrow><mo stretchy="true" form="prefix">[</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">1:[2,3,4],\ 2:[1,3],\ 3:[1,2],\ 4:[1],\ 5:[]</annotation></semantics></math>。<a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a> 25 个位置只有 8 个非零。<span class="term-explanations"><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/1.3.4.3-002.png" alt="只存真正存在的边" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="无向图建表">无向图建表</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.4.3-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8%EF%BC%9A%E9%82%BB%E6%8E%A5%E8%A1%A8.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;vector&lt;int&gt;&gt; g(n+1);
+for(int i=0;i&lt;m;++i){
+    int u,v; cin&gt;&gt;u&gt;&gt;v;
+    g[u].push_back(v); g[v].push_back(u);
+}
+for(int v:g[u]) cout&lt;&lt;v&lt;&lt;&#x27; &#x27;;</code></pre></div>
+<p>有向边只加入起点列表。无向边保存两次。</p>
+<h3 id="带权边与边编号">带权边与边编号</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.4.3-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8%EF%BC%9A%E9%82%BB%E6%8E%A5%E8%A1%A8.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct Edge {int to,id; long long w;};
+vector&lt;vector&lt;Edge&gt;&gt; g(n+1);
+for(int i=0;i&lt;m;++i){
+    int u,v; long long w; cin&gt;&gt;u&gt;&gt;v&gt;&gt;w;
+    g[u].push_back({v,i,w});
+    g[v].push_back({u,i,w});
+}</code></pre></div>
+<p>两方向使用相同原边编号，可以区别<a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">平行边</a>。建图时间、空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>平行边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="为什么要给无向边编号">为什么要给无向边编号</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.4.3-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8%EF%BC%9A%E9%82%BB%E6%8E%A5%E8%A1%A8.pdf#page=5">PDF 第 5 页</a></div>
+<p>将无向边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,2)</annotation></semantics></math> 存为两条相反的邻接记录，并让它们共享同一个边编号。若再有一条平行边，必须使用新的编号。</p>
+<p><a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 中跳过进入当前结点的那条边时，应按编号跳过；只按父结点跳过会误删另一条平行边。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>有向边 1→2、1→3、3→2，列表为 [2,3]、[]、[2]；遍历从 1 出发的邻居只处理两项。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>无向边 1–2、1–3、3–4 建表后，1 的邻居为 2、3；2 的邻居为 1；3 的邻居为 1、4；4 的邻居为 3。所有邻接表长度总和等于 2m。</p><p><a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>只需添加从起点到终点的记录。边带权时每项可保存 pair&lt;int,int&gt;，需要区分平行边时还可以记录输入边编号。<span class="term-explanations"><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.3.4.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">反图应用</h2>
+<h3 id="方向反转后的可达性">方向反转后的可达性</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.4.3-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8%EF%BC%9A%E9%82%BB%E6%8E%A5%E8%A1%A8.pdf#page=6">PDF 第 6 页</a></div>
+<p>原图中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>⤳</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\leadsto v</annotation></semantics></math> 当且仅当反图中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>⤳</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">v\leadsto u</annotation></semantics></math>。<a href="https://www.luogu.com.cn/problem/P3916">P3916 图的遍历</a>：对每个点求可达最大编号（包含自身）。从大到小在反图启动搜索；首次访问的起点就是最大编号。</p>
+<h3 id="p3916-反图迭代-dfs">P3916 反图迭代 DFS</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.4.3-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8%EF%BC%9A%E9%82%BB%E6%8E%A5%E8%A1%A8.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; ans(n+1); // rg[v] contains u for u-&gt;v
+for(int s=n;s&gt;=1;--s) if(!ans[s]){
+    stack&lt;int&gt; st; st.push(s); ans[s]=s;
+    while(!st.empty()){
+        int u=st.top(); st.pop();
+        for(int v:rg[u]) if(!ans[v]){
+            ans[v]=s; st.push(v);
+        }
+    }
+}</code></pre></div>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 能到达更大编号，早先轮次已经访问它，矛盾。每点及每边仅扩展一次，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>。</p>
+<div class="worked-example" id="worked-example"><h3>邻接表与边编号</h3><div class="problem"><strong>问题</strong><p>无向带权图输入三条边 (1,2,5),(1,2,7),(2,3,1)，允许重边。说明如何保存及遍历。</p></div><p><strong>解法与推导。</strong>每条输入边赋唯一 id，在两个端点的邻接表中分别存 (to,weight,id)，两条 1–2 边必须作为独立记录。遍历 2 的邻接表可见三个记录，删除边或跳过 DFS 父边时按 id 区分。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>带边编号的邻接表</h3><p><a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>每条输入边生成两条邻接记录，并共享同一 edge_id。欧拉路和桥算法需要按边判断是否使用或跳过，仅按端点会把平行边误当成同一条边。图遍历复杂度以邻接记录总数为依据。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>遍历所有无向邻接表总共访问多少条记录？</p><details><summary>查看解析</summary><p>2m，故总时间 O(n+m)。</p></details></li><li><p>为什么在桥算法中仅跳过所有通向父节点的邻边会出错？</p><details><summary>展开解析</summary><p>重边中的另一条是有效返祖边，跳过它会错误地把树边判成桥。</p></details></li><li id="guided-practice"><p>无向图有 100000 条边，邻接表需要多少条边记录？</p><details><summary>给我一点提示</summary><p>每条边从两个端点各保存一次。</p></details><details><summary>看看答案</summary><p>200000 条，不含<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>自身的管理空间。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p></details></li><li id="review-practice"><p>两个点间有两条平行无向边，邻接记录数？</p><details><summary>展开解析</summary><p>4 条。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.4.3-%E5%9B%BE%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8%EF%BC%9A%E9%82%BB%E6%8E%A5%E8%A1%A8.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.4.3，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.4.2.html">← 上一讲</a><a href="1.4.1.1.html">下一讲 →</a></nav></main></body></html>

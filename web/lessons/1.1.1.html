@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>计算机的基本构成（CPU、内存、I/O设备等） | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.1.1 · 难度 1</div><h1>计算机的基本构成（CPU、内存、I/O设备等）</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">运行过程</a><a href="#chapter-2">存储层次</a><a href="#chapter-3">观察</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">打开游戏、编译程序、保存代码，计算机内部都发生了什么？我们先从一次输入和计算开始。</p><p>计算机由处理器、存储系统和输入输出系统协同组成。<span class="term-first" title="执行机器指令、进行运算和控制的部件。">CPU</span> 的控制单元取指、译码，运算单元执行算术逻辑操作，寄存器保存当前操作数；程序和数据在运行时主要位于<span class="term-first" title="程序运行时存放数据和指令的存储空间。">内存</span>。高速缓存以缓存行为单位搬运数据，利用局部性。SSD 等外存负责持久保存。<span class="term-explanations"><span class="term-explanation"><strong>CPU：</strong>执行机器指令、进行运算和控制的部件。</span><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">运行过程</h2>
+<h3 id="计算机怎样算出-23">计算机怎样算出 2+3？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">阶段</th>
+<th style="text-align: center;">信息</th>
+<th style="text-align: center;">主要部件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">输入</td>
+<td style="text-align: center;">字符 2、3</td>
+<td style="text-align: center;">键盘、输入缓冲区</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">处理</td>
+<td style="text-align: center;">整数 2 与 3</td>
+<td style="text-align: center;">CPU、内存</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">输出</td>
+<td style="text-align: center;">字符 5</td>
+<td style="text-align: center;">终端、显示器</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>程序文件原先保存在外存。<a class="term-first" href="1.1.2.html" title="管理硬件资源并为程序提供运行环境的系统软件。">操作系统</a>启动程序后，CPU 执行指令，程序读入字符、转换数值并输出结果。<span class="term-explanations"><span class="term-explanation"><strong>操作系统：</strong>管理硬件资源并为程序提供运行环境的系统软件。 <a class="term-source" href="1.1.2.html">详见本术语课程</a></span></span></p>
+<h3 id="cpu-内部的分工">CPU 内部的分工</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>控制器读取并解释指令；算术逻辑单元执行加减、比较及逻辑运算。</p></li>
+<li><p>寄存器是 CPU 内部容量小、访问快的存储位置；程序计数器记录下一条指令的位置。</p></li>
+<li><p>执行一条加法指令时，可从寄存器取出操作数，将运算结果写回寄存器。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>输入 2 和 3 时，键盘事件经过操作系统进入输入缓冲区，程序把字符转换为整数；CPU 取出操作数相加，再通过输出系统显示 5。若 int 占 4 B，连续<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>的一百万个元素占约 3.81 MiB。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>键盘输入 23 和 19 后，程序接收数据并将其保存在内存的变量中；CPU 执行取数、加法、存储等指令，得到 42；输出操作把结果交给系统，显示在屏幕上。</p><p>内存服务于正在运行的程序，磁盘等持久存储则负责保存文件。关闭程序后局部变量的<a class="term-first" href="1.2.9.3.html" title="对象存在、可按相应规则访问的时间范围。">生存期</a>结束，已保存的源文件仍可打开。<span class="term-explanations"><span class="term-explanation"><strong>生存期：</strong>对象存在、可按相应规则访问的时间范围。 <a class="term-source" href="1.2.9.3.html">详见本术语课程</a></span></span></p></div><div data-demo="1.1.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">存储层次</h2>
+<h3 id="从寄存器到外存">从寄存器到外存</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>缓存是位于处理器与主存之间的高速存储，保存最近或相邻的数据。</p></li>
+<li><p>主存容量较大，通常断电后失去内容；外存保存程序、文档和长期数据。</p></li>
+<li><p>1 KiB = 1024 <a class="term-first" href="1.1.7.html" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</a>；若 int 为 4 字节，100 万个 int 的元素本身约占 3.81 MiB。<span class="term-explanations"><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="从程序执行看缓存与内存">从程序执行看缓存与内存</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>CPU 访问寄存器通常比访问主存快；缓存利用程序的时间局部性（近期访问的数据可能再次访问）和空间局部性（相邻地址可能随后访问）。</p></li>
+<li><p>顺序扫描连续数组通常比随机访问大量分散结点更容易利用缓存；因此相同<a class="term-first" href="2.4.1.1.html" title="忽略常数系数和低阶项后描述资源消耗随输入规模增长的趋势。">渐近复杂度</a>的算法也可能有明显实际速度差异。<span class="term-explanations"><span class="term-explanation"><strong>渐近复杂度：</strong>忽略常数系数和低阶项后描述资源消耗随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><span class="term-first" title="计算机与外界交换数据的设备或操作。">I/O</span> 设备通过控制器和操作系统驱动与程序交互；磁盘、网络和键盘的速度远低于 CPU 运算，程序常需缓冲和批量读写。<span class="term-explanations"><span class="term-explanation"><strong>I/O：</strong>计算机与外界交换数据的设备或操作。</span></span></p></li>
+</ul>
+<h3 id="连续读与跳跃读">连续读与跳跃读</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf#page=6">PDF 第 6 页</a></div>
+<p>设缓存行容纳 16 个 int，数组按缓存行对齐。连续读取 64 个元素涉及 4 个缓存行；读取<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>16</mn><mo>,</mo><mn>32</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>1008</mn></mrow><annotation encoding="application/x-tex">0,16,32,\ldots,1008</annotation></semantics></math> 涉及 64 个缓存行。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<p>两者读入元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>相同，但空间局部性不同；实际耗时还受预取、缓存容量影响。<span class="term-explanations"><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span></span></p>
+<h3 id="容量与运行资源">容量与运行资源</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf#page=7">PDF 第 7 页</a></div>
+<p>若 <code>int</code> 占 4 B，数组 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><msup><mn>10</mn><mn>6</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a[10^6]</annotation></semantics></math> 的元素占 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">4\times10^6</annotation></semantics></math> B，约 3.81 MiB。</p>
+<ul>
+<li><p>磁盘上的可执行文件大小反映文件占用；</p></li>
+<li><p>运行时内存还包含数组、栈、程序映射及库；</p></li>
+<li><p>CPU 使用率反映一段时间内处理器的忙碌程度。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">观察</h2>
+<h3 id="实机观察">实机观察</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>在任务管理器或系统监视器观察 CPU 使用率、内存占用。</p></li>
+<li><p>打开多个应用，观察内存使用变化；关闭应用，观察内存回收。</p></li>
+<li><p>在文件属性中查看可执行文件的磁盘大小，比较运行时的内存占用。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>从内存访问到运行时间</h3><div class="problem"><strong>问题</strong><p>一个程序对长度 1024 的 int 数组依次读取 64 项。方案 A 访问 a[0]…a[63]，方案 B 访问 a[0],a[16],…,a[1008]。假设数组按 64 字节缓存行对齐，int 占 4 字节，计算两种方案首次访问所需的缓存行数。</p></div><p><strong>解法与推导。</strong>一行容纳 16 个整数。A 的下标除以 16 后只得到 0、1、2、3 四种行号；B 的行号恰为 0…63，共 64 行。两者算术操作数相同，但 B 潜在数据搬运量为 A 的 16 倍。实际耗时还取决于缓存命中、预取与带宽。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>从内存限制估算数组规模</h3><p>若题目的内存限制为 64 MiB，单个 int 按 4 字节估算，理论上能容纳 16777216 项；实际程序还需要栈、其他<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>与运行环境的空间。二维 int 数组 4000×4000 单是元素便占 64000000 字节，约 61 MiB。读题后先列出主要数据结构的元素数和字节数，可以在写代码前发现空间瓶颈。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>一条缓存行容纳 16 个 int，连续访问 64 个元素和每隔 16 个访问一个元素，各涉及多少缓存行（假设对齐）？</p><details><summary>查看解析</summary><p>分别为 4 条和 64 条。后者访问同样数量的元素，却具有较差的空间局部性。</p></details></li><li><p><a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a>按行存储时，为何通常先遍历行再遍历列？<span class="term-explanations"><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>内层连续访问相邻列，更容易利用空间局部性；逆序按列扫描会跨越整行。</p></details></li><li id="guided-practice"><p>100 万个占 4 字节的 int 需要多少元素空间？</p><details><summary>给我一点提示</summary><p>元素数乘每项的字节数。</p></details><details><summary>看看答案</summary><p>4000000 字节，约 3.81 MiB。</p></details></li><li id="review-practice"><p>同样规模的 long long 数组（8 字节/项）呢？</p><details><summary>展开解析</summary><p>128000000 字节，约 122 MiB，超过限制。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.1.1-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%9E%84%E6%88%90%EF%BC%88CPU%E3%80%81%E5%86%85%E5%AD%98%E3%80%81I%EF%BC%8FO%E8%AE%BE%E5%A4%87%E7%AD%89%EF%BC%89.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.1.1，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+</ul>
+</section></article></div><nav><span></span><a href="1.1.2.html">下一讲 →</a></nav></main></body></html>

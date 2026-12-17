@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>倍增法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.3.5 · 难度 4</div><h1>倍增法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">函数的幂</a><a href="#chapter-2">实现</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">要在树上向<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>跳 1000 步，逐条走边可能很慢。如果预先知道走 1、2、4、8 步分别会到哪里，就能按二进制组合出长距离跳跃。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p><p><span class="term-first" title="预处理二的幂次对应的操作，再按二进制组合。">倍增</span>预计算 2^k 步的结果，通过二进制分解组合任意步数。若 jump[k][v] 为从 v 走 2^k 步的节点，则 jump[k][v]=jump[k−1][jump[k−1][v]]。<span class="term-explanations"><span class="term-explanation"><strong>倍增：</strong>预处理二的幂次对应的操作，再按二进制组合。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">函数的幂</h2>
+<h3 id="在环上跳-13-步">在环上跳 13 步</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<p>状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1,2,3,4,5</annotation></semantics></math> 构成环，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f(1)=2,\ldots,f(5)=1</annotation></semantics></math>。从 1 出发连续执行 13 次转移，终点为 4。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">步数</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">从 1 出发</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">从 4 出发</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msup><mi>f</mi><msup><mn>2</mn><mi>j</mi></msup></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">up[v][j]=f^{2^j}(v)</annotation></semantics></math>，两次 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">2^{j-1}</annotation></semantics></math> 步可合并为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>j</mi></msup><annotation encoding="application/x-tex">2^j</annotation></semantics></math> 步。</p>
+<h3 id="递推和查询">递推和查询</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">up[v][0]=f(v),\quad up[v][j]=up[up[v][j-1]][j-1].</annotation></semantics></math> 按层归纳即可证明每个表项正确。将 13 拆成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">8+4+1</annotation></semantics></math>：</p>
+<div class="center">
+<div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">本次步数</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">起点</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">终点</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">累计步数</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">12</td>
+<td style="text-align: center;">13</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>每次均从当前状态出发。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>13=8+4+1，沿函数图走 13 步可依次查询第 3、2、0 层。n 节点、最多 K 步<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a> O(n log K)，查询 O(log K)。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>1000=512+256+128+64+32+8，因此只需六次幂长跳跃。定义 up[k][v] 为从 v 向上走 2^k 步到的节点，则 up[k+1][v]=up[k][up[k][v]]。</p><p>倍增本质是重复复合一个函数。树上祖先、函数图跳跃、一些区间查询都能利用它。预处理每层 O(n)，查询只检查指数的<a class="term-first" href="1.1.7.html" title="取值为 0 或 1 的基本信息单位；信息量也以 bit 计。">二进制位</a>。<span class="term-explanations"><span class="term-explanation"><strong>二进制位：</strong>取值为 0 或 1 的基本信息单位；信息量也以 bit 计。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p></div><div data-demo="1.4.3.5"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现</h2>
+<h3 id="倍增表初始化">倍增表初始化</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>设 0 为不存在的祖先，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">up[0][j]=0</annotation></semantics></math>。</p></li>
+<li><p>先为所有结点填写第 0 层，再逐层计算所有结点的下一层。</p></li>
+<li><p>查询步数必须在表覆盖的范围内；树祖先查询也可先判断 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 是否超过结点深度。</p></li>
+</ul>
+<h3 id="预处理和跳跃">预处理和跳跃</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">// up has n+1 rows and LOG columns, all zero.
+for(int u=1;u&lt;=n;++u) up[u][0]=parent[u];
+for(int j=1;j&lt;LOG;++j)
+  for(int u=1;u&lt;=n;++u)
+    up[u][j]=up[up[u][j-1]][j-1];
+// Query: k is nonnegative and k &lt; 2^LOG.
+for(int j=0;j&lt;LOG;++j)
+  if((k&gt;&gt;j)&amp;1) u=up[u][j];</code></pre></div>
+<h3 id="倍增同时聚合路径信息">倍增同时聚合路径信息</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<p>每个结点有唯一后继 next，经过一步支付 cost。定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f_k(u)</annotation></semantics></math> 为走 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>k</mi></msup><annotation encoding="application/x-tex">2^k</annotation></semantics></math> 步的终点，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g_k(u)</annotation></semantics></math> 为累计代价。</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>f</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f_{k+1}(u)=f_k(f_k(u))</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>g</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>g</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g_{k+1}(u)=g_k(u)+g_k(f_k(u))</annotation></semantics></math>。</p>
+<p>按查询步数的二进制位更新当前点和总代价。</p>
+<h3 id="层数由查询步数决定">层数由查询步数决定</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<p>最大步数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> 时，取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><msub><mo>log</mo><mn>2</mn></msub><mi>K</mi><mo stretchy="false" form="postfix">⌋</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">L=\lfloor\log_2 K\rfloor+1</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">K=0</annotation></semantics></math> 时取 1）。预处理时间与空间为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nL)</annotation></semantics></math>，单次查询为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(L)</annotation></semantics></math>。</p>
+<p>取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(v)</annotation></semantics></math> 为父结点、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(0)=0</annotation></semantics></math>，即可查询第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 级祖先。若还要维护跳过路径的最大<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>，可在表项中同时保存两段最大值的合并结果。<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 给定一个函数 f(x)，预处理从任意起点连续应用 f 的 2^j 次结果，回答多个 k 步跳跃查询。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>函数图上的第 k 次跳跃</h3><div class="problem"><strong>问题</strong><p>映射 f=[2,3,4,2,5]（1 基），求从 1 开始跳 11 次的位置。</p></div><p><strong>解法与推导。</strong>第 1 层表示走 1 步，后续倍增层由自身复合得到。手算 1→2→3→4→2→…，到达 2 后进入长度 3 的环；11 步等价于进入环后再走 10 步，10 mod 3=1，故结果 3。倍增可统一处理链与环，不需要显式分环。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>倍增用于函数图</h3><p>设 next[v] 是每个点唯一的后继，up[k][v]=up[k−1][up[k−1][v]]。查询走 t 步时，从当前点按 t 的置位跳跃。即使图含环，该复合关系仍成立；预处理层数由最大步数决定，而非仅由顶点数决定。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>走 20 步需要哪两个二进制跳跃？</p><details><summary>查看解析</summary><p>16 步与 4 步。</p></details></li><li><p>当 k≤10¹⁸，需要多少层？</p><details><summary>展开解析</summary><p>60 层即可覆盖 0..59 位，因为 2⁶⁰&gt;10¹⁸。</p></details></li><li id="guided-practice"><p>13 次跳跃可以分解为哪些二次幂？</p><details><summary>给我一点提示</summary><p>写出 13 的二进制 1101。</p></details><details><summary>看看答案</summary><p>8+4+1。</p></details></li><li id="review-practice"><p>t 可达 10^18 时需要约多少二进制层？</p><details><summary>展开解析</summary><p>60 层（含第 0 位）。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.4.3.5-%E5%80%8D%E5%A2%9E%E6%B3%95.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.3.5，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.3.4.html">← 上一讲</a><a href="1.4.4.1.html">下一讲 →</a></nav></main></body></html>

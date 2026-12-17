@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>取整 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.5.3.2 · 难度 3</div><h1>取整</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">定义</a><a href="#chapter-2">实现与应用</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">分组人数怎样向上取整而不溢出？</p><p>floor(x) 是不超过 x 的最大整数，ceil(x) 是不小于 x 的最小整数。对 a≥0,b&gt;0，ceil(a/b)=a/b+(a%b!=0)（整数除法）。负数必须注意 C++ 截断与数学下取整不同。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">定义</h2>
+<h3 id="数轴上的三个整数化操作">数轴上的三个整数化操作</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>x</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor x\rfloor</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mi>x</mi><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil x\rceil</annotation></semantics></math></th>
+<th style="text-align: right;">向零截断</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.7</mn><annotation encoding="application/x-tex">2.7</annotation></semantics></math></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2.7</mn></mrow><annotation encoding="application/x-tex">-2.7</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>向下取整取不超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的最大整数；向上取整取不小于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的最小整数。</p>
+<h3 id="c-的有符号整数除法">C++ 的有符号整数除法</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf#page=3">PDF 第 3 页</a></div>
+<p>当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">b&gt;0</annotation></semantics></math> 时，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>a</mi><mi>/</mi><mi>b</mi><mo>,</mo><mi>r</mi><mo>=</mo><mi>a</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>b</mi></mrow></mrow><annotation encoding="application/x-tex">q=a/b,r=a\bmod b</annotation></semantics></math>（C++ 语义）。有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>b</mi><mi>q</mi><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">a=bq+r</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>r</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">|r|&lt;b</annotation></semantics></math>，且非零余数与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 同号。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mo>=</mo><mi>q</mi><mo>−</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>r</mi><mo>&lt;</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">⌈</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo stretchy="true" form="postfix">⌉</mo></mrow><mo>=</mo><mi>q</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>r</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\left\lfloor\frac ab\right\rfloor=q-[r&lt;0],\qquad\left\lceil\frac ab\right\rceil=q+[r&gt;0].</annotation></semantics></math> 因为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>/</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">a/b</annotation></semantics></math> 的真实商位于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>+</mo><mi>r</mi><mi>/</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">q+r/b</annotation></semantics></math>，而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>/</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">r/b</annotation></semantics></math> 的绝对值小于 1。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>−7/3 的数学 floor 为 −3，ceil 为 −2，而 C++ 整数除法为 −2。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>正整数 n,k 的 ceil(n/k) 可写 n/k+(n%k!=0)，23 人每组 5 人需要 5 组。</p><p>负数时 C++ 整除向零截断。对正除数 b，若 a%b&lt;0，则 a/b−1 才是数学 floor(a/b)。</p></div><div data-demo="1.5.3.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现与应用</h2>
+<h3 id="整数取整函数">整数取整函数</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">// b &gt; 0
+long long floorDiv(long long a, long long b) {
+    return a / b - (a % b &lt; 0);
+}
+long long ceilDiv(long long a, long long b) {
+    return a / b + (a % b &gt; 0);
+}</code></pre></div>
+<p>例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>7</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-7/3</annotation></semantics></math> 的向下商为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math>、向上商为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>。在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a\ge0</annotation></semantics></math> 时，向上取整等价于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>/</mi><mi>b</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>a</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>b</mi></mrow><mo>≠</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a/b+[a\bmod b\ne0]</annotation></semantics></math>。</p>
+<h3 id="从取整得到整除分组">从取整得到整除分组</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf#page=5">PDF 第 5 页</a></div>
+<p>23 个物品每盒最多 5 个，盒数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mn>23</mn><mi>/</mi><mn>5</mn><mo stretchy="false" form="postfix">⌉</mo><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\lceil23/5\rceil=5</annotation></semantics></math>。若只计算装满的盒数则为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mn>23</mn><mi>/</mi><mn>5</mn><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\lfloor23/5\rfloor=4</annotation></semantics></math>。</p>
+<p>对非负 a、正 b，可用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>/</mi><mi>b</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>a</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>b</mi></mrow><mo>≠</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a/b+[a\bmod b\ne0]</annotation></semantics></math> 计算向上取整，避免 a+b-1 的溢出。</p>
+<h3 id="从时间倒推最晚出发时刻">从时间倒推最晚出发时刻</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf#page=6">PDF 第 6 页</a></div>
+<p>若路程为 101 米、速度为每分钟 20 米，则行走时间为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mn>101</mn><mi>/</mi><mn>20</mn><mo stretchy="false" form="postfix">⌉</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\lceil101/20\rceil=6</annotation></semantics></math> 分钟。加上 10 分钟准备时间，从 8:00 倒推至 7:44。</p>
+<p>将小时与分钟统一成从午夜开始的分钟数，跨天时对 1440 取数学余数。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 编写函数 ceilDiv(a,b)，在 a<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≥</mo><annotation encoding="application/x-tex">\ge</annotation></semantics></math>0、b&gt;0 条件下计算向上取整的整数商。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5707">洛谷例题：P5707</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5707">P5707：上学迟到</a></p>
+</div>
+<ul>
+<li><p>题目任务：根据路程和速度计算最晚出发时间。</p></li>
+<li><p>知识点应用：行走时间需要按题意向上取整为完整分钟。</p></li>
+<li><p>解题切入：用整数上取整计算所需分钟，再从出发截止时间倒推。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>整除分组的向上取整</h3><div class="problem"><strong>问题</strong><p>学校有 n=103 人，每辆车最多 24 人，最少车辆数及最后一辆人数是多少？</p></div><p><strong>解法与推导。</strong>103/24 的整数商为 4、余数 7，所以最少 5 辆，前四辆各 24 人、末辆 7 人。一般 ceil(n/k)=n/k+(n%k!=0)，若恰好整除则末辆仍满载。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>17 个物品每箱 5 个，至少多少箱？</p><details><summary>查看解析</summary><p>ceil(17/5)=4。</p></details></li><li><p>n=96,k=24 时最后一辆有多少人？</p><details><summary>展开解析</summary><p>24 人；余数 0 表示不存在额外不满载车辆。</p></details></li><li id="guided-practice"><p>floor(−7/3) 与 C++ -7/3？</p><details><summary>给我一点提示</summary><p>区分取整方向。</p></details><details><summary>看看答案</summary><p>−3 与 −2。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.5.3.2-%E5%8F%96%E6%95%B4.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.5.3.2，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.5.3.1.html">← 上一讲</a><a href="1.5.3.3.html">下一讲 →</a></nav></main></body></html>

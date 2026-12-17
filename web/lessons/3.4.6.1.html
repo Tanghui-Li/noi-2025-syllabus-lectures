@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>尼姆（Nim）博弈 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.4.6.1 · 难度 9</div><h1>尼姆（Nim）博弈</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">游戏与状态</a><a href="#chapter-2">构造与证明</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">面对几堆石子，每次可以从任意一堆取走若干颗，拿完最后一颗的人获胜。<span class="term-first" title="轮流从一堆取走任意正数颗石子、取完最后一颗获胜的游戏。">Nim</span> 中看似复杂的胜负判断可以用一个<a class="term-first" href="1.2.4.6.html" title="对应位不同则为 1、相同则为 0 的运算。">异或</a>和完成。<span class="term-explanations"><span class="term-explanation"><strong>Nim：</strong>轮流从一堆取走任意正数颗石子、取完最后一颗获胜的游戏。</span><span class="term-explanation"><strong>异或：</strong>对应位不同则为 1、相同则为 0 的运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p><p>正常规则 Nim 中有若干石堆，每步任选一堆取走正数颗石子，取走最后一颗者胜。各堆大小的异或和为 0 当且仅当局面必败；非零时可选择一堆将异或和变为 0。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">游戏与状态</h2>
+<h3 id="规则与胜负">规则与胜负</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=2">PDF 第 2 页</a></div>
+<p>有若干堆石子。每次只能选择一堆并取走至少一枚石子，无法操作的一方输。每次操作使石子总数减少，因此局面形成有限<a class="term-first" href="2.3.4.4.html" title="不含有向环的有向图。">有向无环图</a>。终止局面必败；有必败后继的局面必胜。<span class="term-explanations"><span class="term-explanation"><strong>有向无环图：</strong>不含有向环的有向图。 <a class="term-source" href="2.3.4.4.html">详见本术语课程</a></span></span></p>
+<h3 id="从两堆小规模局面观察">从两堆小规模局面观察</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>∖</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\backslash b</annotation></semantics></math></th>
+<th style="text-align: center;">0</th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">败</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">败</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">败</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">败</td>
+<td style="text-align: center;">胜</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">胜</td>
+<td style="text-align: center;">败</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>两堆相等必败：对手减一堆，另一方可恢复相等。若不相等，先手可把较大堆减至较小堆。</p>
+<h3 id="三堆的规律按位异或">三堆的规律：按位异或</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=4">PDF 第 4 页</a></div>
+<p>局面 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,2,3)</annotation></semantics></math> 的二进制异或和为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>01</mn><mo>⊕</mo><mn>10</mn><mo>⊕</mo><mn>11</mn><mo>=</mo><mn>00</mn></mrow><annotation encoding="application/x-tex">01\oplus10\oplus11=00</annotation></semantics></math>。局面 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,2,4)</annotation></semantics></math> 的异或和为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mn>111</mn><mn>2</mn></msub><annotation encoding="application/x-tex">111_2</annotation></semantics></math>。定理：异或和为 0 当且仅当先手必败。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>堆 [3,4,5] 异或和为 2。选择 3，改为 3 xor 2=1，移走 2 颗后 [1,4,5] 的异或和为 0。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>石堆 [3,4,5] 的异或和为 2。将 3 改为 3 xor 2=1，取走 2 颗，新局面 [1,4,5] 异或和为 0。若对手改变任意一堆，异或和必变非零，又可以找一步将其恢复为零。</p><p>最高不同位保证总能找到一个 a，使 a xor S&lt;a。这样证明了非零异或和的局面存在合法必胜操作，零局面无法一步转到另一零局面。</p></div><div data-demo="3.4.6.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">构造与证明</h2>
+<h3 id="从零异或不能到零异或">从零异或不能到零异或</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=5">PDF 第 5 页</a></div>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><msub><mo>⨁</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g=\bigoplus_i a_i=0</annotation></semantics></math>，一次操作将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math> 改为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&lt;</mo><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">b&lt;a_i</annotation></semantics></math>，新异或和为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>′</mi><mo>=</mo><mi>g</mi><mo>⊕</mo><msub><mi>a</mi><mi>i</mi></msub><mo>⊕</mo><mi>b</mi><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>⊕</mo><mi>b</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g&#39;=g\oplus a_i\oplus b=a_i\oplus b\ne0</annotation></semantics></math>。</p>
+<h3 id="从非零异或构造必胜操作">从非零异或构造必胜操作</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=6">PDF 第 6 页</a></div>
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g\ne0</annotation></semantics></math>，取其最高置位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>。必有某个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math> 的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 位为 1。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>⊕</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">b=a_i\oplus g</annotation></semantics></math>，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&lt;</mo><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">b&lt;a_i</annotation></semantics></math> 且新异或和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>′</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g&#39;=0</annotation></semantics></math>。例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,2,4)</annotation></semantics></math> 中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">g=7</annotation></semantics></math>，选 4 改为 3。</p>
+<h3 id="构造一次归零的操作">构造一次归零的操作</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=7">PDF 第 7 页</a></div>
+<p>三堆大小为 3、4、5，异或和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s=2</annotation></semantics></math>。选择在 s 的最高置位上同为 1 的堆 3，将其变为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⊕</mo><mn>2</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3\oplus2=1</annotation></semantics></math>。</p>
+<p>新状态为 (1,4,5)，异或和为 0。目标堆大小严格减小，因此操作合法；对任意非零异或和均可按最高位构造。</p>
+<h3 id="为什么两个性质足以证明定理">为什么两个性质足以证明定理</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=8">PDF 第 8 页</a></div>
+<p>对石子总数归纳：终止局面异或为 0 且必败。零异或的所有后继非零，由归纳假设均必胜；非零异或至少有一个零异或后继，由归纳假设该后继必败。因此判定成立。</p>
+<h3 id="输出胜负与一种制胜操作">输出胜负与一种制胜操作</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="cpp">unsigned long long g=0;
+for(auto x:a) g^=x;
+if(g==0) cout&lt;&lt;&quot;No\n&quot;;
+else {
+  cout&lt;&lt;&quot;Yes\n&quot;;
+  for(size_t i=0;i&lt;a.size();++i)
+    if((a[i]^g)&lt;a[i]) {
+      // reduce pile i to a[i]^g
+      break;
+    }
+}</code></pre></div>
+<p>输入为非负整数堆大小，扫描两次即可构造一步操作，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p2197">洛谷例题：P2197</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P2197">P2197：Nim 游戏</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>给定若干堆石子，每次从一堆中取走正数枚，判断先手是否必胜。</p></li>
+<li><p><strong>知识点应用：</strong>Nim 和是各堆石子数的按位异或；Sprague-Grundy 理论在 Nim 堆上给出异或判定。</p></li>
+<li><p><strong>解题切入：</strong>计算所有堆大小的异或和；非零时先手必胜，为零时先手必败。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>Nim 必胜策略的位证明</h3><div class="problem"><strong>问题</strong><p>石堆为 [7,10,12]，求一步必胜操作并证明总能找到。</p></div><p><strong>解法与推导。</strong>异或和 S=7 xor10 xor12=1。选含 S 最高置位（这里是最低位）的堆 7，令新大小 7 xor1=6，合法减去 1。新异或和为 0。一般 S≠0 时，其最高 1 位在奇数个堆中出现，选任一包含该位的堆 a，a xor S 在该最高不同位从 1 变为 0，因此小于 a。S=0 时改变一堆必使异或和非零。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>统计 Nim 的必胜首步数</h3><p>令 S 为所有堆大小的异或和。若 S≠0，改变第 i 堆使新异或和为零的唯一目标大小是 a_i xor S。该操作合法当且仅当目标严格小于 a_i，也就是 a_i 在 S 的最高置位上为 1。因此必胜首步数量等于具有该置位的堆数；若 S=0，则没有一步能到达必败状态。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>[1,2,3] 是先手必胜还是必败？</p><details><summary>查看解析</summary><p>必败，因为 1 xor 2 xor 3=0，任何合法一步都会使异或和非零。</p></details></li><li><p>如果规则改为拿走最后一颗者输，能直接套用同一判定吗？</p><details><summary>展开解析</summary><p>不能；反常 Nim 在所有堆均为 1 等特殊局面需调整策略。</p></details></li><li id="guided-practice"><p>石堆 [2,2,2] 是必胜还是必败？</p><details><summary>给我一点提示</summary><p>计算三堆异或，并寻找能变成零的一步。</p></details><details><summary>看看答案</summary><p>必胜，取空任意一堆后剩余两堆相等。</p></details></li><li id="review-practice"><p>石堆 [4,5,6] 的必胜首步有几个？</p><details><summary>展开解析</summary><p>异或和为 7，最高置位为二进制第 2 位，三堆都有这一位，故有 3 个。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.4.6.1-%E5%B0%BC%E5%A7%86%EF%BC%88Nim%EF%BC%89%E5%8D%9A%E5%BC%88.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.6.1，难度系数 9。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Bouton, Nim, a game with a complete mathematical theory, Annals of Mathematics, 1901.</p></li>
+<li><p>Berlekamp, Conway, Guy, Winning Ways for Your Mathematical Plays.</p></li>
+</ul>
+</section></article></div><nav><a href="3.4.5.4.html">← 上一讲</a><a href="3.4.6.2.html">下一讲 →</a></nav></main></body></html>

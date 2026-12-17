@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SG函数 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.4.6.2 · 难度 9</div><h1>SG函数</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">单个游戏</a><a href="#chapter-2">独立游戏的组合</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><a class="term-first" href="3.4.6.1.html" title="轮流从一堆取走任意正数颗石子、取完最后一颗获胜的游戏。">Nim</a> 的每堆石子可以用堆大小描述，但取石规则变复杂后，堆大小本身可能不再直接给出胜负信息。SG 值提供了一个能够组合的替代数字。<span class="term-explanations"><span class="term-explanation"><strong>Nim：</strong>轮流从一堆取走任意正数颗石子、取完最后一颗获胜的游戏。 <a class="term-source" href="3.4.6.1.html">详见本术语课程</a></span></span></p><p>对于有限无环的正常规则无偏博弈，SG(s)=<span class="term-first" title="集合中没有出现的最小非负整数。">mex</span>{SG(t): s→t}，mex 为集合中最小未出现非负整数。SG 为 0 的局面必败；独立子游戏的析取和 SG 等于各 SG 值<a class="term-first" href="1.2.4.6.html" title="对应位不同则为 1、相同则为 0 的运算。">异或</a>。<span class="term-explanations"><span class="term-explanation"><strong>mex：</strong>集合中没有出现的最小非负整数。</span><span class="term-explanation"><strong>异或：</strong>对应位不同则为 1、相同则为 0 的运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">单个游戏</h2>
+<h3 id="减法游戏每次取-1-或-2-枚">减法游戏：每次取 1 或 2 枚</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=2">PDF 第 2 页</a></div>
+<p>设状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 为剩余石子数，正常玩法，不能操作即输。递推胜负只能区分两类；若要与其他游戏组合，需要记录后继状态的更多信息。定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathrm{mex}(S)</annotation></semantics></math> 为不在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 中的最小非负整数。</p>
+<h3 id="用-mex-逐项计算-sg">用 mex 逐项计算 SG</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=3">PDF 第 3 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>mex</mo><mo stretchy="false" form="prefix">{</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><mi>d</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mi>d</mi><mo>≤</mo><mi>n</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">g(0)=0,\qquad g(n)=\operatorname{mex}\{g(n-d):d\in\{1,2\},d\le n\}.</annotation></semantics></math></p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
+<th style="text-align: center;">0</th>
+<th style="text-align: center;">1</th>
+<th style="text-align: center;">2</th>
+<th style="text-align: center;">3</th>
+<th style="text-align: center;">4</th>
+<th style="text-align: center;">5</th>
+<th style="text-align: center;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g(n)</annotation></semantics></math></td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>mex</mo><mo stretchy="false" form="prefix">{</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g(3)=\operatorname{mex}\{2,1\}=0</annotation></semantics></math>。</p>
+<h3 id="sg-为零等价于必败">SG 为零等价于必败</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=4">PDF 第 4 页</a></div>
+<p>有限公平正常玩法游戏的状态图无环，按逆<a class="term-first" href="2.4.7.5.html" title="有向无环图中每条边起点均排在终点之前的顺序。">拓扑序</a>定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>mex</mo><mo stretchy="false" form="prefix">{</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><mi>s</mi><mo>→</mo><mi>t</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">g(s)=\operatorname{mex}\{g(t):s\to t\}</annotation></semantics></math>。终止状态值为 0；值为零的状态没有值为零的后继；值非零必有值为零的后继。由归纳得到胜负判定。<span class="term-explanations"><span class="term-explanation"><strong>拓扑序：</strong>有向无环图中每条边起点均排在终点之前的顺序。 <a class="term-source" href="2.4.7.5.html">详见本术语课程</a></span></span></p>
+<h3 id="一般减法游戏的递推实现">一般减法游戏的递推实现</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; g(N+1);
+for(int n=1;n&lt;=N;++n) {
+  vector&lt;bool&gt; seen(moves.size()+1,false);
+  for(int d:moves) if(d&lt;=n &amp;&amp; g[n-d]&lt;(int)seen.size())
+    seen[g[n-d]]=true;
+  while(seen[g[n]]) ++g[n];
+}</code></pre></div>
+<p>moves 为正整数集合。后继至多有 moves.size() 个，mex 不超过该数量。时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>m</mi><mi>o</mi><mi>v</mi><mi>e</mi><mi>s</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(N\cdot |moves|)</annotation></semantics></math>。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>每次可取 1 或 3 颗的单堆游戏，SG(0)=0，SG(1)=1，SG(2)=0，SG(3)=1，随后继续按可达状态求 mex。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>若每步只能取 1 或 3 颗，则 SG(0)=0，SG(1)=1，SG(2)=0，SG(3)=1，依此交替。因为每次都改变奇偶性，后继 SG 集合只含另一种值。</p><p>一般 SG(s)=mex{SG(t):s 可一步到 t}，mex 是最小未出现的非负整数。多个独立、有限终止的正常规则无偏游戏之和，其 SG 值为各部分 SG 的异或。</p></div><div data-demo="3.4.6.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">独立游戏的组合</h2>
+<h3 id="把多个游戏放在一起">把多个游戏放在一起</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=6">PDF 第 6 页</a></div>
+<p>不交和中，每步只能改变一个分量，且不会影响其他分量的合法操作。Sprague–Grundy 定理给出总值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><msub><mi>g</mi><mn>1</mn></msub><mo>⊕</mo><mi>⋯</mi><mo>⊕</mo><msub><mi>g</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">g=g_1\oplus\cdots\oplus g_k</annotation></semantics></math>。Nim 堆的 SG 值等于堆大小，因为其后继值为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0,1,\ldots,n-1</annotation></semantics></math>。</p>
+<h3 id="为什么组合游戏的-sg-值是异或">为什么组合游戏的 SG 值是异或</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=7">PDF 第 7 页</a></div>
+<p>对组合状态按无环依赖关系归纳，假设所有后继的 SG 值均满足异或公式。记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><msub><mo>⨁</mo><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">g=\bigoplus_i g_i</annotation></semantics></math>。任意一步只改变一个分量，且新 SG 值与旧值不同，因此不能转移到总值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>。</p>
+<p>任取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>h</mi><mo>&lt;</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">0\le h&lt;g</annotation></semantics></math>，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>⊕</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">g\oplus h</annotation></semantics></math> 的最高置位。此位在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 中为 1，故存在某个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>i</mi></msub><annotation encoding="application/x-tex">g_i</annotation></semantics></math> 在该位为 1。令 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mi>′</mi><mo>=</mo><msub><mi>g</mi><mi>i</mi></msub><mo>⊕</mo><mi>g</mi><mo>⊕</mo><mi>h</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">g_i&#39;=g_i\oplus g\oplus h.</annotation></semantics></math> 有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mi>′</mi><mo>&lt;</mo><msub><mi>g</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">g_i&#39;&lt;g_i</annotation></semantics></math>。由 mex 定义，子游戏 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 有一步使 SG 值变为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mi>′</mi></mrow><annotation encoding="application/x-tex">g_i&#39;</annotation></semantics></math>，此时总异或为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>。故后继总值包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">g-1</annotation></semantics></math>，却不含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>，其 mex 恰为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>。</p>
+<h3 id="非连续可达值也能定义-mex">非连续可达值也能定义 mex</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=8">PDF 第 8 页</a></div>
+<p>某状态的后继 SG 值集合为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{0,2,3\}</annotation></semantics></math>，则其 SG 值为 1，而不是后继数量 3。</p>
+<p>若另一个独立子游戏 SG 值为 1，组合异或为 0，是必败态。</p>
+<p>mex 取最小未出现的非负整数，只需检查从 0 起的连续部分。</p>
+<h3 id="组合实例">组合实例</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=9">PDF 第 9 页</a></div>
+<p>两堆减法游戏，每次取 1 或 2 枚。堆大小 4、5 对应 SG 值 1、2，异或为 3，先手胜。把第二堆 5 减至 4，值由 2 变 1，总异或变为 0。若分量操作相互影响，需重新建立整体状态图。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p3179">洛谷例题：P3179</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3179">P3179：数组游戏</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>在<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>位置上进行规则给定的翻转操作，判断每个初始局面是否存在必胜策略。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>知识点应用：</strong>把每个局面视为公平组合游戏状态，<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>计算后继状态 SG 值，并用 mex 得到当前状态的 SG 值。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>分解独立子游戏，计算各子游戏 SG 值，利用异或和判断复合局面的胜负。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>计算多个取石游戏的 SG 和</h3><div class="problem"><strong>问题</strong><p>单堆每步可取 1、2、4 颗，求 SG(0..7)，再判断堆 (5,7) 的胜负。</p></div><p><strong>解法与推导。</strong>递推 mex：SG0=0，SG1=1，SG2=2，SG3=mex{2,1}=0，SG4=mex{0,2,0}=1，SG5=mex{1,0,1}=2，SG6=mex{2,1,2}=0，SG7=mex{0,2,0}=1。两堆异或为 2 xor1=3≠0，先手必胜。可从 5 取 1，使其 SG 变为 SG4=1，与另一堆异或为 0。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>取石规则的 SG 表与多个子游戏</h3><p>若每步只能从一堆取 1 或 2 颗，令 g(0)=0，g(n)=mex{g(n−1),g(n−2)}（仅使用合法非负状态）。依次得 0,1,2,0,1,2,…，归纳可知 g(n)=n mod3。两堆独立游戏的总 SG 为异或；例如堆大小 4、7 的 SG 均为 1，总值为 0，故先手必败。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>两个独立子游戏 SG 均为 5，整体是否必胜？</p><details><summary>查看解析</summary><p>必败，5 xor 5=0。</p></details></li><li><p>若游戏存在允许无限循环的状态图，能直接递归 mex 吗？</p><details><summary>展开解析</summary><p>不能一般保证定义与递归终止；标准 SG 定理要求有限终止的正常规则无偏游戏。</p></details></li><li id="guided-practice"><p>在只能取 1 或 3 的规则下，两堆大小 4、7 时先手是否必胜？</p><details><summary>给我一点提示</summary><p>SG(4)=0，SG(7)=1。</p></details><details><summary>看看答案</summary><p>必胜，因为异或值为 1。</p></details></li><li id="review-practice"><p>同一规则下，两堆大小为 5、6，先手能否取胜？</p><details><summary>展开解析</summary><p>能；SG 为 2 和 0，异或非零。可从 5 那堆取 2 颗，使两堆 SG 均为 0。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.4.6.2-SG%E5%87%BD%E6%95%B0.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.6.2，难度系数 9。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Sprague, Über mathematische Kampfspiele, Tohoku Mathematical Journal, 1935.</p></li>
+<li><p>Grundy, Mathematics and games, Eureka, 1939.</p></li>
+</ul>
+</section></article></div><nav><a href="3.4.6.1.html">← 上一讲</a><a href="3.4.7.1.html">下一讲 →</a></nav></main></body></html>

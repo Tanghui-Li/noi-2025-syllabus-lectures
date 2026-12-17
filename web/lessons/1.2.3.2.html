@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>if语句、switch语句、多层条件语句 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.3.2 · 难度 2</div><h1>if语句、switch语句、多层条件语句</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">条件分支</a><a href="#chapter-2">离散分派</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">售票机按年龄选择票价，程序也经常根据输入选择不同处理方法。if 就是把选择写进代码。</p><p>if 根据条件选择分支，else 与最近未匹配的 if 配对；else if 链按顺序测试。switch 对整数、<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>等条件值进行分派，case 标签是常量，break 退出 switch。嵌套条件可表达分层决策。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">条件分支</h2>
+<h3 id="同一个分数对应哪个等级">同一个分数对应哪个等级</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=2">PDF 第 2 页</a></div>
+<p>输入整数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>100</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">s\in[0,100]</annotation></semantics></math>。90 分及以上为 A，80–89 为 B，60–79 为 C，其余为 D。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">分数</th>
+<th style="text-align: center;">59</th>
+<th style="text-align: center;">60</th>
+<th style="text-align: center;">80</th>
+<th style="text-align: center;">90</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">等级</td>
+<td style="text-align: center;">D</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: center;">B</td>
+<td style="text-align: center;">A</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>如何让每个输入恰好进入一个分支？</p>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">if(score&gt;=90) grade=&#x27;A&#x27;;
+else if(score&gt;=80) grade=&#x27;B&#x27;;
+else if(score&gt;=60) grade=&#x27;C&#x27;;
+else grade=&#x27;D&#x27;;
+// 离散月份可使用 switch(month)。</code></pre></div>
+<h3 id="条件分支的执行轨迹">条件分支的执行轨迹</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>输入分数 85：先判断是否至少 90，失败；再判断是否至少 80，成功，执行对应语句。</p></li>
+<li><p>else 与最近尚未匹配的 if 对应；用花括号明确嵌套层次。</p></li>
+<li><p>switch 适合常量值分派，case 末尾若无 break，执行会继续进入下一分支。</p></li>
+</ul>
+<h3 id="分支覆盖与边界条件">分支覆盖与边界条件</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">if (score &gt;= 90) grade = &#x27;A&#x27;;
+else if (score &gt;= 80) grade = &#x27;B&#x27;;
+else if (score &gt;= 60) grade = &#x27;C&#x27;;
+else grade = &#x27;D&#x27;;</code></pre></div>
+<ul>
+<li><p>多分支按书写顺序判断；一旦某个条件成立，其余分支不再执行。</p></li>
+<li><p>条件区间应互斥且覆盖输入范围。上例中 90、80、60 分分别进入 A、B、C。</p></li>
+<li><p><code>switch</code> 适合对离散整数、字符或枚举值分支；每个分支通常用 <code>break</code> 避免贯穿执行。</p></li>
+</ul>
+<div class="block">
+<p><span>测试点</span> 至少测试每个分支的边界值及边界两侧，例如 59、60、79、80、89、90。</p>
+</div>
+<h3 id="为各分支选择输入">为各分支选择输入</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=6">PDF 第 6 页</a></div>
+<p>规则为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≥</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">s\ge90</annotation></semantics></math> 优秀，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mo>≤</mo><mi>s</mi><mo>&lt;</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">60\le s&lt;90</annotation></semantics></math> 及格，其余不及格。59、60、89、90 对应不及格、及格、及格、优秀。</p>
+<p>先判断最高阈值，再判断下一阈值；这些输入覆盖分支与边界。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>成绩分类先检查 score&gt;=90，再检查 &gt;=80，最后其余情况。switch(grade) 中若省略 break，可能继续执行下一 case。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>设 age&lt;6 免费，6 至 17 岁半价，其他全价。依次判断 age&lt;6、age&lt;18，剩下的交给 else。第二项判断仅在第一项不成立时执行。</p><p>测试 5、6、17、18 四个输入，因为它们正好跨越条件边界。将 age&lt;18 误写为 age&lt;=18 会使 18 岁走错分支。</p></div><div data-demo="1.2.3.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">离散分派</h2>
+<h3 id="switch按月份分派">switch：按月份分派</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">int days(int month) { // non-leap year
+  switch (month) {
+    case 2: return 28;
+    case 4: case 6: case 9: case 11: return 30;
+    case 1: case 3: case 5: case 7:
+    case 8: case 10: case 12: return 31;
+    default: return 0;
+  }
+}</code></pre></div>
+<p>case 标签为常量<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>；多个 case 可共享语句。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+<h3 id="break-与贯穿">break 与贯穿</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">switch (k) {
+  case 1: std::cout &lt;&lt; &quot;A&quot;;
+  case 2: std::cout &lt;&lt; &quot;B&quot;; break;
+  default: std::cout &lt;&lt; &quot;C&quot;;
+}</code></pre></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math> 输出 AB，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k=2</annotation></semantics></math> 输出 B。break 结束当前 switch。</p>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>if 后的分号可能使分支体变成空语句。</p></li>
+<li><p>多层 if 应使用花括号避免悬空 else。</p></li>
+<li><p>switch 的 case 标签必须是编译期常量表达式。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 编写一个根据月份输出季度的程序，并处理月份不在 1 到 12 的情况。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5711">洛谷例题：P5711</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5711">P5711：闰年判断</a></p>
+</div>
+<ul>
+<li><p>题目任务：根据年份判断是否为闰年。</p></li>
+<li><p>知识点应用：需要组合能被 400 整除，或能被 4 整除但不能被 100 整除的条件。</p></li>
+<li><p>解题切入：用 if 判断整除条件并输出结果。</p></li>
+</ul>
+<h3 id="洛谷例题p5710">洛谷例题：P5710</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5710">P5710：数的性质</a></p>
+</div>
+<ul>
+<li><p>题目任务：根据整数的奇偶性和范围判断多个性质。</p></li>
+<li><p>知识点应用：多条件布尔表达式与分支结构相结合。</p></li>
+<li><p>解题切入：先计算各布尔条件，再按题目要求输出。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>按分支覆盖设计测试</h3><div class="problem"><strong>问题</strong><p>设停车费用为前 1 小时 5 元，之后每增加一整小时（向上取整）加 3 元，输入为正整数分钟。设计分支公式与边界用例。</p></div><p><strong>解法与推导。</strong>先计算 h=(minutes+59)/60（若范围可能溢出则用除法加余数形式）。h≤1 时费用 5，否则 5+3*(h−1)。测试 1、59、60、61、120、121 分钟，预期分别 5、5、5、8、8、11。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>分支中的优先顺序</h3><p>分段收费时先判断免费条件，再判断半价，最后全价；else if 保证只执行首个满足的分支。若写成三个独立 if，条件有重叠时可能多次赋值或输出。switch 的 case 默认会继续执行后续分支，通常用 break 明确停止。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>if(x&gt;0) if(x&gt;10) cout&lt;&lt;1; else cout&lt;&lt;2; 当 x=5 输出什么？</p><details><summary>查看解析</summary><p>2。else 属于内层 if。</p></details></li><li><p>若题意改成不满整小时不收费，修改哪里？</p><details><summary>展开解析</summary><p>调整额外收费小时数的计算，保留首小时规则并重新核对边界。</p></details></li><li id="guided-practice"><p>全价 40 元，6、17、18 岁依次付多少？</p><details><summary>给我一点提示</summary><p>将年龄分别代入两个条件。</p></details><details><summary>看看答案</summary><p>20、20、40 元。</p></details></li><li id="review-practice"><p>年龄 5 同时满足 age&lt;6 和 age&lt;18，独立 if 会怎样？</p><details><summary>展开解析</summary><p>两个分支都执行，若各自写票价，后者可能覆盖前者。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/1.2.3.2-if%E8%AF%AD%E5%8F%A5%E3%80%81switch%E8%AF%AD%E5%8F%A5%E3%80%81%E5%A4%9A%E5%B1%82%E6%9D%A1%E4%BB%B6%E8%AF%AD%E5%8F%A5.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.3.2，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.3.1.html">← 上一讲</a><a href="1.2.3.3.html">下一讲 →</a></nav></main></body></html>

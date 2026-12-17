@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>面向对象的程序设计思想（OOP） | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.1.1 · 难度 8</div><h1>面向对象的程序设计思想（OOP）</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">封装与状态</a><a href="#chapter-2">类型与行为</a><a href="#chapter-3">资源与对象生命周期</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">面向对象的设计怎样让数据结构更容易复用？</p><p>面向对象设计以对象及其协作组织程序。<a class="term-first" href="2.2.1.1.html" title="将数据和相关操作组织在一起，通过约定接口访问。">封装</a>通过接口维护不变量；继承表达适当的类型关系，虚函数支持动态多态；组合通过成员对象复用实现。竞赛中可用类封装数据结构，避免全局状态互相干扰。<span class="term-explanations"><span class="term-explanation"><strong>封装：</strong>将数据和相关操作组织在一起，通过约定接口访问。 <a class="term-source" href="2.2.1.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">封装与状态</h2>
+<h3 id="把图的状态与操作放在一起">把图的状态与操作放在一起</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=2">PDF 第 2 页</a></div>
+<p>图的<a class="term-first" href="1.3.4.3.html" title="为每个顶点保存其出边或相邻顶点的列表。">邻接表</a>应始终包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个表项，边的端点必须是合法顶点。若每处代码都可直接修改内部<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>，表示方式改变时需要同步修改调用者。将构造、加边与只读遍历集中到一个类。<span class="term-explanations"><span class="term-explanation"><strong>邻接表：</strong>为每个顶点保存其出边或相邻顶点的列表。 <a class="term-source" href="1.3.4.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="一个有向图类">一个有向图类</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">class Graph {
+  vector&lt;vector&lt;int&gt;&gt; adj;
+public:
+  explicit Graph(int n):adj(n) {} // n &gt;= 0
+  void addEdge(int u,int v){
+    adj.at(v); // validate endpoint
+    adj.at(u).push_back(v);
+  }
+  const vector&lt;int&gt;&amp; neighbors(int u) const {
+    return adj.at(u);
+  }
+  int size() const {return adj.size();}
+};</code></pre></div>
+<p>at 对两个端点进行范围检查。通过 neighbors 提供只读访问，保留内部表示。</p>
+<h3 id="对象作为算法参数">对象作为算法参数</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">void dfs(const Graph&amp; g,int u,vector&lt;bool&gt;&amp; seen){
+  seen[u]=true;
+  for(int v:g.neighbors(u))
+    if(!seen[v]) dfs(g,v,seen);
+}
+Graph g(3);g.addEdge(0,1);g.addEdge(1,2);
+vector&lt;bool&gt; seen(g.size());dfs(g,0,seen);</code></pre></div>
+<p>搜索状态由调用者管理，图类仅负责图的表示。</p>
+<h3 id="图类与算法接口的分离">图类与算法接口的分离</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=5">PDF 第 5 页</a></div>
+<p>图对象保存顶点数与邻接表，通过 addEdge 保证端点合法。最短路函数接收图的 const 引用与源点，不修改原图。</p>
+<p>同一图对象可先执行 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a>（忽略权或无权图），再执行其他分析。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p>
+<p>将图的存储与算法分离，避免每个算法复制一份邻接结构。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>定义抽象接口 Graph，提供 addEdge 与 neighbors；不同内部表示可通过具体类实现。<a class="term-first" href="2.3.3.3.html" title="递归划分区间并维护区间摘要的树形结构。">线段树</a>类将数组大小、节点信息和 lazy 标记封装，公开 update/query。<span class="term-explanations"><span class="term-explanation"><strong>线段树：</strong>递归划分区间并维护区间摘要的树形结构。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>将堆的内部数组与 push、pop、top 组织成一个类，外部仅通过接口操作。封装维护堆序，抽象隐藏具体存储方式；多态允许不同实现通过约定的接口提供同类功能。</p><p>竞赛中可以定义模板类 Fenwick&lt;T&gt; 支持不同数值类型，也可用普通<a class="term-first" href="1.2.10.1.html" title="将多个相关字段组织为一种自定义类型的机制。">结构体</a>封装状态，避免多个全局数组相互干扰。继承不是实现所有复用的必要条件，组合对象往往更简单。<span class="term-explanations"><span class="term-explanation"><strong>结构体：</strong>将多个相关字段组织为一种自定义类型的机制。 <a class="term-source" href="1.2.10.1.html">详见本术语课程</a></span></span></p></div><div data-demo="3.1.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">类型与行为</h2>
+<h3 id="继承复用与扩展接口">继承：复用与扩展接口</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=6">PDF 第 6 页</a></div>
+<p><strong>继承</strong>允许派生类基于基类已有成员建立更具体的类型。<code>class Derived : public Base</code> 表示公有继承。公有继承保留基类公有接口的可访问性，适用于“派生类是一种基类”的关系。</p>
+<ul>
+<li><p>派生类可以增加成员，也可以定义同名成员隐藏基类成员。</p></li>
+<li><p>基类的私有成员仍属于基类子对象，但派生类不能直接访问。</p></li>
+<li><p>构造派生类时先构造基类部分，再构造派生类成员；析构顺序相反。</p></li>
+</ul>
+<p>对象组合（一个类包含另一个类对象）常比继承更适合表达“拥有一个”的关系。</p>
+<h3 id="多态与虚函数">多态与虚函数</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=7">PDF 第 7 页</a></div>
+<p><strong>多态</strong>指通过统一接口调用不同具体类型的行为。C++ 的运行时多态通常通过虚函数实现：基类函数声明为 <code>virtual</code>，派生类使用 <code>override</code> 覆盖。</p>
+<div class="code-box"><pre><code class="cpp">struct Shape {
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+struct Square : Shape {
+    double a;
+    explicit Square(double x): a(x) {}
+    double area() const override { return a*a; }
+};</code></pre></div>
+<p><code>=0</code> 将函数声明为纯虚函数，含有纯虚函数的类是抽象类，不能直接创建对象。通过基类<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>或引用调用虚函数时，根据对象的动态类型选择最终覆盖函数。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<h3 id="静态类型动态类型与虚析构">静态类型、动态类型与虚析构</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=8">PDF 第 8 页</a></div>
+<p><a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>的<strong>静态类型</strong>由程序文本和编译规则确定；多态对象的<strong>动态类型</strong>是运行时实际对象的类型。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>非虚函数调用通常按静态类型确定。</p></li>
+<li><p>虚函数调用通过动态类型进行动态绑定。</p></li>
+<li><p>若通过基类指针删除派生类对象，基类析构函数应为虚函数，否则行为未定义。</p></li>
+</ul>
+<p>虚函数机制通常需要对象携带虚表指针，并通过虚表完成间接调用；具体对象布局属于实现细节。</p>
+<h3 id="组合与继承的选择">组合与继承的选择</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=9">PDF 第 9 页</a></div>
+<p>加权图可由邻接表和带权边记录组合而成。若统一接口需要不同实现（例如不同形状的面积），可以定义抽象基类，用虚函数动态分派。若只需要同一算法处理不同元素类型，模板提供编译期多态。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">资源与对象生命周期</h2>
+<h3 id="资源管理与-raii">资源管理与 RAII</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=10">PDF 第 10 页</a></div>
+<p><strong>RAII</strong>（Resource Acquisition Is Initialization）是 C++ 的资源管理惯用法：资源在对象构造时取得，在对象析构时释放。资源包括动态<a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>、文件句柄、锁和网络连接。<span class="term-explanations"><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>将资源所有权绑定到局部对象。</p></li>
+<li><p>离开<a class="term-first" href="1.2.9.3.html" title="名字在程序文本中可以被使用的范围。">作用域</a>时自动析构，即使发生异常也能执行清理。<span class="term-explanations"><span class="term-explanation"><strong>作用域：</strong>名字在程序文本中可以被使用的范围。 <a class="term-source" href="1.2.9.3.html">详见本术语课程</a></span></span></p></li>
+<li><p>优先使用标准库资源管理类型，如 <code>std::vector</code>、<code>std::unique_ptr</code>、<code>std::lock_guard</code>。</p></li>
+</ul>
+<p>资源所有权应明确；复制、移动和析构规则需要共同设计，避免重复释放或悬空引用。</p>
+<h3 id="值语义拷贝与移动">值语义、拷贝与移动</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=11">PDF 第 11 页</a></div>
+<p>类对象可以具有<strong>值语义</strong>：复制对象得到独立状态。若类直接管理资源，需考虑拷贝构造、拷贝赋值、移动构造、移动赋值和析构。</p>
+<ul>
+<li><p>拷贝操作建立独立资源或共享所有权。</p></li>
+<li><p>移动操作把资源所有权转移给新对象，通常使用右值引用参数 <code>T&amp;&amp;</code>。</p></li>
+<li><p>Rule of Zero：优先把资源交给标准库成员管理，从而无需手写特殊成员函数。</p></li>
+<li><p>Rule of Five：若确需自定义资源管理，通常要整体审视五类特殊成员函数。</p></li>
+</ul>
+<h3 id="使用值语义保存独立的图">使用值语义保存独立的图</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="cpp">Graph g(3);g.addEdge(0,1);
+Graph h=g;h.addEdge(1,2);
+cout&lt;&lt;g.neighbors(1).size(); // 0
+cout&lt;&lt;h.neighbors(1).size(); // 1</code></pre></div>
+<p>Graph 的 vector 成员自行管理资源；默认复制使两个图分别持有数据。无需自行实现析构、复制或移动函数。</p>
+<div class="worked-example" id="worked-example"><h3>用组合与封装组织算法库</h3><div class="problem"><strong>问题</strong><p>设计一个可重复用于不同题目的图算法模块，要求图的存储、边的添加、最短路和路径恢复相互独立。</p></div><p><strong>解法与推导。</strong>Graph 类封装顶点数及邻接表，addEdge 保证端点范围与方向约定；shortestPaths 接收 const Graph&amp;，返回包含 dist、parent 的结果对象；restorePath 接收结果及目标，独立恢复路径。算法与数据结构通过接口协作，不必为了复用而引入继承。测试可分别验证存储、<a class="term-first" href="2.4.7.2.html" title="利用经一条边得到的候选距离尝试改善当前距离标签。">松弛</a>与路径恢复。<span class="term-explanations"><span class="term-explanation"><strong>松弛：</strong>利用经一条边得到的候选距离尝试改善当前距离标签。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>基类析构函数何时应声明 virtual？</p><details><summary>查看解析</summary><p>当对象可能通过基类指针被 delete 时，应使用虚析构函数，以保证完整派生对象正确析构。</p></details></li><li><p>为什么不应在最短路函数中直接修改全局图结构？</p><details><summary>展开解析</summary><p>复用时会破坏调用者的图状态，使多个查询之间相互干扰；需要修改的临时距离和标记可保存在局部结果中。</p></details></li><li id="guided-practice"><p>为何将内部堆数组设为私有？</p><details><summary>给我一点提示</summary><p>堆序需要持续维护。</p></details><details><summary>看看答案</summary><p>避免外部任意修改而破坏结构约束。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.1.1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%88OOP%EF%BC%89.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.1，难度系数 8。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>B. Stroustrup, The C++ Programming Language, 4th ed., Addison-Wesley, 2013.</p></li>
+<li><p>ISO C++ Core Guidelines：类、资源管理与对象生命周期相关章节。</p></li>
+</ul>
+</section></article></div><nav><a href="2.5.4.6.html">← 上一讲</a><a href="3.2.1.1.html">下一讲 →</a></nav></main></body></html>

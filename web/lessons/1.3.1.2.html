@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>栈 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.1.2 · 难度 3</div><h1>栈</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">访问顺序</a><a href="#chapter-2">实现</a><a href="#chapter-3">括号匹配</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">撤销编辑、浏览器后退、括号匹配共享一个规律：最近放进去的东西最先取出来。</p><p>栈是<span class="term-first" title="最后加入的元素最先被移出。">后进先出</span>结构，只在栈顶插入和删除。push、pop、top 通常为 O(1)。它适合匹配括号、逆序输出、函数调用与<a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">深度优先搜索</a>。<span class="term-explanations"><span class="term-explanation"><strong>后进先出：</strong>最后加入的元素最先被移出。</span><span class="term-explanation"><strong>深度优先搜索：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">访问顺序</h2>
+<h3 id="括号如何配对">括号如何配对？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=2">PDF 第 2 页</a></div>
+<p>给定 <code>([()])</code>。遇到右括号时，应该与哪个尚未配对的左括号匹配？</p>
+<div class="center">
+
+</div>
+<p>最近出现而尚未匹配的左括号必须最先处理。这就是后进先出（LIFO）。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.1.2-002.png" alt="括号如何配对？" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="栈的抽象操作">栈的抽象操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>左侧为栈底，右侧为栈顶。<code>top()</code> 查看栈顶，<code>pop()</code> 删除栈顶；删除前应确保栈非空。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.1.2-003.png" alt="栈的抽象操作" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>扫描 ([()])，左括号入栈，右括号检查栈顶类型并弹出；最终栈空且无不匹配，<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>合法。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>空栈依次 push(4)、push(7)、push(2)，栈底到顶为 [4,7,2]。top() 返回 2 而不删除，pop() 删除 2，下一次 top() 返回 7。</p><p>括号匹配时左括号入栈，右括号必须与最近未关闭的左括号配对。扫描完还要确认栈为空。</p></div><div data-demo="1.3.1.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现</h2>
+<h3 id="用数组记录栈">用数组记录栈</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=4">PDF 第 4 页</a></div>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 为栈内元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>，合法元素<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>s</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0,\ldots,s-1</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>入栈：把新元素放在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>s</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a[s]</annotation></semantics></math>，再令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>←</mo><mi>s</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s\gets s+1</annotation></semantics></math>。</p></li>
+<li><p>出栈：令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>←</mo><mi>s</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s\gets s-1</annotation></semantics></math>。</p></li>
+<li><p>栈顶：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a[s-1]</annotation></semantics></math>。</p></li>
+</ul>
+<div class="center">
+
+</div>
+<figure class="lecture-figure"><img src="../figures/1.3.1.2-004.png" alt="用数组记录栈" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="数组栈与标准库">数组栈与标准库</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">// capacity N, initially s=0
+int a[N], s=0;
+void push(int x){ a[s++]=x; } // s&lt;N
+void pop(){ --s; }           // s&gt;0
+int top(){ return a[s-1]; }  // s&gt;0
+
+// Standard library (&lt;stack&gt;)
+stack&lt;int&gt; st;
+st.push(2); st.push(5);
+if(!st.empty()) {
+    int x=st.top(); st.pop();
+}</code></pre></div>
+<p>固定容量实现须保证容量足够。标准库的 <code>pop()</code> 返回类型为 void。</p>
+<div class="worked-example" id="worked-example"><h3>括号匹配与栈不变量</h3><div class="problem"><strong>问题</strong><p>检查字符串 {[(])} 是否合法，并定位第一个不匹配的字符。</p></div><p><strong>解法与推导。</strong>顺序读取前三个左括号，栈底到顶为 {、[、(。第 4 个字符 ] 要求栈顶为 [，实际为 (，立即判错。栈保存尚未匹配的左括号，且最近打开的必须最先关闭。读完后还需检查栈空。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>栈保存尚未完成的工作</h3><p>扫描括号串 ([{}]) 时，左括号入栈；遇到右括号检查栈顶类型并弹出。对 ([)]，遇到 ) 时栈顶为 [，立即失败。只统计左右括号数量不能保证嵌套合法。每字符最多一次入栈或出栈，时间 O(n)。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">括号匹配</h2>
+<h3 id="扫描时保持什么信息">扫描时保持什么信息？</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=6">PDF 第 6 页</a></div>
+<p>栈中从底到顶恰为已经读过、尚未匹配的左括号。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">读入</th>
+<th style="text-align: center;">(</th>
+<th style="text-align: center;">[</th>
+<th style="text-align: center;">(</th>
+<th style="text-align: center;">)</th>
+<th style="text-align: center;">]</th>
+<th style="text-align: center;">)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">栈</td>
+<td style="text-align: center;">(</td>
+<td style="text-align: center;">([</td>
+<td style="text-align: center;">([(</td>
+<td style="text-align: center;">([</td>
+<td style="text-align: center;">(</td>
+<td style="text-align: center;">空</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>读到右括号时必须匹配栈顶，否则嵌套关系已经被破坏。全部字符处理完且栈为空，才是合法序列。</p>
+<h3 id="栈如何计算后缀表达式">栈如何计算后缀表达式</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=7">PDF 第 7 页</a></div>
+<p><a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mspace width="0.222em"></mspace><mn>2</mn><mspace width="0.222em"></mspace><mo>−</mo><mspace width="0.222em"></mspace><mn>3</mn><mspace width="0.222em"></mspace><mo>×</mo></mrow><annotation encoding="application/x-tex">5\ 2\ -\ 3\ \times</annotation></semantics></math>：依次压入 5、2，遇减号弹出右操作数 2 再弹出左操作数 5，压入 3；读入 3 后执行乘法，结果为 9。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+<p>减法与除法必须区分弹出顺序。合法后缀表达式结束时栈中恰有一个值。</p>
+<h3 id="多种括号的完整判断">多种括号的完整判断</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool valid(const string&amp; s){
+    stack&lt;char&gt; st;
+    for(char c:s){
+        if(c==&#x27;(&#x27; || c==&#x27;[&#x27; || c==&#x27;{&#x27;) st.push(c);
+        else if(c==&#x27;)&#x27;||c==&#x27;]&#x27;||c==&#x27;}&#x27;){
+            if(st.empty()) return false;
+            char x=st.top(); st.pop();
+            if(!((x==&#x27;(&#x27;&amp;&amp;c==&#x27;)&#x27;)||
+                 (x==&#x27;[&#x27;&amp;&amp;c==&#x27;]&#x27;)||
+                 (x==&#x27;{&#x27;&amp;&amp;c==&#x27;}&#x27;))) return false;
+        }
+    }
+    return st.empty();
+}</code></pre></div>
+<p>时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，最多保存 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个左括号。其他字符按本题约定忽略。</p>
+<h3 id="例题与延伸">例题与延伸</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=9">PDF 第 9 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P1739">P1739 表达式括号匹配</a>：只需保留圆括号分支，按题意处理结束符。</p>
+<div class="block">
+<p><span>课堂思考</span>如果只有一种括号，能否只用一个整数而不用栈？遇到多种括号时，为什么整数不够？</p>
+</div>
+<p>栈还用于<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归调用</a>、表达式求值以及显式模拟 DFS。<span class="term-explanations"><span class="term-explanation"><strong>递归调用：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>依次 push(3),push(7),pop(),push(2)，栈顶是什么？</p><details><summary>查看解析</summary><p>2；栈底到栈顶为 3、2。</p></details></li><li><p>如何同时返回每对括号的位置？</p><details><summary>展开解析</summary><p>栈中存储左括号的下标与类型；成功匹配时记录栈顶下标和当前右括号下标，再弹栈。</p></details></li><li id="guided-practice"><p>push(1)、push(2)、pop()、push(3)、pop() 后栈顶？</p><details><summary>给我一点提示</summary><p>每次 pop 删除最后放入的一项。</p></details><details><summary>看看答案</summary><p>1。</p></details></li><li id="review-practice"><p>串 (() 在扫描结束时为什么不合法？</p><details><summary>展开解析</summary><p>栈仍有未匹配左括号。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.3.1.2-%E6%A0%88.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.1.2，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.1.1.html">← 上一讲</a><a href="1.3.1.3.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>字符数组与相关函数 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.8.1 · 难度 2</div><h1>字符数组与相关函数</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">字符数组的表示</a><a href="#chapter-2">读取与操作</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">C 风格<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>如何知道结束位置？<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p><p>C 风格字符串是以 &#x27;\0&#x27; 结束的字符序列。strlen 计算结束符前字符数，strcmp 按字典序比较，strcpy 复制包含结束符的字符串。调用前必须确保源字符串正确终止、目标缓冲区足够大。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">字符数组的表示</h2>
+<h3 id="字符串在数组中的位置">字符串在数组中的位置</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p><code>char s[6]="abc";</code> 的容量为 6，字符串长度为 3。其余元素零初始化。</p>
+<figure class="lecture-figure"><img src="../figures/1.2.8.1-002.png" alt="字符串在数组中的位置" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="结束标记与缓冲区">结束标记与缓冲区</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>char s[5]="cat" 含 c、a、t、<span class="term-first" title="编码为零、用于标记 C 风格字符串结束的字符。">空字符</span>和一个零初始化位置。<span class="term-explanations"><span class="term-explanation"><strong>空字符：</strong>编码为零、用于标记 C 风格字符串结束的字符。</span></span></p></li>
+<li><p>strlen 统计第一个空字符之前的字符数；sizeof(s) 得到整个<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>占用<a class="term-first" href="1.1.7.html" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</a>数。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p></li>
+<li><p>strcpy 和 strcat 要求目标数组容量足够，且输入必须有合法的结束标记。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>char s[6]=&quot;hello&quot;; sizeof(s)=6，strlen(s)=5。char t[6]; strcpy(t,s); 得到独立副本。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>char s[6]=&quot;hello&quot;; 存储五个字符及结尾空字符。strlen(s)=5，sizeof(s)=6（s 确实为数组时）。</p><p>strcpy 需要足够的目标空间并复制终止空字符；strcmp 返回值的符号表示比较结果。读取固定数组时限制长度，动态文本可优先使用 string。</p></div><div data-demo="1.2.8.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">读取与操作</h2>
+<h3 id="读取完整的一行">读取完整的一行</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">char s[100];
+if (std::cin.getline(s, sizeof(s))) {
+  std::cout &lt;&lt; std::strlen(s) &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<p>最多容纳 99 个普通字符及终止符。超长输入会使流进入失败状态。strlen 需包含 cstring。</p>
+<h3 id="复制拼接与比较">复制、拼接与比较</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">char a[16] = &quot;abc&quot;, b[] = &quot;xyz&quot;;
+std::strcat(a, b);
+char c[16];
+std::strcpy(c, a);
+int r = std::strcmp(a, c);</code></pre></div>
+<p>拼接后 a 为 abcxyz，r 为 0。复制需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m+1</annotation></semantics></math> 字节，拼接需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mi>m</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+m+1</annotation></semantics></math> 字节，源和目标不能重叠。</p>
+<h3 id="拼接之前计算容量">拼接之前计算容量</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=6">PDF 第 6 页</a></div>
+<p>C 字符串 abc 和 de 的长度为 3、2；拼接结果 abcde 至少需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3+2+1=6</annotation></semantics></math> 个 char，包括末尾空字符。</p>
+<p>容量 5 无法容纳，容量 6 恰好容纳。</p>
+<h3 id="行为与限制">行为与限制</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>分析</span> 遍历长度为 L 的 C 字符串为 O(L)；复制和比较也通常为 O(L)。</p>
+</div>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>数组容量必须包含末尾空字符。</p></li>
+<li><p>不受限制的 %s 或 cin 读入可能导致缓冲区溢出。</p></li>
+<li><p>字符数组未正确以 \{}0 结尾时，字符串函数可能越界读取。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 统计输入 C 字符串中英文字母、数字和其他字符的数量。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5015">洛谷例题：P5015</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5015">P5015：标题统计</a></p>
+</div>
+<ul>
+<li><p>题目任务：统计标题中的字母与数字字符数，忽略空格和行末换行。</p></li>
+<li><p>知识点应用：字符串长度和字符数组终止符是基础概念。</p></li>
+<li><p>解题切入：使用 getline 读取整行，再遍历字符。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>原地反转 C 风格字符串</h3><div class="problem"><strong>问题</strong><p>给定 char s[10]=&quot;hello&quot;，使用 strlen 与双<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>反转字符串。说明结束符位置为何不变。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p></div><p><strong>解法与推导。</strong>len=5，交换 s[0] 与 s[4]、s[1] 与 s[3]，中间字符不变；结果 &quot;olleh&quot;。结束符位于 s[5]，不参与交换。若字符串为空，应确保循环边界不因 size_t 的 len−1 下溢而出错。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>在固定容量内完成字符串拼接</h3><p>char dst[8]=&quot;abc&quot;; 要追加 &quot;defg&quot;，原长度 3、新增长度 4，再加末尾空字符恰好需要 8 项。若追加 &quot;defgh&quot;，则需要 9 项，不能直接 strcat。可以先计算剩余容量 cap−strlen(dst)−1（前提是 dst 已有合法结束标记），再决定是否复制。std::string 更适合长度随输入增长的文本。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>char s[3]={&#x27;a&#x27;,&#x27;b&#x27;,&#x27;c&#x27;} 能安全传给 strlen 吗？</p><details><summary>查看解析</summary><p>不能保证。没有终止符，strlen 可能读出数组边界。</p></details></li><li><p>容量为 10 的 char 数组最多可保存多少个普通字符作为 C 字符串？</p><details><summary>展开解析</summary><p>9 个，另需一个 &#x27;\0&#x27; 结束符。</p></details></li><li id="guided-practice"><p>char s[4]=&quot;abc&quot;; 两个长度各是多少？</p><details><summary>给我一点提示</summary><p>终止空字符占空间。</p></details><details><summary>看看答案</summary><p>strlen 为 3，sizeof 为 4。</p></details></li><li id="review-practice"><p>容量 8、当前长度 5，还能追加几个普通字符？</p><details><summary>展开解析</summary><p>最多 2 个，最后一项必须用于结束标记。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.8.1-%E5%AD%97%E7%AC%A6%E6%95%B0%E7%BB%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.8.1，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.7.3.html">← 上一讲</a><a href="1.2.8.2.html">下一讲 →</a></nav></main></body></html>

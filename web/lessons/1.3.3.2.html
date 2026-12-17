@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>完全二叉树的数组表示法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.3.2-%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.3.2 · 难度 4</div><h1>完全二叉树的数组表示法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">紧凑编号</a><a href="#chapter-2">下标约定</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">数组下标</a>怎样表示父子关系？<span class="term-explanations"><span class="term-explanation"><strong>数组下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><p>完全二叉树按层从 1 编号，节点 i 的孩子为 2i 和 2i+1（不超过 n），父亲为 floor(i/2)；从 0 编号时公式改为 2i+1、2i+2。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">紧凑编号</h2>
+<h3 id="数组位置与树形">数组位置与树形</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.3.2-%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>完全二叉树按层序编号 1 至 6。编号 3 的左孩子是 6，右孩子不存在。下标表达形状，<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>值表达数据。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/1.3.3.2-002.png" alt="数组位置与树形" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="公式从哪里来">公式从哪里来？</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.3.2-%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<p>深度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 个位置（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 从 0 开始）编号 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><msup><mn>2</mn><mi>d</mi></msup><mo>+</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i=2^d+j</annotation></semantics></math>。下一层对应左孩子为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>+</mo><mn>2</mn><mi>j</mi><mo>=</mo><mn>2</mn><mi>i</mi></mrow><annotation encoding="application/x-tex">2^{d+1}+2j=2i</annotation></semantics></math>，右孩子为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2i+1</annotation></semantics></math>。非根的父亲为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>i</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor i/2\rfloor</annotation></semantics></math>。孩子编号须不超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>。</p>
+<h3 id="按数组前序遍历">按数组前序遍历</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.3.2-%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">void visit(int i){
+    if(i&gt;n) return;
+    cout&lt;&lt;a[i]&lt;&lt;&#x27; &#x27;;
+    if(i&lt;=n/2) visit(2*i);
+    if(i&lt;=(n-1)/2) visit(2*i+1);
+}</code></pre></div>
+<p>数组 a[1..n]，从 1 开始；先判断存在性再计算孩子位置。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>n=10，节点 4 的孩子 8、9，节点 5 只有左孩子 10，编号 6 至 10 是叶。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>1 基时孩子为 2i、2i+1，存在条件是不超过 n，非根父亲为 floor(i/2)。n=10 时节点 5 只有左孩子。</p><p>0 基时孩子为 2i+1、2i+2，父亲 floor((i−1)/2)。实现堆时必须统一编号。</p></div><div data-demo="1.3.3.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">下标约定</h2>
+<h3 id="两种下标方式">两种下标方式</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.3.2-%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th style="text-align: center;">从 1 编号</th>
+<th style="text-align: center;">从 0 编号</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">根</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">左孩子</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>i</mi></mrow><annotation encoding="application/x-tex">2i</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2i+1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">右孩子</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2i+1</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>i</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2i+2</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">父亲</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>i</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor i/2\rfloor</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor(i-1)/2\rfloor</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>父亲公式仅适用于非根。</p>
+<h3 id="编号与层次的对应">编号与层次的对应</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.3.2-%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<p>1-based 完全二叉树中，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 层（根为第 0 层）编号范围为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msup><mn>2</mn><mi>d</mi></msup><mo>,</mo><msup><mn>2</mn><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[2^d,2^{d+1}-1]</annotation></semantics></math>，还须截断到 n。</p>
+<p>编号 11 的二进制为 1011，去掉最高 1 后依次按 0 左、1 右、1 右定位，深度为 3。</p>
+<h3 id="在末尾插入">在末尾插入</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.3.2-%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<div class="center">
+
+</div>
+<p>插入末尾保持完全性；如果还要保持堆序，则需要上滤交换。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.3.2-007.png" alt="在末尾插入" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="worked-example" id="worked-example"><h3>用二进制下标恢复根到节点的路径</h3><div class="problem"><strong>问题</strong><p>完全二叉树 1 基编号，求从根到节点 13 的左右方向。</p></div><p><strong>解法与推导。</strong>13 的二进制为 1101。去掉最高位 1，余下 101 依次表示右、左、右（左孩子 2i 在二进制末尾追加 0，右孩子 2i+1 追加 1）。路径为 1→3→6→13。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>定位最后一个内部节点</h3><p>在 1 基完全二叉树数组中，节点 i 的左孩子编号为 2i，存在当且仅当 2i≤n。因此内部节点恰为 1 到 floor(n/2)，其余都是叶子。建堆时可以从最后一个内部节点逆序下沉，叶子天然满足堆性质。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>1 起始编号中节点 13 的父亲是？</p><details><summary>查看解析</summary><p>6。</p></details></li><li><p>两个编号 12 与 13 的<a class="term-first" href="2.4.7.12.html" title="有根树中两个节点共同祖先中深度最大的节点。">最近公共祖先</a>是什么？<span class="term-explanations"><span class="term-explanation"><strong>最近公共祖先：</strong>有根树中两个节点共同祖先中深度最大的节点。 <a class="term-source" href="2.4.7.12.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>6，二者均为 6 的孩子。</p></details></li><li id="guided-practice"><p>n=15，1 基节点 7 的父亲与孩子？</p><details><summary>给我一点提示</summary><p>父亲除二，孩子乘二。</p></details><details><summary>看看答案</summary><p>3、14、15。</p></details></li><li id="review-practice"><p>n=9 时最后一个内部节点？</p><details><summary>展开解析</summary><p>4。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.3.2-%E5%AE%8C%E5%85%A8%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.3.2，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.3.1.html">← 上一讲</a><a href="1.3.3.3.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>string类与相关函数 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.8.2 · 难度 2</div><h1>string类与相关函数</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">字符串对象</a><a href="#chapter-2">查找与编辑</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><span class="term-first" title="按顺序排列的字符序列。">字符串</span>是一排有顺序的字符。统计单词、查找关键词、判断回文，都可以从几个常用操作开始。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。</span></span></p><p>std::string 管理可变长度字符序列，size() 给出<a class="term-first" href="1.1.7.html" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</a>数，+= 拼接，substr(pos,len) 截取，find 返回位置或 string::npos。operator[] 访问已有字符，at 可检查边界。<span class="term-explanations"><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">字符串对象</h2>
+<h3 id="位置与长度">位置与长度</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p><code>s.substr(1,3)</code> 得到 ana。第二参数表示长度，不是右端点。</p>
+<figure class="lecture-figure"><img src="../figures/1.2.8.2-002.png" alt="位置与长度" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="string-的位置长度与查找">string 的位置、长度与查找</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>s="banana"，s.size()=6，s.substr(1,3)="ana"。</p></li>
+<li><p>s.find("na") 返回 2；查找失败时返回 string::npos。</p></li>
+<li><p>erase(1,2) 删除从位置 1 开始的两个字符，insert 可插入字符串；修改后<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>和长度可能变化。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="使用规则">使用规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>用 cin&gt;&gt;s 读取一个以空白分隔的单词。</p></li>
+<li><p>用 getline 读取一整行；若此前使用 &gt;&gt; 读入，需要处理剩余换行符。</p></li>
+<li><p>字符串可通过 + 拼接，通过下标访问字符。</p></li>
+<li><p>查找失败时 find 返回 string::npos。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>string s=&quot;banana&quot;; s.find(&quot;ana&quot;)=1，s.substr(2,3)=&quot;nan&quot;，s+=&#x27;!&#x27;; 得到 &quot;banana!&quot;。按空白读入用 cin，整行用 getline。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>string s=&quot;algorithm&quot;; 长度为 9，s[0]=&#x27;a&#x27;，s.substr(2,3)=&quot;gor&quot;，s.find(&quot;rit&quot;)=4。substr 的第二个参数是长度。</p><p>输入含空格时 cin&gt;&gt;s 只读一个词，getline 则读取整行。混用时应处理前一次提取后残留的换行。</p></div><div data-demo="1.2.8.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">查找与编辑</h2>
+<h3 id="找出并修改字符">找出并修改字符</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">std::string s = &quot;a-b-c&quot;;
+auto p = s.find(&#x27;-&#x27;);
+if (p != std::string::npos)
+  s.replace(p, 1, &quot;:&quot;);
+s.erase(3, 1);
+std::cout &lt;&lt; s;</code></pre></div>
+<p>先得到 a:b-c，再删除下标 3 的连字符，输出 a:bc。</p>
+<h3 id="读取整行并转换大小写">读取整行并转换大小写</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">std::string s;
+std::getline(std::cin, s);
+for (char&amp; c : s)
+  if (&#x27;a&#x27; &lt;= c &amp;&amp; c &lt;= &#x27;z&#x27;)
+    c = char(c - &#x27;a&#x27; + &#x27;A&#x27;);
+std::cout &lt;&lt; s;</code></pre></div>
+<p>在竞赛常用 ASCII 兼容环境中，将小写英文字母转换为大写。</p>
+<h3 id="string-的常用操作与复杂度">string 的常用操作与复杂度</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">string s = &quot;algorithm&quot;;
+s.push_back(&#x27;s&#x27;);
+s += &quot;!&quot;;
+string t = s.substr(0, 4);
+size_t p = s.find(&quot;rith&quot;);</code></pre></div>
+<ul>
+<li><p><code>size()</code> 返回 char 元素个数（字节数）；<code>substr(pos,len)</code> 生成子串；<code>find</code> 找不到时返回 <code>string::npos</code>。</p></li>
+<li><p>追加字符通常为摊还常数时间；插入或删除中间位置可能移动后续字符，复杂度与字符串长度有关。</p></li>
+<li><p><code>string</code> 按字节保存字符序列；处理 UTF-8 中文时，一个可见汉字通常由多个字节组成。</p></li>
+</ul>
+<h3 id="统计重叠子串">统计重叠子串</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=8">PDF 第 8 页</a></div>
+<p>banana 中查找 ana，第一次出现于 1，从位置 2 继续查找得到 3。</p>
+<p>查找失败返回 <code>string::npos</code>。先判断返回值，再从上次位置加 1 开始即可统计重叠出现次数。</p>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>cin&gt;&gt;s 不会读取空格后的内容。</p></li>
+<li><p>find 返回 npos 表示没有找到，不能当作普通下标使用。</p></li>
+<li><p>string 的 size 类型是无符号 size_t，混合有符号下标时注意转换。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 读取一整行文本，统计空格数量、单词数量和总字符数。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5733">洛谷例题：P5733</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5733">P5733：自动修正</a></p>
+</div>
+<ul>
+<li><p>题目任务：按规则将字符串中的英文字母转换为大写。</p></li>
+<li><p>知识点应用：string 的遍历、字符分类和字符转换用于处理文本。</p></li>
+<li><p>解题切入：逐字符判断并转换，最后输出字符串。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>查找所有重叠子串</h3><div class="problem"><strong>问题</strong><p>文本 s=&quot;aaaaa&quot;，模式 p=&quot;aaa&quot;。用 string::find 依次找出全部出现位置，允许重叠。</p></div><p><strong>解法与推导。</strong>从 pos=0 开始查找，返回 0 后下一次从 1 开始，再找到 1、2，之后返回 npos。若每次将 pos 增加模式长度，会漏掉重叠。一般大量长串匹配可采用 <a class="term-first" href="2.4.5.1.html" title="利用已匹配部分的前后缀关系避免重复比较的字符串匹配算法。">KMP</a> 等具有明确线性上界的算法。<span class="term-explanations"><span class="term-explanation"><strong>KMP：</strong>利用已匹配部分的前后缀关系避免重复比较的字符串匹配算法。 <a class="term-source" href="2.4.5.1.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>截取和查找的边界</h3><p>s.find(p) 若失败返回 string::npos，不应把它当作合法下标。s.substr(pos,len) 的第二个参数为长度；若 pos 合法但 len 超出剩余长度，返回到字符串末尾的内容。对于频繁比较长子串，应考虑是否产生大量复制。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>如何判断子串 t 是否出现在 s 中？</p><details><summary>查看解析</summary><p>s.find(t)!=string::npos。</p></details></li><li><p>为什么存储 find 的结果宜用 size_t 或 auto？</p><details><summary>展开解析</summary><p>返回类型为 string::size_type，npos 也是该类型的特殊值，使用窄 int 可能丢失信息。</p></details></li><li id="guided-practice"><p>s=&quot;banana&quot;，从下标 2 开始截取长度 3 的结果？</p><details><summary>给我一点提示</summary><p>写出下标 2、3、4 的字符。</p></details><details><summary>看看答案</summary><p>&quot;nan&quot;。</p></details></li><li id="review-practice"><p>s=&quot;abcdef&quot;，substr(4,10) 是什么？</p><details><summary>展开解析</summary><p>&quot;ef&quot;。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.8.2-string%E7%B1%BB%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%87%BD%E6%95%B0.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.8.2，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.8.1.html">← 上一讲</a><a href="1.2.9.1.html">下一讲 →</a></nav></main></body></html>

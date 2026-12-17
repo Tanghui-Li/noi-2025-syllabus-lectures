@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文件重定向、文件读写等操作 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.12.3-%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E3%80%81%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E7%AD%89%E6%93%8D%E4%BD%9C.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.12.3 · 难度 2</div><h1>文件重定向、文件读写等操作</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">标准流</a><a href="#chapter-2">程序内读写</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">怎样重复运行不同输入而无需手工键入？</p><p>文件重定向改变标准输入输出关联的文件。shell 中 &lt; 指定输入，&gt; 指定输出（通常截断），&gt;&gt; 追加。C++ 可用 freopen 或文件流，使用何种方式遵循题目要求。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">标准流</h2>
+<h3 id="不依赖输入位置的-ab-程序">不依赖输入位置的 A+B 程序</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.12.3-%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E3%80%81%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E7%AD%89%E6%93%8D%E4%BD%9C.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">#include &lt;iostream&gt;
+int main(){
+    int a,b;
+    if(!(std::cin&gt;&gt;a&gt;&gt;b)){
+        std::cerr&lt;&lt;&quot;invalid input\n&quot;;
+        return 1;
+    }
+    std::cout&lt;&lt;a+b&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<p>标准输入接收数据，标准输出给出答案，标准错误用于诊断。</p>
+<h3 id="同一程序读取文件">同一程序读取文件</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.12.3-%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E3%80%81%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E7%AD%89%E6%93%8D%E4%BD%9C.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ -std=c++17 main.cpp -o main
+printf &#x27;3 4\n&#x27; &gt; in.txt
+./main &lt; in.txt &gt; out.txt 2&gt; err.txt
+cat out.txt
+# 7</code></pre></div>
+<p>Bash 中 <code>&gt;</code> 截断<a class="term-first" href="1.1.8.html" title="通常尚需链接的编译及汇编产物。">目标文件</a>，<code>&gt;&gt;</code> 追加，<code>2&gt;</code> 重定向标准错误。<span class="term-explanations"><span class="term-explanation"><strong>目标文件：</strong>通常尚需链接的编译及汇编产物。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>./main &lt; input.txt &gt; output.txt 将 input.txt 提供给 cin 或 scanf，将标准输出写入 output.txt。freopen(&quot;input.txt&quot;,&quot;r&quot;,stdin) 也可在程序内部完成。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>./solve &lt; sample.in &gt; actual.out 让 shell 为标准流连接文件，程序内部仍使用 cin/cout。</p><p>也可用 freopen 重定向，但提交时须符合评测要求。cerr 是标准错误，普通 &gt; 不会同时重定向它。</p></div><div data-demo="1.2.12.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">程序内读写</h2>
+<h3 id="使用独立的文件流">使用独立的文件流</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.12.3-%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E3%80%81%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E7%AD%89%E6%93%8D%E4%BD%9C.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">ifstream in(&quot;in.txt&quot;);
+ofstream out(&quot;out.txt&quot;);
+int a,b;
+if(!in || !out || !(in&gt;&gt;a&gt;&gt;b)) return 1;
+out&lt;&lt;a+b&lt;&lt;&#x27;\n&#x27;;
+if(!out) return 1;</code></pre></div>
+<p>需要包含 fstream。文件流是独立对象；freopen 则可改变标准流的连接，并需检查返回值。</p>
+<h3 id="两种控制位置">两种控制位置</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.12.3-%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E3%80%81%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E7%AD%89%E6%93%8D%E4%BD%9C.pdf#page=5">PDF 第 5 页</a></div>
+<p>Shell 在程序启动时连接标准输入、输出和错误流。C++ 文件流在程序运行时显式打开路径。管道把左侧程序的标准输出接到右侧程序的标准输入。</p>
+<p>比赛使用标准流或指定文件名，应依据题目及当届比赛要求。</p>
+<h3 id="同时重定向输入与输出">同时重定向输入与输出</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.12.3-%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E3%80%81%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E7%AD%89%E6%93%8D%E4%BD%9C.pdf#page=6">PDF 第 6 页</a></div>
+<p>执行 <code>./main &lt; input.txt &gt; output.txt</code>，程序仍使用 cin 和 cout。标准输入来自文件，输出写入文件。</p>
+<p>cerr 对应的标准错误通常不随普通输出重定向改变。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.12.3-%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E3%80%81%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E7%AD%89%E6%93%8D%E4%BD%9C.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 将一个程序的输入、输出和错误信息分别重定向到三个文件，并检查输出。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>标准流重定向与测试</h3><div class="problem"><strong>问题</strong><p>程序使用 cin/cout。给定 case.in、case.ans，希望保存输出并检查是否一致。写出 Linux 终端流程。</p></div><p><strong>解法与推导。</strong>执行 ./solve &lt; case.in &gt; case.out，再用 diff -u case.ans case.out 查看差异。程序无需修改源码即可从文件读取。若使用 freopen，需在任何相关输入输出前按题目要求设置文件，并检查打开结果。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>把测试输入、输出和错误日志分开</h3><p>Linux shell 中 ./solve &lt; case.in &gt; answer.out 2&gt; debug.log 将标准输入、标准输出、标准错误分别连接三个文件。C++ 的 cout 写标准输出，cerr 常用于诊断；在竞赛提交版本中应移除大量调试日志。若连续多次运行并希望保留全部日志，重定向可使用 &gt;&gt; 追加；普通 &gt; 每次会截断已有目标文件。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>如果执行 ./main &gt; out.txt 两次，第二次通常怎样处理原内容？</p><details><summary>查看解析</summary><p>通常截断并覆盖；使用 &gt;&gt; 才是追加。</p></details></li><li><p>为什么不能将输出直接重定向到 case.ans？</p><details><summary>展开解析</summary><p>&gt; 会通常先截断目标文件，破坏标准答案。</p></details></li><li id="guided-practice"><p>out.txt 原有内容在 &gt; out.txt 后怎样？</p><details><summary>给我一点提示</summary><p>单个 &gt; 是覆盖重定向。</p></details><details><summary>看看答案</summary><p>通常先截断再写入。</p></details></li><li id="review-practice"><p>希望用 diff 检查答案，为什么要把调试信息放到 cerr？</p><details><summary>展开解析</summary><p>普通输出文件只应包含题目答案，错误流可单独保存以便定位。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.12.3-%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E3%80%81%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E7%AD%89%E6%93%8D%E4%BD%9C.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.12.3，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.12.2.html">← 上一讲</a><a href="1.2.13.1.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三目运算 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.4.5-%E4%B8%89%E7%9B%AE%E8%BF%90%E7%AE%97.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.4.5 · 难度 1</div><h1>三目运算</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">表达式选择</a><a href="#chapter-2">组合</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">只在两个值中选择时，条件运算符怎样工作？</p><p>条件<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a> cond ? a : b 根据 cond 只求值其中一个分支，并产生该分支转换后的结果。它适合表达简单的取值规则，可嵌套但复杂时应使用清晰的 if。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">表达式选择</h2>
+<h3 id="用表达式表示两种可能的值">用表达式表示两种可能的值</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.4.5-%E4%B8%89%E7%9B%AE%E8%BF%90%E7%AE%97.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">int m;
+if(a&gt;b) m=a;
+else m=b;
+int k=(a&gt;b ? a : b);</code></pre></div>
+<p>两段代码都计算两个整数的较大值。条件表达式可以直接作为初始化值。</p>
+<h3 id="只有被选择的分支执行">只有被选择的分支执行</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.4.5-%E4%B8%89%E7%9B%AE%E8%BF%90%E7%AE%97.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">int a=0,b=0;
+int x=true ? ++a : ++b;
+cout&lt;&lt;x&lt;&lt;&#x27; &#x27;&lt;&lt;a&lt;&lt;&#x27; &#x27;&lt;&lt;b; // 1 1 0
+bool ok=false;
+double y=ok ? 3 : 2.5;</code></pre></div>
+<p>第二个条件表达式的公共算术类型为 double。</p>
+<h3 id="条件表达式的公共类型">条件表达式的公共类型</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.4.5-%E4%B8%89%E7%9B%AE%E8%BF%90%E7%AE%97.pdf#page=4">PDF 第 4 页</a></div>
+<p>令 <code>bool p=true;</code>，表达式 <code>p ? 3 : 2.5</code> 类型为 double，值 3.0。若 p 为 false 则为 2.5。</p>
+<p>条件决定求值哪一支，两个分支类型共同决定表达式类型。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>int mx=a&gt;b?a:b; 得到两数较大者。abs 的简单整数逻辑可以写 x&gt;=0?x:-x，但最小有符号整数取反可能溢出。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>int m=a&gt;b?a:b; 先判断条件，然后仅求值所选分支。b!=0?a/b:0 在 b=0 时不会除零。</p><p>嵌套时用括号明确层次，如 x&lt;0?-1:(x==0?0:1)。若分支含多步修改或复杂读写，if/else 更易维护。</p></div><div data-demo="1.2.4.5"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">组合</h2>
+<h3 id="三个等级的选择">三个等级的选择</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.4.5-%E4%B8%89%E7%9B%AE%E8%BF%90%E7%AE%97.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">string grade=score&gt;=90 ? &quot;A&quot;
+             : (score&gt;=60 ? &quot;B&quot; : &quot;C&quot;);</code></pre></div>
+<p>条件运算符按右结合解析。复杂分支使用 if-else 便于加入多条语句。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.4.5-%E4%B8%89%E7%9B%AE%E8%BF%90%E7%AE%97.pdf#page=6">PDF 第 6 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 用条件运算符表达三个数中的较大值，再改写为 if-else 版本。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>条件表达式的分支类型</h3><div class="problem"><strong>问题</strong><p>比较 double y = ok ? 1 : 2.5; 和 int z = ok ? 1 : 2.5;。若 ok=false，分别得到什么？</p></div><p><strong>解法与推导。</strong>条件表达式的第二、第三操作数先决定公共类型，本例为 double。ok=false 时表达式值为 2.5；y 保存 2.5，z 随后转换为 int 得 2。只有被选中的分支会求值。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>条件表达式的类型怎样确定</h3><p>设 int a=3,b=2; double z=true?a/b:0.5;。虽然整个条件表达式具有 double 类型，真分支中的 a/b 仍先做整数除法得到 1，随后转换为 1.0。若希望得到 1.5，应写 true?double(a)/b:0.5。条件运算符会为两分支确定公共结果类型，但不会改变各分支内部早已确定的运算类型。 还有一个有趣的性质：若 flag 为布尔量、a 与 b 均为 int <span class="term-first" title="能够标识对象或函数的表达式类别，例如变量名。">左值</span>，(flag?a:b)=9 会修改被选中的那个对象。左值是指能够标识一个对象或函数的表达式；此处所选表达式仍指代原变量。<span class="term-explanations"><span class="term-explanation"><strong>左值：</strong>能够标识对象或函数的表达式类别，例如变量名。</span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>a=3,b=8，表达式 a&lt;b ? a+1 : b+1 的值？</p><details><summary>查看解析</summary><p>4，只计算 a+1。</p></details></li><li><p>写出避免 b=0 时执行 a/b 的表达式。</p><details><summary>展开解析</summary><p>b!=0 ? a/b : 0；但若业务上除零不合法，仍应按题意报告或处理该情况。</p></details></li><li id="guided-practice"><p>a=3,b=7，a&gt;b?a-b:b-a 等于？</p><details><summary>给我一点提示</summary><p>选择假分支。</p></details><details><summary>看看答案</summary><p>4。</p></details></li><li id="review-practice"><p>double z=false?1/0:2.5; 是否一定执行除零？</p><details><summary>展开解析</summary><p>不会求值未选中的真分支；<a class="term-first" href="1.1.8.html" title="将源程序翻译为目标代码的程序。">编译器</a>可能仍给出诊断。结果为 2.5。<span class="term-explanations"><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.4.5-%E4%B8%89%E7%9B%AE%E8%BF%90%E7%AE%97.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.4.5，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.4.4.html">← 上一讲</a><a href="1.2.4.6.html">下一讲 →</a></nav></main></body></html>

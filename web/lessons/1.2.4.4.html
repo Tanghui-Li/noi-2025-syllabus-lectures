@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>变量自增与自减运算 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.4.4 · 难度 1</div><h1>变量自增与自减运算</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">自增语义</a><a href="#chapter-2">表达式求值</a><a href="#chapter-3">使用规则</a><a href="#practice">练习</a><a href="#chapter-4">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">变量加一是计数和遍历中最常见的操作之一。写 ++i 或 i++ 都可以让 i 增加，但当<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>的值也被使用时，二者有区别。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p><p>前缀 ++x 先修改对象再产生新值，后缀 x++ 产生旧值并修改对象；-- 类似。单独作为语句时两种形式都使整数增减 1。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">自增语义</h2>
+<h3 id="使用场景">使用场景</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 自增和自减运算用于把变量增加或减少 1。<a class="term-first" href="1.4.4.1.html" title="从序列开头累计到各位置的和。">前缀和</a>后缀形式的结果值不同，理解求值顺序可避免复杂表达式中的错误。<span class="term-explanations"><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。 <a class="term-source" href="1.4.4.1.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="语法与语义">语法与语义</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>++x 是前缀自增：先把 x 增加 1，再产生表达式结果。</p></li>
+<li><p>x++ 是后缀自增：表达式结果是增加前的旧值，同时具有使 x 增加 1 的<a class="term-first" href="1.2.1.1.html" title="求值时对程序状态或外部环境产生的变化，例如赋值。">副作用</a>；旧值的计算先于该副作用。<span class="term-explanations"><span class="term-explanation"><strong>副作用：</strong>求值时对程序状态或外部环境产生的变化，例如赋值。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>– 与 ++ 对应，分别执行减 1 和加 1。</p></li>
+</ul>
+<h3 id="前缀与后缀的返回值">前缀与后缀的返回值</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>i 初始 3，执行 x=i++：x=3，i=4；执行 y=++i：y=5，i=5。</p></li>
+<li><p>–i 与 i– 以同样方式将变量减一。</p></li>
+<li><p>在同一表达式中多次修改同一变量易产生未定义或难以理解的求值行为，宜拆成语句。</p></li>
+</ul>
+<h3 id="前缀与后缀自增的差别">前缀与后缀自增的差别</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">int i = 3;
+int a = i++; // a=3，随后 i=4
+int b = ++i; // i=5，b=5</code></pre></div>
+<ul>
+<li><p>后缀 <code>i++</code> 的表达式值是自增前的值；前缀 <code>++i</code> 的表达式值是自增后的值。</p></li>
+<li><p>单独作为语句时，两者都使变量增加 1；对<a class="term-first" href="2.2.2.1.html" title="用于定位和遍历容器元素的抽象访问对象。">迭代器</a>等复杂类型，前缀形式通常避免生成旧值副本。<span class="term-explanations"><span class="term-explanation"><strong>迭代器：</strong>用于定位和遍历容器元素的抽象访问对象。 <a class="term-source" href="2.2.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>不要在同一表达式中对同一变量进行多个相互依赖的修改，避免求值顺序问题。</p></li>
+</ul>
+<h3 id="连续自增的结果">连续自增的结果</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=6">PDF 第 6 页</a></div>
+<p>初始 i=4，执行 <code>int a=i++; int b=++i;</code>。先取旧值 4 再改为 5，随后改为 6 再取新值。</p>
+<p>最终 a=4、b=6、i=6。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>int x=5; int a=x++; int b=++x;。第一句后 a=5、x=6，第二句后 b=7、x=7。复杂表达式中应避免对同一对象作无序的重复修改。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>int i=4; int a=i++; 执行后 a=4,i=5，因为后缀运算先提供旧值。int b=++i; 执行后 b=6,i=6，因为前缀运算提供增加后的值。</p><p>在普通 for 循环的更新位置，若不使用自增表达式的结果，++i 与 i++ 对整数循环效果相同。对同一变量的多次修改拆成清楚的语句，更容易判断执行次序。</p></div><div data-demo="1.2.4.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">表达式求值</h2>
+<h3 id="副作用与求值顺序">副作用与求值顺序</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>在 C++17 中，<code>i++ + i++</code> 的两个自增副作用彼此未定序，行为未定义。</p></li>
+<li><p><code>f(i++,i++)</code> 的两个<a class="term-first" href="1.2.9.1.html" title="调用函数时实际传入的表达式或值。">实参</a>初始化彼此不确定顺序但有先后关系；实参对应的旧值顺序未指定。<span class="term-explanations"><span class="term-explanation"><strong>实参：</strong>调用函数时实际传入的表达式或值。 <a class="term-source" href="1.2.9.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>将需要明确次序的操作拆成独立语句，可以使计算过程与程序意图一致。</p></li>
+</ul>
+<h3 id="表达式的求值顺序">表达式的求值顺序</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p><code>i++ + i++</code>：两个加法操作数对同一对象的修改未排序，行为未定义。</p></li>
+<li><p><code>f(i++,i++)</code>：C++17 起两个实参的求值彼此不交错，但顺序未指定；从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">i=3</annotation></semantics></math> 开始可能调用 <code>f(3,4)</code> 或 <code>f(4,3)</code>。</p></li>
+<li><p>单独执行 <code>++i;</code> 或 <code>i++;</code> 对内置整数有相同的状态效果（未溢出时）。</p></li>
+</ul>
+<p>练习：预测 <code>int j=2; int a=j++; int b=–j;</code> 的最终变量值。</p>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="cpp">int i=3;
+int a=i++; // a=3, i=4
+int b=++i; // i=5, b=5
+for(int j=0;j&lt;n;++j) { /* ... */ }</code></pre></div>
+<h3 id="读程序与预测结果">读程序与预测结果</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>令 i=3，执行 a=i++ 后 a=3、i=4；执行 b=++i 后 i=5、b=5。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">使用规则</h2>
+<h3 id="使用规则-1">使用规则</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>单独写 ++i 和 i++ 都会使 i 增加 1。</p></li>
+<li><p>在循环更新表达式中通常写 ++i，表达意图清楚。</p></li>
+<li><p>避免在同一表达式中多次修改同一个变量，以免产生难以理解或未定义的求值行为。</p></li>
+</ul>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>不要把 i++ 和 ++i 的结果值混为一谈。</p></li>
+<li><p>避免在一个复杂表达式里多次修改同一变量。</p></li>
+<li><p>迭代器前缀自增通常比后缀自增更适合作为通用写法。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 手工推演包含前缀和后缀自增的三条语句，写出每一步变量值。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>迭代器增量的语义</h3><div class="problem"><strong>问题</strong><p>考虑 int x=3; int y=x++; int z=++x; 逐句列出对象变化，再讨论 for 循环中 ++i 和 i++ 的区别。</p></div><p><strong>解法与推导。</strong>第一条赋值后 y=3、x=4；第二条后 z=5、x=5。对于普通整数且结果未被使用，两种增量写法都推进循环变量；对于某些用户定义迭代器，后缀形式还需返回旧值副本。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>把修改与读取拆开</h3><p>for 循环中的 ++i 与 i++ 在未使用结果时对整数效果相同。若把多个自增放进同一表达式，可能涉及求值顺序，甚至<a class="term-first" href="1.2.2.1.html" title="语言标准对程序此种行为不规定结果，例如有符号整数溢出。">未定义行为</a>；应拆为单独语句。比如 int a=i; ++i; 明确表示先保存旧值再递增。<span class="term-explanations"><span class="term-explanation"><strong>未定义行为：</strong>语言标准对程序此种行为不规定结果，例如有符号整数溢出。 <a class="term-source" href="1.2.2.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>int i=0; cout&lt;&lt;i++; 随后 i 是多少，输出什么？</p><details><summary>查看解析</summary><p>输出 0，随后 i=1。</p></details></li><li><p>为什么应避免在单个复杂表达式中反复修改同一个变量？</p><details><summary>展开解析</summary><p>求值次序与序列关系需要逐项分析，可能造成未定义行为或依赖特定语义，拆分语句更易验证。</p></details></li><li id="guided-practice"><p>int x=10; int y=--x; int z=x--; 最后 x,y,z 是多少？</p><details><summary>给我一点提示</summary><p>依次执行两条声明。</p></details><details><summary>看看答案</summary><p>x=8，y=9，z=9。</p></details></li><li id="review-practice"><p>i=4，执行 int a=i++; int b=++i; 后三者？</p><details><summary>展开解析</summary><p>a=4,b=6,i=6。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考资料</h2><div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/1.2.4.4-%E5%8F%98%E9%87%8F%E8%87%AA%E5%A2%9E%E4%B8%8E%E8%87%AA%E5%87%8F%E8%BF%90%E7%AE%97.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.4.4，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.4.3.html">← 上一讲</a><a href="1.2.4.5.html">下一讲 →</a></nav></main></body></html>

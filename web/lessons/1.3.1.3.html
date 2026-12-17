@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>队列 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.1.3 · 难度 3</div><h1>队列</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">队列模型</a><a href="#chapter-2">循环数组</a><a href="#chapter-3">缓存模拟</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">排队买票时，先到的人通常先接受服务。队列把这种顺序写进数据结构，<a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">广度优先搜索</a>就会利用它。<span class="term-explanations"><span class="term-explanation"><strong>广度优先搜索：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p><p>队列<span class="term-first" title="最先加入的元素最先被移出。">先进先出</span>，队尾入队、队首出队。<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>实现可维护循环<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>，避免每次出队搬动元素。使用额外计数或空一格区分满与空。<span class="term-explanations"><span class="term-explanation"><strong>先进先出：</strong>最先加入的元素最先被移出。</span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">队列模型</h2>
+<h3 id="按到达顺序处理任务">按到达顺序处理任务</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=2">PDF 第 2 页</a></div>
+<p>三个任务依次到达：A、B、C；处理完成 A 后，新任务 D 到达。下一项应处理什么？</p>
+<div class="center">
+
+</div>
+<p>队列（FIFO）从队尾加入，从队首删除。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.1.3-002.png" alt="按到达顺序处理任务" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="队列的操作">队列的操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p><code>push</code>：加入队尾；</p></li>
+<li><p><code>front</code>：读取队首；</p></li>
+<li><p><code>pop</code>：移除队首；</p></li>
+<li><p><code>empty</code>、<code>size</code>：判断空队列、读取元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>。<span class="term-explanations"><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<p>若每次删除队首都搬动其余数组元素，需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>；能否仅移动下标？</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>长度为 5 的循环数组，尾<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>在 4，插入后变为 (4+1)%5=0；逻辑顺序跨越物理末尾。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>依次加入 A、B、C，front 为 A，back 为 C。取出 A 后加入 D，队列为 B、C、D。</p><p>数组实现可记录 head 与 tail，循环队列通过取模复用空间，避免出队后移动全部元素。</p></div><div data-demo="1.3.1.3"></div></div><div class="worked-example" id="worked-example"><h3>实现定长循环队列</h3><div class="problem"><strong>问题</strong><p>容量 5 的循环队列初始 head=0、size=0。依次入队 1、2、3、4，出队 3 次，再入队 5、6、7，写出最终物理位置和逻辑序列。</p></div><p><strong>解法与推导。</strong>前三次出队后 head=3、size=1，元素 4 位于下标 3；新元素分别写入 (head+size)%5，即 4、0、1。最终逻辑序列 4,5,6,7，物理槽位下标 0、1、3、4 分别保存 6、7、4、5。size 用于区分空与满。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>循环队列的满空判定</h3><p>长度 cap 的数组可用 head、size 表示队列；尾端位置为 (head+size)%cap，满时 size=cap，空时 size=0。取出队首后 head 前进一格。与单纯比较头尾指针相比，额外 size 可以使用全部 cap 个位置。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">循环数组</h2>
+<h3 id="移动下标与复用空间">移动下标与复用空间</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+
+</div>
+<p>容量为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>，队首下标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>、元素数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>。第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 个元素位于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>+</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>N</mi></mrow></mrow><annotation encoding="application/x-tex">(h+j)\bmod N</annotation></semantics></math>；下次插入位于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>+</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>N</mi></mrow></mrow><annotation encoding="application/x-tex">(h+s)\bmod N</annotation></semantics></math>。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.1.3-004.png" alt="移动下标与复用空间" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="循环队列实现">循环队列实现</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">int a[N], h=0, s=0;
+bool push(int x){
+    if(s==N) return false;
+    a[(h+s)%N]=x; ++s;
+    return true;
+}
+bool pop(){
+    if(s==0) return false;
+    h=(h+1)%N; --s;
+    return true;
+}
+int front(){ return a[h]; } // s&gt;0</code></pre></div>
+<p>每次操作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>，通过元素数区分队满和队空。</p>
+<h3 id="环形队列绕回的例子">环形队列绕回的例子</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=6">PDF 第 6 页</a></div>
+<p>容量为 4，用 head 和 size 表示队列。依次插入 7、8、9，删除 7、8，再插入 10、11、12。</p>
+<p>此时 head=2，size=4，逻辑顺序为 9、10、11、12，实际下标为 2、3、0、1。</p>
+<p>插入位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi><mo>+</mo><mi>s</mi><mi>i</mi><mi>z</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>4</mn></mrow></mrow><annotation encoding="application/x-tex">(head+size)\bmod4</annotation></semantics></math>，满队列先禁止插入。</p>
+<h3 id="使用-stdqueue">使用 std::queue</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">queue&lt;int&gt; q;
+q.push(10); q.push(20); q.push(30);
+while(!q.empty()){
+    cout&lt;&lt;q.front()&lt;&lt;&#x27; &#x27;;
+    q.pop();
+}</code></pre></div>
+<p>输出 10 20 30。队列适合保存等待处理的任务和 BFS 的待访问顶点。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">缓存模拟</h2>
+<h3 id="p1540机器翻译">P1540：机器翻译</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=8">PDF 第 8 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P1540">P1540 机器翻译</a>：<a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>最多保存 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> 个词；词已在内存时直接读取，否则查词典，若内存满就淘汰最早进入的词。 容量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">M=2</annotation></semantics></math>，词序列 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1,2,1,3,2</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p>
+<div class="center">
+
+</div>
+<p>总共查询词典 3 次；命中时进入顺序保持不变。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.1.3-008.png" alt="P1540：机器翻译" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="队列与集合配合">队列与集合配合</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="cpp">queue&lt;int&gt; q;
+unordered_set&lt;int&gt; in;
+int ans=0;
+for(int x:words){
+    if(in.count(x)) continue;
+    ++ans;
+    if((int)q.size()==M){
+        in.erase(q.front()); q.pop();
+    }
+    q.push(x); in.insert(x);
+}</code></pre></div>
+<p>这里假设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">M\ge1</annotation></semantics></math>。哈希集合用于快速判断词是否在内存，队列决定淘汰谁。也可按词编号范围使用布尔数组。</p>
+</section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>入队 1、2、3，出队两次再入队 4，剩余顺序？</p><details><summary>查看解析</summary><p>3、4。</p></details></li><li><p>队列已满时<a class="term-first" href="2.2.2.1.html" title="有效区间结束之后的位置，用于比较和边界表示，不可解引用。">尾后位置</a>等于 head，怎样与空队列区分？<span class="term-explanations"><span class="term-explanation"><strong>尾后位置：</strong>有效区间结束之后的位置，用于比较和边界表示，不可解引用。 <a class="term-source" href="2.2.2.1.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>同时保存 size 或使用额外空槽；若使用 size，满为 size==capacity，空为 size==0。</p></details></li><li id="guided-practice"><p>入队 5、8，出队一次，再入队 3、9，随后连续出队的顺序？</p><details><summary>给我一点提示</summary><p>始终从队首取。</p></details><details><summary>看看答案</summary><p>8、3、9。</p></details></li><li id="review-practice"><p>cap=4,head=3,size=2，元素所在位置？</p><details><summary>展开解析</summary><p>3、0。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.3.1.3-%E9%98%9F%E5%88%97.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.1.3，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.1.2.html">← 上一讲</a><a href="1.3.2.1.html">下一讲 →</a></nav></main></body></html>

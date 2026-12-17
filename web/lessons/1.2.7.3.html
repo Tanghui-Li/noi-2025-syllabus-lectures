@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二维数组与多维数组 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.7.3 · 难度 3</div><h1>二维数组与多维数组</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">表格表示</a><a href="#chapter-2">网格应用</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">把教室座位画成表格，每个座位都由行号和列号定位。二<a class="term-first" href="3.4.3.3.html" title="有限维向量空间任意一组基中向量的个数。">维数</a>组提供了同样的访问方式。<span class="term-explanations"><span class="term-explanation"><strong>维数：</strong>有限维向量空间任意一组基中向量的个数。 <a class="term-source" href="3.4.3.3.html">详见本术语课程</a></span></span></p><p>多维数组是<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>的数组。int a[3][4] 包含 3 个长度为 4 的 int 数组，按行连续存储。<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> a[i][j] 的元素偏移为 i*4+j。遍历通常外层行、内层列。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">表格表示</h2>
+<h3 id="三行四列表格">三行四列表格</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=2">PDF 第 2 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>7</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>8</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>11</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>12</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A=\begin{pmatrix}1&amp;2&amp;3&amp;4\\5&amp;6&amp;7&amp;8\\9&amp;10&amp;11&amp;12\end{pmatrix}</annotation></semantics></math> 采用从 0 开始的下标，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">A_{1,2}=7</annotation></semantics></math>。第一个下标表示行，第二个表示列。</p>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">const int R=3,C=4;
+int a[R][C];
+for(int i=0;i&lt;R;++i)
+  for(int j=0;j&lt;C;++j) cin&gt;&gt;a[i][j];</code></pre></div>
+<h3 id="矩阵下标与遍历顺序">矩阵下标与遍历顺序</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>二维数组 a[2][3] 有 2 行 3 列；a[1][2] 为第二行第三列。</p></li>
+<li><p>按行遍历时外层控制行号，内层控制列号；一共访问 6 次。</p></li>
+<li><p>转置后的 b 有 3 行 2 列，赋值 b[j][i]=a[i][j]；行列范围随之交换。</p></li>
+</ul>
+<h3 id="二维数组的行列映射">二维数组的行列映射</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>二维数组可理解为“数组的数组”；C++ 内置二维数组按行连续存储。</p></li>
+<li><p>对 <code>int a[R][C]</code>，元素 <code>a[i][j]</code> 的线性偏移为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>C</mi><mo>+</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">iC+j</annotation></semantics></math>，合法范围为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>&lt;</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">0\le i&lt;R</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>j</mi><mo>&lt;</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">0\le j&lt;C</annotation></semantics></math>。</p></li>
+<li><p>遍历<a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a>通常外层<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>行、内层枚列；若矩阵很大，按行访问更符合连续<a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>布局。<span class="term-explanations"><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="code-box"><pre><code class="cpp">for (int i=0;i&lt;R;++i)
+  for (int j=0;j&lt;C;++j)
+    cin &gt;&gt; a[i][j];</code></pre></div>
+<h3 id="从编号恢复坐标">从编号恢复坐标</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=6">PDF 第 6 页</a></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">3\times4</annotation></semantics></math> 网格的零基格子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(r,c)</annotation></semantics></math> 编号 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>r</mi><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">4r+c</annotation></semantics></math>。编号 9 对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,1)</annotation></semantics></math>。</p>
+<p>网格 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 可用一维数组保存标记，但四邻域仍须分别检查行与列，避免跨行相连。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>矩阵转置满足 b[j][i]=a[i][j]，原 2×3 变为 3×2；原生数组可使用固定上界，动态大小可使用 vector&lt;vector&lt;int&gt;&gt;。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>三行四列网格的 0 基坐标从 (0,0) 到 (2,3)。若用一维数组存储，位置 (r,c) 的编号为 4r+c，(1,2) 对应 6。</p><p>检查四邻居时可用 dr={−1,1,0,0} 和 dc={0,0,−1,1}，先检查新坐标合法再访问。</p></div><div data-demo="1.2.7.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">网格应用</h2>
+<h3 id="访问四邻域">访问四邻域</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">int dx[] = {1,-1,0,0}, dy[] = {0,0,1,-1};
+for (int k = 0; k &lt; 4; ++k) {
+  int x = i+dx[k], y = j+dy[k];
+  if (0 &lt;= x &amp;&amp; x &lt; R &amp;&amp; 0 &lt;= y &amp;&amp; y &lt; C)
+    std::cout &lt;&lt; a[x][y] &lt;&lt; &#x27; &#x27;;
+}</code></pre></div>
+<p>先验证坐标，再访问数组。此方法将在泛洪算法中使用。</p>
+<h3 id="多维存储的规模">多维存储的规模</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=8">PDF 第 8 页</a></div>
+<p>三维数组 <code>a[X][Y][Z]</code> 有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi><mi>Z</mi></mrow><annotation encoding="application/x-tex">XYZ</annotation></semantics></math> 个元素，线性位置为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mi>Y</mi><mo>+</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>Z</mi><mo>+</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">(iY+j)Z+k</annotation></semantics></math>。嵌套 vector 的各行分别分配空间，不保证所有行连续。</p>
+<h3 id="行为与限制">行为与限制</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>分析</span> 遍历 R<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>C 矩阵为 O(RC)；内置数组空间 O(RC)。</p>
+</div>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 读入一个 n<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>m 矩阵，输出每行的和以及每列的和。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5731">洛谷例题：P5731</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5731">P5731：蛇形方阵</a></p>
+</div>
+<ul>
+<li><p>题目任务：按蛇形顺序填充方阵。</p></li>
+<li><p>知识点应用：二维数组下标与方向变化用于模拟矩阵填充。</p></li>
+<li><p>解题切入：维护当前位置和方向，遇到边界或已填位置时转向。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>矩阵中的邻居与下标转换</h3><div class="problem"><strong>问题</strong><p>在 H×W 网格中给出单元 (r,c) 的四邻接位置，用一维数组存储网格。推导下标及其逆映射。</p></div><p><strong>解法与推导。</strong>0 基下标 k=rW+c；逆映射 r=k/W,c=k%W。四邻接为 (r±1,c),(r,c±1)，必须先检查 0≤r&lt;H、0≤c&lt;W 再映射。仅检查一维下标是否在范围内不能防止跨行误邻接。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>二维数组的遍历顺序</h3><p>C++ 原生二维数组按行连续存放。在同样的计算量下，按行从左到右访问通常比跨行访问更符合<span class="term-first" title="程序在短时间内重复或相邻访问数据时，更易利用高速缓存的性质。">缓存局部性</span>，即短时间内访问相邻存储位置。程序的<a class="term-first" href="2.4.1.1.html" title="忽略常数系数和低阶项后描述资源消耗随输入规模增长的趋势。">渐近复杂度</a>仍可能相同，但运行常数不同。动态二维 vector 的每行则可能独立分配。<span class="term-explanations"><span class="term-explanation"><strong>缓存局部性：</strong>程序在短时间内重复或相邻访问数据时，更易利用高速缓存的性质。</span><span class="term-explanation"><strong>渐近复杂度：</strong>忽略常数系数和低阶项后描述资源消耗随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>a[3][4] 中 a[2][1] 的元素偏移是多少？</p><details><summary>查看解析</summary><p>2×4+1=9。</p></details></li><li><p>W=5，k=13 的行列坐标是多少？</p><details><summary>展开解析</summary><p>(2,3)。</p></details></li><li id="guided-practice"><p>3×4 网格的右下角有哪些合法四邻居？</p><details><summary>给我一点提示</summary><p>分别试上下左右四个方向。</p></details><details><summary>看看答案</summary><p>(1,3)、(2,2)。</p></details></li><li id="review-practice"><p>3×4 数组 a[1][2] 在平坦行优先数组中的位置？</p><details><summary>展开解析</summary><p>0 基编号 1×4+2=6。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.7.3-%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.7.3，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.7.2.html">← 上一讲</a><a href="1.2.8.1.html">下一讲 →</a></nav></main></body></html>
