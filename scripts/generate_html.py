@@ -8,14 +8,12 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from urllib.parse import unquote, quote
+from urllib.parse import quote
 from compose_html import compose
 from web_terms import load_guided, load_review, load_glossary, annotate_article
 from pdf_web import math_chapters, web_math_tex, pdf_coverage
 from layout import TEX, SUPPLEMENTS, DATA, PROGRAMS, ASSETS
 from lesson_page import catalogue, load_basics, load_template
-
-NAME = 'NOI大纲（2025版）'
 
 def escape(s):
     return html.escape(s, quote=True)

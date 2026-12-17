@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from layout import ROOT, DATA, PROGRAMS
-from lesson_page import load_basics, basic_fragments
+from lesson_page import load_basics
 from web_terms import load_guided, load_review
 from pdf_web import MATH_IDS
 
@@ -122,9 +122,8 @@ def validate_page(root,item,guided,review,basics):
     # links. These checks ensure the authored content itself survived rendering.
     visible=''.join(p.text)
     basic=basics[item['id']]
-    if not basic.get('rich_html'):
-        for field in ('principle','example','question','answer'):
-            assert basic[field] in visible,(path,'basic text not preserved',field)
+    for field in ('principle','example','question','answer'):
+        assert basic[field] in visible,(path,'basic text not preserved',field)
     authored=guided[item['id']]
     for value in [authored['lead'],*authored['paragraphs'],authored['question'],authored['hint'],authored['answer']]:
         assert value in visible,(path,'guided text not preserved',value[:45])

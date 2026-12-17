@@ -38,21 +38,15 @@ def load_basics(root,ids):
     if set(data)!=ids:
         raise RuntimeError(f'Basic content coverage mismatch: {set(data)^ids}')
     for ident,item in data.items():
-        if set(item)-FIELDS-{'eyebrow_suffix','eyebrow_override','rich_html'} or not FIELDS<=set(item):
+        if set(item)-FIELDS-{'eyebrow_suffix'} or not FIELDS<=set(item):
             raise RuntimeError(f'{ident}: invalid basic content fields')
         if any(not isinstance(item[k],str) or not item[k].strip() for k in FIELDS):
             raise RuntimeError(f'{ident}: empty basic content')
-        if 'rich_html' in item and item['rich_html'] is not True:
-            raise RuntimeError(f'{ident}: invalid rich_html marker')
-        for k in ('eyebrow_suffix','eyebrow_override'):
-            if k in item and (not isinstance(item[k],str) or not item[k]):
-                raise RuntimeError(f'{ident}: invalid eyebrow')
+        if 'eyebrow_suffix' in item and (not isinstance(item['eyebrow_suffix'],str) or not item['eyebrow_suffix']):
+            raise RuntimeError(f'{ident}: invalid eyebrow suffix')
     return data
 
 def basic_fragments(ident,item):
-    # Most entries are plain text; preserve exceptional authored inline markup.
-    if item.get('rich_html'):
-        return item['principle'],item['example']+f'<div data-demo="{ident}"></div>',item['question']+item['answer']
     p=lambda s:'<p>'+html.escape(s,quote=True)+'</p>'
     return (p(item['principle']),p(item['example'])+f'<div data-demo="{ident}"></div>',
             p(item['question'])+'<details><summary>查看解析</summary>'+p(item['answer'])+'</details>')
@@ -61,7 +55,7 @@ def load_template(root):
     return Template((root/SITE/'templates'/'lesson.html').read_text(encoding='utf-8').strip())
 
 def render_page(template,entry,basic,article):
-    eyebrow=basic.get('eyebrow_override',entry['eyebrow']+basic.get('eyebrow_suffix',''))
+    eyebrow=entry['eyebrow']+basic.get('eyebrow_suffix','')
     return template.substitute(name=NAME,title=html.escape(entry['title'],quote=True),
                                pdf=html.escape(entry['pdf'],quote=True),
                                eyebrow=html.escape(eyebrow,quote=True),
