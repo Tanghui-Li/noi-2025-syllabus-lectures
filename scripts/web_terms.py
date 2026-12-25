@@ -1,14 +1,13 @@
 """Build-time terminology annotation; shared definitions stay in one registry."""
 import html
 from html.parser import HTMLParser
-import json
 import re
-from layout import DATA
+from layout import DATA, read_json
 
 GUIDED_FIELDS={'lead','paragraphs','question','hint','answer'}
 
 def load_guided(root,ids):
-    guided=json.loads((root/DATA/'guided.json').read_text(encoding='utf-8'))
+    guided=read_json(root/DATA/'guided.json')
     if set(guided)!=ids:
         raise RuntimeError(f'Guided coverage mismatch: {sorted(ids-set(guided))}; {sorted(set(guided)-ids)}')
     for ident,item in guided.items():
@@ -23,7 +22,7 @@ def load_guided(root,ids):
     return guided
 
 def load_review(root,ids):
-    reviewed=json.loads((root/DATA/'review.json').read_text(encoding='utf-8'))
+    reviewed=read_json(root/DATA/'review.json')
     for ident,item in reviewed.items():
         if ident not in ids or not isinstance(item,dict) or set(item)!={'title','body','question','answer'}:
             raise RuntimeError(f'{ident}: invalid application fields')
@@ -32,7 +31,7 @@ def load_review(root,ids):
     return reviewed
 
 def load_glossary(root,ids):
-    entries=json.loads((root/DATA/'glossary.json').read_text(encoding='utf-8'))
+    entries=read_json(root/DATA/'glossary.json')
     aliases={}
     errors=[]
     for item in entries:

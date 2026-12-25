@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Compile the complete teaching examples and verify every declared sample."""
 import concurrent.futures
-import json
 import subprocess
 import tempfile
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from layout import ROOT, PROGRAMS as PROGRAM_PATH
+from catalogue import load_catalogue
+from content_data import load_examples
 from web_program_oracles import cases, matches, ROUNDS
 
 PROGRAMS=ROOT/PROGRAM_PATH
@@ -30,7 +31,7 @@ def verify_one(item):
     return len(example['tests'])
 
 if __name__=='__main__':
-    examples=json.loads((PROGRAMS/'examples.json').read_text(encoding='utf-8'))
+    examples=load_examples(ROOT,{x['id'] for x in load_catalogue(ROOT)})
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         n=sum(pool.map(verify_one,examples.items()))
     print(f'{len(examples)} 份完整程序、{n} 组样例和 {len(examples)*ROUNDS} 组独立对拍全部通过。')

@@ -2,6 +2,7 @@
 
 Published URLs are independent of this source layout.
 """
+import json
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,3 +60,15 @@ def changed_lectures(current, old, available_pdfs):
     return [path for name,(path,sha) in sorted(now.items())
             if shared or name not in before or sha != before[name][1]
             or 'pdf/'+PurePosixPath(name).with_suffix('.pdf').name not in available_pdfs]
+
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'duplicate JSON key: {key}')
+        result[key] = value
+    return result
+
+def read_json(path):
+    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_keys)
+

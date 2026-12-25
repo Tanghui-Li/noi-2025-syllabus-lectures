@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
 """Validate authored web data before expensive compilation."""
 from pathlib import Path
-import json
 import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from layout import ROOT, SITE, MATH, DATA, TEX, SUPPLEMENTS, PROGRAMS, ASSETS
+from layout import ROOT, SITE, MATH, DATA, TEX, SUPPLEMENTS, PROGRAMS, ASSETS, read_json
 from web_terms import load_guided,load_review,load_glossary,annotate_article
 from pdf_web import MATH_IDS,web_math_tex
-from lesson_page import catalogue, load_basics, load_template, basic_fragments, render_page
+from lesson_page import load_basics, load_template, basic_fragments, render_page
+from catalogue import load_catalogue, render_index
+from content_data import load_deeper, load_examples, load_supplement
 
-index=(ROOT/SITE/'index.html').read_text(encoding='utf-8')
-ids=set(re.findall(r'<span class="number">([^<]+)</span>',index))
+entries=load_catalogue(ROOT)
+ids={x['id'] for x in entries}
 assert len(ids)==277
-rows=re.findall(r'<article class="lecture".*?</article>',index,re.S)
-assert len(rows)==277
-for row in rows:
-    ident=re.search(r'<span class="number">([^<]+)</span>',row).group(1)
-    assert re.search(r'<a class="lecture-title" href="'+re.escape(f'web/lessons/{ident}.html')+r'">.+?</a>',row,re.S),ident
-    assert len(re.findall(r'<a\b',row))==2 and re.search(r'<a href="pdf/[^"]+"[^>]*>PDF</a>',row),ident
+assert render_index(ROOT,entries,12345).count('12345 页')==1
 guided=load_guided(ROOT,ids)
 glossary=load_glossary(ROOT,ids)
 assert set(guided)==ids
@@ -55,14 +51,14 @@ assert web_math_tex(r'2S_{\rm signed}')==r'2S_{\mathrm{signed}}'
 assert not (ROOT/'web').exists()
 assert not list(ROOT.glob('*.tex'))
 assert not (ROOT/'index.html').exists()
+assert not (ROOT/SITE/'index.html').exists()
 assert not list((ROOT/'content'/'html').rglob('*.html'))
 basics=load_basics(ROOT,ids)
-entries=catalogue(index)
 template=load_template(ROOT)
 for entry in entries:
     ident=entry['id']
     parts=basic_fragments(ident,basics[ident])
-    shell=render_page(template,entry,basics[ident],''.join(parts))
+    shell=render_page(template,entry,''.join(parts))
     assert shell.count(f'data-demo="{ident}"')==1,ident
     assert 'NOI 2025' not in shell,ident
     assert 'PDF 讲稿' in shell,ident
@@ -71,7 +67,8 @@ assert {p.name.split('-',1)[0] for p in (ROOT/TEX).glob('*.tex')}==ids
 assert len(list((ROOT/TEX).glob('*.tex')))==len(ids)
 assert {p.name for p in (ROOT/ASSETS).iterdir()}=={'course.css','course.js','advanced.js','labs.js','math-labs.js'}
 
-examples=json.loads((ROOT/PROGRAMS/'examples.json').read_text(encoding='utf-8'))
-assert set(examples)=={p.stem for p in (ROOT/PROGRAMS).glob('*.cpp')}
-assert set(examples)<=ids
-assert set(json.loads((ROOT/DATA/'deeper.json').read_text(encoding='utf-8')))<=ids
+examples=load_examples(ROOT,ids)
+deeper=load_deeper(ROOT,ids)
+for ident in ids:
+    load_supplement(ROOT,ident)
+print(f'{len(ids)} 讲基础数据和例题、{len(deeper)} 个深入专题、{len(examples)} 份程序数据通过完整预检。')

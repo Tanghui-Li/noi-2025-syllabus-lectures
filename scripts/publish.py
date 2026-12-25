@@ -41,8 +41,19 @@ def blobs_at(revision):
     return result
 
 
+def clean_source():
+    if git('status','--porcelain','--untracked-files=normal').strip():
+        raise RuntimeError('构建要求干净的 Git 工作区；请先提交源文件修改。')
+    return git('rev-parse','HEAD').decode().strip()
+
+def read_plan():
+    plan=json.loads(PLAN.read_text(encoding='utf-8'))
+    if clean_source()!=plan['source']:
+        raise RuntimeError('源版本已变化，请重新执行 prepare。')
+    return plan
+
 def prepare():
-    current = git('rev-parse', 'HEAD').decode().strip()
+    current = clean_source()
     # An absent branch is normal on the first run. Network errors must fail the job.
     remote = git('ls-remote', '--heads', 'origin', REF).decode().split()
     previous = remote[0] if remote else ''
@@ -92,13 +103,12 @@ def compile_one(name):
 
 
 def build():
-    plan = json.loads(PLAN.read_text(encoding='utf-8'))
+    plan = read_plan()
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(4, os.cpu_count() or 1))) as pool:
         list(pool.map(compile_one, plan['todo']))
     # Only generated PDFs/HTML, runtime assets and reader-facing documentation.
     # TeX and authoring sources belong exclusively to main.
-    for name in ('index.html','.nojekyll'):
-        shutil.copy2(ROOT/SITE/name, PUBLIC/name)
+    shutil.copy2(ROOT/SITE/'.nojekyll',PUBLIC/'.nojekyll')
     for name in ('README.md','CHANGELOG.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md'):
         shutil.copy2(ROOT/name, PUBLIC/name)
     build_html(ROOT, PUBLIC)
@@ -109,7 +119,9 @@ def build():
 def store():
     # Only the generated branch is replaced, so it keeps a single current snapshot.
     # Never touch the main branch or add ignored PDFs to its index.
-    plan = json.loads(PLAN.read_text(encoding='utf-8'))
+    plan = read_plan()
+    if (PUBLIC/'.source-commit').read_text(encoding='utf-8').strip()!=plan['source']:
+        raise RuntimeError('发布目录与构建计划版本不一致')
     env = dict(os.environ, GIT_INDEX_FILE=str(BUILD/'publish.index'),
                GIT_AUTHOR_NAME='github-actions[bot]', GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com',
                GIT_COMMITTER_NAME='github-actions[bot]', GIT_COMMITTER_EMAIL='41898282+github-actions[bot]@users.noreply.github.com')

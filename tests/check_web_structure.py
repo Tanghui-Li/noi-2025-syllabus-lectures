@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Validate the assembled textbook, navigation and local lesson resources."""
 import json
+import html
 import re
 import sys
 import traceback
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from layout import ROOT, DATA, PROGRAMS
 from lesson_page import load_basics
+from catalogue import load_catalogue, render_index
+from content_data import load_deeper, load_examples, load_supplement
 from web_terms import load_guided, load_review
 from pdf_web import MATH_IDS
 
@@ -17,7 +20,6 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.ids=set()
-        self.links=[]
         self.toc=[]
         self.in_toc=False
         self.articles=0
@@ -44,11 +46,6 @@ class Page(HTMLParser):
         if tag=='a' and 'href' in a:
             if self.in_toc:
                 self.toc.append(a['href'])
-            self.links.append(a['href'])
-        if tag in ('script','img') and 'src' in a:
-            self.links.append(a['src'])
-        if tag=='link' and 'href' in a:
-            self.links.append(a['href'])
         if tag=='h2':
             self.heading=[]
             self.heading_attrs=a
@@ -93,7 +90,7 @@ def self_test():
             assert bad.legacy_headings==[title],fixture
     print('章节回归测试通过：合法原理章节保留，旧模板板块仍被拒绝。')
 
-def validate_page(root,item,guided,review,basics):
+def validate_page(root,item,guided,review,basics,deeper,programs):
     path=root/'web/lessons'/f'{item["id"]}.html'
     p=Page()
     source=path.read_text(encoding='utf-8')
@@ -109,7 +106,8 @@ def validate_page(root,item,guided,review,basics):
             assert f'math-{n}' in p.ids and f'#math-{n}' in p.toc,(path,'math anchor',n,p.toc)
     else:
         assert item['math_chapters']==0,path
-    assert 'NOIPDFFRAMETOKEN' not in source,path
+    assert not re.search(r'NOI(?:PDFFRAME|CODE|GRAPHIC)TOKEN\d+END',source),path
+    assert len(source.encode('utf-8'))==item['html_bytes'],path
     assert {'practice','worked-example'}<=p.ids,path
     assert p.exercise_count>=2,path
     assert not p.legacy_headings,(path,p.legacy_headings)
@@ -135,19 +133,24 @@ def validate_page(root,item,guided,review,basics):
             assert value in visible,(path,'review text not preserved',value[:45])
     else:
         assert item['id'] not in review,path
+    title,question,answer,exercise,solution,_=load_supplement(ROOT,item['id'])
+    for value in (title,question,answer,exercise,html.unescape(solution)):
+        assert value in visible,(path,'supplement text not preserved',value[:45])
     if item['extension']:
         assert 'extension' in p.ids,path
+        ext=deeper[item['id']]
+        for value in (ext['title'],*ext['paragraphs']):
+            assert value in visible,(path,'extension text not preserved',value[:45])
     if item['complete_program']:
         assert 'complete-program' in p.ids,path
-    # Check the assets and cross-lesson links under the repository's control.
-    # External reference links are intentionally excluded.
-    for link in p.links:
-        u=urlsplit(link)
-        if u.scheme or u.netloc or not u.path:
-            continue
-        target=(path.parent/unquote(u.path)).resolve()
-        if target.is_relative_to(root) and (target.suffix in {'.html','.pdf','.js','.css','.cpp'} or '/figures/' in str(target)):
-            assert target.is_file(),(path,link)
+        example=programs[item['id']]
+        for value in (example['title'],example['problem'],example['output']):
+            assert value in visible,(path,'program description not preserved',value[:45])
+        for case in example['tests']:
+            for value in case.values():
+                assert value.rstrip('\n') in visible,(path,'sample not preserved')
+        code=(ROOT/PROGRAMS/(item['id']+'.cpp')).read_text(encoding='utf-8')
+        assert code.rstrip() in visible,(path,'program source not preserved')
 
 def main(root):
     report=json.loads((root/'web/build-report.json').read_text(encoding='utf-8'))
@@ -159,18 +162,15 @@ def main(root):
     assert sum(x['math_chapters']>0 for x in report)==4
     assert len({x['id'] for x in report})==277
     index=(root/'index.html').read_text(encoding='utf-8')
-    rows=re.findall(r'<article class="lecture".*?</article>',index,re.S)
-    assert len(rows)==277
-    for row in rows:
-        ident=re.search(r'<span class="number">([^<]+)</span>',row).group(1)
-        title=re.search(r'<a class="lecture-title" href="([^"]+)">(.+?)</a>',row,re.S)
-        pdf=re.findall(r'<a href="(pdf/[^"]+)"[^>]*>PDF</a>',row)
-        assert title and title.group(1)==f'web/lessons/{ident}.html' and len(pdf)==1,ident
-        assert len(re.findall(r'<a\b',row))==2,ident
-        assert (root/title.group(1)).is_file() and (root/unquote(pdf[0])).is_file(),ident
+    entries=load_catalogue(ROOT)
+    assert index==render_index(ROOT,entries,sum(x['pdf_pages'] for x in report))
+    assert {x['id'] for x in entries}=={x['id'] for x in report}
+    for entry in entries:
+        assert (root/'web'/'lessons'/(entry['id']+'.html')).is_file(),entry['id']
+        assert (root/unquote(entry['pdf'])).is_file(),entry['id']
     assert all(x['integrated'] for x in report)
-    deeper=json.loads((ROOT/DATA/'deeper.json').read_text(encoding='utf-8'))
-    programs=json.loads((ROOT/PROGRAMS/'examples.json').read_text(encoding='utf-8'))
+    deeper=load_deeper(ROOT,{x['id'] for x in report})
+    programs=load_examples(ROOT,{x['id'] for x in report})
     assert {x['id'] for x in report if x['extension']}==set(deeper)
     assert {x['id'] for x in report if x['complete_program']}==set(programs)
     assert sum(x.get('guided',0) for x in report)==277
@@ -195,7 +195,7 @@ def main(root):
     failures=[]
     for item in report:
         try:
-            validate_page(root,item,guided,review,basics)
+            validate_page(root,item,guided,review,basics,deeper,programs)
         except (AssertionError, OSError, ValueError) as exc:
             failures.append(f'{item["id"]}: {traceback.format_exc()}')
     if failures:

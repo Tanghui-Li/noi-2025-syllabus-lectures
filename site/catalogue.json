@@ -1,0 +1,2511 @@
+[
+  {
+    "id": "1.1.1",
+    "title": "计算机的基本构成（CPU、内存、I/O设备等）",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.1-计算机的基本构成（CPU、内存、I／O设备等）"
+  },
+  {
+    "id": "1.1.2",
+    "title": "Windows、Linux等操作系统的基本概念及其常见操作",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.2-Windows、Linux等操作系统的基本概念及其常见操作"
+  },
+  {
+    "id": "1.1.3",
+    "title": "计算机网络和Internet的基本概念",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.3-计算机网络和Internet的基本概念"
+  },
+  {
+    "id": "1.1.4",
+    "title": "计算机的历史和常见用途",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.4-计算机的历史和常见用途"
+  },
+  {
+    "id": "1.1.5",
+    "title": "NOI以及相关活动的历史",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.5-NOI以及相关活动的历史"
+  },
+  {
+    "id": "1.1.6",
+    "title": "NOI以及相关活动的规则",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.6-NOI以及相关活动的规则"
+  },
+  {
+    "id": "1.1.7",
+    "title": "位、字节与字",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.7-位、字节与字"
+  },
+  {
+    "id": "1.1.8",
+    "title": "程序设计语言以及程序编译和运行的基本概念",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.8-程序设计语言以及程序编译和运行的基本概念"
+  },
+  {
+    "id": "1.1.9",
+    "title": "使用图形界面新建、复制、删除、移动文件或目录",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.9-使用图形界面新建、复制、删除、移动文件或目录"
+  },
+  {
+    "id": "1.1.10",
+    "title": "使用Windows系统下的集成开发环境（例如Dev-C++等）",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.10-使用Windows系统下的集成开发环境（例如Dev-C++等）"
+  },
+  {
+    "id": "1.1.11",
+    "title": "使用Linux系统下的集成开发环境（例如Code::Blocks等）",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.11-使用Linux系统下的集成开发环境（例如Code：：Blocks等）"
+  },
+  {
+    "id": "1.1.12",
+    "title": "常用编译命令g++的基本使用",
+    "level": 1,
+    "difficulty": 1,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "1.1.12-常用编译命令g++的基本使用"
+  },
+  {
+    "id": "1.2.1.1",
+    "title": "标识符、关键字、常量、变量、字符串、表达式的概念",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "程序基本概念",
+    "stem": "1.2.1.1-标识符、关键字、常量、变量、字符串、表达式的概念"
+  },
+  {
+    "id": "1.2.1.2",
+    "title": "常量与变量的命名、定义及作用",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "程序基本概念",
+    "stem": "1.2.1.2-常量与变量的命名、定义及作用"
+  },
+  {
+    "id": "1.2.1.3",
+    "title": "头文件与名字空间的概念",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "程序基本概念",
+    "stem": "1.2.1.3-头文件与名字空间的概念"
+  },
+  {
+    "id": "1.2.1.4",
+    "title": "编辑、编译、解释、调试的概念",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "程序基本概念",
+    "stem": "1.2.1.4-编辑、编译、解释、调试的概念"
+  },
+  {
+    "id": "1.2.2.1",
+    "title": "整数型：int、long long",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本数据类型",
+    "stem": "1.2.2.1-整数型：int、long long"
+  },
+  {
+    "id": "1.2.2.2",
+    "title": "实数型：float、double",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本数据类型",
+    "stem": "1.2.2.2-实数型：float、double"
+  },
+  {
+    "id": "1.2.2.3",
+    "title": "字符型：char",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本数据类型",
+    "stem": "1.2.2.3-字符型：char"
+  },
+  {
+    "id": "1.2.2.4",
+    "title": "布尔型：bool",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本数据类型",
+    "stem": "1.2.2.4-布尔型：bool"
+  },
+  {
+    "id": "1.2.3.1",
+    "title": "cin语句、scanf语句、cout语句、printf语句、赋值语句、复合语句",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "程序基本语句",
+    "stem": "1.2.3.1-cin语句、scanf语句、cout语句、printf语句、赋值语句、复合语句"
+  },
+  {
+    "id": "1.2.3.2",
+    "title": "if语句、switch语句、多层条件语句",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "程序基本语句",
+    "stem": "1.2.3.2-if语句、switch语句、多层条件语句"
+  },
+  {
+    "id": "1.2.3.3",
+    "title": "for语句、while语句、do while语句",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "程序基本语句",
+    "stem": "1.2.3.3-for语句、while语句、do while语句"
+  },
+  {
+    "id": "1.2.3.4",
+    "title": "多层循环语句",
+    "level": 1,
+    "difficulty": 3,
+    "category": "C++程序设计",
+    "group": "程序基本语句",
+    "stem": "1.2.3.4-多层循环语句"
+  },
+  {
+    "id": "1.2.4.1",
+    "title": "算术运算：加、减、乘、除、整除、求余",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本运算",
+    "stem": "1.2.4.1-算术运算：加、减、乘、除、整除、求余"
+  },
+  {
+    "id": "1.2.4.2",
+    "title": "关系运算：大于、大于等于、小于、小于等于、等于、不等于",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本运算",
+    "stem": "1.2.4.2-关系运算：大于、大于等于、小于、小于等于、等于、不等于"
+  },
+  {
+    "id": "1.2.4.3",
+    "title": "逻辑运算：与（&&）、或（||）、非（!）",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本运算",
+    "stem": "1.2.4.3-逻辑运算：与（&&）、或（｜｜）、非（!）"
+  },
+  {
+    "id": "1.2.4.4",
+    "title": "变量自增与自减运算",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本运算",
+    "stem": "1.2.4.4-变量自增与自减运算"
+  },
+  {
+    "id": "1.2.4.5",
+    "title": "三目运算",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "基本运算",
+    "stem": "1.2.4.5-三目运算"
+  },
+  {
+    "id": "1.2.4.6",
+    "title": "位运算：与（&）、或（|）、非（~）、异或（^）、左移（<<）、右移（>>）",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "基本运算",
+    "stem": "1.2.4.6-位运算：与（&）、或（｜）、非（～）、异或（＾）、左移（＜＜）、右移（＞＞）"
+  },
+  {
+    "id": "1.2.5.1",
+    "title": "绝对值函数、四舍五入函数、下取整函数、上取整函数、平方根函数、常用三角函数、对数函数、指数函数",
+    "level": 1,
+    "difficulty": 3,
+    "category": "C++程序设计",
+    "group": "数学库常用函数",
+    "stem": "1.2.5.1-绝对值函数、四舍五入函数、下取整函数、上取整函数、平方根函数、常用三角函数、对数函数、指数函数"
+  },
+  {
+    "id": "1.2.6.1",
+    "title": "顺序结构、分支结构和循环结构",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "结构化程序设计",
+    "stem": "1.2.6.1-顺序结构、分支结构和循环结构"
+  },
+  {
+    "id": "1.2.6.2",
+    "title": "自顶向下、逐步求精的模块化程序设计",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "结构化程序设计",
+    "stem": "1.2.6.2-自顶向下、逐步求精的模块化程序设计"
+  },
+  {
+    "id": "1.2.6.3",
+    "title": "流程图的概念及流程图描述",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "结构化程序设计",
+    "stem": "1.2.6.3-流程图的概念及流程图描述"
+  },
+  {
+    "id": "1.2.7.1",
+    "title": "数组与数组下标",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "数组",
+    "stem": "1.2.7.1-数组与数组下标"
+  },
+  {
+    "id": "1.2.7.2",
+    "title": "数组的读入与输出",
+    "level": 1,
+    "difficulty": 1,
+    "category": "C++程序设计",
+    "group": "数组",
+    "stem": "1.2.7.2-数组的读入与输出"
+  },
+  {
+    "id": "1.2.7.3",
+    "title": "二维数组与多维数组",
+    "level": 1,
+    "difficulty": 3,
+    "category": "C++程序设计",
+    "group": "数组",
+    "stem": "1.2.7.3-二维数组与多维数组"
+  },
+  {
+    "id": "1.2.8.1",
+    "title": "字符数组与相关函数",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "字符串的处理",
+    "stem": "1.2.8.1-字符数组与相关函数"
+  },
+  {
+    "id": "1.2.8.2",
+    "title": "string类与相关函数",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "字符串的处理",
+    "stem": "1.2.8.2-string类与相关函数"
+  },
+  {
+    "id": "1.2.9.1",
+    "title": "函数定义与调用、形参与实参",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "函数与递归",
+    "stem": "1.2.9.1-函数定义与调用、形参与实参"
+  },
+  {
+    "id": "1.2.9.2",
+    "title": "传值参数与传引用参数",
+    "level": 1,
+    "difficulty": 3,
+    "category": "C++程序设计",
+    "group": "函数与递归",
+    "stem": "1.2.9.2-传值参数与传引用参数"
+  },
+  {
+    "id": "1.2.9.3",
+    "title": "常量与变量的作用范围",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "函数与递归",
+    "stem": "1.2.9.3-常量与变量的作用范围"
+  },
+  {
+    "id": "1.2.9.4",
+    "title": "递归函数",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "函数与递归",
+    "stem": "1.2.9.4-递归函数"
+  },
+  {
+    "id": "1.2.10.1",
+    "title": "结构体",
+    "level": 1,
+    "difficulty": 3,
+    "category": "C++程序设计",
+    "group": "结构体与联合体",
+    "stem": "1.2.10.1-结构体"
+  },
+  {
+    "id": "1.2.10.2",
+    "title": "联合体",
+    "level": 1,
+    "difficulty": 3,
+    "category": "C++程序设计",
+    "group": "结构体与联合体",
+    "stem": "1.2.10.2-联合体"
+  },
+  {
+    "id": "1.2.11.1",
+    "title": "指针",
+    "level": 1,
+    "difficulty": 4,
+    "category": "C++程序设计",
+    "group": "指针与引用",
+    "stem": "1.2.11.1-指针"
+  },
+  {
+    "id": "1.2.11.2",
+    "title": "基于指针的数组访问",
+    "level": 1,
+    "difficulty": 4,
+    "category": "C++程序设计",
+    "group": "指针与引用",
+    "stem": "1.2.11.2-基于指针的数组访问"
+  },
+  {
+    "id": "1.2.11.3",
+    "title": "字符指针",
+    "level": 1,
+    "difficulty": 4,
+    "category": "C++程序设计",
+    "group": "指针与引用",
+    "stem": "1.2.11.3-字符指针"
+  },
+  {
+    "id": "1.2.11.4",
+    "title": "指向结构体的指针",
+    "level": 1,
+    "difficulty": 4,
+    "category": "C++程序设计",
+    "group": "指针与引用",
+    "stem": "1.2.11.4-指向结构体的指针"
+  },
+  {
+    "id": "1.2.11.5",
+    "title": "引用",
+    "level": 1,
+    "difficulty": 5,
+    "category": "C++程序设计",
+    "group": "指针与引用",
+    "stem": "1.2.11.5-引用"
+  },
+  {
+    "id": "1.2.12.1",
+    "title": "文件的基本概念、文本文件的基本操作",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "文件及基本读写",
+    "stem": "1.2.12.1-文件的基本概念、文本文件的基本操作"
+  },
+  {
+    "id": "1.2.12.2",
+    "title": "文本文件类型与二进制文件类型",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "文件及基本读写",
+    "stem": "1.2.12.2-文本文件类型与二进制文件类型"
+  },
+  {
+    "id": "1.2.12.3",
+    "title": "文件重定向、文件读写等操作",
+    "level": 1,
+    "difficulty": 2,
+    "category": "C++程序设计",
+    "group": "文件及基本读写",
+    "stem": "1.2.12.3-文件重定向、文件读写等操作"
+  },
+  {
+    "id": "1.2.13.1",
+    "title": "常用函数与算法模板：min、max、swap、sort",
+    "level": 1,
+    "difficulty": 3,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "1.2.13.1-常用函数与算法模板：min、max、swap、sort"
+  },
+  {
+    "id": "1.2.13.2",
+    "title": "栈（stack）、队列（queue）、链表（list）、向量（vector）等容器",
+    "level": 1,
+    "difficulty": 4,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "1.2.13.2-栈（stack）、队列（queue）、链表（list）、向量（vector）等容器"
+  },
+  {
+    "id": "1.3.1.1",
+    "title": "链表：单链表、双向链表、循环链表",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "1.3.1.1-链表：单链表、双向链表、循环链表"
+  },
+  {
+    "id": "1.3.1.2",
+    "title": "栈",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "1.3.1.2-栈"
+  },
+  {
+    "id": "1.3.1.3",
+    "title": "队列",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "1.3.1.3-队列"
+  },
+  {
+    "id": "1.3.2.1",
+    "title": "树的定义与相关概念",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数据结构",
+    "group": "简单树",
+    "stem": "1.3.2.1-树的定义与相关概念"
+  },
+  {
+    "id": "1.3.2.2",
+    "title": "树的表示与存储",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "简单树",
+    "stem": "1.3.2.2-树的表示与存储"
+  },
+  {
+    "id": "1.3.2.3",
+    "title": "二叉树的定义与基本性质",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数据结构",
+    "group": "简单树",
+    "stem": "1.3.2.3-二叉树的定义与基本性质"
+  },
+  {
+    "id": "1.3.2.4",
+    "title": "二叉树的表示与存储",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "简单树",
+    "stem": "1.3.2.4-二叉树的表示与存储"
+  },
+  {
+    "id": "1.3.2.5",
+    "title": "二叉树的遍历：前序、中序、后序",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "简单树",
+    "stem": "1.3.2.5-二叉树的遍历：前序、中序、后序"
+  },
+  {
+    "id": "1.3.3.1",
+    "title": "完全二叉树的定义与基本性质",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "1.3.3.1-完全二叉树的定义与基本性质"
+  },
+  {
+    "id": "1.3.3.2",
+    "title": "完全二叉树的数组表示法",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "1.3.3.2-完全二叉树的数组表示法"
+  },
+  {
+    "id": "1.3.3.3",
+    "title": "哈夫曼树的定义和构造、哈夫曼编码",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "1.3.3.3-哈夫曼树的定义和构造、哈夫曼编码"
+  },
+  {
+    "id": "1.3.3.4",
+    "title": "二叉搜索树的定义和构造",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "1.3.3.4-二叉搜索树的定义和构造"
+  },
+  {
+    "id": "1.3.4.1",
+    "title": "图的定义与相关概念",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数据结构",
+    "group": "简单图",
+    "stem": "1.3.4.1-图的定义与相关概念"
+  },
+  {
+    "id": "1.3.4.2",
+    "title": "图的表示与存储：邻接矩阵",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "简单图",
+    "stem": "1.3.4.2-图的表示与存储：邻接矩阵"
+  },
+  {
+    "id": "1.3.4.3",
+    "title": "图的表示与存储：邻接表",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数据结构",
+    "group": "简单图",
+    "stem": "1.3.4.3-图的表示与存储：邻接表"
+  },
+  {
+    "id": "1.4.1.1",
+    "title": "算法概念",
+    "level": 1,
+    "difficulty": 1,
+    "category": "算法",
+    "group": "算法概念与描述",
+    "stem": "1.4.1.1-算法概念"
+  },
+  {
+    "id": "1.4.1.2",
+    "title": "算法描述：自然语言描述、流程图描述、伪代码描述",
+    "level": 1,
+    "difficulty": 2,
+    "category": "算法",
+    "group": "算法概念与描述",
+    "stem": "1.4.1.2-算法描述：自然语言描述、流程图描述、伪代码描述"
+  },
+  {
+    "id": "1.4.2.1",
+    "title": "枚举法",
+    "level": 1,
+    "difficulty": 1,
+    "category": "算法",
+    "group": "入门算法",
+    "stem": "1.4.2.1-枚举法"
+  },
+  {
+    "id": "1.4.2.2",
+    "title": "模拟法",
+    "level": 1,
+    "difficulty": 1,
+    "category": "算法",
+    "group": "入门算法",
+    "stem": "1.4.2.2-模拟法"
+  },
+  {
+    "id": "1.4.3.1",
+    "title": "贪心法",
+    "level": 1,
+    "difficulty": 3,
+    "category": "算法",
+    "group": "基础算法",
+    "stem": "1.4.3.1-贪心法"
+  },
+  {
+    "id": "1.4.3.2",
+    "title": "递推法",
+    "level": 1,
+    "difficulty": 3,
+    "category": "算法",
+    "group": "基础算法",
+    "stem": "1.4.3.2-递推法"
+  },
+  {
+    "id": "1.4.3.3",
+    "title": "递归法",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "基础算法",
+    "stem": "1.4.3.3-递归法"
+  },
+  {
+    "id": "1.4.3.4",
+    "title": "二分法",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "基础算法",
+    "stem": "1.4.3.4-二分法"
+  },
+  {
+    "id": "1.4.3.5",
+    "title": "倍增法",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "基础算法",
+    "stem": "1.4.3.5-倍增法"
+  },
+  {
+    "id": "1.4.4.1",
+    "title": "前缀和",
+    "level": 1,
+    "difficulty": 3,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "1.4.4.1-前缀和"
+  },
+  {
+    "id": "1.4.4.2",
+    "title": "差分",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "1.4.4.2-差分"
+  },
+  {
+    "id": "1.4.5.1",
+    "title": "高精度的加法",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "数值处理算法",
+    "stem": "1.4.5.1-高精度的加法"
+  },
+  {
+    "id": "1.4.5.2",
+    "title": "高精度的减法",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "数值处理算法",
+    "stem": "1.4.5.2-高精度的减法"
+  },
+  {
+    "id": "1.4.5.3",
+    "title": "高精度的乘法",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "数值处理算法",
+    "stem": "1.4.5.3-高精度的乘法"
+  },
+  {
+    "id": "1.4.5.4",
+    "title": "高精度整数除以单精度整数的商和余数",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "数值处理算法",
+    "stem": "1.4.5.4-高精度整数除以单精度整数的商和余数"
+  },
+  {
+    "id": "1.4.6.1",
+    "title": "排序的基本概念",
+    "level": 1,
+    "difficulty": 3,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "1.4.6.1-排序的基本概念"
+  },
+  {
+    "id": "1.4.6.2",
+    "title": "冒泡排序",
+    "level": 1,
+    "difficulty": 3,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "1.4.6.2-冒泡排序"
+  },
+  {
+    "id": "1.4.6.3",
+    "title": "选择排序",
+    "level": 1,
+    "difficulty": 3,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "1.4.6.3-选择排序"
+  },
+  {
+    "id": "1.4.6.4",
+    "title": "插入排序",
+    "level": 1,
+    "difficulty": 3,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "1.4.6.4-插入排序"
+  },
+  {
+    "id": "1.4.6.5",
+    "title": "计数排序",
+    "level": 1,
+    "difficulty": 3,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "1.4.6.5-计数排序"
+  },
+  {
+    "id": "1.4.7.1",
+    "title": "深度优先搜索",
+    "level": 1,
+    "difficulty": 5,
+    "category": "算法",
+    "group": "搜索算法",
+    "stem": "1.4.7.1-深度优先搜索"
+  },
+  {
+    "id": "1.4.7.2",
+    "title": "广度优先搜索",
+    "level": 1,
+    "difficulty": 5,
+    "category": "算法",
+    "group": "搜索算法",
+    "stem": "1.4.7.2-广度优先搜索"
+  },
+  {
+    "id": "1.4.8.1",
+    "title": "深度优先遍历",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "1.4.8.1-深度优先遍历"
+  },
+  {
+    "id": "1.4.8.2",
+    "title": "广度优先遍历",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "1.4.8.2-广度优先遍历"
+  },
+  {
+    "id": "1.4.8.3",
+    "title": "泛洪算法（Flood Fill）",
+    "level": 1,
+    "difficulty": 5,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "1.4.8.3-泛洪算法（Flood Fill）"
+  },
+  {
+    "id": "1.4.9.1",
+    "title": "动态规划的基本思路",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "1.4.9.1-动态规划的基本思路"
+  },
+  {
+    "id": "1.4.9.2",
+    "title": "简单一维动态规划",
+    "level": 1,
+    "difficulty": 4,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "1.4.9.2-简单一维动态规划"
+  },
+  {
+    "id": "1.4.9.3",
+    "title": "简单背包类型动态规划",
+    "level": 1,
+    "difficulty": 5,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "1.4.9.3-简单背包类型动态规划"
+  },
+  {
+    "id": "1.4.9.4",
+    "title": "简单区间类型动态规划",
+    "level": 1,
+    "difficulty": 5,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "1.4.9.4-简单区间类型动态规划"
+  },
+  {
+    "id": "1.5.1.1",
+    "title": "自然数、整数、有理数、实数及其算术运算（加、减、乘、除）",
+    "level": 1,
+    "difficulty": 1,
+    "category": "数学与其他",
+    "group": "数及其运算",
+    "stem": "1.5.1.1-自然数、整数、有理数、实数及其算术运算（加、减、乘、除）"
+  },
+  {
+    "id": "1.5.1.2",
+    "title": "进制与进制转换：二进制、八进制、十进制、十六进制",
+    "level": 1,
+    "difficulty": 1,
+    "category": "数学与其他",
+    "group": "数及其运算",
+    "stem": "1.5.1.2-进制与进制转换：二进制、八进制、十进制、十六进制"
+  },
+  {
+    "id": "1.5.2.1",
+    "title": "代数（初中部分）",
+    "level": 1,
+    "difficulty": 1,
+    "category": "数学与其他",
+    "group": "初等数学",
+    "stem": "1.5.2.1-代数（初中部分）"
+  },
+  {
+    "id": "1.5.2.2",
+    "title": "几何（初中部分）",
+    "level": 1,
+    "difficulty": 1,
+    "category": "数学与其他",
+    "group": "初等数学",
+    "stem": "1.5.2.2-几何（初中部分）"
+  },
+  {
+    "id": "1.5.3.1",
+    "title": "整除、因数、倍数、指数、质（素）数、合数",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "1.5.3.1-整除、因数、倍数、指数、质（素）数、合数"
+  },
+  {
+    "id": "1.5.3.2",
+    "title": "取整",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "1.5.3.2-取整"
+  },
+  {
+    "id": "1.5.3.3",
+    "title": "模运算与取余",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "1.5.3.3-模运算与取余"
+  },
+  {
+    "id": "1.5.3.4",
+    "title": "整数唯一分解定理",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "1.5.3.4-整数唯一分解定理"
+  },
+  {
+    "id": "1.5.3.5",
+    "title": "辗转相除法（欧几里得算法）",
+    "level": 1,
+    "difficulty": 3,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "1.5.3.5-辗转相除法（欧几里得算法）"
+  },
+  {
+    "id": "1.5.3.6",
+    "title": "素数筛法：埃氏筛法与线性筛法",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "1.5.3.6-素数筛法：埃氏筛法与线性筛法"
+  },
+  {
+    "id": "1.5.4.1",
+    "title": "集合",
+    "level": 1,
+    "difficulty": 2,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "1.5.4.1-集合"
+  },
+  {
+    "id": "1.5.4.2",
+    "title": "加法原理",
+    "level": 1,
+    "difficulty": 2,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "1.5.4.2-加法原理"
+  },
+  {
+    "id": "1.5.4.3",
+    "title": "乘法原理",
+    "level": 1,
+    "difficulty": 2,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "1.5.4.3-乘法原理"
+  },
+  {
+    "id": "1.5.4.4",
+    "title": "排列",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "1.5.4.4-排列"
+  },
+  {
+    "id": "1.5.4.5",
+    "title": "组合",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "1.5.4.5-组合"
+  },
+  {
+    "id": "1.5.4.6",
+    "title": "杨辉三角",
+    "level": 1,
+    "difficulty": 4,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "1.5.4.6-杨辉三角"
+  },
+  {
+    "id": "1.5.5.1",
+    "title": "ASCII码",
+    "level": 1,
+    "difficulty": 2,
+    "category": "数学与其他",
+    "group": "其他",
+    "stem": "1.5.5.1-ASCII码"
+  },
+  {
+    "id": "2.1.1",
+    "title": "Linux系统终端中常用的文件与目录操作命令",
+    "level": 2,
+    "difficulty": 5,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "2.1.1-Linux系统终端中常用的文件与目录操作命令"
+  },
+  {
+    "id": "2.1.2",
+    "title": "Linux系统下常见文本编辑工具的使用",
+    "level": 2,
+    "difficulty": 5,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "2.1.2-Linux系统下常见文本编辑工具的使用"
+  },
+  {
+    "id": "2.1.3",
+    "title": "常用编译命令g++与相关编译选项",
+    "level": 2,
+    "difficulty": 5,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "2.1.3-常用编译命令g++与相关编译选项"
+  },
+  {
+    "id": "2.1.4",
+    "title": "在Linux系统终端中运行程序，使用time命令查看程序用时",
+    "level": 2,
+    "difficulty": 5,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "2.1.4-在Linux系统终端中运行程序，使用time命令查看程序用时"
+  },
+  {
+    "id": "2.1.5",
+    "title": "调试工具GDB的使用",
+    "level": 2,
+    "difficulty": 5,
+    "category": "基础知识与编程环境",
+    "group": "",
+    "stem": "2.1.5-调试工具GDB的使用"
+  },
+  {
+    "id": "2.2.1.1",
+    "title": "类的概念及简单应用",
+    "level": 2,
+    "difficulty": 6,
+    "category": "C++程序设计",
+    "group": "类（class）",
+    "stem": "2.2.1.1-类的概念及简单应用"
+  },
+  {
+    "id": "2.2.1.2",
+    "title": "成员函数和运算符重载",
+    "level": 2,
+    "difficulty": 6,
+    "category": "C++程序设计",
+    "group": "类（class）",
+    "stem": "2.2.1.2-成员函数和运算符重载"
+  },
+  {
+    "id": "2.2.2.1",
+    "title": "容器（container）和迭代器（iterator）",
+    "level": 2,
+    "difficulty": 5,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "2.2.2.1-容器（container）和迭代器（iterator）"
+  },
+  {
+    "id": "2.2.2.2",
+    "title": "对（pair）、元组（tuple）",
+    "level": 2,
+    "difficulty": 5,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "2.2.2.2-对（pair）、元组（tuple）"
+  },
+  {
+    "id": "2.2.2.3",
+    "title": "集合（set）、多重集合（multiset）",
+    "level": 2,
+    "difficulty": 5,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "2.2.2.3-集合（set）、多重集合（multiset）"
+  },
+  {
+    "id": "2.2.2.4",
+    "title": "双端队列（deque）、优先队列（priority_queue）",
+    "level": 2,
+    "difficulty": 5,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "2.2.2.4-双端队列（deque）、优先队列（priority_queue）"
+  },
+  {
+    "id": "2.2.2.5",
+    "title": "映射（map）、多重映射（multimap）",
+    "level": 2,
+    "difficulty": 5,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "2.2.2.5-映射（map）、多重映射（multimap）"
+  },
+  {
+    "id": "2.2.2.6",
+    "title": "位集合（bitset）",
+    "level": 2,
+    "difficulty": 5,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "2.2.2.6-位集合（bitset）"
+  },
+  {
+    "id": "2.2.2.7",
+    "title": "算法模板库中的常用函数",
+    "level": 2,
+    "difficulty": 5,
+    "category": "C++程序设计",
+    "group": "STL模板",
+    "stem": "2.2.2.7-算法模板库中的常用函数"
+  },
+  {
+    "id": "2.3.1.1",
+    "title": "双端栈",
+    "level": 2,
+    "difficulty": 5,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "2.3.1.1-双端栈"
+  },
+  {
+    "id": "2.3.1.2",
+    "title": "双端队列",
+    "level": 2,
+    "difficulty": 5,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "2.3.1.2-双端队列"
+  },
+  {
+    "id": "2.3.1.3",
+    "title": "单调队列",
+    "level": 2,
+    "difficulty": 5,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "2.3.1.3-单调队列"
+  },
+  {
+    "id": "2.3.1.4",
+    "title": "优先队列",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "2.3.1.4-优先队列"
+  },
+  {
+    "id": "2.3.1.5",
+    "title": "ST表（Sparse Table）",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "2.3.1.5-ST表（Sparse Table）"
+  },
+  {
+    "id": "2.3.2.1",
+    "title": "并查集",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "集合与森林",
+    "stem": "2.3.2.1-并查集"
+  },
+  {
+    "id": "2.3.2.2",
+    "title": "树的孩子兄弟表示法",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "集合与森林",
+    "stem": "2.3.2.2-树的孩子兄弟表示法"
+  },
+  {
+    "id": "2.3.3.1",
+    "title": "二叉堆",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "2.3.3.1-二叉堆"
+  },
+  {
+    "id": "2.3.3.2",
+    "title": "树状数组",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "2.3.3.2-树状数组"
+  },
+  {
+    "id": "2.3.3.3",
+    "title": "线段树",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "2.3.3.3-线段树"
+  },
+  {
+    "id": "2.3.3.4",
+    "title": "字典树（Trie）",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "2.3.3.4-字典树（Trie）"
+  },
+  {
+    "id": "2.3.3.5",
+    "title": "笛卡尔树",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "2.3.3.5-笛卡尔树"
+  },
+  {
+    "id": "2.3.3.6",
+    "title": "平衡树：AVL、Treap、Splay等",
+    "level": 2,
+    "difficulty": 8,
+    "category": "数据结构",
+    "group": "特殊树",
+    "stem": "2.3.3.6-平衡树：AVL、Treap、Splay等"
+  },
+  {
+    "id": "2.3.4.1",
+    "title": "稀疏图",
+    "level": 2,
+    "difficulty": 5,
+    "category": "数据结构",
+    "group": "常见图",
+    "stem": "2.3.4.1-稀疏图"
+  },
+  {
+    "id": "2.3.4.2",
+    "title": "偶图（二分图）",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "常见图",
+    "stem": "2.3.4.2-偶图（二分图）"
+  },
+  {
+    "id": "2.3.4.3",
+    "title": "欧拉图",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "常见图",
+    "stem": "2.3.4.3-欧拉图"
+  },
+  {
+    "id": "2.3.4.4",
+    "title": "有向无环图",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "常见图",
+    "stem": "2.3.4.4-有向无环图"
+  },
+  {
+    "id": "2.3.4.5",
+    "title": "连通图与强连通图",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数据结构",
+    "group": "常见图",
+    "stem": "2.3.4.5-连通图与强连通图"
+  },
+  {
+    "id": "2.3.4.6",
+    "title": "双连通图",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数据结构",
+    "group": "常见图",
+    "stem": "2.3.4.6-双连通图"
+  },
+  {
+    "id": "2.3.5.1",
+    "title": "数值哈希函数构造",
+    "level": 2,
+    "difficulty": 5,
+    "category": "数据结构",
+    "group": "哈希表",
+    "stem": "2.3.5.1-数值哈希函数构造"
+  },
+  {
+    "id": "2.3.5.2",
+    "title": "字符串哈希函数构造",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "哈希表",
+    "stem": "2.3.5.2-字符串哈希函数构造"
+  },
+  {
+    "id": "2.3.5.3",
+    "title": "哈希冲突的常用处理方法",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数据结构",
+    "group": "哈希表",
+    "stem": "2.3.5.3-哈希冲突的常用处理方法"
+  },
+  {
+    "id": "2.4.1.1",
+    "title": "时间复杂度分析",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "复杂度分析",
+    "stem": "2.4.1.1-时间复杂度分析"
+  },
+  {
+    "id": "2.4.1.2",
+    "title": "空间复杂度分析",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "复杂度分析",
+    "stem": "2.4.1.2-空间复杂度分析"
+  },
+  {
+    "id": "2.4.2.1",
+    "title": "离散化",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "2.4.2.1-离散化"
+  },
+  {
+    "id": "2.4.2.2",
+    "title": "扫描线",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "2.4.2.2-扫描线"
+  },
+  {
+    "id": "2.4.3.1",
+    "title": "分治算法",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "基础算法",
+    "stem": "2.4.3.1-分治算法"
+  },
+  {
+    "id": "2.4.4.1",
+    "title": "归并排序",
+    "level": 2,
+    "difficulty": 5,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "2.4.4.1-归并排序"
+  },
+  {
+    "id": "2.4.4.2",
+    "title": "快速排序",
+    "level": 2,
+    "difficulty": 5,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "2.4.4.2-快速排序"
+  },
+  {
+    "id": "2.4.4.3",
+    "title": "堆排序",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "2.4.4.3-堆排序"
+  },
+  {
+    "id": "2.4.4.4",
+    "title": "桶排序",
+    "level": 2,
+    "difficulty": 5,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "2.4.4.4-桶排序"
+  },
+  {
+    "id": "2.4.4.5",
+    "title": "基数排序",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "排序算法",
+    "stem": "2.4.4.5-基数排序"
+  },
+  {
+    "id": "2.4.5.1",
+    "title": "字符串匹配：KMP算法",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "字符串算法",
+    "stem": "2.4.5.1-字符串匹配：KMP算法"
+  },
+  {
+    "id": "2.4.5.2",
+    "title": "Manacher算法",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "字符串算法",
+    "stem": "2.4.5.2-Manacher算法"
+  },
+  {
+    "id": "2.4.6.1",
+    "title": "搜索的剪枝优化",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "搜索算法",
+    "stem": "2.4.6.1-搜索的剪枝优化"
+  },
+  {
+    "id": "2.4.6.2",
+    "title": "记忆化搜索",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "搜索算法",
+    "stem": "2.4.6.2-记忆化搜索"
+  },
+  {
+    "id": "2.4.6.3",
+    "title": "启发式搜索",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "搜索算法",
+    "stem": "2.4.6.3-启发式搜索"
+  },
+  {
+    "id": "2.4.6.4",
+    "title": "双向广度优先搜索",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "搜索算法",
+    "stem": "2.4.6.4-双向广度优先搜索"
+  },
+  {
+    "id": "2.4.6.5",
+    "title": "迭代加深搜索",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "搜索算法",
+    "stem": "2.4.6.5-迭代加深搜索"
+  },
+  {
+    "id": "2.4.7.1",
+    "title": "最小生成树：Prim和Kruskal等算法",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.1-最小生成树：Prim和Kruskal等算法"
+  },
+  {
+    "id": "2.4.7.2",
+    "title": "单源最短路：Bellman-Ford、Dijkstra、SPFA等算法",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.2-单源最短路：Bellman-Ford、Dijkstra、SPFA等算法"
+  },
+  {
+    "id": "2.4.7.3",
+    "title": "单源次短路",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.3-单源次短路"
+  },
+  {
+    "id": "2.4.7.4",
+    "title": "Floyd-Warshall算法",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.4-Floyd-Warshall算法"
+  },
+  {
+    "id": "2.4.7.5",
+    "title": "有向无环图的拓扑排序",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.5-有向无环图的拓扑排序"
+  },
+  {
+    "id": "2.4.7.6",
+    "title": "欧拉道路和欧拉回路",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.6-欧拉道路和欧拉回路"
+  },
+  {
+    "id": "2.4.7.7",
+    "title": "二分图的判定",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.7-二分图的判定"
+  },
+  {
+    "id": "2.4.7.8",
+    "title": "强连通分量",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.8-强连通分量"
+  },
+  {
+    "id": "2.4.7.9",
+    "title": "割点、割边",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.9-割点、割边"
+  },
+  {
+    "id": "2.4.7.10",
+    "title": "树的重心、直径、DFS序与欧拉序",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.10-树的重心、直径、DFS序与欧拉序"
+  },
+  {
+    "id": "2.4.7.11",
+    "title": "树上差分、子树和与倍增",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.11-树上差分、子树和与倍增"
+  },
+  {
+    "id": "2.4.7.12",
+    "title": "最近公共祖先",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "2.4.7.12-最近公共祖先"
+  },
+  {
+    "id": "2.4.8.1",
+    "title": "多维动态规划",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "2.4.8.1-多维动态规划"
+  },
+  {
+    "id": "2.4.8.2",
+    "title": "树型动态规划",
+    "level": 2,
+    "difficulty": 6,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "2.4.8.2-树型动态规划"
+  },
+  {
+    "id": "2.4.8.3",
+    "title": "状态压缩动态规划",
+    "level": 2,
+    "difficulty": 7,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "2.4.8.3-状态压缩动态规划"
+  },
+  {
+    "id": "2.4.8.4",
+    "title": "动态规划的常用优化",
+    "level": 2,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "2.4.8.4-动态规划的常用优化"
+  },
+  {
+    "id": "2.5.1.1",
+    "title": "代数（高中部分）",
+    "level": 2,
+    "difficulty": 5,
+    "category": "数学与其他",
+    "group": "初等数学",
+    "stem": "2.5.1.1-代数（高中部分）"
+  },
+  {
+    "id": "2.5.1.2",
+    "title": "几何（高中部分）",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "初等数学",
+    "stem": "2.5.1.2-几何（高中部分）"
+  },
+  {
+    "id": "2.5.2.1",
+    "title": "同余式",
+    "level": 2,
+    "difficulty": 5,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "2.5.2.1-同余式"
+  },
+  {
+    "id": "2.5.2.2",
+    "title": "欧拉定理和欧拉函数",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "2.5.2.2-欧拉定理和欧拉函数"
+  },
+  {
+    "id": "2.5.2.3",
+    "title": "费马小定理",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "2.5.2.3-费马小定理"
+  },
+  {
+    "id": "2.5.2.4",
+    "title": "威尔逊定理",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "2.5.2.4-威尔逊定理"
+  },
+  {
+    "id": "2.5.2.5",
+    "title": "裴蜀定理",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "2.5.2.5-裴蜀定理"
+  },
+  {
+    "id": "2.5.2.6",
+    "title": "模运算意义下的逆元",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "2.5.2.6-模运算意义下的逆元"
+  },
+  {
+    "id": "2.5.2.7",
+    "title": "扩展欧几里得算法",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "2.5.2.7-扩展欧几里得算法"
+  },
+  {
+    "id": "2.5.2.8",
+    "title": "中国剩余定理",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "2.5.2.8-中国剩余定理"
+  },
+  {
+    "id": "2.5.3.1",
+    "title": "多重集合",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.1-多重集合"
+  },
+  {
+    "id": "2.5.3.2",
+    "title": "等价关系与等价类",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.2-等价关系与等价类"
+  },
+  {
+    "id": "2.5.3.3",
+    "title": "多重集上的排列",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.3-多重集上的排列"
+  },
+  {
+    "id": "2.5.3.4",
+    "title": "多重集上的组合",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.4-多重集上的组合"
+  },
+  {
+    "id": "2.5.3.5",
+    "title": "错排列、圆排列",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.5-错排列、圆排列"
+  },
+  {
+    "id": "2.5.3.6",
+    "title": "鸽巢原理",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.6-鸽巢原理"
+  },
+  {
+    "id": "2.5.3.7",
+    "title": "二项式定理",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.7-二项式定理"
+  },
+  {
+    "id": "2.5.3.8",
+    "title": "容斥原理",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.8-容斥原理"
+  },
+  {
+    "id": "2.5.3.9",
+    "title": "卡特兰（Catalan）数",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "2.5.3.9-卡特兰（Catalan）数"
+  },
+  {
+    "id": "2.5.4.1",
+    "title": "向量与矩阵的概念",
+    "level": 2,
+    "difficulty": 5,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "2.5.4.1-向量与矩阵的概念"
+  },
+  {
+    "id": "2.5.4.2",
+    "title": "向量的运算",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "2.5.4.2-向量的运算"
+  },
+  {
+    "id": "2.5.4.3",
+    "title": "矩阵的初等变换",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "2.5.4.3-矩阵的初等变换"
+  },
+  {
+    "id": "2.5.4.4",
+    "title": "矩阵的运算：加法、减法、乘法与转置",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "2.5.4.4-矩阵的运算：加法、减法、乘法与转置"
+  },
+  {
+    "id": "2.5.4.5",
+    "title": "特殊矩阵的概念：单位阵、三角阵、对称阵和稀疏矩阵",
+    "level": 2,
+    "difficulty": 6,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "2.5.4.5-特殊矩阵的概念：单位阵、三角阵、对称阵和稀疏矩阵"
+  },
+  {
+    "id": "2.5.4.6",
+    "title": "高斯消元法",
+    "level": 2,
+    "difficulty": 7,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "2.5.4.6-高斯消元法"
+  },
+  {
+    "id": "3.1.1",
+    "title": "面向对象的程序设计思想（OOP）",
+    "level": 3,
+    "difficulty": 8,
+    "category": "C++程序设计",
+    "group": "",
+    "stem": "3.1.1-面向对象的程序设计思想（OOP）"
+  },
+  {
+    "id": "3.2.1.1",
+    "title": "块状链表",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数据结构",
+    "group": "线性结构",
+    "stem": "3.2.1.1-块状链表"
+  },
+  {
+    "id": "3.2.2.1",
+    "title": "树链剖分",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数据结构",
+    "group": "复杂树",
+    "stem": "3.2.2.1-树链剖分"
+  },
+  {
+    "id": "3.2.2.2",
+    "title": "动态树：LCT",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数据结构",
+    "group": "复杂树",
+    "stem": "3.2.2.2-动态树：LCT",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.2.2.3",
+    "title": "树套树",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数据结构",
+    "group": "复杂树",
+    "stem": "3.2.2.3-树套树"
+  },
+  {
+    "id": "3.2.2.4",
+    "title": "k-d树",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数据结构",
+    "group": "复杂树",
+    "stem": "3.2.2.4-k-d树"
+  },
+  {
+    "id": "3.2.2.5",
+    "title": "虚树",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数据结构",
+    "group": "复杂树",
+    "stem": "3.2.2.5-虚树"
+  },
+  {
+    "id": "3.2.3.1",
+    "title": "左偏树",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数据结构",
+    "group": "可合并堆",
+    "stem": "3.2.3.1-左偏树"
+  },
+  {
+    "id": "3.2.3.2",
+    "title": "二项堆",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数据结构",
+    "group": "可合并堆",
+    "stem": "3.2.3.2-二项堆",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.2.4.1",
+    "title": "可持久化线段树",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数据结构",
+    "group": "可持久化数据结构",
+    "stem": "3.2.4.1-可持久化线段树"
+  },
+  {
+    "id": "3.2.4.2",
+    "title": "其他可持久化数据结构",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数据结构",
+    "group": "可持久化数据结构",
+    "stem": "3.2.4.2-其他可持久化数据结构"
+  },
+  {
+    "id": "3.3.1.1",
+    "title": "分块",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "3.3.1.1-分块"
+  },
+  {
+    "id": "3.3.1.2",
+    "title": "离线处理思想",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "3.3.1.2-离线处理思想"
+  },
+  {
+    "id": "3.3.1.3",
+    "title": "复杂分治思想",
+    "level": 3,
+    "difficulty": 9,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "3.3.1.3-复杂分治思想"
+  },
+  {
+    "id": "3.3.1.4",
+    "title": "平衡规划思想",
+    "level": 3,
+    "difficulty": 9,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "3.3.1.4-平衡规划思想"
+  },
+  {
+    "id": "3.3.1.5",
+    "title": "构造思想",
+    "level": 3,
+    "difficulty": 9,
+    "category": "算法",
+    "group": "算法策略",
+    "stem": "3.3.1.5-构造思想"
+  },
+  {
+    "id": "3.3.2.1",
+    "title": "扩展KMP算法",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "字符串算法",
+    "stem": "3.3.2.1-扩展KMP算法"
+  },
+  {
+    "id": "3.3.2.2",
+    "title": "有穷自动机的概念",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "字符串算法",
+    "stem": "3.3.2.2-有穷自动机的概念"
+  },
+  {
+    "id": "3.3.2.3",
+    "title": "AC自动机",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "字符串算法",
+    "stem": "3.3.2.3-AC自动机"
+  },
+  {
+    "id": "3.3.2.4",
+    "title": "后缀数组",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "字符串算法",
+    "stem": "3.3.2.4-后缀数组"
+  },
+  {
+    "id": "3.3.2.5",
+    "title": "后缀树",
+    "level": 3,
+    "difficulty": 9,
+    "category": "算法",
+    "group": "字符串算法",
+    "stem": "3.3.2.5-后缀树"
+  },
+  {
+    "id": "3.3.2.6",
+    "title": "后缀自动机",
+    "level": 3,
+    "difficulty": 10,
+    "category": "算法",
+    "group": "字符串算法",
+    "stem": "3.3.2.6-后缀自动机",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.3.3.1",
+    "title": "基环树",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "3.3.3.1-基环树"
+  },
+  {
+    "id": "3.3.3.2",
+    "title": "最小树形图",
+    "level": 3,
+    "difficulty": 10,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "3.3.3.2-最小树形图",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.3.3.3",
+    "title": "2-SAT",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "3.3.3.3-2-SAT"
+  },
+  {
+    "id": "3.3.3.4",
+    "title": "网络流",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "3.3.3.4-网络流"
+  },
+  {
+    "id": "3.3.3.5",
+    "title": "图的支配集、独立集与覆盖集",
+    "level": 3,
+    "difficulty": 10,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "3.3.3.5-图的支配集、独立集与覆盖集",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.3.3.6",
+    "title": "匈牙利算法",
+    "level": 3,
+    "difficulty": 8,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "3.3.3.6-匈牙利算法"
+  },
+  {
+    "id": "3.3.3.7",
+    "title": "KM算法",
+    "level": 3,
+    "difficulty": 10,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "3.3.3.7-KM算法",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.3.3.8",
+    "title": "一般图的匹配",
+    "level": 3,
+    "difficulty": 10,
+    "category": "算法",
+    "group": "图论算法",
+    "stem": "3.3.3.8-一般图的匹配",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.3.4.1",
+    "title": "复杂动态规划模型的构建",
+    "level": 3,
+    "difficulty": 9,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "3.3.4.1-复杂动态规划模型的构建"
+  },
+  {
+    "id": "3.3.4.2",
+    "title": "复杂动态规划模型的优化",
+    "level": 3,
+    "difficulty": 9,
+    "category": "算法",
+    "group": "动态规划",
+    "stem": "3.3.4.2-复杂动态规划模型的优化"
+  },
+  {
+    "id": "3.4.1.1",
+    "title": "原根和指数",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "3.4.1.1-原根和指数"
+  },
+  {
+    "id": "3.4.1.2",
+    "title": "大步小步（Baby Step Giant Step，BSGS）算法",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "3.4.1.2-大步小步（Baby Step Giant Step，BSGS）算法"
+  },
+  {
+    "id": "3.4.1.3",
+    "title": "狄利克雷（Dirichlet）卷积",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "3.4.1.3-狄利克雷（Dirichlet）卷积"
+  },
+  {
+    "id": "3.4.1.4",
+    "title": "二次剩余",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "3.4.1.4-二次剩余",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.4.1.5",
+    "title": "二次同余式",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "初等数论",
+    "stem": "3.4.1.5-二次同余式",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.4.2.1",
+    "title": "群及其基本性质",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "3.4.2.1-群及其基本性质"
+  },
+  {
+    "id": "3.4.2.2",
+    "title": "置换群与循环群",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "3.4.2.2-置换群与循环群"
+  },
+  {
+    "id": "3.4.2.3",
+    "title": "母函数",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "3.4.2.3-母函数"
+  },
+  {
+    "id": "3.4.2.4",
+    "title": "莫比乌斯反演",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "3.4.2.4-莫比乌斯反演"
+  },
+  {
+    "id": "3.4.2.5",
+    "title": "Burnside引理与Pólya定理",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "3.4.2.5-Burnside引理与Pólya定理"
+  },
+  {
+    "id": "3.4.2.6",
+    "title": "斯特林（Stirling）数",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "3.4.2.6-斯特林（Stirling）数"
+  },
+  {
+    "id": "3.4.2.7",
+    "title": "无根树的Prüfer序列",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "离散与组合数学",
+    "stem": "3.4.2.7-无根树的Prüfer序列"
+  },
+  {
+    "id": "3.4.3.1",
+    "title": "逆矩阵",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "3.4.3.1-逆矩阵"
+  },
+  {
+    "id": "3.4.3.2",
+    "title": "行列式",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "3.4.3.2-行列式"
+  },
+  {
+    "id": "3.4.3.3",
+    "title": "向量空间与线性相关",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "3.4.3.3-向量空间与线性相关"
+  },
+  {
+    "id": "3.4.3.4",
+    "title": "基与线性基",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "线性代数",
+    "stem": "3.4.3.4-基与线性基"
+  },
+  {
+    "id": "3.4.4.1",
+    "title": "多项式函数的微分",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数学与其他",
+    "group": "高等数学",
+    "stem": "3.4.4.1-多项式函数的微分"
+  },
+  {
+    "id": "3.4.4.2",
+    "title": "多项式函数的积分",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数学与其他",
+    "group": "高等数学",
+    "stem": "3.4.4.2-多项式函数的积分"
+  },
+  {
+    "id": "3.4.4.3",
+    "title": "泰勒（Taylor）级数",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "高等数学",
+    "stem": "3.4.4.3-泰勒（Taylor）级数",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.4.4.4",
+    "title": "快速傅里叶变换",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "高等数学",
+    "stem": "3.4.4.4-快速傅里叶变换",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.4.5.1",
+    "title": "概率的基本概念",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数学与其他",
+    "group": "概率论",
+    "stem": "3.4.5.1-概率的基本概念"
+  },
+  {
+    "id": "3.4.5.2",
+    "title": "离散随机变量的期望与方差",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "概率论",
+    "stem": "3.4.5.2-离散随机变量的期望与方差"
+  },
+  {
+    "id": "3.4.5.3",
+    "title": "条件概率",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "概率论",
+    "stem": "3.4.5.3-条件概率"
+  },
+  {
+    "id": "3.4.5.4",
+    "title": "贝叶斯公式",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "概率论",
+    "stem": "3.4.5.4-贝叶斯公式"
+  },
+  {
+    "id": "3.4.6.1",
+    "title": "尼姆（Nim）博弈",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "博弈论",
+    "stem": "3.4.6.1-尼姆（Nim）博弈"
+  },
+  {
+    "id": "3.4.6.2",
+    "title": "SG函数",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "博弈论",
+    "stem": "3.4.6.2-SG函数"
+  },
+  {
+    "id": "3.4.7.1",
+    "title": "单纯形法",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "最优化",
+    "stem": "3.4.7.1-单纯形法",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.4.8.1",
+    "title": "点、线、面之间位置关系的判定",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数学与其他",
+    "group": "计算几何",
+    "stem": "3.4.8.1-点、线、面之间位置关系的判定"
+  },
+  {
+    "id": "3.4.8.2",
+    "title": "一般图形面积的计算",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数学与其他",
+    "group": "计算几何",
+    "stem": "3.4.8.2-一般图形面积的计算"
+  },
+  {
+    "id": "3.4.8.3",
+    "title": "二维凸包",
+    "level": 3,
+    "difficulty": 8,
+    "category": "数学与其他",
+    "group": "计算几何",
+    "stem": "3.4.8.3-二维凸包"
+  },
+  {
+    "id": "3.4.8.4",
+    "title": "半平面交",
+    "level": 3,
+    "difficulty": 9,
+    "category": "数学与其他",
+    "group": "计算几何",
+    "stem": "3.4.8.4-半平面交"
+  },
+  {
+    "id": "3.4.9.1",
+    "title": "熵、互信息、条件熵、相对熵",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "信息论",
+    "stem": "3.4.9.1-熵、互信息、条件熵、相对熵",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.4.10.1",
+    "title": "信息复杂度的概念",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "其他",
+    "stem": "3.4.10.1-信息复杂度的概念",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.4.10.2",
+    "title": "描述复杂度的概念",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "其他",
+    "stem": "3.4.10.2-描述复杂度的概念",
+    "eyebrow_suffix": " · CTS"
+  },
+  {
+    "id": "3.4.10.3",
+    "title": "通讯复杂度的概念",
+    "level": 3,
+    "difficulty": 10,
+    "category": "数学与其他",
+    "group": "其他",
+    "stem": "3.4.10.3-通讯复杂度的概念",
+    "eyebrow_suffix": " · CTS"
+  }
+]

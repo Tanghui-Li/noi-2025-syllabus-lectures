@@ -184,7 +184,7 @@ def compose(ident, entry, basic, template, content, worked, exercise, program, d
     outline='<nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong>'+''.join(toc)+'</nav>'
     article=('<div class="lesson-layout">'+outline+'<article class="reading textbook">'
              '<div class="lead">'+principle+'</div>'+content[:heads[0].start()]+''.join(chunks)+'</article></div>')
-    out=render_page(template,entry,basic,article)
+    out=render_page(template,entry,article)
     if any(s in out for s in ('<h2>原理</h2>','<h2>实例与推演</h2>','<h2>详细讲解</h2>')):
         raise ValueError(f'{ident}: duplicated introductory headings')
     if out.count(f'data-demo="{ident}"')!=1 or out.count('id="practice"')!=1 or out.count('id="worked-example"')!=1:

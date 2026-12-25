@@ -12,8 +12,10 @@ from urllib.parse import quote
 from compose_html import compose
 from web_terms import load_guided, load_review, load_glossary, annotate_article
 from pdf_web import math_chapters, web_math_tex, pdf_coverage
-from layout import TEX, SUPPLEMENTS, DATA, PROGRAMS, ASSETS
-from lesson_page import catalogue, load_basics, load_template
+from layout import TEX, SUPPLEMENTS, PROGRAMS, ASSETS
+from content_data import load_deeper, load_examples, load_supplement
+from lesson_page import load_basics, load_template
+from catalogue import load_catalogue, render_index
 
 def escape(s):
     return html.escape(s, quote=True)
@@ -83,15 +85,7 @@ def clean_title(s):
 
 
 def render_supplement(root, ident, examples):
-    path=root/SUPPLEMENTS/f'{ident}.md'
-    raw=path.read_text(encoding='utf-8')
-    pattern=r'\A### ([^\n]+)\n\n\*\*问题。\*\* ([^\n]+)\n\n\*\*解法与推导。\*\* ([^\n]+)\n\n### 自主练习\n\n([^\n]+)\n\n<details><summary>展开解析</summary><p>(.*?)</p></details>\s*\Z'
-    m=re.fullmatch(pattern,raw,re.S)
-    if not m:
-        raise RuntimeError(f'{ident}: malformed supplemental lesson')
-    title,question,answer,exercise,solution=m.groups()
-    if min(len(question),len(answer),len(exercise),len(solution))<5 or len(answer)<60:
-        raise RuntimeError(f'{ident}: insufficient supplemental explanation')
+    title,question,answer,exercise,solution,raw=load_supplement(root,ident)
     worked=(f'<div class="worked-example" id="worked-example"><h3>{escape(title)}</h3>'
             f'<div class="problem"><strong>问题</strong><p>{escape(question)}</p></div>'
             f'<p><strong>解法与推导。</strong>{escape(answer)}</p></div>')
@@ -187,14 +181,12 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review,basic
             content=content.replace('<p>'+token+'</p>',fragment).replace(token,fragment)
     # Promote chapter headings into a linked article outline. Subsections are
     # deliberately smaller than chapter headings and remain in the flow.
-    toc=[]
     count=0
     def heading(m):
         nonlocal count
         count+=1
         label=m.group(2)
         target='chapter-'+str(count)
-        toc.append(f'<a href="#{target}">{label}</a>')
         return f'<h2 class="chapter" id="{target}">{label}</h2>'
     content=re.sub(r'<h1([^>]*)>(.*?)</h1>',heading,content,flags=re.S)
     content=re.sub(r'<h2(?! class="chapter")([^>]*)>(.*?)</h2>',r'<h3\1>\2</h3>',content,flags=re.S)
@@ -211,8 +203,7 @@ def render(root,public,entry,examples,deeper,titles,guided,glossary,review,basic
 
 def build_html(root,public):
     root,public=Path(root),Path(public)
-    index=(public/'index.html').read_text(encoding='utf-8')
-    entries=catalogue(index)
+    entries=load_catalogue(root)
     ids={e['id'] for e in entries}
     titles={e['id']:e['title'] for e in entries}
     basics=load_basics(root,ids)
@@ -220,12 +211,8 @@ def build_html(root,public):
     supplemental={p.stem for p in (root/SUPPLEMENTS).glob('*.md')}
     if supplemental!=ids:
         raise RuntimeError(f'Supplement coverage mismatch: {ids-supplemental}; {supplemental-ids}')
-    examples=json.loads((root/PROGRAMS/'examples.json').read_text(encoding='utf-8'))
-    if not set(examples)<=ids or set(examples)!={p.stem for p in (root/PROGRAMS).glob('*.cpp')}:
-        raise RuntimeError('Program coverage mismatch')
-    deeper=json.loads((root/DATA/'deeper.json').read_text(encoding='utf-8'))
-    if not set(deeper)<=ids or any(len(x['paragraphs'])<3 for x in deeper.values()):
-        raise RuntimeError('Invalid extended chapter material')
+    examples=load_examples(root,ids)
+    deeper=load_deeper(root,ids)
     guided=load_guided(root,ids)
     review=load_review(root,ids)
     glossary=load_glossary(root,ids)
@@ -239,6 +226,7 @@ def build_html(root,public):
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as pool:
         report=list(pool.map(lambda e:render(root,public,e,examples,deeper,titles,guided,glossary,review,basics,template),entries))
     print(f'{len(guided)} 讲均包含导学案例与提示练习；其中 {len(review)} 讲新增独立应用分析与练习。',flush=True)
+    (public/'index.html').write_text(render_index(root,entries,sum(x['pdf_pages'] for x in report)),encoding='utf-8')
     audits=[x.pop('pdf_audit') for x in report]
     (public/'web'/'pdf-audit.json').write_text(json.dumps(audits,ensure_ascii=False,indent=2),encoding='utf-8')
     comparable=sum(x['status']=='checked' for x in audits)

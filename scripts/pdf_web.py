@@ -1,5 +1,4 @@
 """HTML-only expansion and source/PDF coverage diagnostics."""
-import html
 import re
 import subprocess
 import unicodedata
@@ -87,6 +86,8 @@ def pdf_coverage(pdf,page,ident,source_frames,physical_pages):
                 'status':'text-extraction-failed','diagnostic':'; '.join(failures),
                 'uncompared_pages':list(range(2,physical_pages+1)),'pages':[]}
     _,_,mode,pages=max(candidates,key=lambda c:c[:2])
+    text_chars=sum(len(p.strip()) for p in pages[1:])
+    cjk_chars=sum(len(re.findall(r'[\u3400-\u9fff]',p)) for p in pages[1:])
     details=[]
     for i,p in enumerate(pages,1):
         if i==1: # the title page contains no instructional body
@@ -102,6 +103,7 @@ def pdf_coverage(pdf,page,ident,source_frames,physical_pages):
     hit=sum(x['found'] for x in details)
     return {'id':ident,'source_frames':source_frames,'pdf_pages':physical_pages,
             'extracted_pages':len(pages),'extraction_mode':mode or 'default','status':'checked' if total else 'no-comparable-chinese-text',
+            'extracted_noncover_characters':text_chars,'extracted_noncover_cjk_characters':cjk_chars,
             'uncompared_pages':sorted(set(range(2,physical_pages+1))-{x['page'] for x in details if x['phrases']}),
             'phrase_coverage':round(hit/total,3) if total else None,
             'flagged_pages':[x for x in details if x['coverage'] is not None and x['coverage']<0.85],
