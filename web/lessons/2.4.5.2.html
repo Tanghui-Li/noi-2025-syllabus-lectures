@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manacher算法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.5.2 · 难度 7</div><h1>Manacher算法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">回文半径</a><a href="#chapter-2">实现与分析</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考资料</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">中心向外扩展可以找到回文，但每个中心都重新比较会重复很多工作。<span class="term-first" title="利用回文对称性在线性时间求各中心最大回文半径的算法。">Manacher</span> 利用已知回文的对称性，给新中心一个尽可能长的初始半径。<span class="term-explanations"><span class="term-explanation"><strong>Manacher：</strong>利用回文对称性在线性时间求各中心最大回文半径的算法。</span></span></p><p>Manacher 在线性时间求每个中心的最大回文半径。维护已知最右回文区间 [l,r]，区间内中心可利用镜像半径初始化，再扩展超出已知边界的部分；奇偶回文可分别处理。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">回文半径</h2>
+<h3 id="每个中心分别扩展要多久">每个中心分别扩展要多久？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<p>串 <code>abacaba</code> 的奇回文半径（包含中心）依次为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1,2,1,4,1,2,1</annotation></semantics></math>。逐个中心向外试探，最坏如全为 a 的<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>，共需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Theta(n^2)</annotation></semantics></math> 次比较。 Manacher 维护当前已知右端点最大的回文区间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[l,r]</annotation></semantics></math>，利用其中字符的镜像关系减少重复比较。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p>
+<h3 id="镜像位置与可保证半径">镜像位置与可保证半径</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≤</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">i\le r</annotation></semantics></math>，镜像中心为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mi>l</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">j=l+r-i</annotation></semantics></math>。</p>
+<div class="center">
+
+</div>
+<p>奇回文的初始半径为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>r</mi><mo>−</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\min(d[j],r-i+1)</annotation></semantics></math>。若镜像半径未到边界，下一对字符的失配也能由对称性确定；否则从边界外继续比较。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.5.2-003.png" alt="镜像位置与可保证半径" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>字符串 abacaba 的奇回文半径（含中心）为 [1,2,1,4,1,2,1]，中心 c 的半径 4 对应整串。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>在 &quot;abacaba&quot; 中，中心 c 的最大奇回文覆盖整串；左右镜像位置的已知半径可提供其他中心的初始值，且必须截断在当前右边界内。超出该边界的部分再逐字符比较。</p><p>奇回文半径包含中心，偶回文半径以两个字符之间为中心。维护当前最右回文区间，每次真实向外扩展推进右边界，因此所有中心的总工作量为 O(n)。</p></div><div data-demo="2.4.5.2"></div></div><div class="extension"><h3 id="extension">Manacher 半径怎样回答区间回文查询</h3><p>约定 d1[i] 为以字符 i 为中心、包含中心的最大奇半径；d2[i] 为中心位于 i−1 与 i 之间的最大偶半径。对闭区间 [l,r]，长度 len=r−l+1。如果 len 为奇数，中心 c=(l+r)/2，判定 d1[c]≥(len+1)/2；如果 len 为偶数，中心 c=(l+r+1)/2，判定 d2[c]≥len/2。</p><p>例如 s=&quot;abacaba&quot;，d1[3]=4，因此 [0,6]、[1,5]、[2,4] 都是回文。对 s=&quot;abba&quot;，d2[2]=2，因此 [0,3]、[1,2] 都是回文。<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a> O(n) 后，任意合法闭区间的回文判定只需 O(1)。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p><p>总回文子串出现次数等于 Σd1[i]+Σd2[i]，因为每个中心的所有较短合法半径均对应一个回文出现。此处统计的是位置不同的出现次数，不是互异回文字符串数量。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现与分析</h2>
+<h3 id="奇数长度回文半径">奇数长度回文半径</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">int n=s.size(), l=0, r=-1;
+vector&lt;int&gt; d(n);
+for(int i=0;i&lt;n;++i){
+  int k = i&gt;r ? 1 : min(d[l+r-i],r-i+1);
+  while(i-k&gt;=0 &amp;&amp; i+k&lt;n &amp;&amp; s[i-k]==s[i+k])
+    ++k;
+  d[i]=k;
+  if(i+k-1&gt;r) l=i-k+1,r=i+k-1;
+}</code></pre></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">d[i]</annotation></semantics></math> 包含中心字符，回文长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2d[i]-1</annotation></semantics></math>。</p>
+<h3 id="偶数长度回文半径">偶数长度回文半径</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; e(n); l=0; r=-1;
+for(int i=0;i&lt;n;++i){
+  int k = i&gt;r ? 0 : min(e[l+r-i+1],r-i+1);
+  while(i-k-1&gt;=0 &amp;&amp; i+k&lt;n &amp;&amp; s[i-k-1]==s[i+k])
+    ++k;
+  e[i]=k;
+  if(i+k-1&gt;r) l=i-k,r=i+k-1;
+}</code></pre></div>
+<p>中心位于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i-1</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 之间，长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>e</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">2e[i]</annotation></semantics></math>。两次扫描均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+<h3 id="从半径数组数回文子串">从半径数组数回文子串</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<p>字符串 aaa 的奇回文半径（含中心）为 [1,2,1]，偶回文半径为 [0,1,1]。</p>
+<p>每个中心的半径等于以它为中心的非空回文数量，因此回文子串出现总数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">1+2+1+0+1+1=6</annotation></semantics></math>。</p>
+<p>最长回文和回文计数可以共用同一组半径。</p>
+<h3 id="线性代价和最长回文">线性代价和最长回文</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<p>对每个中心，至多发生一次失败比较；任何无法通过镜像直接确定的成功扩展都会使已知最右边界推进。因此两类半径分别在线性时间求得。 最长回文长度为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>max</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">{</mo><mn>2</mn><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mn>1</mn><mo>,</mo><mn>2</mn><mi>e</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\max_i\{2d[i]-1,2e[i]\}.</annotation></semantics></math> 例如 <code>abba</code> 的偶半径在中心间隙 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">i=2</annotation></semantics></math> 处为 2，最长长度为 4。空串答案为 0。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p3805">洛谷例题：P3805</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3805">P3805：Manacher</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求字符串中的最长回文子串长度。</p></li>
+<li><p><strong>知识点应用：</strong>利用当前最右回文的对称性初始化新位置的回文半径。</p></li>
+<li><p><strong>解题切入：</strong>统一奇偶长度后线性扫描并扩展。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>奇偶回文统一分析</h3><div class="problem"><strong>问题</strong><p>字符串 &quot;abbaeae&quot;，找最长回文并比较奇中心和偶中心定义。</p></div><p><strong>解法与推导。</strong>&quot;abba&quot; 是以两个 b 之间为中心的长度 4 偶回文；&quot;eae&quot;、&quot;aea&quot; 均为长度 3 奇回文。Manacher 可分别维护 d1[i]（含中心的半径）和 d2[i]（中心位于 i−1 与 i 之间的半径）；长度分别为 2d1−1、2d2。最长为 4。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>奇偶半径的坐标约定</h3><p>奇半径 d1[i] 包含中心字符，对应区间 [i−d1[i]+1,i+d1[i]−1]；偶半径 d2[i] 的中心位于 i−1 与 i 之间，对应 [i−d2[i],i+d2[i]−1]。每个正整数半径给出一个回文出现，因此所有 d1,d2 之和等于回文子串出现次数。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何总扩展次数是 O(n)？</p><details><summary>查看解析</summary><p>利用镜像跳过已知范围后，成功越过当前最右边界的扩展只会使 r 单调前进至 n。</p></details></li><li><p>如果只计算奇回文半径，会漏掉什么？</p><details><summary>展开解析</summary><p>所有偶长度回文，例如 &quot;aa&quot;、&quot;abba&quot;。</p></details></li><li id="guided-practice"><p>&quot;aaaa&quot; 的最长奇回文和最长偶回文长度分别是多少？</p><details><summary>给我一点提示</summary><p>奇回文必须有一个中心字符，偶回文有两个中心之间的位置。</p></details><details><summary>看看答案</summary><p>3 和 4。</p></details></li><li id="review-practice"><p>&quot;abba&quot; 的总回文子串出现次数？</p><details><summary>展开解析</summary><p>6（四个单字、bb、abba）。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考资料</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.5.2-Manacher%E7%AE%97%E6%B3%95.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.5.2，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="2.4.5.1.html">2.4.5.1 字符串匹配：KMP算法</a><a href="3.3.2.1.html">3.3.2.1 扩展KMP算法</a></div></section></article></div><nav><a href="2.4.5.1.html">← 上一讲</a><a href="2.4.6.1.html">下一讲 →</a></nav></main></body></html>

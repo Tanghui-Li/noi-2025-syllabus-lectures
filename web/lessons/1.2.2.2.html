@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>实数型：float、double | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.2.2 · 难度 1</div><h1>实数型：float、double</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">浮点表示</a><a href="#chapter-2">程序示例</a><a href="#chapter-3">使用规则</a><a href="#chapter-4">练习</a><a href="#practice">练习</a><a href="#chapter-5">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">1/3 的十进制小数有无限多位，但计算机存储空间有限。<span class="term-first" title="通过有限位有效数字和指数近似表示实数的数值格式。">浮点数</span>用有限位近似表达实数。<span class="term-explanations"><span class="term-explanation"><strong>浮点数：</strong>通过有限位有效数字和指数近似表示实数的数值格式。</span></span></p><p>float 和 double 通常采用 IEEE 754 单精度和双精度浮点表示，以有限有效位表示近似实数。double 通常有约 15–16 位十进制有效数字；浮点加减乘除会舍入。比较近似结果时可按问题定义绝对或相对误差。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">浮点表示</h2>
+<h3 id="使用场景">使用场景</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 实数类型用于表示带小数的量。计算机用有限位二进制近似表示大多数实数，因此需要理解精度和舍入误差。</p>
+</div>
+<h3 id="语法与语义">语法与语义</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>float 是单精度浮点类型；double 是双精度浮点类型。</p></li>
+<li><p>浮点数通常采用符号、指数和有效数位表示；有限精度导致部分十进制小数无法精确表示。</p></li>
+<li><p>机器 epsilon 是 1 与大于 1 的下一个可表示浮点数之差；round、floor、ceil 分别执行四舍五入、向下取整和向上取整。</p></li>
+</ul>
+<h3 id="为什么-0.1-无法精确表示">为什么 0.1 无法精确表示？</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=4">PDF 第 4 页</a></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.625</mn><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.101</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">0.625=1/2+1/8=(0.101)_2</annotation></semantics></math>。约分后的分母为 2 的幂时，二进制小数可以有限表示；而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo>=</mo><mn>1</mn><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">0.1=1/10</annotation></semantics></math> 的分母含因子 5。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.0001100110011</mn><mi>…</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">0.1=(0.0001100110011\ldots)_2.</annotation></semantics></math> 乘 2 取整数部分、保留小数部分的过程会循环。有限精度的浮点只能保存舍入后的值。</p>
+<div class="block">
+<p><span>练习</span>将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.375</mn><annotation encoding="application/x-tex">0.375</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.2</mn><annotation encoding="application/x-tex">0.2</annotation></semantics></math> 分别转换为二进制小数，观察两者是否终止。</p>
+</div>
+<h3 id="浮点数表示与误差">浮点数表示与误差</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p><code>float</code> 和 <code>double</code> 通常采用 IEEE 754 二进制浮点格式；有限位数意味着多数十进制小数不能被精确表示。</p></li>
+<li><p>例如十进制 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math> 的二进制展开是无限循环，存储时只能取近似值；多次运算会累积舍入误差。</p></li>
+<li><p>比较两个近似值时可根据题目误差要求检查 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">|a-b|&lt;\varepsilon</annotation></semantics></math>；选择 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> 需要结合数值尺度和误差传播分析。</p></li>
+</ul>
+<div class="code-box"><pre><code class="cpp">double x = 0.1 + 0.2;
+if (abs(x - 0.3) &lt; 1e-12) { /* 近似相等 */ }</code></pre></div>
+<h3 id="浮点误差从哪里来">浮点误差从哪里来</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>二进制浮点以有限位数表示数值，多数十进制小数只能近似存储。</p></li>
+<li><p>float 常有约 7 位有效十进制数字，double 常有约 15～16 位。</p></li>
+<li><p>固定绝对误差适合尺度已知的题目；若数值范围变化很大，应按题目要求结合相对误差。</p></li>
+</ul>
+<h3 id="有效位与吸收误差">有效位与吸收误差</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>IEEE 754 binary64 有 53 位二进制有效精度；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>53</mn></msup><annotation encoding="application/x-tex">2^{53}</annotation></semantics></math> 附近相邻可表示数的间隔为 2。</p></li>
+<li><p>默认舍入到最近值（平局取偶）时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>53</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{53}+1</annotation></semantics></math> 会舍入为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>53</mn></msup><annotation encoding="application/x-tex">2^{53}</annotation></semantics></math>。</p></li>
+<li><p>计算两个接近的大数之差可能放大相对误差。若输入是整数且结果需精确，应优先使用能容纳结果的整数类型。</p></li>
+</ul>
+<h3 id="有理化减少相消误差">有理化减少相消误差</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=8">PDF 第 8 页</a></div>
+<p>两个近似量 1.000001 与 1.000000 各有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math> 量级误差，差的相对误差可能很大。</p>
+<p>计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></msqrt><mo>−</mo><msqrt><mi>x</mi></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{x+1}-\sqrt{x}</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 很大）时可改写为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></msqrt><mo>+</mo><msqrt><mi>x</mi></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1/(\sqrt{x+1}+\sqrt{x})</annotation></semantics></math>，减少相消误差。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>二进制中 0.1 是无限循环小数，因此 0.1+0.2 的机器结果可能不与 0.3 完全相等。用固定格式输出 setprecision(k) 可以控制小数位，但不提高计算精度。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>double x=0.1+0.2; 在常见二进制浮点环境中可能略偏离数学上的 0.3。默认输出精度会隐藏这种差异。</p><p>fixed 和 setprecision 改变输出格式，不改变内部计算精度。比较近似值时，应考虑题目的容许误差及数据量级。</p></div><div data-demo="1.2.2.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">程序示例</h2>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="cpp">double x = 0.1 + 0.2;
+if (abs(x - 0.3) &lt; 1e-12) cout &lt;&lt; &quot;close\n&quot;;
+cout &lt;&lt; fixed &lt;&lt; setprecision(6) &lt;&lt; sqrt(2.0) &lt;&lt; &quot;\n&quot;;</code></pre></div>
+<h3 id="读程序与预测结果">读程序与预测结果</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>0.1+0.2 在二进制浮点中通常不精确等于 0.3。若题目要求误差不超过 10^-6，可检查 abs(ans-expected)&lt;1e-6。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">使用规则</h2>
+<h3 id="使用规则-1">使用规则</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>一般竞赛计算优先使用 double。</p></li>
+<li><p>不要用 a==b 判断两个经过浮点计算的结果是否“数学上相等”；可根据误差要求比较绝对差。</p></li>
+<li><p>输出固定小数位时使用 fixed 与 setprecision。</p></li>
+<li><p>计算平方根、距离和几何量时注意中间结果范围及误差累积。</p></li>
+</ul>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>浮点数不能精确表示所有十进制小数。</p></li>
+<li><p>比较误差阈值应结合题目要求和数值尺度。</p></li>
+<li><p>floor(-1.2)=-2，向下取整与向零截断不同。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">练习</h2>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 计算一个圆的面积并输出 6 位小数；解释为什么使用 double 以及为何需要指定输出精度。</p>
+</div>
+<h3 id="洛谷例题p5708">洛谷例题：P5708</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=14">PDF 第 14 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5708">P5708：三角形面积</a></p>
+</div>
+<ul>
+<li><p>题目任务：根据三边长度计算三角形面积。</p></li>
+<li><p>知识点应用：实数运算、平方根与输出精度是本题的核心。</p></li>
+<li><p>解题切入：使用海伦公式，检查三边能构成三角形后计算面积。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>浮点误差的来源与累积</h3><div class="problem"><strong>问题</strong><p>比较 (1e16+1)-1e16 和 (1e16-1e16)+1 在常见 double 实现中的结果，并解释原因。</p></div><p><strong>解法与推导。</strong>1e16 附近相邻浮点数的距离约为 2，1e16+1 可能舍入回 1e16，第一式得到 0；第二式先消去大数，得到 1。数学结合律在有限精度下未必保持。数值算法常通过调整计算次序减少误差。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>误差尺度与比较</h3><p>比较两个近似浮点值时，绝对误差适合量级固定的题目；若数值范围跨度很大，可考虑 |a−b|≤eps·max(1,|a|,|b|) 这种绝对与相对误差结合的规则。但算法中的排序比较器不能简单用近似相等替代严格顺序，否则可能不满足传递性。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么 1e16+1 在 double 中可能等于 1e16？</p><details><summary>查看解析</summary><p>相邻可表示浮点数的间距已大于 1，增加 1 经过舍入可能消失。</p></details></li><li><p>判断几何量 a、b 是否近似相等，可以统一使用固定 1e-9 吗？</p><details><summary>展开解析</summary><p>应结合题目容许误差和量级，可使用绝对误差与相对误差组合；精确整数几何优先比较整数<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>double x=7/2; 得到 3 还是 3.5？</p><details><summary>给我一点提示</summary><p>先判断右侧的操作数类型。</p></details><details><summary>看看答案</summary><p>3.0。整数除法先得到 3，再转换为 double；7.0/2 才是 3.5。</p></details></li><li id="review-practice"><p>为什么 fixed&lt;&lt;setprecision(3) 不会改善求解精度？</p><details><summary>展开解析</summary><p>它只改变输出显示的位数。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考资料</h2><div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/1.2.2.2-%E5%AE%9E%E6%95%B0%E5%9E%8B%EF%BC%9Afloat%E3%80%81double.pdf#page=15">PDF 第 15 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.2.2，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.2.1.html">← 上一讲</a><a href="1.2.2.3.html">下一讲 →</a></nav></main></body></html>

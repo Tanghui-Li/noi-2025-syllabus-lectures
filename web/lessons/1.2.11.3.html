@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>字符指针 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.11.3-%E5%AD%97%E7%AC%A6%E6%8C%87%E9%92%88.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.11.3 · 难度 4</div><h1>字符指针</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">字符序列</a><a href="#chapter-2">容量管理</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">字符<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>保存的是文字还是地址？<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p><p>char* 指向字符对象或字符<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>。<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a><a class="term-first" href="1.2.1.1.html" title="源码中直接写出的值，如 42 或 &quot;abc&quot;。">字面量</a>在 C++ 中是 const char 数组，常用 const char* 指向；可修改字符缓冲区则使用 char 数组及指针。C 字符串接口要求结束符。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>字面量：</strong>源码中直接写出的值，如 42 或 &quot;abc&quot;。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">字符序列</h2>
+<h3 id="三个字符与终止标记">三个字符与终止标记</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.11.3-%E5%AD%97%E7%AC%A6%E6%8C%87%E9%92%88.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p><code>char a[6]="cat";</code> 容量为 6，C 字符串长度为 3。</p>
+<figure class="lecture-figure"><img src="../figures/1.2.11.3-002.png" alt="三个字符与终止标记" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="字符串字面量和可写数组">字符串字面量和可写数组</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.11.3-%E5%AD%97%E7%AC%A6%E6%8C%87%E9%92%88.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">char a[6]=&quot;cat&quot;;
+const char* p=&quot;cat&quot;;
+a[0]=&#x27;b&#x27;; p=a;
+cout&lt;&lt;a&lt;&lt;&#x27; &#x27;&lt;&lt;p; // bat bat</code></pre></div>
+<p>字面量具有静态存储期；数组保存可修改的副本。</p>
+<h3 id="逐字符计算长度">逐字符计算长度</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.11.3-%E5%AD%97%E7%AC%A6%E6%8C%87%E9%92%88.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">size_t len(const char* p) {
+  const char* q=p;
+  while(*q!=&#x27;\0&#x27;) ++q;
+  return q-p;
+}</code></pre></div>
+<p>前提是可读序列中存在终止标记，时间与长度成正比。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>char s[]=&quot;abc&quot;; char *p=s; p[1]=&#x27;x&#x27;; 得到 &quot;axc&quot;。const char *q=&quot;abc&quot;; q 指向字符串字面量，不允许修改其字符。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>const char* p=&quot;abc&quot;; 指向字面量首字符，p+1 指向 b；cout&lt;&lt;p 按 C 字符串输出。字面量不可修改，可写文本应使用字符数组。</p><p>char c=&#x27;A&#x27;; char* p=&amp;c; 只保证指向单个字符，不能假定后面有<a class="term-first" href="1.2.8.1.html" title="编码为零、用于标记 C 风格字符串结束的字符。">终止空字符</a>。带明确长度的接口可安全处理任意<a class="term-first" href="1.2.12.2.html" title="多字节数据的各字节在存储中的排列顺序。">字节序</a>列。<span class="term-explanations"><span class="term-explanation"><strong>终止空字符：</strong>编码为零、用于标记 C 风格字符串结束的字符。 <a class="term-source" href="1.2.8.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>字节序：</strong>多字节数据的各字节在存储中的排列顺序。 <a class="term-source" href="1.2.12.2.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.11.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">容量管理</h2>
+<h3 id="内嵌空字符">内嵌空字符</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.11.3-%E5%AD%97%E7%AC%A6%E6%8C%87%E9%92%88.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">char b[]={&#x27;A&#x27;,&#x27;\0&#x27;,&#x27;B&#x27;,&#x27;\0&#x27;};
+cout&lt;&lt;sizeof(b); // 4
+cout&lt;&lt;strlen(b); // 1
+string s(b,3);
+cout&lt;&lt;s.size(); // 3</code></pre></div>
+<p>string 可保存指定长度且含空字符的序列。</p>
+<h3 id="长度不等于容量">长度不等于容量</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.11.3-%E5%AD%97%E7%AC%A6%E6%8C%87%E9%92%88.pdf#page=6">PDF 第 6 页</a></div>
+<p>五个 char 依次为 a、空字符、b、c、空字符。sizeof 对数组得 5，strlen 得 1。</p>
+<p>显式传递长度为 4 的<a class="term-first" href="1.1.7.html" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</a>区间则保留中间空字符。处理字节序列时传递长度。<span class="term-explanations"><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p>
+<h3 id="安全追加一个字符">安全追加一个字符</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.11.3-%E5%AD%97%E7%AC%A6%E6%8C%87%E9%92%88.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">char a[6]=&quot;cat&quot;;
+size_t n=strlen(a);
+if(n+1&lt;sizeof(a)) {
+  a[n]=&#x27;s&#x27;; a[n+1]=&#x27;\0&#x27;;
+}
+cout&lt;&lt;a; // cats</code></pre></div>
+<p>追加字符还需为终止标记留一个位置。</p>
+<div class="worked-example" id="worked-example"><h3>字符指针与字符串片段</h3><div class="problem"><strong>问题</strong><p>char s[]=&quot;abcdef&quot;; char* p=s+2;。输出 p，并令 p[1]=&#x27;X&#x27;，观察原数组。</p></div><p><strong>解法与推导。</strong>p 指向字符 c，作为 C 字符串输出为 &quot;cdef&quot;；p[1] 实际是 s[3]，修改后原字符串变为 &quot;abcXef&quot;。指针自身不记录字符串长度，结束仍由原有 &#x27;\0&#x27; 决定。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>从缓冲区中读取一段文本</h3><p>char buf[5]={&#x27;a&#x27;,&#x27;b&#x27;,&#x27;c&#x27;,&#x27;d&#x27;,&#x27;e&#x27;}; 并未包含结束标记，因此 cout&lt;&lt;buf 会尝试继续读取直到空字符，可能越界。若只需显示五个字符，可调用 cout.write(buf,5)，显式指定长度；若要构成 C 风格字符串，至少再留一项并设置为 &#x27;\0&#x27;。输入数据也可能包含内部零字节，此时长度参数比终止字符更能准确表示字节范围。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>p 指向 &quot;abc&quot; 的首字符，p+1 作为 C 字符串输出是什么？</p><details><summary>查看解析</summary><p>&quot;bc&quot;，前提是原字符串正确终止。</p></details></li><li><p>若 p=s+6，作为正确终止的 C 字符串输出什么？</p><details><summary>展开解析</summary><p>空字符串，因为该位置恰是结束符。</p></details></li><li id="guided-practice"><p>p=&quot;hello&quot; 后 ++p 再输出 p？</p><details><summary>给我一点提示</summary><p>从第二个字符读取到结尾。</p></details><details><summary>看看答案</summary><p>ello。</p></details></li><li id="review-practice"><p>char a[5]=&quot;abcd&quot;; cout&lt;&lt;a+2 输出什么？</p><details><summary>展开解析</summary><p>cd；从<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> 2 的字符开始直到结束标记。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.11.3-%E5%AD%97%E7%AC%A6%E6%8C%87%E9%92%88.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.11.3，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.11.2.html">← 上一讲</a><a href="1.2.11.4.html">下一讲 →</a></nav></main></body></html>

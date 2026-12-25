@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双连通图 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.4.6 · 难度 7</div><h1>双连通图</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">结构</a><a href="#chapter-2">操作</a><a href="#chapter-3">实现与代价</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">图中删除一条边或一个顶点后仍连通，是不同的鲁棒性要求。</p><p><a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>中桥是删除后增加连通分量的边，<a class="term-first" href="2.4.7.9.html" title="删除后使无向图连通分量数增加的顶点。">割点</a>是删除后增加连通分量的顶点。<span class="term-first" title="连通图删除任意一条边后仍连通的性质。">边双连通</span>强调没有桥，<span class="term-first" title="按通常至少三点约定，连通图删除任意单个顶点后仍连通的性质。">点双连通</span>分量按点割结构分解，割点可属于多个点双分量。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>割点：</strong>删除后使无向图连通分量数增加的顶点。 <a class="term-source" href="2.4.7.9.html">详见本术语课程</a></span><span class="term-explanation"><strong>边双连通：</strong>连通图删除任意一条边后仍连通的性质。</span><span class="term-explanation"><strong>点双连通：</strong>按通常至少三点约定，连通图删除任意单个顶点后仍连通的性质。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">结构</h2>
+<h3 id="要维护的信息">要维护的信息</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 图的连通性可能依赖某个顶点或某条边。删除它们会改变连通分量数量，这引出割点、桥和双连通分量。</p>
+</div>
+<h3 id="结构及操作">结构及操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>割点是删除后连通分量数增加的顶点；</p></li>
+<li><p>桥是删除后连通分量数增加的边。</p></li>
+<li><p>点双连通与边双连通分别围绕顶点和边的连通关系定义。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>两个三角形仅共享顶点 v，所有边均非桥，但 v 是割点；图边双连通而不点双连通。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>两个三角形仅共享顶点 v。所有边均在环上，没有桥；但删去 v 后两个剩余部分断开，因此 v 是割点。</p><p>边双连通关注桥，点双连通关注割点（小规模分量定义需采用题目约定）。边双分量<a class="term-first" href="2.4.7.8.html" title="将一个分量合并为代表点并保留分量间连接的操作。">缩点</a>形成森林；点双分量可能共享割点，常建圆方树或块割树。<span class="term-explanations"><span class="term-explanation"><strong>缩点：</strong>将一个分量合并为代表点并保留分量间连接的操作。 <a class="term-source" href="2.4.7.8.html">详见本术语课程</a></span></span></p></div><div data-demo="2.3.4.6"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">操作</h2>
+<h3 id="操作规则">操作规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p><a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 时间戳 <a class="term-first" href="2.4.7.10.html" title="按深度优先遍历的首次访问顺序分配的编号。">dfn</a> 与 <a class="term-first" href="2.4.7.9.html" title="无向图 DFS 中记录当前子树可经树边和至多一条返祖边到达的最早访问编号。">low</a> 描述<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>能否绕过父结点到达更早<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>dfn：</strong>按深度优先遍历的首次访问顺序分配的编号。 <a class="term-source" href="2.4.7.10.html">详见本术语课程</a></span><span class="term-explanation"><strong>low：</strong>无向图 DFS 中记录当前子树可经树边和至多一条返祖边到达的最早访问编号。 <a class="term-source" href="2.4.7.9.html">详见本术语课程</a></span><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>树边 u-v 若 low[v]&gt;=dfn[u]，u 对应割点分界；</p></li>
+<li><p>若 low[v]&gt;dfn[u]，边 (u,v) 是桥。</p></li>
+</ul>
+<h3 id="一次操作的过程">一次操作的过程</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>DFS 根是割点当且仅当 DFS 树孩子数至少为 2；</p></li>
+<li><p>非根点只要存在孩子 v 满足 low[v]&gt;=dfn[u] 就是割点。</p></li>
+</ul>
+<h3 id="点双与边双的区别">点双与边双的区别</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>割点删除后连通分量增加；桥（<a class="term-first" href="2.4.7.9.html" title="删除后使无向图连通分量数增加的边。">割边</a>）删除后连通分量增加。<span class="term-explanations"><span class="term-explanation"><strong>割边：</strong>删除后使无向图连通分量数增加的边。 <a class="term-source" href="2.4.7.9.html">详见本术语课程</a></span></span></p></li>
+<li><p>两个三角形共用一个点：共用点是割点，但没有桥，所以整个图是边双连通的。</p></li>
+<li><p>点双连通分量可能共享割点；删除桥后得到的边双连通分量则划分顶点。具体求法在割点、割边专题展开。</p></li>
+</ul>
+<h3 id="桥与割点的不同角色">桥与割点的不同角色</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=7">PDF 第 7 页</a></div>
+<p>三角形 1-2-3-1 与三角形 3-4-5-3 共享顶点 3。每条边都位于环中，故没有桥；删除 3 却使剩余图分为两部分。</p>
+<p>整个图属于一个边双连通分量，两个三角形分别构成点双连通分量，割点 3 可属于多个点双。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与代价</h2>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">// For a DFS tree edge u-v:
+if(!isRoot &amp;&amp; low[v] &gt;= dfn[u]) isCut[u]=true;
+if(low[v] &gt;  dfn[u]) isBridge[id]=true;
+// Root of DFS tree needs a separate child-count test.</code></pre></div>
+<h3 id="操作代价">操作代价</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> Tarjan 求割点、桥和双连通分量均为 O(n+m)。点双可用边栈弹出分量；边双可先找桥再忽略桥标号。</p>
+</div>
+<h3 id="边界与维护">边界与维护</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>割点条件使用大于等于，桥条件使用严格大于；</p></li>
+<li><p>根结点单独判断；</p></li>
+<li><p><a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">平行边</a>要用边编号跳过父边。<span class="term-explanations"><span class="term-explanation"><strong>平行边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="割点与桥的-dfs-条件">割点与桥的 DFS 条件</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>在无向图 DFS 树中，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">low[u]</annotation></semantics></math> 表示从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 子树出发，经树边向下并至多使用一条返祖边能到达的最早 DFS 祖先时间戳。</p></li>
+<li><p>对非根结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，若存在孩子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≥</mo><mi>t</mi><mi>i</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">low[v]\ge tin[u]</annotation></semantics></math>，则删除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 会使该子树与上方断开，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 是割点。</p></li>
+<li><p>树边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u,v)</annotation></semantics></math> 若满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&gt;</mo><mi>t</mi><mi>i</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">low[v]&gt;tin[u]</annotation></semantics></math>，则它是桥；根结点是否为割点要单独判断其 DFS 树孩子数是否至少为 2。</p></li>
+</ul>
+<h3 id="点双连通分量和边双连通分量">点双连通分量和边双连通分量</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>对含至少三个顶点的无向连通图，点双连通等价于任意两点间存在两条内部顶点不相交路径。</p></li>
+<li><p>边双连通要求删除任意一条边仍连通；可通过删除所有桥得到各边双连通分量。</p></li>
+<li><p>点双连通分量之间可能共享割点；边双连通分量按顶点划分。竞赛中常将桥及其两个端点作为退化的点双分量，孤立点也需单独处理。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="两个三角形共用一个顶点">两个三角形共用一个顶点</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=13">PDF 第 13 页</a></div>
+<p>取边集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>12</mn><mo>,</mo><mn>23</mn><mo>,</mo><mn>31</mn><mo>,</mo><mn>34</mn><mo>,</mo><mn>45</mn><mo>,</mo><mn>53</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{12,23,31,34,45,53\}</annotation></semantics></math>。所有边都在某个环上，因此没有桥；但删除 3 后，两侧分离，3 是割点。</p>
+<div class="center">
+
+</div>
+<p>点双分量为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mo stretchy="false" form="prefix">{</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2,3\},\{3,4,5\}</annotation></semantics></math>；边双分量是整个顶点集。点双分量可以共享割点，不能把删除割点后的连通块当作点双分量。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.4.6-013.png" alt="两个三角形共用一个顶点" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="洛谷例题p8435">洛谷例题：P8435</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=14">PDF 第 14 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P8435">P8435：点双连通分量</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>输出无向图中的点双连通分量。</p></li>
+<li><p><strong>知识点应用：</strong>DFS 回溯时利用 low[v] 与 dfn[u] 的关系判<a class="term-first" href="2.1.5.html" title="调试器中指定的暂停执行位置。">断点</a>双分界。<span class="term-explanations"><span class="term-explanation"><strong>断点：</strong>调试器中指定的暂停执行位置。 <a class="term-source" href="2.1.5.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>用点栈保存当前候选分量，遇到 low[v]&gt;=dfn[u] 时弹出一个分量。</p></li>
+</ul>
+<h3 id="洛谷例题p8436">洛谷例题：P8436</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=15">PDF 第 15 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P8436">P8436：边双连通分量</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>输出无向图中的边双连通分量。</p></li>
+<li><p><strong>知识点应用：</strong>先找出所有桥，再忽略桥进行 DFS/<a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a>，剩余连通块即为边双分量。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>按边编号处理重边，找桥后进行第二次遍历。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>点双与边双的区别</h3><div class="problem"><strong>问题</strong><p>两个三角形 1–2–3–1 和 3–4–5–3 共享顶点 3，再加边 5–6。指出割点、桥及边双分量。</p></div><p><strong>解法与推导。</strong>割点 3、5；桥 5–6。删除桥后得到边双分量 {1,2,3,4,5} 与 {6}（按允许单点的常见定义）。两个三角形各自为点双分量，桥可作为二点块；3 与 5 可以属于多个点双块。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>两个环通过一条单独边连接，该边是什么？</p><details><summary>查看解析</summary><p>桥；删除它使两部分分离。</p></details></li><li><p>为何边双分量可以跨过割点 3？</p><details><summary>展开解析</summary><p>从两环间经过 3 虽不可避免，但各环内部任意一条边均有备用路径，因此没有桥。</p></details></li><li id="guided-practice"><p>上述图是否边双连通？</p><details><summary>给我一点提示</summary><p>删除任一边仍有绕行。</p></details><details><summary>看看答案</summary><p>是，但不是通常意义的点双连通图。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/2.3.4.6-%E5%8F%8C%E8%BF%9E%E9%80%9A%E5%9B%BE.pdf#page=16">PDF 第 16 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.4.6，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.4.5.html">← 上一讲</a><a href="2.3.5.1.html">下一讲 →</a></nav></main></body></html>

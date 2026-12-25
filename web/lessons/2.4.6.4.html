@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双向广度优先搜索 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.6.4 · 难度 7</div><h1>双向广度优先搜索</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">两端搜索</a><a href="#chapter-2">实现</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">已知起点和终点，为什么从两侧同时搜索有时更快？</p><p>双向 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 分别从起点和终点搜索（<a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>终点侧沿反向边），在相遇处组合距离。按完整层扩展，维护两侧距离和正确终止条件；均匀分支树上可把典型搜索深度降至约一半。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">两端搜索</h2>
+<h3 id="从起点和终点各走一段">从起点和终点各走一段</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=2">PDF 第 2 页</a></div>
+<p>在无权图中，分别从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 正向和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 反向作 BFS。记两侧距离为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>,</mo><msub><mi>d</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">d_s,d_t</annotation></semantics></math>。</p>
+<div class="center">
+
+</div>
+<p>两边都到达同一点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 时，可连接成长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>d</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d_s(v)+d_t(v)</annotation></semantics></math> 的路径（或<a class="term-first" href="1.3.4.1.html" title="相邻顶点由边连接的序列，允许重复顶点及边。">游走</a>）。有向图必须从终点沿反图搜索。<span class="term-explanations"><span class="term-explanation"><strong>游走：</strong>相邻顶点由边连接的序列，允许重复顶点及边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/2.4.6.4-002.png" alt="从起点和终点各走一段" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="为什么首次完整层相交即可停止">为什么首次完整层相交即可停止？</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=3">PDF 第 3 页</a></div>
+<p>设扩展前两侧已发现集合分别是距离不超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math> 的球，且不相交。若最短路长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≤</mo><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">D\le a+b</annotation></semantics></math>，其上必有同时落入两球的顶点，矛盾。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>&gt;</mo><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">D&gt;a+b</annotation></semantics></math>。 一侧完整扩展一层后若发生相交，则出现长度至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a+b+1</annotation></semantics></math> 的路径，故 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">D=a+b+1</annotation></semantics></math>。这与选哪一侧扩展无关，但必须保证完整层语义。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>路径 s→a→b→c→t，从 s 搜两层到 b，从 t 反向搜两层到 b，总最短距离 4。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>在无权图中分别维护起点距离 ds 与终点距离 dt，有向图的终点侧应沿反向边搜索。相遇点 v 给出候选长度 ds[v]+dt[v]。</p><p>每次完整扩展一层，可优先扩展较小前沿；在发现同时被两侧访问的顶点时更新最佳长度 L。若两侧已完整发现的最大距离分别为 a、b，且 L≤a+b+1，则更短路径长度至多 a+b，必在已发现的两侧区域中有公共顶点，因此可以停止。若一侧耗尽仍未相遇则不可达。</p></div><div data-demo="2.4.6.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现</h2>
+<h3 id="扩展一侧完整层">扩展一侧完整层</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=4">PDF 第 4 页</a></div>
+<p>两侧已发现的顶点构成各自距离不超过当前层深的球；初始距离为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>，仅各自起点为 0。</p>
+<div class="code-box"><pre><code class="cpp">// g: outgoing edges for this side (reverse on t side).
+int expand(vector&lt;int&gt;&amp; q,vector&lt;int&gt;&amp; d,
+           const vector&lt;int&gt;&amp; other,
+           const vector&lt;vector&lt;int&gt;&gt;&amp; g){
+  vector&lt;int&gt; next; int best=INF;
+  for(int u:q) for(int v:g[u]) if(d[v]&lt;0){
+    d[v]=d[u]+1; next.push_back(v);
+    if(other[v]&gt;=0) best=min(best,d[v]+other[v]);
+  }
+  q.swap(next); return best;
+}</code></pre></div>
+<h3 id="主循环与终止">主循环与终止</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=5">PDF 第 5 页</a></div>
+<p>首次完整层扩展发生相交前，两球不相交，故最短距离大于旧层深之和。扩展一层后找到的路径长度至多为新层深之和，因此已最优。</p>
+<div class="code-box"><pre><code class="cpp">if(s==t) return 0;
+vector&lt;int&gt; qs{s},qt{t}; ds[s]=dt[t]=0;
+while(!qs.empty() &amp;&amp; !qt.empty()){
+  int ans;
+  if(qs.size()&lt;=qt.size()) ans=expand(qs,ds,dt,g);
+  else ans=expand(qt,dt,ds,rg);
+  if(ans!=INF) return ans;
+}
+return -1;</code></pre></div>
+<h3 id="有向图的反向搜索">有向图的反向搜索</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=6">PDF 第 6 页</a></div>
+<p>有边 1 到 2、2 到 3、4 到 3。由 1 正向搜索，由 3 在反图搜索，第一层分别发现 2 和 2、4。</p>
+<p>交点 2 给出路径 1 到 2 到 3。若在终点仍沿原图正向扩展，就不能表示通往终点的路径。</p>
+<h3 id="复杂度取决于实际状态空间">复杂度取决于实际状态空间</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=7">PDF 第 7 页</a></div>
+<p>有限显式图中，两侧每个顶点至多发现一次，每条边至多被两侧分别扫描一次，所以总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>，额外空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>（反图另计）。 在近似均匀、分支因子为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 的隐式搜索树中，若两边各走约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">D/2</annotation></semantics></math> 层，候选数量可能从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mi>D</mi></msup><annotation encoding="application/x-tex">b^D</annotation></semantics></math> 降至约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msup><mi>b</mi><mrow><mi>D</mi><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2b^{D/2}</annotation></semantics></math>；这只是平衡分支的规模模型。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1032">洛谷例题：P1032</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1032">P1032：字串变换</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>在给定<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>替换规则下，求不超过 10 步的最少变换次数；否则输出 <code>NO ANSWER!</code>。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>知识点应用：</strong>可从起点和终点两端进行 BFS，使用反向规则扩展终点侧。</p></li>
+<li><p><strong>解题切入：</strong>按层扩展较小前沿。若两侧已完整发现深度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math> 的球仍不相交且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>≥</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">a+b\ge10</annotation></semantics></math>，即可判定无解；若某侧前沿为空也可停止。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>双向搜索的距离合并</h3><div class="problem"><strong>问题</strong><p>一条路径 s–a–b–c–d–t，从两端同时按层 BFS，何时可以合并答案？</p></div><p><strong>解法与推导。</strong>s 侧两层发现 b，t 侧两层发现 c；两侧尚无共同顶点，但边 b–c 连接两侧已发现区域，候选距离为 2+1+2=5。也可继续完整层扩展至共同顶点，取两侧距离和。一般维护最优相遇长度与尚未扩展层的下界，确保不会过早终止。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>有向图为什么必须搜索反向边</h3><p>有向链 s→a→b→t。起点侧按原边搜索，终点侧应沿反图 t→b→a→s 搜索；这样终点侧记录的 dt[v] 是从 v 到 t 的距离。若错误地让终点按原边搜索，t 无出边便会立即停止。相遇时 ds[v]+dt[v] 才能连接成原图中从 s 到 t 的合法路径。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>有向图从终点向外搜索应使用什么边？</p><details><summary>查看解析</summary><p>原图的反向边，才能表示原图中通往终点的路径。</p></details></li><li><p>有向图从 t 一侧为何必须沿反边？</p><details><summary>展开解析</summary><p>这样计算的是原图中每个节点到 t 的距离，而非 t 到节点的距离。</p></details></li><li id="guided-practice"><p>分支因子约 b，答案深度 d，理想双向搜索节点量级？</p><details><summary>给我一点提示</summary><p>两侧各深入约 d/2。</p></details><details><summary>看看答案</summary><p>约 O(b^(d/2))。</p></details></li><li id="review-practice"><p>若原图只有 s→t，终点侧反图第一层能找到谁？</p><details><summary>展开解析</summary><p>s，且 dt[s]=1。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考资料</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.6.4-%E5%8F%8C%E5%90%91%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.6.4，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.6.3.html">← 上一讲</a><a href="2.4.6.5.html">下一讲 →</a></nav></main></body></html>

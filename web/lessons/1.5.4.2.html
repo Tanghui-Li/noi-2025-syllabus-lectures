@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>加法原理 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.5.4.2-%E5%8A%A0%E6%B3%95%E5%8E%9F%E7%90%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.5.4.2 · 难度 2</div><h1>加法原理</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">分类</a><a href="#chapter-2">应用</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">多个选择类别如何合并计数？</p><p>加法原理适用于互斥分类：若方案被划分为互不重叠的类别，且各类有 aᵢ 种，则总数 Σaᵢ。若类别有重叠需要进一步划分或容斥。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">分类</h2>
+<h3 id="从书架上选一本书">从书架上选一本书</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.5.4.2-%E5%8A%A0%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=2">PDF 第 2 页</a></div>
+<p>有 4 本不同数学书和 3 本不同计算机书。选一本书时，每个方案恰好属于一类，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">4+3=7</annotation></semantics></math> 种。</p>
+<div class="block">
+<p><span>加法原理</span>若集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 被划分为两两不交的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">S_1,\ldots,S_k</annotation></semantics></math>，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|S|=\sum_i|S_i|</annotation></semantics></math>。</p>
+</div>
+<h3 id="类别重叠时怎样处理">类别重叠时怎样处理</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.5.4.2-%E5%8A%A0%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=3">PDF 第 3 页</a></div>
+<p>从 1 至 20 中选一个能被 2 或 3 整除的整数。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">类别</th>
+<th style="text-align: right;">个数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">仅被 2 整除</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">10-3=7</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">仅被 3 整除</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">6-3=3</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">同时整除</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>总数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">7+3+3=13</annotation></semantics></math>。这也等于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>6</mn><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">10+6-3</annotation></semantics></math>，为<a class="term-first" href="2.5.3.8.html" title="通过交集计数的交替加减求集合并集大小的原理。">容斥原理</a>作准备。<span class="term-explanations"><span class="term-explanation"><strong>容斥原理：</strong>通过交集计数的交替加减求集合并集大小的原理。 <a class="term-source" href="2.5.3.8.html">详见本术语课程</a></span></span></p>
+<h3 id="按首个满足的条件分类">按首个满足的条件分类</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.5.4.2-%E5%8A%A0%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=4">PDF 第 4 页</a></div>
+<p>1 到 20 中能被 2 或 5 整除的数：先计所有 2 的倍数 10 个，再计能被 5 整除且不是 2 倍数的数 5、15，共 12 个。</p>
+<p>分类互斥且覆盖目标集合，直接应用加法原理；也可用容斥得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>4</mn><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">10+4-2</annotation></semantics></math>。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>从 4 本数学书或 3 本算法书中选一本，类别无交集时共 7 种。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>从 A 到 B 可选三班公交或两班地铁，互斥时共有 5 种。若类别重叠，需先划分互斥类别或扣除重复计数。</p><p><a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 常按最后一步分类，每一方案恰归入一类，便可将各类方案数相加。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.5.4.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">应用</h2>
+<h3 id="两位数的分类计数">两位数的分类计数</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.5.4.2-%E5%8A%A0%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=5">PDF 第 5 页</a></div>
+<p>问：十位为奇数或个位为零的两位数有多少个？</p>
+<ol>
+<li><p>十位为奇数：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>10</mn><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">5\times10=50</annotation></semantics></math>；</p></li>
+<li><p>十位为偶数、个位为零：4。</p></li>
+</ol>
+<p>两类互斥且覆盖全部合法数，因此答案 54。先选定分类标准，再计算各类大小。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.5.4.2-%E5%8A%A0%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=6">PDF 第 6 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 统计两位数中十位为奇数或个位为 0 的整数个数，明确分类是否互斥。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>互斥分类与重复计数</h3><div class="problem"><strong>问题</strong><p>统计 1..100 中末位为 0 或 5 的整数数目，使用加法原理。</p></div><p><strong>解法与推导。</strong>末位为 0 的数有 10,20,…,100 共 10 个，末位为 5 的数有 5,15,…,95 共 10 个，两类互斥，总计 20。若改成“被 2 或 5 整除”，两类有重叠，应扣除 10 的倍数。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>按互斥的最后一步计数</h3><p>一个小机器人从 0 出发，每步前进 1 或 2 格，求到达 n 的方案数。若最后走 1 格，前面是到 n−1 的任一方案；若最后走 2 格，前面是到 n−2 的任一方案。两类不重叠，所以 f[n]=f[n−1]+f[n−2]。以 f[0]=1 表示空方案、f[1]=1，得到 1,1,2,3,5。这也是动态规划中按最后决策分类的基本例子。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>1..20 中能被 2 或 5 整除的数，能直接用 10+4 吗？</p><details><summary>查看解析</summary><p>不能，重叠为 10 的倍数 2 个，答案 12。</p></details></li><li><p>1..100 中被 2 或 5 整除的数有多少？</p><details><summary>展开解析</summary><p>50+20−10=60。</p></details></li><li id="guided-practice"><p>偶数 5 个、3 的倍数 4 个、交集 2 个，并集？</p><details><summary>给我一点提示</summary><p>减重复。</p></details><details><summary>看看答案</summary><p>7。</p></details></li><li id="review-practice"><p>到达第 4 格有几种方案？</p><details><summary>展开解析</summary><p>5 种：1111、112、121、211、22。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.5.4.2-%E5%8A%A0%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.5.4.2，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.5.4.1.html">← 上一讲</a><a href="1.5.4.3.html">下一讲 →</a></nav></main></body></html>

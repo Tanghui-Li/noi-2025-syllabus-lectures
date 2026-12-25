@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树型动态规划 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.8.2 · 难度 6</div><h1>树型动态规划</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">状态</a><a href="#chapter-2">证明与实现</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">在树上选择一些节点，使相邻节点不能同时被选，局部决定会影响父子，但不同孩子的<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>之间相互独立。这正好提供了 <a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 的切入点。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p><p>树型 DP 以子树为子问题，后序合并子节点状态。最大权<a class="term-first" href="3.3.3.5.html" title="图中任意两个成员均无边相连的顶点集合。">独立集</a>令 f[u][0] 表示不选 u，f[u][1] 表示选 u，则 f[u][0]=Σmax(f[v][0],f[v][1])，f[u][1]=w[u]+Σf[v][0]。<span class="term-explanations"><span class="term-explanation"><strong>独立集：</strong>图中任意两个成员均无边相连的顶点集合。 <a class="term-source" href="3.3.3.5.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">状态</h2>
+<h3 id="树上选点相邻顶点不能同时选">树上选点：相邻顶点不能同时选</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=2">PDF 第 2 页</a></div>
+<p>沿用树论六结点树：边为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>。结点权分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3,4,5,1,2,6</annotation></semantics></math>。</p>
+<p>若选根 1，结点 2 与 3 必须不选；若不选根 1，两棵儿子子树可以分别选择最优方案。</p>
+<h3 id="树上最大权独立集">树上最大权独立集</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>选中的顶点不能有相邻点。f[u][0] 表示不选 u，f[u][1] 表示选 u 时其子树内最大权值。</p></li>
+<li><p>选 u 时儿子必须不选：f[u][1]=w[u]+各儿子 f[v][0] 之和；不选 u 时各儿子独立取两个状态较大值。</p></li>
+<li><p>后序计算，根处取两种状态最大值。正确性来自不同儿子子树间不存在边，合并选择相互独立。</p></li>
+</ul>
+<h3 id="从叶子到根的手算">从叶子到根的手算</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">结点</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>0</mn></msub><annotation encoding="application/x-tex">f_0</annotation></semantics></math>（不选）</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>1</mn></msub><annotation encoding="application/x-tex">f_1</annotation></semantics></math>（选）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>根处答案 12，选择结点 1、4、5、6。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>根权 4，两个叶权 3、5。选根得 4，不选根得 8，最优 8。每边处理常数次，时间 O(n)。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>根权 5、两个叶权 4 和 3。选根时两个叶都不能选，收益 5；不选根时可以同时选两叶，收益 7。仅看根的单独价值无法决定全局。</p><p>每个节点维护 f0（不选）和 f1（选）。f1 加上各孩子 f0，f0 加上各孩子两状态的最大值。后序遍历保证计算父节点时孩子状态已经完成。</p></div><div data-demo="2.4.8.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">证明与实现</h2>
+<h3 id="子树合并为什么成立">子树合并为什么成立</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=5">PDF 第 5 页</a></div>
+<p>对叶子，两种状态分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><msub><mi>w</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">0,w_u</annotation></semantics></math>。归纳假设每个孩子的状态已经最优。固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的选择后，孩子子树之间没有边，各自的合法选择独立，因此最优值可直接相加。由子树大小归纳，两状态递推正确。</p>
+<h3 id="树形-dp-的重建选择">树形 DP 的重建选择</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=6">PDF 第 6 页</a></div>
+<p>求树上最大权独立集时，若选父结点，孩子只能处于未选状态；若不选父结点，孩子可取两种状态中较优者。</p>
+<p>求出最优值后，从根沿相同规则选择状态，即可恢复一组最优点集。平局任选合法最优状态，不需要重新计算 DP。</p>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">void dfs(int u,int p){
+ dp[u][1]=w[u]; dp[u][0]=0;
+ for(int v:g[u]) if(v!=p){ dfs(v,u);
+  dp[u][1]+=dp[v][0];
+  dp[u][0]+=max(dp[v][0],dp[v][1]);
+ }}</code></pre></div>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 简单树形 DP 常为 O(n)；树上背包复杂度取决于子树规模和容量。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1352">洛谷例题：P1352</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1352">P1352：没有上司的舞会</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>在树上选择权值最大的一组顶点，父子不能同时选择。</p></li>
+<li><p><strong>知识点应用：</strong>树形 DP 分别记录当前结点选与不选时的最优值。</p></li>
+<li><p><strong>解题切入：</strong>后序处理子树，选 u 时累加儿子不选的状态。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>树上独立集的方案恢复</h3><div class="problem"><strong>问题</strong><p>树根 1 权 6，孩子 2、3 权 4、5，节点 2 的孩子 4 权 8。求最大权独立集及方案。</p></div><p><strong>解法与推导。</strong>叶 4 的 (不选,选)=(0,8)，3 为 (0,5)。2 的不选值 8，选值 4。根不选得 max(8,4)+max(0,5)=13；根选得 6+8+0=14。因此选 1、4，总权 14。恢复时根据父是否选中，选择允许且达到最优的孩子状态。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>树型 DP 的根状态选择</h3><p>最大权独立集令 f1[u]=w[u]+Σf0[v]、f0[u]=Σmax(f0[v],f1[v])，其中 v 为孩子。根没有父亲约束，所以答案取 max(f0[root],f1[root])。若允许空集，负权节点可全部不选；若要求非空，需增加是否选择过的状态。</p></div><div id="complete-program" class="program-example"><h3>树上最大权独立集（迭代后序）：完整实现</h3><h4>输入与约束</h4><p>输入 n（1≤n≤200000）、n 个权值（绝对值≤10⁹）和 n−1 条树边。允许空集。</p><h4>输出</h4><p>输出最大独立集权值。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>4
+6 4 5 8
+1 2
+1 3
+2 4</pre></div><div><strong>输出</strong><pre>14</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>1
+-5</pre></div><div><strong>输出</strong><pre>0</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;cin&gt;&gt;n;
+    vector&lt;long long&gt;w(n+1),f0(n+1),f1(n+1);
+    for(int i=1;i&lt;=n;i++)cin&gt;&gt;w[i];
+    vector&lt;vector&lt;int&gt;&gt;g(n+1);vector&lt;int&gt;p(n+1),ord={1};
+    for(int i=1;i&lt;n;i++){int u,v;cin&gt;&gt;u&gt;&gt;v;g[u].push_back(v);g[v].push_back(u);}
+    for(size_t i=0;i&lt;ord.size();i++){
+        int u=ord[i];for(int v:g[u])if(v!=p[u]){p[v]=u;ord.push_back(v);}
+    }
+    reverse(ord.begin(),ord.end());
+    for(int u:ord){
+        f1[u]=w[u];
+        for(int v:g[u])if(p[v]==u){f0[u]+=max(f0[v],f1[v]);f1[u]+=f0[v];}
+    }
+    cout&lt;&lt;max(f0[1],f1[1])&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div><p><a href="../programs/2.4.8.2.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么选根时孩子只能取 f[v][0]？</p><details><summary>查看解析</summary><p>独立集不允许相邻顶点同时选取。</p></details></li><li><p>若权值可为负，空独立集是否可作为合法解？</p><details><summary>展开解析</summary><p>通常可以，DP 的不选状态至少可通过全不选得到 0；若题目要求非空需额外处理。</p></details></li><li id="guided-practice"><p>若根权改成 10，其余不变，最大收益？</p><details><summary>给我一点提示</summary><p>比较选根和不选根两种情况。</p></details><details><summary>看看答案</summary><p>10。</p></details></li><li id="review-practice"><p>所有节点权为负且允许空集，最优权？</p><details><summary>展开解析</summary><p>0。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.8.2-%E6%A0%91%E5%9E%8B%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.8.2，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.8.1.html">← 上一讲</a><a href="2.4.8.3.html">下一讲 →</a></nav></main></body></html>

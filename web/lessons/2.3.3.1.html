@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二叉堆 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.3.1 · 难度 6</div><h1>二叉堆</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">堆的结构</a><a href="#chapter-2">操作与复杂度</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">一个堆只保证父节点不大于孩子（<span class="term-first" title="满足父子间堆序关系的完全二叉树式优先队列结构。">最小堆</span>）或不小于孩子（最大堆）。它不必把所有元素都完全排好序，却能快速取出极值。<span class="term-explanations"><span class="term-explanation"><strong>最小堆：</strong>满足父子间堆序关系的完全二叉树式优先队列结构。</span></span></p><p>二叉堆是满足堆序的完全二叉树。最大堆每个父节点不小于孩子，最小堆相反。插入后上浮，删除堆顶后将末元素移至根并下沉，自底向上建堆 O(n)。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">堆的结构</h2>
+<h3 id="最小值需要反复取出">最小值需要反复取出</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=2">PDF 第 2 页</a></div>
+<p><a class="term-first" href="2.2.2.4.html" title="按元素优先级而非加入先后取出元素的结构。">优先队列</a>需要快速插入和删除最小值。小根二叉堆用完全二叉树表示，要求每个父亲的键不大于孩子。<span class="term-explanations"><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span></span></p>
+<div class="center">
+
+</div>
+<p>根为最小值；同层或兄弟之间不要求有序。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.3.1-002.png" alt="最小值需要反复取出" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="插入后沿父链上滤">插入后沿父链上滤</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>新增位置保持完全性；只有新结点到根的路径可能违反堆序。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.3.1-003.png" alt="插入后沿父链上滤" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="上滤与下滤1-based">上滤与下滤（1-based）</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">void up(int i){
+    while(i&gt;1 &amp;&amp; a[i]&lt;a[i/2]){
+        swap(a[i],a[i/2]); i/=2;
+    }
+}
+void down(int i){
+    while(i&lt;=n/2){
+        int j=2*i;
+        if(j&lt;n &amp;&amp; a[j+1]&lt;a[j]) ++j;
+        if(a[i]&lt;=a[j]) break;
+        swap(a[i],a[j]); i=j;
+    }
+}</code></pre></div>
+<p>a 为预分配<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>、n 为堆大小；下滤必须选择更小孩子。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>最大堆 [9,5,7,1,3] 插入 8，先放<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> 6，再与父 7 交换，得 [9,5,8,1,3,7]。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>最小堆 [1,3,2,7,5] 插入 0，先将它放在末尾位置 6，再与父节点 2 交换，最后与根 1 交换，得到 [0,3,1,7,5,2]。</p><p>插入时向上调整，删除根时用末元素替换并向下调整，每次最多经过<a class="term-first" href="1.3.2.1.html" title="从根到最深叶的最大距离，需统一按边数或节点数计量。">树高</a> O(log n)。从任意数组自底向上建堆总时间 O(n)，因为大部分节点靠近底层。<span class="term-explanations"><span class="term-explanation"><strong>树高：</strong>从根到最深叶的最大距离，需统一按边数或节点数计量。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><div data-demo="2.3.3.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">操作与复杂度</h2>
+<h3 id="删除最小值">删除最小值</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=5">PDF 第 5 页</a></div>
+<div class="center">
+
+</div>
+<p>用末尾结点补根，减少堆大小，再下滤；仅根到某个叶子的路径可能违反堆序。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.3.1-005.png" alt="删除最小值" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="插入删除建堆">插入、删除、建堆</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">void push(int x){a[++n]=x;up(n);}
+int top(){return a[1];} // n&gt;0
+void pop(){a[1]=a[n--];if(n)down(1);}
+void build(){
+    for(int i=n/2;i&gt;=1;--i) down(i);
+}</code></pre></div>
+<p>push 需确保容量；top 和 pop 要求非空。</p>
+<h3 id="线性建堆为什么是-on">线性建堆为什么是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>？</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=7">PDF 第 7 页</a></div>
+<p>从最后一个非<a class="term-first" href="1.3.2.1.html" title="有根树中没有孩子的节点。">叶结点</a>向前下滤。处理 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 时其两个<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>已是堆，故一次下滤恢复该子树。高度至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 的结点最多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>n</mi><mi>/</mi><msup><mn>2</mn><mi>h</mi></msup><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor n/2^h\rfloor</annotation></semantics></math> 个，所有下滤路径总长度至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>h</mi><mo>≥</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">⌊</mo><mi>n</mi><mi>/</mi><msup><mn>2</mn><mi>h</mi></msup><mo stretchy="false" form="postfix">⌋</mo><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">\sum_{h\ge1}\lfloor n/2^h\rfloor&lt;n</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>叶结点：</strong>有根树中没有孩子的节点。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p>
+<h3 id="自底向上建小根堆">自底向上建小根堆</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=8">PDF 第 8 页</a></div>
+<p>1-based 数组为 [7,5,8,2,4,6]。从结点 3 下滤，6 与 8 交换；结点 2 下滤，2 与 5 交换；结点 1 下滤，与 2 再与 4 交换。</p>
+<p>最终数组 [2,4,6,5,7,8] 满足每个父键不大于孩子键。检查各父子对即可验证堆序。</p>
+<h3 id="p3378堆">P3378：堆</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=9">PDF 第 9 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P3378">P3378</a>：插入、查询最小值、删除最小值分别调用 push、top、pop。单次插入和删除最坏 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>，查询 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>，空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+<div class="worked-example" id="worked-example"><h3>堆顶删除的下沉路径</h3><div class="problem"><strong>问题</strong><p>最大堆 [10,8,9,3,5,7,6]（1 基）删除最大值，手算恢复过程。</p></div><p><strong>解法与推导。</strong>将末元素 6 移到根，堆长度变为 6，根孩子 8、9 中选 9 交换，6 到下标 3。其仅剩孩子 7，再交换，得到 [9,8,7,3,5,6]。每次沿一层下降，复杂度 O(log n)。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>自底向上建堆为什么线性</h3><p>将所有元素视作完全二叉树，从最后一个非叶节点向前依次下沉。高度至少 h 的节点至多约 n/2^h 个，因此全部下沉工作量有上界 Σ_{h≥1} n/2^h=O(n)。逐一插入的 O(n log n) 上界并不是建堆的最佳成本。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何堆数组不是完整排序结果？</p><details><summary>查看解析</summary><p>堆序仅约束<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>与后代，不要求兄弟子树之间全序。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></details></li><li><p>下沉时如果总是选择左孩子而非较大孩子，会有什么问题？</p><details><summary>展开解析</summary><p>可能留下父节点小于右孩子，堆序不成立。</p></details></li><li id="guided-practice"><p>最小堆根为 1，两个孩子为 5、3；删除根后末元素 9 替换根，应先与谁交换？</p><details><summary>给我一点提示</summary><p>要保持根不大于两个孩子。</p></details><details><summary>看看答案</summary><p>与较小的孩子 3 交换。</p></details></li><li id="review-practice"><p>1 基 n=10，最后一个非叶编号？</p><details><summary>展开解析</summary><p>5。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.3.1-%E4%BA%8C%E5%8F%89%E5%A0%86.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.3.1，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.2.2.html">← 上一讲</a><a href="2.3.3.2.html">下一讲 →</a></nav></main></body></html>

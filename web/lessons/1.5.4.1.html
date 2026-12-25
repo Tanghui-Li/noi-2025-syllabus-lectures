@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>集合 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.5.4.1 · 难度 2</div><h1>集合</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">集合与运算</a><a href="#chapter-2">程序表示</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">集合怎样表示成员关系？</p><p>集合是互异元素的无序整体；并集包含至少属于一方的元素，交集包含共同元素，差集 A∖B 包含仅在 A 中的元素。有限集合可用布尔<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>或<a class="term-first" href="1.2.4.6.html" title="用二进制位记录选择状态的整数；子掩码的置位是原掩码置位的子集。">位掩码</a>表示。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>位掩码：</strong>用二进制位记录选择状态的整数；子掩码的置位是原掩码置位的子集。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">集合与运算</h2>
+<h3 id="同一批学生的两类兴趣">同一批学生的两类兴趣</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf#page=2">PDF 第 2 页</a></div>
+<p>全集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">U=\{1,2,3,4,5\}</annotation></semantics></math>，选数学的集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">A=\{1,2,3\}</annotation></semantics></math>，选编程的集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">B=\{3,4\}</annotation></semantics></math>。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∪</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\cup B</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2,3,4\}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∩</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\cap B</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{3\}</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>\</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\setminus B</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2\}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>\</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">U\setminus A</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{4,5\}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>集合关心成员关系，元素顺序和重复列出不改变集合。</p>
+<h3 id="集合运算和逻辑">集合运算和逻辑</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf#page=3">PDF 第 3 页</a></div>
+<p>对任意 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">x\in U</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mi>A</mi><mo>∩</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">x\in A\cap B</annotation></semantics></math> 等价于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">x\in A</annotation></semantics></math> 且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">x\in B</annotation></semantics></math>。并集对应逻辑或，补集对应逻辑非。于是得到德摩根律： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>\</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>\</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∩</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>\</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">U\setminus(A\cup B)=(U\setminus A)\cap(U\setminus B).</annotation></semantics></math> 根据互不相交的三块 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>\</mo><mi>B</mi><mo>,</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>,</mo><mi>B</mi><mo>\</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">A\setminus B,A\cap B,B\setminus A</annotation></semantics></math>，可推出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>A</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>B</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|A\cup B|=|A|+|B|-|A\cap B|</annotation></semantics></math>。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>A={1,2,4}、B={2,3,4}，并集 {1,2,3,4}、交集 {2,4}、差集 {1}。掩码的 &amp;、| 对应交并。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>A={1,2,4},B={2,3,4}，并集为 {1,2,3,4}，交集为 {2,4}，A 与 B 的差集为 {1}。</p><p>有限小全集可用布尔数组或位掩码，逐位或与对应并交；大<a class="term-first" href="1.5.2.1.html" title="函数对定义域所有输入实际取得的输出值集合。">值域</a>可用有序集合或哈希集合。<span class="term-explanations"><span class="term-explanation"><strong>值域：</strong>函数对定义域所有输入实际取得的输出值集合。 <a class="term-source" href="1.5.2.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.5.4.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">程序表示</h2>
+<h3 id="用布尔数组表示小值域集合">用布尔数组表示小值域集合</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool A[6]={0,1,1,1,0,0};
+bool B[6]={0,0,0,1,1,0};
+for(int x=1;x&lt;=5;++x){
+    if(A[x] &amp;&amp; B[x]) cout&lt;&lt;x&lt;&lt;&#x27; &#x27;;
+}</code></pre></div>
+<p>扫描全集求交集，输出 3；布尔数组使用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>U</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(|U|)</annotation></semantics></math> 空间。</p>
+<h3 id="大值域下使用有序集合">大值域下使用有序集合</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">set&lt;int&gt; A{1,2,3}, B{3,4};
+vector&lt;int&gt; c;
+set_union(A.begin(),A.end(),B.begin(),B.end(),
+          back_inserter(c));</code></pre></div>
+<p>标准库集合并算法要求输入按同一比较规则排序，顺序扫描，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>A</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>B</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(|A|+|B|)</annotation></semantics></math>。</p>
+<h3 id="集合交集的双指针算法">集合交集的双指针算法</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf#page=6">PDF 第 6 页</a></div>
+<p>有序集合 A=[1,3,6]、B=[2,3,4,6]。比较两端当前元素，较小者向后移，相等时输出并同时移动，得到 [3,6]。</p>
+<p>每个元素最多访问一次，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>A</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>B</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(|A|+|B|)</annotation></semantics></math>。若输入不是集合，应先处理重复项。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 给定两个整数序列，分别输出它们的并集、交集和 A 对 B 的差集。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p4305">洛谷例题：P4305</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P4305">P4305：不重复数字</a></p>
+</div>
+<ul>
+<li><p>题目任务：在多组数据中删除重复整数并按首次出现顺序输出。</p></li>
+<li><p>知识点应用：集合用于判断一个元素是否已经出现。</p></li>
+<li><p>解题切入：维护已出现元素集合，扫描输入并只输出首次出现的值。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>集合的位掩码表示</h3><div class="problem"><strong>问题</strong><p>全集 U={0,1,2,3,4}，A={0,2,4}、B={1,2,3}，用五位整数计算交并补。</p></div><p><strong>解法与推导。</strong>A=10101₂=21，B=01110₂=14；A&amp;B=00100₂={2}，A|B=11111₂=U，A&amp;~B 在 U 内为 10001₂={0,4}，补集为 U xor A=01010₂。使用全集掩码限制有效位宽。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>|A∪B| 与 |A|、|B|、|A∩B| 的关系？</p><details><summary>查看解析</summary><p>|A|+|B|−|A∩B|。</p></details></li><li><p>A 与 B 的对称差对应何种<a class="term-first" href="1.2.4.6.html" title="直接按整数的二进制位进行运算。">位运算</a>？<span class="term-explanations"><span class="term-explanation"><strong>位运算：</strong>直接按整数的二进制位进行运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>A xor B，得到 {0,1,3,4}。</p></details></li><li id="guided-practice"><p>并集大小为何不是 6？</p><details><summary>给我一点提示</summary><p>两个共同成员被重复计数。</p></details><details><summary>看看答案</summary><p>3+3−2=4。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.5.4.1-%E9%9B%86%E5%90%88.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.5.4.1，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.5.3.6.html">← 上一讲</a><a href="1.5.4.2.html">下一讲 →</a></nav></main></body></html>

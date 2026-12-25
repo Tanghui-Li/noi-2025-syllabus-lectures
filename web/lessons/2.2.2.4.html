@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双端队列（deque）、优先队列（priority_queue） | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.2.2.4-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%EF%BC%88deque%EF%BC%89%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%EF%BC%88priority_queue%EF%BC%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.2.2.4 · 难度 5</div><h1>双端队列（deque）、优先队列（priority_queue）</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">维护序列两端</a><a href="#chapter-2">按优先级访问</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><span class="term-first" title="可从两端插入和删除元素的队列。">双端队列</span>与<span class="term-first" title="按元素优先级而非加入先后取出元素的结构。">优先队列</span>的取出规则有何不同？<span class="term-explanations"><span class="term-explanation"><strong>双端队列：</strong>可从两端插入和删除元素的队列。</span><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。</span></span></p><p>deque 支持两端 O(1) 插删及随机访问。priority_queue 默认<a class="term-first" href="2.3.3.1.html" title="满足父子间堆序关系的完全二叉树式优先队列结构。">最大堆</a>，top 返回最高优先级元素，push/pop O(log n)，不能直接删除任意元素。greater&lt;T&gt; 可构造最小堆。<span class="term-explanations"><span class="term-explanation"><strong>最大堆：</strong>满足父子间堆序关系的完全二叉树式优先队列结构。 <a class="term-source" href="2.3.3.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">维护序列两端</h2>
+<h3 id="双端队列操作">双端队列操作</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.2.2.4-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%EF%BC%88deque%EF%BC%89%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%EF%BC%88priority_queue%EF%BC%89.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">deque&lt;int&gt; q;
+q.push_back(3); q.push_front(1);
+q.push_back(7); // 1 3 7
+cout&lt;&lt;q[1]; q.pop_front(); // 3 7</code></pre></div>
+<p>两端插入删除为常数时间，支持随机访问；中部插入删除通常需要线性时间。</p>
+<h3 id="滑动窗口中的候选下标">滑动窗口中的候选下标</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.2.2.4-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%EF%BC%88deque%EF%BC%89%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%EF%BC%88priority_queue%EF%BC%89.pdf#page=3">PDF 第 3 页</a></div>
+<p><a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>4</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[4,2,3,1]</annotation></semantics></math>，窗口长 3。维护<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>的 deque：加入 4 后为 [0]；加入 2 后删掉 0，变为 [1]；加入 3 后为 [1,2]。窗口最小值为 2；加入 1 后为 [3]，第二窗口最小值为 1。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>deque 依次 push_back(3)、push_front(1)、push_back(5) 得 [1,3,5]。最大优先队列插入 3、1、5 后 top=5。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>deque 支持 push_front、push_back、pop_front、pop_back；priority_queue 默认取最大元素，加入顺序不决定堆顶。</p><p>最小优先队列可声明 priority_queue&lt;int,vector&lt;int&gt;,greater&lt;int&gt;&gt;。例如依次加入 5,1,3，取出依次 1,3,5。两端操作频繁的滑窗则适合 deque。</p></div><div data-demo="2.2.2.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">按优先级访问</h2>
+<h3 id="最大值与最小值优先">最大值与最小值优先</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.2.2.4-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%EF%BC%88deque%EF%BC%89%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%EF%BC%88priority_queue%EF%BC%89.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">priority_queue&lt;int&gt; maxq;
+priority_queue&lt;int,vector&lt;int&gt;,greater&lt;int&gt;&gt; minq;
+for(int x:{7,2,5}){maxq.push(x);minq.push(x);}
+cout&lt;&lt;maxq.top()&lt;&lt;&#x27; &#x27;&lt;&lt;minq.top(); // 7 2
+minq.pop(); cout&lt;&lt;minq.top(); // 5</code></pre></div>
+<p>top 常数时间；push 和 pop 对数时间（底层 vector 扩容时单次 push 可能更慢）。</p>
+<h3 id="优先队列的过期状态">优先队列的过期状态</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.2.2.4-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%EF%BC%88deque%EF%BC%89%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%EF%BC%88priority_queue%EF%BC%89.pdf#page=5">PDF 第 5 页</a></div>
+<p>若堆中依次加入同一顶点的距离 8 和 3，新的最短估计为 3。取出距离 3 后，旧记录 8 仍可能留在堆内。</p>
+<p>以后取出 8 时，与当前距离比较即可跳过。堆不必直接支持删除任意旧记录，这正是堆优化 <a class="term-first" href="2.4.7.2.html" title="通过依次确定最小候选距离求非负权图单源最短路的算法。">Dijkstra</a> 的常见做法。<span class="term-explanations"><span class="term-explanation"><strong>Dijkstra：</strong>通过依次确定最小候选距离求非负权图单源最短路的算法。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span></span></p>
+<h3 id="按优先级合并两个最小值">按优先级合并两个最小值</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.2.2.4-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%EF%BC%88deque%EF%BC%89%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%EF%BC%88priority_queue%EF%BC%89.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">priority_queue&lt;long long,vector&lt;long long&gt;,greater&lt;long long&gt;&gt; q;
+for(long long x:weights) q.push(x);
+long long cost=0;
+while(q.size()&gt;1){
+  long long a=q.top();q.pop();
+  long long b=q.top();q.pop();
+  long long c=a+b;cost+=c;
+  q.push(c);
+}</code></pre></div>
+<p>堆及累计代价均采用 long long，假设总和在表示范围内。贪心证明见<a class="term-first" href="1.3.3.3.html" title="给定叶权时使带权路径长度最小的二叉树。">哈夫曼树</a>一讲。<span class="term-explanations"><span class="term-explanation"><strong>哈夫曼树：</strong>给定叶权时使带权路径长度最小的二叉树。 <a class="term-source" href="1.3.3.3.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1886">洛谷例题：P1886</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.2.2.4-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%EF%BC%88deque%EF%BC%89%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%EF%BC%88priority_queue%EF%BC%89.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1886">P1886：滑动窗口</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求固定长度窗口的最小值和最大值。</p></li>
+<li><p><strong>知识点应用：</strong>deque 支持两端插入删除，适合维护窗口内的候选下标。</p></li>
+<li><p><strong>解题切入：</strong>分别维护递增和递减队列；窗口移动时删除过期下标。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>优先队列维护最大的 K 项</h3><div class="problem"><strong>问题</strong><p>不断读入整数，只需输出所有已读数中第 K 大的值。如何使用最小堆？</p></div><p><strong>解法与推导。</strong>维护容量至多 K 的最小堆。新值入堆，若大小超过 K 则弹出最小元素。归纳可知堆始终保存已读数据中最大的 K 项（计重），堆顶即第 K 大。时间 O(n log K)，空间 O(K)。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>优先队列如何处理已过时的元素</h3><p>优先队列没有直接高效删除任意旧记录的标准接口。若同一任务的优先级更新，可将新记录再次入队，同时在数组中维护最新版本号。弹出时检查记录版本是否等于当前版本，不等则丢弃并继续。这称为<span class="term-first" title="暂不移除已过时的记录，在后续访问或弹出时识别并跳过。">惰性删除</span>。Dijkstra 的常见实现也会在取出记录后检查该距离是否仍等于 dist[u]。<span class="term-explanations"><span class="term-explanation"><strong>惰性删除：</strong>暂不移除已过时的记录，在后续访问或弹出时识别并跳过。</span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>如何声明 int 最小优先队列？</p><details><summary>查看解析</summary><p>priority_queue&lt;int,vector&lt;int&gt;,greater&lt;int&gt;&gt; q;</p></details></li><li><p>若 K=3，依次读入 8,1,6,10,2，最终堆顶？</p><details><summary>展开解析</summary><p>6，保留 6、8、10。</p></details></li><li id="guided-practice"><p>默认 priority_queue 插入 2,8,4 后 top？</p><details><summary>给我一点提示</summary><p>默认最大优先。</p></details><details><summary>看看答案</summary><p>8。</p></details></li><li id="review-practice"><p>任务 1 先以优先级 8 入队，再更新到 3（最小优先），弹出旧的 8 时怎么办？</p><details><summary>展开解析</summary><p>若版本已经过时，直接跳过，不再次处理任务。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.2.2.4-%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%EF%BC%88deque%EF%BC%89%E3%80%81%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%EF%BC%88priority_queue%EF%BC%89.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.2.2.4，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="2.2.2.3.html">← 上一讲</a><a href="2.2.2.5.html">下一讲 →</a></nav></main></body></html>

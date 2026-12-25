@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>常用编译命令g++与相关编译选项 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.1.3 · 难度 5</div><h1>常用编译命令g++与相关编译选项</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">构建过程</a><a href="#chapter-2">常用选项</a><a href="#chapter-3">多文件构建</a><a href="#chapter-4">专题推演</a><a href="#practice">练习</a><a href="#chapter-5">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">为什么开发调试和最终测试往往使用不同编译选项？</p><p><a class="term-first" href="1.1.12.html" title="GNU C++ 编译器驱动程序。">g++</a> 的 -std=c++17 控制语言标准，-O2 优化，-g 生成调试符号，-Wall -Wextra 开启常见警告，-D 定义宏，-I 增加<a class="term-first" href="1.2.1.3.html" title="通常保存声明、模板等供其他源文件包含的文件。">头文件</a>搜索路径，-c 只编译成<a class="term-first" href="1.1.8.html" title="通常尚需链接的编译及汇编产物。">目标文件</a>。多个目标文件可以链接。<span class="term-explanations"><span class="term-explanation"><strong>g++：</strong>GNU C++ 编译器驱动程序。 <a class="term-source" href="1.1.12.html">详见本术语课程</a></span><span class="term-explanation"><strong>头文件：</strong>通常保存声明、模板等供其他源文件包含的文件。 <a class="term-source" href="1.2.1.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>目标文件：</strong>通常尚需链接的编译及汇编产物。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">构建过程</h2>
+<h3 id="从预处理到链接">从预处理到链接</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p><a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a>展开头文件与宏；编译将源代码翻译成汇编或中间表示。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></li>
+<li><p>汇编产生目标文件（.o）；链接组合目标文件与库，生成可执行文件。</p></li>
+<li><p>g++ 驱动程序可以执行全部阶段，也能使用选项单独停止在某一步。</p></li>
+</ul>
+<h3 id="观察各阶段的输出">观察各阶段的输出</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ -E main.cpp -o main.ii
+g++ -S main.cpp -o main.s
+g++ -c main.cpp -o main.o
+g++ main.o -o main</code></pre></div>
+<p>-E 只预处理，-S 生成汇编，-c 生成目标文件。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>g++ -std=c++17 -O2 -Wall main.cpp -o solve 用于常见竞赛构建；调试时可用 -g -O0，另可按环境选择 -fsanitize=address,undefined 检查部分错误。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>g++ a.cpp -std=c++17 -Wall -Wextra -g -O0 -o debug 适合调试；-g 提供调试信息，-O0 降低优化干扰。-Wall 和 -Wextra 开启常见诊断。</p><p>最终测试可使用 -O2 并匹配正式评测标准。-fsanitize=address,undefined 可在支持环境中辅助发现越界等问题，但会增加运行开销，不能代替正确性证明。</p></div><div data-demo="2.1.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">常用选项</h2>
+<h3 id="语言标准警告与优化">语言标准、警告与优化</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>-std=c++17 指定 ISO C++17；-std=gnu++17 另外启用 GNU 扩展。</p></li>
+<li><p>-Wall -Wextra 启用常见警告；-O0 通常关闭大部分优化，-O2 启用常见优化。</p></li>
+<li><p>-g 生成调试信息；-pipe 在编译阶段使用管道，-o 指定输出文件。</p></li>
+</ul>
+<h3 id="两种构建配置">两种构建配置</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ -std=c++17 -O2 -Wall -Wextra main.cpp -o main
+g++ -std=c++17 -O0 -g -Wall -Wextra main.cpp -o debug
+# Optional local runtime checks:
+g++ -std=c++17 -g -fsanitize=address,undefined main.cpp -o checked</code></pre></div>
+<p>第一条用于常规性能测试；第二条便于调试；第三条需要<a class="term-first" href="1.1.8.html" title="将源程序翻译为目标代码的程序。">编译器</a>支持相应检查器。<span class="term-explanations"><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">多文件构建</h2>
+<h3 id="单独编译与链接">单独编译与链接</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ -std=c++17 -c main.cpp -o main.o
+g++ -std=c++17 -c helper.cpp -o helper.o
+g++ main.o helper.o -o app</code></pre></div>
+<p>若 helper.cpp 定义了 main.cpp 使用的函数，链接时必须包含对应的目标文件。</p>
+<h3 id="只重编译发生变化的模块">只重编译发生变化的模块</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=7">PDF 第 7 页</a></div>
+<p>若 main.cpp 调用 util.cpp 中的函数，可分别执行 <code>g++ -c main.cpp</code>、<code>g++ -c util.cpp</code>，再执行 <code>g++ main.o util.o -o main</code>。</p>
+<p>只修改 util.cpp 的函数体时，可以重新生成 util.o 后链接；若公共头文件改变，则需重新编译依赖它的<a class="term-first" href="1.2.1.3.html" title="源文件连同预处理展开的内容，作为一次编译处理的单位。">翻译单元</a>。<span class="term-explanations"><span class="term-explanation"><strong>翻译单元：</strong>源文件连同预处理展开的内容，作为一次编译处理的单位。 <a class="term-source" href="1.2.1.3.html">详见本术语课程</a></span></span></p>
+<h3 id="头文件与宏选项">头文件与宏选项</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>-I include 增加头文件搜索目录；-DLOCAL 在预处理阶段定义 LOCAL。</p></li>
+<li><p>通过条件编译可将本地测试代码与提交代码隔离。</p></li>
+<li><p>编译选项与竞赛实际环境需要匹配；本地诊断工具不等于正式评测配置。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="编译阶段与常用选项">编译阶段与常用选项</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ -std=c++17 -O2 -pipe -Wall -Wextra main.cpp -o main
+g++ -std=c++17 -O0 -g -fsanitize=address,undefined main.cpp -o main_debug</code></pre></div>
+<ul>
+<li><p>第一条命令面向常规运行：指定 C++17、优化等级和输出文件名；<code>-pipe</code> 影响编译过程中的中间传递方式。</p></li>
+<li><p>第二条命令保留调试信息并启用地址、<a class="term-first" href="1.2.2.1.html" title="语言标准对程序此种行为不规定结果，例如有符号整数溢出。">未定义行为</a>检查，适合定位越界、释放后使用和部分算术错误。<span class="term-explanations"><span class="term-explanation"><strong>未定义行为：</strong>语言标准对程序此种行为不规定结果，例如有符号整数溢出。 <a class="term-source" href="1.2.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>调试版本与评测版本的优化和检查选项不同；最终提交前应使用与评测环境一致的标准和优化设置重新编译。</p></li>
+</ul>
+<div class="block">
+<p><span>故障分类</span> 编译失败看编译器诊断；链接失败检查缺少定义或库；运行期崩溃结合 sanitizer 和调试器定位。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>分离编译与链接</h3><div class="problem"><strong>问题</strong><p>main.cpp 调用 util.cpp 中的函数，修改了 util.cpp，写出只重编译该文件并重新链接的流程。</p></div><p><strong>解法与推导。</strong>首先分别执行 g++ -std=c++17 -O2 -c main.cpp -o main.o 和 g++ -std=c++17 -O2 -c util.cpp -o util.o，再 g++ main.o util.o -o solve。仅修改 util.cpp 时可复用 main.o；若共用头文件改变，则需重新编译依赖它的翻译单元。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>-c 与 -o 的作用有什么区别？</p><details><summary>查看解析</summary><p>-c 停止于目标文件生成阶段；-o 指定当前阶段的输出路径。</p></details></li><li><p>为什么调试时经常降低优化等级？</p><details><summary>展开解析</summary><p>优化可能删除变量、内联函数或重排指令，降低源码级单步调试的直观性。</p></details></li><li id="guided-practice"><p>-O2 会修<a class="term-first" href="2.5.1.1.html" title="形如 a+bi 的数，其中 a,b 为实数且 i²=−1。">复数</a>组越界吗？<span class="term-explanations"><span class="term-explanation"><strong>复数：</strong>形如 a+bi 的数，其中 a,b 为实数且 i²=−1。 <a class="term-source" href="2.5.1.1.html">详见本术语课程</a></span></span></p><details><summary>给我一点提示</summary><p>优化与语言合法性不同。</p></details><details><summary>看看答案</summary><p>不会；越界仍可能产生未定义行为。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考资料</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.1.3-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BC%96%E8%AF%91%E9%80%89%E9%A1%B9.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.1.3，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>GCC：<a href="https://gcc.gnu.org/onlinedocs/" class="uri">https://gcc.gnu.org/onlinedocs/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="2.1.2.html">← 上一讲</a><a href="2.1.4.html">下一讲 →</a></nav></main></body></html>

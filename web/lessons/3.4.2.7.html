@@ -1,0 +1,164 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无根树的Prüfer序列 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.4.2.7 · 难度 9</div><h1>无根树的Prüfer序列</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">编码</a><a href="#chapter-2">解码</a><a href="#chapter-3">计数</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">一棵有 n 个标号顶点的无根树，竟可以用恰好 n−2 个顶点编号完整记录。Prüfer 编码提供了这种树与序列之间的一一对应。</p><p><span class="term-first" title="通过反复删除最小标号叶子并记录其邻点得到的树编码。">Prüfer 序列</span>将 n≥2 个标号顶点的无根树与长度 n−2 的标号序列建立双射。编码反复删除编号最小的叶并记录其邻点；解码按序列剩余出现次数找到最小未出现标签，将其连到当前序列首项，最后连剩余两点。<span class="term-explanations"><span class="term-explanation"><strong>Prüfer 序列：</strong>通过反复删除最小标号叶子并记录其邻点得到的树编码。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">编码</h2>
+<h3 id="用序列编码标号树">用序列编码标号树</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=2">PDF 第 2 页</a></div>
+<p>给定顶点集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2,\ldots,n\}</annotation></semantics></math>，<strong>无根树</strong>是不指定根结点的连通无环<a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>。对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math>，Prüfer 序列为每棵标号树建立一个长度恰为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 的序列，且序列元素来自 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,\ldots,n\}</annotation></semantics></math>。这个编码在标号树与长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 的序列之间建立双射。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="反复删除最小叶子">反复删除最小叶子</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=3">PDF 第 3 页</a></div>
+<p>构造 Prüfer 序列：</p>
+<ol>
+<li><p>在当前树中找编号最小的叶子（度数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 的顶点）。</p></li>
+<li><p>记录它唯一邻点的编号。</p></li>
+<li><p>删除该叶子及其边。</p></li>
+<li><p>重复直到只剩两个顶点。</p></li>
+</ol>
+<p>每次删除一个顶点，共删除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 次，因此序列长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math>。叶子必须按编号最小选择，才能保证编码唯一。</p>
+<h3 id="一棵树的-prüfer-编码">一棵树的 Prüfer 编码</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>n=5，边为 1-3、2-3、3-4、4-5。最小叶子为 1，记录其邻点 3；再删 2，记录 3；删 3，记录 4。</p></li>
+<li><p>序列为 [3,3,4]，长度 n-2；每个顶点的出现次数等于度数减 1。</p></li>
+<li><p>解码先令度数为出现次数加 1，依次取最小度为 1 的点，与当前序列项连边并更新度，最后连两个剩余点。</p></li>
+</ul>
+<h3 id="线性编码将树定根在最大编号-n">线性编码：将树定根在最大编号 n</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=5">PDF 第 5 页</a></div>
+<p>在只剩两个点前，最大编号的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 不可能成为被删除的最小叶子。以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 为根<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a>父亲 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">fa[u]</annotation></semantics></math>。每次删除的叶子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 唯一剩余邻点即 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">fa[u]</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p>
+<p>维护初始度数、最小叶子与单调扫描<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>；删除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 后仅可能让 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">fa[u]</annotation></semantics></math> 成为新叶子。和解码相同，较小的新叶子立即处理，其余继续扫描。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<h3 id="线性编码的主体">线性编码的主体</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">// d[u] = original degree; fa[u] from rooting at n.
+int ptr=1; while(d[ptr]!=1) ++ptr;
+int leaf=ptr; vector&lt;int&gt; p;
+for(int i=0;i&lt;n-2;++i){
+    int v=fa[leaf]; p.push_back(v); --d[leaf];
+    if(--d[v]==1 &amp;&amp; v&lt;ptr) leaf=v;
+    else { do{++ptr;}while(d[ptr]!=1); leaf=ptr; }
+}</code></pre></div>
+<p>父亲可通过一次 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 或 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 获得。扫描指针单调增加，每个顶点处理常数次，因此编码为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">解码</h2>
+<h3 id="由序列恢复树">由序列恢复树</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=7">PDF 第 7 页</a></div>
+<p>给定长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 的序列 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>，初始令每个顶点度数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>c</mi><mi>o</mi><mi>u</mi><mi>n</mi><msub><mi>t</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">deg[v]=1+count_p(v)</annotation></semantics></math>。重复 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 次：取当前度数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 的最小顶点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，连接 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 与当前序列首元素 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub><annotation encoding="application/x-tex">p_i</annotation></semantics></math>，然后删除该序列元素，并令两端度数各减一。最后连接剩下的两个度数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 的顶点。使用<a class="term-first" href="2.3.3.1.html" title="满足父子间堆序关系的完全二叉树式优先队列结构。">最小堆</a>维护叶子可在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math> 时间完成。<span class="term-explanations"><span class="term-explanation"><strong>最小堆：</strong>满足父子间堆序关系的完全二叉树式优先队列结构。 <a class="term-source" href="2.3.3.1.html">详见本术语课程</a></span></span></p>
+<h3 id="逐步解码-334">逐步解码 3,3,4</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=8">PDF 第 8 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">步骤</th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>1</mn></msub><annotation encoding="application/x-tex">d_1</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>2</mn></msub><annotation encoding="application/x-tex">d_2</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>3</mn></msub><annotation encoding="application/x-tex">d_3</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>4</mn></msub><annotation encoding="application/x-tex">d_4</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>5</mn></msub><annotation encoding="application/x-tex">d_5</annotation></semantics></math></th>
+<th style="text-align: center;">新边</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">初始</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1–3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2–3</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3–4</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>最后连接 4–5。当前剩余度数等于未处理序列中出现次数加 1。最小叶子由此唯一确定。</p>
+<h3 id="为什么编码可以唯一恢复">为什么编码可以唯一恢复</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=9">PDF 第 9 页</a></div>
+<p>在 Prüfer 序列中，顶点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 出现的次数恰好为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">deg(v)-1</annotation></semantics></math>。每次顶点作为被删除叶子的邻点时记录一次；无论顶点最终被删除还是保留到最后，最后一条关联边都不产生对该顶点的记录。解码时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>c</mi><mi>o</mi><mi>u</mi><mi>n</mi><msub><mi>t</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">deg[v]=1+count_p(v)</annotation></semantics></math> 恢复了每个顶点的初始度数，当前度数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 的最小顶点恰好对应编码过程下一步删除的叶子。因此编码和解码互为逆过程。</p>
+<h3 id="为什么不需要每轮用堆">为什么不需要每轮用堆</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=10">PDF 第 10 页</a></div>
+<p>维护单调右移的指针 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>t</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">ptr</annotation></semantics></math>，指向尚未扫描的最小叶子。删除当前叶子后，至多一个新叶子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 出现。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>&lt;</mo><mi>p</mi><mi>t</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">v&lt;ptr</annotation></semantics></math>，下一步立即删除它；否则继续从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>t</mi><mi>r</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">ptr+1</annotation></semantics></math> 向右扫描。</p>
+<p>所有比 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>t</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">ptr</annotation></semantics></math> 小的旧叶子均已处理；可能新出现的较小叶子只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。因此该规则始终选择最小叶子，指针总移动量为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+<h3 id="线性解码顶点编号-1-至-n">线性解码（顶点编号 1 至 n）</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;pair&lt;int,int&gt;&gt; decode(int n,vector&lt;int&gt; p){
+    vector&lt;int&gt; d(n+1,1); for(int v:p) ++d[v];
+    int ptr=1; while(d[ptr]!=1) ++ptr;
+    int leaf=ptr; vector&lt;pair&lt;int,int&gt;&gt; e;
+    for(int v:p){
+        e.push_back({leaf,v}); --d[leaf];
+        if(--d[v]==1 &amp;&amp; v&lt;ptr) leaf=v;
+        else { do{++ptr;}while(d[ptr]!=1); leaf=ptr; }
+    }
+    int v=1; while(v==leaf || d[v]!=1) ++v;
+    e.push_back({leaf,v}); return e;
+}</code></pre></div>
+<p>假设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math>，序列合法。最大编号的顶点不会在只剩两个顶点之前被删去，因此扫描不会越界。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>树边 1–3、2–3、3–4、4–5：先删 1 记 3，再删 2 记 3，再删 3 记 4，序列 [3,3,4]。每个标签出现次数等于其度数减 1。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>例如树边为 1–3、2–3、3–4、4–5。每次删除编号最小的叶子，并记录它的邻点：先删 1 记 3，再删 2 记 3，再删 3 记 4，最终剩 4、5。因此编码为 [3,3,4]。注意每次都在当前剩余树中重新判断叶子。</p><p>序列中一个编号的出现次数等于它在原树中的度数减 1，因为该节点的每条边除最后保留的一条外，都在删除邻点时记录一次。反向解码时，剩余度数为 1 的最小编号必是下一次删除的叶。任意长度 n−2、取值 1..n 的序列均唯一解码为树，所以 n≥2 时标号树数量为 n^(n−2)，即 Cayley 公式。</p></div><div data-demo="3.4.2.7"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">计数</h2>
+<h3 id="cayley-公式">Cayley 公式</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=12">PDF 第 12 页</a></div>
+<p>长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 的 Prüfer 序列每一位有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 种取值，且每个序列对应唯一一棵标号树，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个标号顶点的无根树总数为<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>n</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">n^{n-2}.</annotation></semantics></math>这就是 Cayley 公式。它将树的计数问题转化为普通序列计数。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n=1,2</annotation></semantics></math> 时需按约定单独理解，公式对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math> 的通常计数成立。</p>
+<h3 id="指定度数序列的树数">指定度数序列的树数</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=13">PDF 第 13 页</a></div>
+<p>由于顶点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 在 Prüfer 序列中出现 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d_i-1</annotation></semantics></math> 次，对于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math>，给定正整数度数序列 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>d</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">d_1,\ldots,d_n</annotation></semantics></math> 且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\sum d_i=2n-2</annotation></semantics></math> 时，对应树的数量为多项式系数：<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>!</mi></mrow><mrow><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>!</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{(n-2)!}{\prod_{i=1}^{n}(d_i-1)!}.</annotation></semantics></math>这是把 Prüfer 序列中重复元素的排列数直接计数得到的。若某个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_i=0</annotation></semantics></math> 或度数和不满足树的握手定理，则不存在对应树。</p>
+<h3 id="由出现次数推导指定度数树的数量">由出现次数推导指定度数树的数量</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=14">PDF 第 14 页</a></div>
+<p>5 个标号顶点的度数为 (3,2,1,1,1)，总度数为 8。Prüfer 序列长度 3，其中顶点 1 出现两次、顶点 2 出现一次。</p>
+<p>序列有 112、121、211 三种，故恰有 3 棵树。</p>
+<p>一般在度数合法时答案为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>!</mi><mi>/</mi><msub><mo>∏</mo><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>!</mi></mrow><annotation encoding="application/x-tex">(n-2)!/\prod_i(d_i-1)!</annotation></semantics></math>。</p>
+<h3 id="随机生成标号树">随机生成标号树</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=15">PDF 第 15 页</a></div>
+<p>随机生成一棵均匀分布的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 顶点标号树，可以先独立均匀随机生成长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 的 Prüfer 序列，再用解码算法恢复树。因为编码是双射，每个序列概率相同，故每棵标号树概率相同。也可利用序列出现次数直接得到顶点度数：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>g</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>c</mi><mi>o</mi><mi>u</mi><mi>n</mi><msub><mi>t</mi><mi>p</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">deg[v]=1+count_p(v)</annotation></semantics></math>。</p>
+<h3 id="练习">练习</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=16">PDF 第 16 页</a></div>
+<p><strong>练习：</strong></p>
+<ul>
+<li><p>对树边集 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{(1,2),(1,3),(3,4),(3,5)\}</annotation></semantics></math> 编码为 Prüfer 序列。</p></li>
+<li><p>解码序列 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4,4,4)</annotation></semantics></math>，恢复五顶点树。</p></li>
+<li><p>用 Prüfer 序列证明 Cayley 公式。</p></li>
+<li><p>计算度数序列 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,2,1,1,1)</annotation></semantics></math> 对应的标号树数量。</p></li>
+</ul>
+<p>Prüfer 序列的关键是“最小叶子删除”规则及度数与出现次数之间的关系。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p6086">洛谷例题：P6086</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=17">PDF 第 17 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P6086">P6086：Prüfer（Prufer）序列</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>实现无根树与 Prüfer 序列之间的相互转换。</p></li>
+<li><p><strong>知识点应用：</strong>Prüfer 序列把带标号的 n 个顶点树与长度 n−2 的序列建立双射。</p></li>
+<li><p><strong>解题切入：</strong>编码时反复删除编号最小的叶子并记录其邻点；解码时维护度数和最小叶子。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>从 Prüfer 序列解码与度数计数</h3><div class="problem"><strong>问题</strong><p>对 6 个标号点，Prüfer 序列 [4,4,2,5]。恢复树边。</p></div><p><strong>解法与推导。</strong>初始各点度数为出现次数加 1，分别为 [1,2,1,3,2,1]。依次选当前最小叶：1 连 4，3 连 4，4 连 2，2 连 5；最后只剩 5、6，连接 5–6。结果边 1–4、3–4、4–2、2–5、5–6。若用最小堆维护度数为 1 的点，解码 O(n log n)。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>固定某一点度数的标号树计数</h3><p>n≥2 时，若指定顶点 v 的度数恰为 d，则 Prüfer 序列长 n−2，其中 v 必须恰出现 d−1 次。先选择这些位置 C(n−2,d−1)，其余 n−1−d 个位置可任取另外 n−1 个编号，故树数为 C(n−2,d−1)(n−1)^(n−1−d)，其中 1≤d≤n−1。其余顶点度数无需逐一<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>n 个标号点有多少棵不同无根树？</p><details><summary>查看解析</summary><p>Cayley 公式 n^(n−2)，来自 Prüfer 序列的自由选择。</p></details></li><li><p>6 点标号树中度数序列指定为 [1,2,1,3,2,1]，共有多少棵？</p><details><summary>展开解析</summary><p>序列中 4 出现两次，2、5 各一次，共 4!/2!=12。</p></details></li><li id="guided-practice"><p>5 个标号顶点的树中，顶点 3 的度数为 4 的树有几棵？</p><details><summary>给我一点提示</summary><p>度为 4 意味着它与其他四点均相连。</p></details><details><summary>看看答案</summary><p>恰好一棵星形树；对应 Prüfer 序列 [3,3,3]。</p></details></li><li id="review-practice"><p>5 点标号树中，指定顶点度数为 2 的树数？</p><details><summary>展开解析</summary><p>C(3,1)×4²=48。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/3.4.2.7-%E6%97%A0%E6%A0%B9%E6%A0%91%E7%9A%84Pr%C3%BCfer%E5%BA%8F%E5%88%97.pdf#page=18">PDF 第 18 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.2.7，难度系数 9。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Prüfer, Neuer Beweis eines Satzes über Permutationen, Archiv der Mathematik und Physik, 1918.</p></li>
+<li><p>Moon, Counting Labelled Trees, 1970.</p></li>
+</ul>
+</section></article></div><nav><a href="3.4.2.6.html">← 上一讲</a><a href="3.4.3.1.html">下一讲 →</a></nav></main></body></html>

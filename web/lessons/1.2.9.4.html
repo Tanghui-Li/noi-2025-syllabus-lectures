@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>递归函数 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.9.4 · 难度 2</div><h1>递归函数</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">递归调用</a><a href="#chapter-2">递归设计</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">想象一组层层套着的小盒子，每次打开一个，里面是规模更小的同类问题。<span class="term-first" title="函数直接或间接调用自身以解决较小规模问题。">递归</span>直到最里面的小盒子，再逐层返回结果。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。</span></span></p><p>递归函数直接或间接调用自身，必须具有终止情况，并使递归参数朝终止情况推进。每次调用通常具有独立局部状态；可用归纳法证明递归正确性。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">递归调用</h2>
+<h3 id="阶乘的定义">阶乘的定义</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=2">PDF 第 2 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>n</mi><mo>=</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>n</mi><mspace width="0.167em"></mspace><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mi>n</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">f(n)=\begin{cases}1&amp;n=0,\\n\,f(n-1)&amp;n&gt;0.\end{cases}</annotation></semantics></math> 每层只负责当前规模的计算，把较小规模的结果交给递归调用。</p>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">long long fact(int n){
+    if(n==0) return 1;
+    return 1LL*n*fact(n-1);
+}</code></pre></div>
+<h3 id="调用与返回的两条链">调用与返回的两条链</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=4">PDF 第 4 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>fact</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mo>fact</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mo>fact</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mo>fact</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{fact}(3)\to\operatorname{fact}(2)\to\operatorname{fact}(1)\to\operatorname{fact}(0)</annotation></semantics></math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mspace width="1.0em"></mspace><mo>←</mo><mspace width="1.0em"></mspace><mn>2</mn><mspace width="1.0em"></mspace><mo>←</mo><mspace width="1.0em"></mspace><mn>1</mn><mspace width="1.0em"></mspace><mo>←</mo><mspace width="1.0em"></mspace><mn>1</mn></mrow><annotation encoding="application/x-tex">6\quad\longleftarrow\quad2\quad\longleftarrow\quad1\quad\longleftarrow\quad1</annotation></semantics></math> 各层保留自己的参数与待完成的乘法；基础情形返回后逐层恢复。</p>
+<h3 id="递归调用的状态展开">递归调用的状态展开</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>递归函数必须包含<span class="term-first" title="无需继续递归即可直接求解的情况。">基例</span>（无需继续递归的情况）和递归步骤（把问题化为规模更小的子问题）。<span class="term-explanations"><span class="term-explanation"><strong>基例：</strong>无需继续递归即可直接求解的情况。</span></span></p></li>
+<li><p>计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">fact(4)</annotation></semantics></math> 时调用链为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">fact(4)\to fact(3)\to fact(2)\to fact(1)</annotation></semantics></math>，随后逐层返回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">1,2,6,24</annotation></semantics></math>。</p></li>
+<li><p>每层调用保存自己的参数和局部变量；递归深度过大可能耗尽<a class="term-first" href="1.3.1.2.html" title="记录尚未返回的函数调用及所需信息的栈结构。">调用栈</a>。递归还必须避免子问题规模不减导致无限调用。<span class="term-explanations"><span class="term-explanation"><strong>调用栈：</strong>记录尚未返回的函数调用及所需信息的栈结构。 <a class="term-source" href="1.3.1.2.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="block">
+<p><span>正确性思路</span> 用归纳法证明：基例正确；假设规模更小的调用正确，再证明当前层组合结果正确。</p>
+</div>
+<h3 id="数字和的递归">数字和的递归</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=6">PDF 第 6 页</a></div>
+<p>对非负整数定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">⌊</mo><mi>n</mi><mi>/</mi><mn>10</mn><mo stretchy="false" form="postfix">⌋</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>n</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>10</mn></mrow></mrow><annotation encoding="application/x-tex">f(n)=f(\lfloor n/10\rfloor)+n\bmod10</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f(0)=0</annotation></semantics></math>。</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>207</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7</mn><mo>+</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>20</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>7</mn><mo>+</mo><mn>0</mn><mo>+</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">f(207)=7+f(20)=7+0+f(2)=9</annotation></semantics></math>。正参数每次至少减少一个十进制位，故深度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log(n+1)+1)</annotation></semantics></math>。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>long long fact(int n){if(n&lt;=1)return 1;return n*fact(n-1);}，fact(4) 展开为 4×3×2×1=24。深度为 n，需考虑栈空间和整数范围。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>factorial(4) 调用 factorial(3)，后者继续调用直到 factorial(0)=1。返回过程中依次得到 1、1、2、6、24。</p><p>递归需要基例、缩小规模的规则与结果组合。调用栈保存每层的参数和局部变量，因此深递归还需考虑栈空间。</p></div><div data-demo="1.2.9.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">递归设计</h2>
+<h3 id="重复子问题">重复子问题</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=7">PDF 第 7 页</a></div>
+<div class="center">
+
+</div>
+<p>Fibonacci 的两个分支重复计算规模 3、2 的子问题。后续<a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">动态规划</a>会利用这一性质。<span class="term-explanations"><span class="term-explanation"><strong>动态规划：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/1.2.9.4-007.png" alt="重复子问题" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="使用规则">使用规则</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>明确递归边界并保证能到达。</p></li>
+<li><p>把当前问题转化为规模更小的子问题。</p></li>
+<li><p>合并子问题结果得到当前答案。</p></li>
+<li><p>估算递归深度和每层工作量，避免栈深过大。</p></li>
+</ul>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>缺少递归边界会导致无限递归。</p></li>
+<li><p>递归参数必须朝边界推进。</p></li>
+<li><p>朴素递归可能重复计算大量子问题；斐波那契递归是典型例子。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 用递归和循环分别计算 1 到 n 的和，比较<a class="term-first" href="2.4.1.1.html" title="算法操作数量随输入规模增长的趋势。">时间复杂度</a>和额外空间。<span class="term-explanations"><span class="term-explanation"><strong>时间复杂度：</strong>算法操作数量随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1028">洛谷例题：P1028</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1028">P1028：数的计算</a></p>
+</div>
+<ul>
+<li><p>题目任务：按给定递推规则计算整数的方案数。</p></li>
+<li><p>知识点应用：递归定义与<a class="term-first" href="2.4.6.2.html" title="缓存已求解的完整搜索状态，避免重复计算。">记忆化</a>/递推实现之间可以相互转化。<span class="term-explanations"><span class="term-explanation"><strong>记忆化：</strong>缓存已求解的完整搜索状态，避免重复计算。 <a class="term-source" href="2.4.6.2.html">详见本术语课程</a></span></span></p></li>
+<li><p>解题切入：先写清递归状态和边界，再检查是否存在重复子问题。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>递归快速幂的正确性</h3><div class="problem"><strong>问题</strong><p>计算 a^n mod m，n≥0。利用奇偶性设计只递归一次的算法并分析复杂度。</p></div><p><strong>解法与推导。</strong>n=0 时返回 1 mod m；令 t=powmod(a,n/2,m)，偶数返回 t² mod m，奇数再乘 a mod m。根据 n=2q 或 2q+1 可归纳证明。每层指数减半，时间和递归深度 O(log(n+1))；乘法中间值应使用足够宽的类型。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>递归与重复子问题</h3><p>朴素 Fibonacci 递归 f(n)=f(n−1)+f(n−2) 会多次求同一状态，调用数指数增长。可缓存每个 n 的答案，或按 n 递增迭代，降低到 O(n) 次状态计算。递归深度仍需检查；输入很大时迭代通常更稳妥。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>递归计算 fact(4) 时，第一次触及终止条件的参数是什么？</p><details><summary>查看解析</summary><p>1。</p></details></li><li><p>为什么分别调用 powmod(a,n/2,m) 两次会降低效率？</p><details><summary>展开解析</summary><p>递归关系变成 T(n)=2T(n/2)+O(1)，总工作量变为 O(n)，应缓存一次返回值。</p></details></li><li id="guided-practice"><p>f(0)=0，f(n)=n+f(n−1)，求 f(5)。</p><details><summary>给我一点提示</summary><p>从基例向上计算。</p></details><details><summary>看看答案</summary><p>0、1、3、6、10、15，最终为 15。</p></details></li><li id="review-practice"><p>带记忆化的 f(10) 至多计算多少个不同 n？</p><details><summary>展开解析</summary><p>11 个。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.9.4-%E9%80%92%E5%BD%92%E5%87%BD%E6%95%B0.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.9.4，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.9.3.html">← 上一讲</a><a href="1.2.10.1.html">下一讲 →</a></nav></main></body></html>

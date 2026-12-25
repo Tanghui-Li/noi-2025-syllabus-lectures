@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>泛洪算法（Flood Fill） | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.8.3 · 难度 5</div><h1>泛洪算法（Flood Fill）</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">网格作为图</a><a href="#chapter-2">两个典型模型</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">给地图上所有相连的湖泊着色时，从一个水格出发，把与它相邻的水格继续染色，直至再也没有可扩展的水格。Flood Fill 就是在做这件事。</p><p>泛洪从一个网格位置出发，沿允许的邻接关系扩展相同区域。使用 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 或 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 标记访问，可计算连通块面积、个数或填色。四连通与八连通是不同的定义。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">网格作为图</h2>
+<h3 id="哪些格子属于同一区域">哪些格子属于同一区域？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>蓝色为可通行格，其他为障碍。规定上下左右四邻域，蓝色分为两块；若改为八邻域，斜角也可能连接。</p>
+<figure class="lecture-figure"><img src="../figures/1.4.8.3-002.png" alt="哪些格子属于同一区域？" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="泛洪的过程">泛洪的过程</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf#page=3">PDF 第 3 页</a></div>
+<p>从一个未访问的目标颜色格开始，加入队列。每次出队检查上下左右，发现合法且未访问的同色格就入队并标记。队列空时，已经覆盖这个连通块。</p>
+<h3 id="通用四邻域-bfs">通用四邻域 BFS</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">int dr[]={1,-1,0,0},dc[]={0,0,1,-1};
+void flood(int r,int c,int old,int mark){
+    queue&lt;pair&lt;int,int&gt;&gt; q;
+    q.push({r,c}); a[r][c]=mark;
+    while(!q.empty()){
+        auto [x,y]=q.front(); q.pop();
+        for(int k=0;k&lt;4;++k){
+            int u=x+dr[k],v=y+dc[k];
+            if(0&lt;=u&amp;&amp;u&lt;n&amp;&amp;0&lt;=v&amp;&amp;v&lt;m&amp;&amp;a[u][v]==old){
+                a[u][v]=mark; q.push({u,v});
+            }
+        }
+    }
+}</code></pre></div>
+<p>约定 mark 与 old 不同，起点属于 old。每格最多入队一次。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>网格 110/010/001，四连通下左上三个 1 相连，右下 1 单独；八连通下全部 1 相连。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>网格三行是 110、010、001。四连通下，左上两个 1 与第二行中间 1 属于同一块，右下 1 独立；面积分别为 3 和 1。</p><p>用 BFS 或 DFS 遍历每个尚未访问的水格，统计面积并标记所属连通块。四连通只允许共享边，八连通还允许共享角。</p></div><div data-demo="1.4.8.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">两个典型模型</h2>
+<h3 id="p1451细胞数量">P1451：细胞数量</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf#page=5">PDF 第 5 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P1451">P1451 求细胞数量</a>：将所有非零格统一为 1，依次扫描；每遇到 1，计数加一并 flood 为 2。每个连通块只贡献一次。总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math>。</p>
+<h3 id="p1162填涂颜色">P1162：填涂颜色</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf#page=6">PDF 第 6 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P1162">P1162 填涂颜色</a>：先给网格四周增加一圈 0，从外部 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> 将能到达的 0 标记为 3。剩余的 0 无法到达外界，应填为 2；最后把 3 还原成 0 并输出原范围。</p>
+<h3 id="边界与复杂度">边界与复杂度</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf#page=7">PDF 第 7 页</a></div>
+<p>选择 4 或 8 邻域须服从题意；标记的颜色不能等于待访问颜色。每格最多处理常数个邻居，时间和最坏队列空间均 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math>。</p>
+<h3 id="四连通与八连通">四连通与八连通</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf#page=8">PDF 第 8 页</a></div>
+<p>网格仅在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,1)</annotation></semantics></math> 有陆地。四邻域下两格不相邻，分成两个分量；八邻域下它们通过对角线相连，只有一个分量。</p>
+<p>泛洪前确定方向集合，这直接决定连通关系与答案。</p>
+<div class="worked-example" id="worked-example"><h3>网格连通块面积与周长</h3><div class="problem"><strong>问题</strong><p>网格为 110/110/001，使用四连通，求每个 1 连通块的面积与周长。</p></div><p><strong>解法与推导。</strong>左上 2×2 块含 4 格，周长 8；右下孤立格面积 1、周长 4。BFS 每访问一个 1 格面积加 1；对四方向，若越界或邻格为 0，则周长加 1，否则按未访问条件扩展。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>泛洪边界与连通性</h3><p>对字符网格统计连通块时，在发现目标字符的格子即标记或改变颜色，再把合法邻居入队。若要保留原网格可另设 visited。四邻接与八邻接可能得到完全不同的<a class="term-first" href="3.3.1.1.html" title="把对象划成若干块，结合整块处理与边界逐项处理。">分块</a>结果，不能混用方向<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>。<span class="term-explanations"><span class="term-explanation"><strong>分块：</strong>把对象划成若干块，结合整块处理与边界逐项处理。 <a class="term-source" href="3.3.1.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>H×W 网格扫描所有连通块的时间？</p><details><summary>查看解析</summary><p>O(HW)，每格至多访问一次，每格检查常数个邻居。</p></details></li><li><p>若改成八连通，面积如何变化？</p><details><summary>展开解析</summary><p>两个块因对角相邻合并成面积 5 的连通块；若周长仍按四边定义，总周长为 12。</p></details></li><li id="guided-practice"><p>将上述网格改成八连通，连通块数是多少？</p><details><summary>给我一点提示</summary><p>第二行中间和第三行右下对角相邻。</p></details><details><summary>看看答案</summary><p>1 个，面积为 4。</p></details></li><li id="review-practice"><p>2×2 网格仅左上和右下为水，四连通与八连通各几块？</p><details><summary>展开解析</summary><p>2 块、1 块。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.4.8.3-%E6%B3%9B%E6%B4%AA%E7%AE%97%E6%B3%95%EF%BC%88Flood%20Fill%EF%BC%89.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.8.3，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.8.2.html">← 上一讲</a><a href="1.4.9.1.html">下一讲 →</a></nav></main></body></html>

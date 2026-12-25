@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二项堆 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.2.3.2 · 难度 10 · CTS</div><h1>二项堆</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">二项树与二项堆</a><a href="#chapter-2">洛谷例题</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><span class="term-first" title="由不同阶二项树组成、可通过类似二进制进位的方式高效合并的堆。">二项堆</span>如何把合并操作变得像二进制加法？<span class="term-explanations"><span class="term-explanation"><strong>二项堆：</strong>由不同阶二项树组成、可通过类似二进制进位的方式高效合并的堆。</span></span></p><p>二项堆由不同阶的二项树组成，B_k 有 2^k 个节点，通过连接两棵 B_(k−1) 得到。每棵树满足堆序，合并堆类似二进制加法：同阶树连接为高一阶，必要时继续进位。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">二项树与二项堆</h2>
+<h3 id="二项堆的目标">二项堆的目标</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=2">PDF 第 2 页</a></div>
+<p>二项堆（Binomial Heap）是一种由多棵特殊树组成的可合并<a class="term-first" href="2.2.2.4.html" title="按元素优先级而非加入先后取出元素的结构。">优先队列</a>。 它支持插入、合并、查找最小值、删除最小值和降低键值等操作。<span class="term-explanations"><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span></span></p>
+<div class="block">
+<p><span>基本思想</span> 用一棵二项树表示大小为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>k</mi></msup><annotation encoding="application/x-tex">2^k</annotation></semantics></math> 的元素集合；一个堆由不同阶数的二项树组成，每种阶数最多一棵。</p>
+</div>
+<p>通过把两棵同阶二项树链接成一棵更高阶的二项树，实现类似二进制进位的合并过程。</p>
+<h3 id="二项树-b_k-的递归定义">二项树 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math> 的递归定义</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>0</mn></msub><annotation encoding="application/x-tex">B_0</annotation></semantics></math> 只有一个结点。</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math> 由两棵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">B_{k-1}</annotation></semantics></math> 链接而成：一棵树的根成为另一棵树根的最左儿子。</p></li>
+</ul>
+<p>由定义可归纳得到： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>B</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><msup><mn>2</mn><mi>k</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>h</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>k</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">|B_k|=2^k,\qquad height(B_k)=k.</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math> 的根有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个儿子，分别是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>B</mi><mrow><mi>k</mi><mo>−</mo><mn>2</mn></mrow></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>B</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">B_{k-1},B_{k-2},\ldots,B_0</annotation></semantics></math> 的根。</p>
+<div class="block">
+<p><span>二项树的结构</span> 阶数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 同时决定结点数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>k</mi></msup><annotation encoding="application/x-tex">2^k</annotation></semantics></math> 和根的度数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>。</p>
+</div>
+<h3 id="二项堆的表示">二项堆的表示</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=4">PDF 第 4 页</a></div>
+<p>一个二项堆由若干棵二项树组成，并满足：</p>
+<ul>
+<li><p>每棵树满足小根堆序：父结点键值不大于儿子。</p></li>
+<li><p>根<a class="term-first" href="1.3.1.1.html" title="通过节点间链接表示顺序的结构。">链表</a>按树的阶数递增排列。<span class="term-explanations"><span class="term-explanation"><strong>链表：</strong>通过节点间链接表示顺序的结构。 <a class="term-source" href="1.3.1.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>每种阶数最多出现一棵二项树。</p></li>
+</ul>
+<p>若堆有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个结点，其二项树阶数集合对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的二进制表示。 因为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的<a class="term-first" href="1.1.7.html" title="取值为 0 或 1 的基本信息单位；信息量也以 bit 计。">二进制位</a>数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>，根链表长度最多为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>二进制位：</strong>取值为 0 或 1 的基本信息单位；信息量也以 bit 计。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p>
+<h3 id="链接两棵同阶二项树">链接两棵同阶二项树</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=5">PDF 第 5 页</a></div>
+<p>给定两棵阶数均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 的二项树：</p>
+<ol>
+<li><p>比较两棵树的根键值。</p></li>
+<li><p>将根键值较大的那棵树接到较小根的儿子链表中。</p></li>
+<li><p>新树的阶数变为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math>。</p></li>
+</ol>
+<p>因为只把一棵树整体挂到另一棵树的根下，堆序性质得以保持。 链接操作只需修改常数个<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>，时间为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<h3 id="合并二进制进位">合并：二进制进位</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=6">PDF 第 6 页</a></div>
+<p>合并两个二项堆时，先将两条根链表按阶数归并。 对相同阶数的树执行链接，类似二进制加法中的进位：</p>
+<ul>
+<li><p>一个阶数出现一棵：保留；</p></li>
+<li><p>一个阶数出现两棵：链接成下一阶的一棵；</p></li>
+<li><p>可能出现三棵：保留其中一棵，并链接另外两棵。</p></li>
+</ul>
+<p>处理完所有阶数后，每种阶数最多保留一棵，重新得到合法二项堆。</p>
+<h3 id="用二进制进位理解合并">用二进制进位理解合并</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>堆 A 有阶数 0、2 的树，大小为 1+4=5；堆 B 有阶数 0、1 的树，大小为 1+2=3。</p></li>
+<li><p>两棵 0 阶树链接产生 1 阶树，和 B 的 1 阶树链接成 2 阶，再和 A 的 2 阶树链接成 3 阶。</p></li>
+<li><p>最终只有一棵 3 阶树，共 8 个结点；链接操作总数与二进制位数同阶。</p></li>
+</ul>
+<h3 id="插入与删除最小值">插入与删除最小值</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=8">PDF 第 8 页</a></div>
+<p><strong>插入：</strong>将新元素视为一棵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>0</mn></msub><annotation encoding="application/x-tex">B_0</annotation></semantics></math>，与原堆合并。 <strong>删除最小值：</strong></p>
+<ol>
+<li><p>扫描根链表，找到键值最小的根并移除它。</p></li>
+<li><p>被移除根的各棵儿子<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>分别是一棵二项树。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>将这些儿子树组成新的根链表，按阶数递增排列。</p></li>
+<li><p>将新根链表与原堆剩余部分合并。</p></li>
+</ol>
+<p>被删除根的儿子阶数依次为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k-1,\ldots,0</annotation></semantics></math>，所以可以整理成合法根链表。</p>
+<h3 id="进位式插入的摊还复杂度">进位式插入的摊还复杂度</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=9">PDF 第 9 页</a></div>
+<p>使用按阶数访问的根表，插入时只处理从第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> 阶开始的连续进位，遇到空阶即结束。设插入前有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 个根，本次发生 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 次链接，插入后有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">r+1-c</annotation></semantics></math> 个根。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mo>=</mo><mi>r</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>Δ</mi><mi>Φ</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>c</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\Phi=r,\qquad \Delta\Phi=1-c.</annotation></semantics></math> 以每次链接的代价为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>，实际代价为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">1+c</annotation></semantics></math>，摊还代价为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">(1+c)+(1-c)=2=O(1).</annotation></semantics></math> 若每次调用扫描全部根的通用合并，仍需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 时间。</p>
+<h3 id="二项堆合并中的三棵同阶树">二项堆合并中的三棵同阶树</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=10">PDF 第 10 页</a></div>
+<p>若处理第 k 阶时，两个堆各有一棵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math>，且低阶合并又产生一棵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math>，共有三棵。</p>
+<p>保留一棵在第 k 阶，将另两棵链接成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">B_{k+1}</annotation></semantics></math> 继续进位。</p>
+<p>对应二进制加法 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1+1+1=1+2</annotation></semantics></math>。不能将三棵同时链接为一棵二项树。</p>
+<h3 id="降低键值">降低键值</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=11">PDF 第 11 页</a></div>
+<p><strong>降低键值（decrease-key）</strong>是将某个结点的键值改小。 修改后若它小于父结点，就与父结点交换键值；重复向上，直到堆序恢复或到达根。 每棵二项<a class="term-first" href="1.3.2.1.html" title="从根到最深叶的最大距离，需统一按边数或节点数计量。">树高</a>度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>，所以降低键值为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。 若需按元素编号定位，交换时须同时交换键值与元素编号，并更新编号到结点的映射。<span class="term-explanations"><span class="term-explanation"><strong>树高：</strong>从根到最深叶的最大距离，需统一按边数或节点数计量。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p>
+<h3 id="复杂度汇总">复杂度汇总</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=12">PDF 第 12 页</a></div>
+<p>对含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个元素的二项堆：</p>
+<ul>
+<li><p>合并：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>插入：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>查找最小值：扫描 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> 个根，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>删除最小值：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>降低键值：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p>空间：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+</ul>
+<p>若额外维护最小根指针，查找最小值可做到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>，但合并时需要更新该指针。</p>
+<h3 id="与左偏树的比较">与左偏树的比较</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=13">PDF 第 13 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">结构</th>
+<th style="text-align: center;">合并</th>
+<th style="text-align: center;">插入</th>
+<th style="text-align: center;">查找最小值</th>
+<th style="text-align: center;">删除最小值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a class="term-first" href="3.2.3.1.html" title="利用左偏性质限制右链长度、支持高效合并的堆结构。">左偏树</a><span class="term-explanations"><span class="term-explanation"><strong>左偏树：</strong>利用左偏性质限制右链长度、支持高效合并的堆结构。 <a class="term-source" href="3.2.3.1.html">详见本术语课程</a></span></span></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">二项堆</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>左偏树通过右路径长度保证合并高效；二项堆通过二项树阶数和二进制进位组织合并。</p>
+<h3 id="练习与延伸阅读">练习与延伸阅读</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=14">PDF 第 14 页</a></div>
+<ol>
+<li><p>证明二项树 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>k</mi></msub><annotation encoding="application/x-tex">B_k</annotation></semantics></math> 有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>k</mi></msup><annotation encoding="application/x-tex">2^k</annotation></semantics></math> 个结点。</p></li>
+<li><p>写出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">n=13</annotation></semantics></math> 时二项堆中可能出现的树阶数。</p></li>
+<li><p>手工合并两个根链表，分析出现三棵同阶树时的处理顺序。</p></li>
+<li><p>为什么二项堆的根链表长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>？</p></li>
+</ol>
+<p>延伸阅读：J. Vuillemin, <em>A Data Structure for Manipulating Priority Queues</em>, Communications of the ACM, 1978。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>节点数 13=8+4+1，对应 B₃、B₂、B₀。再插入单节点时，两棵 B₀ 合并成 B₁，变为 B₃、B₂、B₁，对应 14。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>二项树 B_k 有 2^k 个节点，由两棵 B_{k−1} 连接较小根得到。其根有 k 个孩子；最小二项堆至多保留每种阶数一棵树。</p><p>合并两个堆时同阶树如二进制进位：两棵 B_k 合成一棵 B_{k+1}。规模为 n 时阶数至多 floor(log₂n)，合并时间 O(log n)，找最小根也至多检查对数棵树。</p></div><div data-demo="3.2.3.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">洛谷例题</h2>
+<h3 id="洛谷例题p3377">洛谷例题：P3377</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=15">PDF 第 15 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3377">P3377：可并堆</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>初始有多个小根堆，支持合并两个堆，以及删除并输出指定堆的最小值。</p></li>
+<li><p><strong>知识点应用：</strong>题目要求的 meld 与 extract-min 正是二项堆的基本操作；二项堆通过合并根链表和按阶数合并二项树实现。题目不限定必须使用哪一种可并堆。</p></li>
+<li><p><strong>解题切入：</strong>维护不同阶数的二项树；合并时归并根链表并处理同阶树，删除最小根后将其子树拆成新堆再合并。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>二项树合并中的进位</h3><div class="problem"><strong>问题</strong><p>两个二项堆分别包含 7 和 5 个节点，列出按阶合并过程。</p></div><p><strong>解法与推导。</strong>7 的阶集合 {0,1,2}，5 的阶集合 {0,2}。阶 0 的两树合并产生阶 1 进位；阶 1 原有一树，与进位合并产生阶 2；阶 2 共有原两棵树及进位，共三棵，保留一棵阶 2、合并另外两棵得阶 3。最终阶集合 {2,3}，对应 4+8=12。连接同阶树时让较小根成为父亲保持堆序。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>删除最小根后如何恢复堆？</p><details><summary>查看解析</summary><p>删除其二项树根，将按阶排列的孩子构成另一个二项堆，再与剩余堆合并。</p></details></li><li><p>B_k 的根有多少个孩子？</p><details><summary>展开解析</summary><p>k 个，其孩子子树分别为 B_(k−1)、B_(k−2)、…、B_0。</p></details></li><li id="guided-practice"><p>13 个节点的二项堆包含哪些阶？</p><details><summary>给我一点提示</summary><p>13=8+4+1。</p></details><details><summary>看看答案</summary><p>B_3、B_2、B_0。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/3.2.3.2-%E4%BA%8C%E9%A1%B9%E5%A0%86.pdf#page=16">PDF 第 16 页</a></div>
+<p><strong>大纲依据</strong></p>
+<ul>
+<li><p>《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》</p></li>
+<li><p>CCF NOI科学委员会全体审定，日期：2025年4月15日。</p></li>
+<li><p>对应位置：2.3.2 数据结构。 知识点：可合并堆；难度系数 10；项目编号 3.2.3.2。</p></li>
+</ul>
+<p><strong>说明</strong></p>
+<ul>
+<li><p>本讲义围绕对应知识点独立组织教学内容。</p></li>
+<li><p>术语、算法、代码与例题以本讲正文中的定义和约定为准。</p></li>
+<li><p>参考资料及延伸阅读列于本页或正文相应位置。</p></li>
+</ul>
+</section></article></div><nav><a href="3.2.3.1.html">← 上一讲</a><a href="3.2.4.1.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>算法描述：自然语言描述、流程图描述、伪代码描述 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.1.2 · 难度 2</div><h1>算法描述：自然语言描述、流程图描述、伪代码描述</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">问题</a><a href="#chapter-2">算法</a><a href="#chapter-3">实现与分析</a><a href="#chapter-4">专题推演</a><a href="#practice">练习</a><a href="#chapter-5">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">算法用伪代码怎样表达？</p><p>自然语言适合说明意图，流程图呈现控制流，伪代码抽象掉语言细节。描述应明确输入、输出、循环范围、条件及更新顺序，以便实现和证明。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">问题</h2>
+<h3 id="待解决的问题">待解决的问题</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 算法可以用自然语言、流程图或伪代码描述。不同描述方式强调的细节不同，但都应准确表达执行顺序和控制条件。</p>
+</div>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>自然语言描述使用文字说明步骤，便于表达背景和动机。</p></li>
+<li><p>流程图用节点和箭头表示控制流，适合展示分支和循环。</p></li>
+<li><p>伪代码是接近程序结构的非正式记法，强调算法逻辑而不绑定具体编程语言。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>求<a class="term-first" href="1.5.3.5.html" title="同时整除两个整数的最大正整数（另约定 gcd(0,0)=0）。">最大公约数</a>的伪代码：while b≠0: (a,b)←(b,a mod b); return a。流程图对应重复判断 b 是否为零。<span class="term-explanations"><span class="term-explanation"><strong>最大公约数：</strong>同时整除两个整数的最大正整数（另约定 gcd(0,0)=0）。 <a class="term-source" href="1.5.3.5.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>求非负整数数字和：s←0; while n&gt;0: s←s+n mod10; n←floor(n/10); return s。流程图将判断 n&gt;0 画为菱形。</p><p>伪代码不必完全符合语言语法，但应明确变量含义、更新范围和返回值。n=0 时直接返回 0，负数须另外约定。</p></div><div data-demo="1.4.1.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">算法</h2>
+<h3 id="算法步骤">算法步骤</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>先写输入与输出。</p></li>
+<li><p>按执行顺序列出处理步骤。</p></li>
+<li><p>分支写明条件及各自处理；循环写明初始化、条件和更新。</p></li>
+<li><p>用小样例手工执行描述，检查是否存在遗漏。</p></li>
+</ul>
+<h3 id="小规模示例">小规模示例</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>线性查找伪代码：从 i=0 到 n−1，若 a[i]=x 则返回 i；循环结束仍未找到则返回 −1。</p></li>
+</ul>
+<h3 id="同一算法的三种表示">同一算法的三种表示</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>任务：在<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>中找第一个等于 x 的<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>自然语言：从左到右检查，发现即返回；全部检查失败则返回 -1。</p></li>
+<li><p>伪代码应明确循环范围与退出条件；流程图从判断节点分出成功与继续检查两条路径。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与分析</h2>
+<h3 id="线性查找的伪代码">线性查找的伪代码</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>输入 n、数组 a 与目标 x。</p></li>
+<li><p>对 i=0,1,...,n-1，若 a[i]=x，立即返回 i。</p></li>
+<li><p>循环结束后返回 -1，表示不存在。</p></li>
+</ul>
+<h3 id="用同一输入核对三种描述">用同一输入核对三种描述</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=8">PDF 第 8 页</a></div>
+<p>数组为 8、2、5、2，目标为 2。线性查找按下标递增，比较 8 失败，比较 2 成功，返回下标 1（零基）。</p>
+<p>若伪代码、流程图、C++ 实现分别输出不同位置，说明它们的初始下标或终止条件不一致。</p>
+<h3 id="线性查找的控制流">线性查找的控制流</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=9">PDF 第 9 页</a></div>
+<div class="center">
+
+</div>
+<p>必须先验证 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i&lt;n</annotation></semantics></math>，然后才能访问 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>；首次相等时直接结束。</p>
+<figure class="lecture-figure"><img src="../figures/1.4.1.2-009.png" alt="线性查找的控制流" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>分析</span> 描述方式不决定复杂度；应根据伪代码中的基本操作和循环次数分析。</p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>伪代码不必遵守 C++ 语法，但控制条件必须明确。</p></li>
+<li><p>流程图应给每个判断分支标注结果。</p></li>
+<li><p>自然语言中的“重复直到”需要明确终止条件。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 用自然语言、流程图和伪代码分别描述一个求最大公约数的算法。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>从伪代码推导实际实现</h3><div class="problem"><strong>问题</strong><p>描述一个原地删除数组中所有值为 x 的算法，并明确输出范围。</p></div><p><strong>解法与推导。</strong>维护写<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a> k=0，对读指针 i 从 0 扫到 n−1。若 a[i]≠x，将 a[i] 写入 a[k] 并增加 k。结束后 [0,k) 为保序保留元素，k 为新长度。始终 k≤i+1，因此覆盖已经读取的区域，不会破坏未读数据。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="伪代码与程序实现的对应">伪代码与程序实现的对应</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>自然语言适合说明目标和策略；流程图强调控制流；伪代码用接近程序的结构描述算法，但不依赖某种语言的具体语法。</p></li>
+<li><p>伪代码中的“对每个元素”应落实为循环；“若条件成立”落实为分支；“返回答案”落实为函数返回或输出。</p></li>
+<li><p>将伪代码翻译为 C++ 时，重点核对数组下标、循环区间、整数类型和输入输出格式。</p></li>
+</ul>
+<div class="block">
+<p><span>示例</span> “扫描数组并记录最大值”对应：初始化 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>x</mi><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">mx=a_0</annotation></semantics></math>；对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i=1</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>，若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>&gt;</mo><mi>m</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">a_i&gt;mx</annotation></semantics></math> 则更新；输出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">mx</annotation></semantics></math>。该算法要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\ge1</annotation></semantics></math>。</p>
+</div>
+</section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>伪代码 (a,b)←(b,a mod b) 能否直接拆成 a=b;b=a%b？</p><details><summary>查看解析</summary><p>不能，第二句需要旧 a；应先保存余数。</p></details></li><li><p>输入 [2,1,2,3,2]、x=2，得到什么逻辑数组？</p><details><summary>展开解析</summary><p>[1,3]，长度 2；原存储中尾部数据不再属于逻辑结果。</p></details></li><li id="guided-practice"><p>502 依次取出哪些数字？</p><details><summary>给我一点提示</summary><p>先取个位。</p></details><details><summary>看看答案</summary><p>2、0、5，总和 7。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考资料</h2><div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/1.4.1.2-%E7%AE%97%E6%B3%95%E6%8F%8F%E8%BF%B0%EF%BC%9A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E6%8F%8F%E8%BF%B0%E3%80%81%E6%B5%81%E7%A8%8B%E5%9B%BE%E6%8F%8F%E8%BF%B0%E3%80%81%E4%BC%AA%E4%BB%A3%E7%A0%81%E6%8F%8F%E8%BF%B0.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.1.2，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.1.1.html">← 上一讲</a><a href="1.4.2.1.html">下一讲 →</a></nav></main></body></html>

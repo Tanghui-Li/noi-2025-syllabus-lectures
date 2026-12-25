@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>常用编译命令g++的基本使用 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.1.12-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.1.12 · 难度 1</div><h1>常用编译命令g++的基本使用</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">编译</a><a href="#chapter-2">测试</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">怎样用一条命令构建 C++ 程序？</p><p><span class="term-first" title="GNU C++ 编译器驱动程序。">g++</span> 是 GCC 的 C++ 编译驱动，默认可完成编译和链接。-o 指定输出文件，-std=c++17 指定语言标准，-O2 开启优化，-Wall -Wextra 启用常见警告，-g 保留调试信息。Linux 下 ./main 执行当前目录的程序。<span class="term-explanations"><span class="term-explanation"><strong>g++：</strong>GNU C++ 编译器驱动程序。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">编译</h2>
+<h3 id="从源文件生成程序">从源文件生成程序</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.1.12-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>g++ 是 GNU C++ <a class="term-first" href="1.1.8.html" title="将源程序翻译为目标代码的程序。">编译器</a>驱动程序；它组织编译、汇编与链接等步骤。<span class="term-explanations"><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></li>
+<li><p>打开终端进入 main.cpp 所在目录；g++ –version 查看版本。</p></li>
+<li><p>-o 指定生成文件的名字；若省略，Linux 上通常生成 a.out。</p></li>
+</ul>
+<h3 id="指定标准与输出文件">指定标准与输出文件</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.1.12-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ -std=c++17 -Wall main.cpp -o main
+./main</code></pre></div>
+<p><code>-std</code> 选择语言标准；<code>-Wall</code> 启用一组常用警告；<code>-o</code> 指定输出文件。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>g++ -std=c++17 -O2 -Wall main.cpp -o main；随后 ./main &lt; input.txt &gt; output.txt。编译诊断显示文件、行号和错误信息，通常先处理首个实质错误。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>g++ main.cpp -std=c++17 -O2 -o solve 指定语言标准、优化和输出名；Linux 用 ./solve 执行当前目录的可执行文件。</p><p>调试构建可增加 -g -Wall -Wextra，保存调试信息并启用常见警告。使用 ./solve &lt; sample.in &gt; actual.out 重定向标准输入输出，便于重复测试。</p></div><div data-demo="1.1.12"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">测试</h2>
+<h3 id="使用文件重复测试">使用文件重复测试</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.1.12-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ -std=c++17 main.cpp -o main &amp;&amp; \
+    ./main &lt; sample.in &gt; actual.out &amp;&amp; \
+    diff -u sample.out actual.out</code></pre></div>
+<p><code>&amp;&amp;</code> 保证前一条命令成功后才执行下一条，防止误运行上一次的可执行文件。<code>diff</code> 比较两个文本文件。</p>
+<h3 id="保留两个构建版本">保留两个构建版本</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.1.12-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.pdf#page=5">PDF 第 5 页</a></div>
+<p>分别执行 <code>g++ -std=c++17 -g main.cpp -o debug</code> 与 <code>g++ -std=c++17 -O2 main.cpp -o fast</code>。</p>
+<p>提供相同输入并比较输出，前者便于调试，后者便于观察优化后的性能。</p>
+<h3 id="遇到编译错误">遇到编译错误</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.1.12-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>先找到第一条有意义的错误及对应行号，再修改源文件。</p></li>
+<li><p>编译失败后不要运行旧的可执行文件；修复并重新编译。</p></li>
+<li><p>高阶编译选项将在提高级的 g++ 专题中展开。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>建立编译与测试命令</h3><div class="problem"><strong>问题</strong><p>要求用 C++17 编译 solve.cpp，开启优化与警告，运行样例并与标准输出比较。写出可复用命令链。</p></div><p><strong>解法与推导。</strong>执行 g++ -std=c++17 -O2 -Wall -Wextra solve.cpp -o solve &amp;&amp; ./solve &lt; sample.in &gt; sample.out &amp;&amp; diff -u sample.ans sample.out。&amp;&amp; 使后一命令仅在前一命令成功时运行，避免编译失败后误测旧程序。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>让编译器帮助你检查程序</h3><p>假设 solve.cpp 中有 int a=100000,b=100000; long long c=a*b;。先用 g++ -std=c++17 -g -Wall -Wextra -fsanitize=undefined solve.cpp -o debug 构建调试版本，再运行 ./debug，支持该检查器的环境会报告<a class="term-first" href="1.2.2.1.html" title="结果超出整数类型可表示范围；C++ 有符号溢出通常属于未定义行为。">有符号整数溢出</a>。将乘法改为 1LL*a*b，重新运行。编译警告是静态诊断，运行时检查器只检查实际执行到的路径，二者结合比只看样例结果更有用。正式提交仍按评测环境选择编译选项。<span class="term-explanations"><span class="term-explanation"><strong>有符号整数溢出：</strong>结果超出整数类型可表示范围；C++ 有符号溢出通常属于未定义行为。 <a class="term-source" href="1.2.2.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>命令 g++ a.cpp -o solve 生成什么？如何运行？</p><details><summary>查看解析</summary><p>生成 solve，可在 Linux 下执行 ./solve。</p></details></li><li><p>调试<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>越界时可怎样另外构建？<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>在支持相关 sanitizer 的环境中使用 -g -O1 -fsanitize=address,undefined，运行能够触发错误的测试。</p></details></li><li id="guided-practice"><p>g++ a.cpp -o test 后如何运行？</p><details><summary>给我一点提示</summary><p>输出文件名是 test。</p></details><details><summary>看看答案</summary><p>./test。</p></details></li><li id="review-practice"><p>为什么使用 -O2 编译成功不能证明程序正确？</p><details><summary>展开解析</summary><p>编译器检查语言规则并优化程序，合法语法也可能有算法错误；<a class="term-first" href="1.2.2.1.html" title="语言标准对程序此种行为不规定结果，例如有符号整数溢出。">未定义行为</a>亦不保证被诊断。<span class="term-explanations"><span class="term-explanation"><strong>未定义行为：</strong>语言标准对程序此种行为不规定结果，例如有符号整数溢出。 <a class="term-source" href="1.2.2.1.html">详见本术语课程</a></span></span></p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.1.12-%E5%B8%B8%E7%94%A8%E7%BC%96%E8%AF%91%E5%91%BD%E4%BB%A4g%2B%2B%E7%9A%84%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.1.12，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+</ul>
+</section></article></div><nav><a href="1.1.11.html">← 上一讲</a><a href="1.2.1.1.html">下一讲 →</a></nav></main></body></html>

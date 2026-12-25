@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>强连通分量 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.8 · 难度 7</div><h1>强连通分量</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">分量与缩点</a><a href="#chapter-2">Tarjan 的栈</a><a href="#chapter-3">凝聚图上的 DP</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">如何在<a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>中识别互相可达的最大集合？<span class="term-explanations"><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p><p>Tarjan <a class="term-first" href="2.3.4.5.html" title="有向图中任意两点相互可达的极大顶点集合。">SCC</a> 算法维护发现时间 <a class="term-first" href="2.4.7.10.html" title="按深度优先遍历的首次访问顺序分配的编号。">dfn</a>、<a class="term-first" href="2.4.7.9.html" title="无向图 DFS 中记录当前子树可经树边和至多一条返祖边到达的最早访问编号。">low</a> 与活动栈。对未访问邻居<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>并更新 low；对仍在栈中的已访问邻居使用 dfn 更新；low[u]==dfn[u] 时弹栈至 u 得一个 SCC。时间 O(n+m)。<span class="term-explanations"><span class="term-explanation"><strong>SCC：</strong>有向图中任意两点相互可达的极大顶点集合。 <a class="term-source" href="2.3.4.5.html">详见本术语课程</a></span><span class="term-explanation"><strong>dfn：</strong>按深度优先遍历的首次访问顺序分配的编号。 <a class="term-source" href="2.4.7.10.html">详见本术语课程</a></span><span class="term-explanation"><strong>low：</strong>无向图 DFS 中记录当前子树可经树边和至多一条返祖边到达的最早访问编号。 <a class="term-source" href="2.4.7.9.html">详见本术语课程</a></span><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">分量与缩点</h2>
+<h3 id="互相可达构成等价关系">互相可达构成等价关系</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=2">PDF 第 2 页</a></div>
+<p>定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>∼</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\sim v</annotation></semantics></math> 当且仅当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 能到达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 能到达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>。允许零长度路径，则关系自反；定义直接给出对称性，路径拼接给出传递性。<a class="term-first" href="2.5.3.2.html" title="在给定等价关系下，与某元素等价的所有元素组成的集合。">等价类</a>就是强连通分量。<span class="term-explanations"><span class="term-explanation"><strong>等价类：</strong>在给定等价关系下，与某元素等价的所有元素组成的集合。 <a class="term-source" href="2.5.3.2.html">详见本术语课程</a></span></span></p>
+<h3 id="凝聚图为何无环">凝聚图为何无环</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>若分量之间形成有向环，环上分量互相可达，本应属于同一等价类。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.8-003.png" alt="凝聚图为何无环" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>边 1→2、2→3、3→1、3→4，<a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 中 3 的回边使 low[3] 降至 dfn[1]；4 单独弹出，最终弹出 3、2、1 成一分量。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p><span class="term-first" title="利用原图 DFS 离开顺序及反图遍历求强连通分量的算法。">Kosaraju</span> 算法先在原图 DFS，记录离开顺序；再在反图按离开时间降序 DFS，每次未访问起点得到一个 SCC。反图将每条边反向。<span class="term-explanations"><span class="term-explanation"><strong>Kosaraju：</strong>利用原图 DFS 离开顺序及反图遍历求强连通分量的算法。</span></span></p><p>原图分量 <a class="term-first" href="2.3.4.4.html" title="不含有向环的有向图。">DAG</a>（<span class="term-first" title="将一个分量合并为代表点并保留分量间连接的操作。">缩点</span>后得到的有向无环图）中，若存在 C→D 的跨分量边，则 C 中最大的 DFS 离开时间大于 D 中最大的离开时间。反图按降序搜索时，从当前最大离开时间的未处理分量无法进入其他未处理分量，故恰访问一个 SCC。复杂度 O(n+m)。<span class="term-explanations"><span class="term-explanation"><strong>DAG：</strong>不含有向环的有向图。 <a class="term-source" href="2.3.4.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>缩点：</strong>将一个分量合并为代表点并保留分量间连接的操作。</span></span></p></div><div data-demo="2.4.7.8"></div></div><div class="extension"><h3 id="extension">缩点 DAG 的最大权路径</h3><p>给定每个顶点非负收益，沿有向边行走，顶点收益只计首次访问。先求 SCC，每个分量权值为内部所有收益之和。强连通保证从进入点可依次到达所有内部顶点并最终走到指定出口，因此可整体取得分量权。</p><p>压缩后 DAG 上定义 f[C] 为以分量 C 结束的最大收益。若可从任意分量开始，初始化 f[C]=weight[C]；按<a class="term-first" href="2.4.7.5.html" title="有向无环图中每条边起点均排在终点之前的顺序。">拓扑序</a>更新 f[D]=max(f[D],f[C]+weight[D])。若起点固定，其他状态初始化不可达。并行边可以保留，只会重复执行同一 max 更新。<span class="term-explanations"><span class="term-explanation"><strong>拓扑序：</strong>有向无环图中每条边起点均排在终点之前的顺序。 <a class="term-source" href="2.4.7.5.html">详见本术语课程</a></span></span></p><p>若收益可负且进入分量不必访问全部顶点，则整体权值求和不再等价：最优 <a class="term-first" href="1.3.4.1.html" title="相邻顶点由边连接的序列，允许重复顶点及边。">walk</a> 可能刻意避开某些负权节点。该建模依赖非负收益或题目要求全收集的条件。<span class="term-explanations"><span class="term-explanation"><strong>walk：</strong>相邻顶点由边连接的序列，允许重复顶点及边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">Tarjan 的栈</h2>
+<h3 id="tarjan-scc-的-low-值">Tarjan SCC 的 low 值</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>DFS 访问顶点时赋予递增时间戳 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dfn[u]</annotation></semantics></math>，并把顶点压入栈；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">low[u]</annotation></semantics></math> 记录从当前 DFS <a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>沿零条或多条树边及至多一条通向栈内顶点的边能到达的最小时间戳。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">low[u]=dfn[u]</annotation></semantics></math>，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 是一个 SCC 的根；不断弹栈直到弹出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，弹出的顶点构成一个强连通分量。</p></li>
+<li><p>对已访问邻点，仅当其仍在栈中时用其 dfn 更新 low；已出栈顶点属于已确定分量，不应参与当前 low 值更新。</p></li>
+</ul>
+<h3 id="为什么不能用已经出栈的结点更新-low">为什么不能用已经出栈的结点更新 low</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=5">PDF 第 5 页</a></div>
+<p>DFS 先完成单独的强连通分量 B，之后访问 A，存在 A 到 B 的边但没有 B 到 A 的路径。</p>
+<p>若用已经出栈的 B 的 dfn 更新 A 的 low，可能错误阻止 A 成为新的分量根。只在目标仍位于当前 Tarjan 栈中时考虑相应返向联系。</p>
+<h3 id="从-1-开始的-dfs-演算">从 1 开始的 DFS 演算</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=6">PDF 第 6 页</a></div>
+<p>取前图中的边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>→</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>→</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>→</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo>→</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo>→</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>→</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1\to2,2\to1,2\to3,3\to4,4\to3,4\to5</annotation></semantics></math>，按此顺序访问。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">结束搜索的点</th>
+<th style="text-align: center;">最终 low</th>
+<th style="text-align: center;">弹出</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">无</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">4,3</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">无</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2,1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>弹出顺序与凝聚图的逆拓扑序一致。</p>
+<h3 id="tarjan访问与回溯">Tarjan：访问与回溯</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">// dfn initially 0; timer=0; in[] initially false
+void dfs(int u){
+  dfn[u]=low[u]=++timer; st.push(u); in[u]=true;
+  for(int v:g[u]){
+    if(!dfn[v]) { dfs(v); low[u]=min(low[u],low[v]); }
+    else if(in[v]) low[u]=min(low[u],dfn[v]);
+  }
+  if(low[u]==dfn[u]){
+    ++cnt; int v;
+    do { v=st.top();st.pop();in[v]=false;comp[v]=cnt; }
+    while(v!=u);
+  }
+}</code></pre></div>
+<p>对每个未访问顶点调用 DFS；栈中仅保留尚未分配强连通分量的顶点。</p>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> Tarjan 时间 O(n+m)，空间 O(n+m)。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">凝聚图上的 DP</h2>
+<h3 id="缩点后如何计算最大权路径">缩点后如何计算最大权路径</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=9">PDF 第 9 页</a></div>
+<p>若分量中每个顶点的权非负，允许重复经过顶点但每点仅计权一次，则进入分量后可以访问其全部顶点并到达任意出口。 令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mo>∑</mo><mrow><mi>u</mi><mo>∈</mo><mi>C</mi></mrow></msub><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">W[C]=\sum_{u\in C}w[u]</annotation></semantics></math>，按拓扑序在凝聚图上转移 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>D</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>D</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>W</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>D</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f[D]=\max(f[D],f[C]+W[D])</annotation></semantics></math>。初始化 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>W</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>C</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">f[C]=W[C]</annotation></semantics></math>，取最大值。</p>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>只有仍在栈中的已访问点才能更新 low；</p></li>
+<li><p>缩点边可去重；</p></li>
+<li><p>多组测试要重置栈与时间戳。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p3387">洛谷例题：P3387</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3387">P3387：缩点</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求强连通分量并缩点，在凝聚 DAG 上求最大权路径。</p></li>
+<li><p><strong>知识点应用：</strong>Tarjan 求 SCC，缩点后得到 DAG 并进行<a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">动态规划</a>。<span class="term-explanations"><span class="term-explanation"><strong>动态规划：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>计算分量权值，建立缩点图，再按拓扑序转移。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>SCC 缩点后的源分量</h3><div class="problem"><strong>问题</strong><p>图中 1↔2、2→3、4↔5、5→3、3→6。若允许选择若干初始点，使所有点都可从至少一个初始点到达，最少选几个？</p></div><p><strong>解法与推导。</strong>缩点得到 A={1,2}、B={4,5}、C={3}、D={6}，边 A→C、B→C、C→D。A、B <a class="term-first" href="2.4.7.5.html" title="进入或离开某顶点的有向边数。">入度</a>为零，不能由其他分量到达，各需选一点。DAG 中每个点均可从某源点到达，选所有源分量代表即可，答案 2。<span class="term-explanations"><span class="term-explanation"><strong>入度：</strong>进入或离开某顶点的有向边数。 <a class="term-source" href="2.4.7.5.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>Tarjan 中 lowlink 的更新条件</h3><p>DFS 树边 u→v 在递归返回后用 low[v] 更新 low[u]；对于已发现且仍在 Tarjan 栈中的非树边 u→v，用 dfn[v] 更新 low[u]。已经弹出栈的节点属于完成的分量，不参与当前 low 更新。dfn[u]=low[u] 时弹出至 u 形成一个分量。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何指向已完成 SCC 的边不能像栈内回边那样更新 low？</p><details><summary>查看解析</summary><p>已完成分量不能沿当前活动路径返回，不能据此合并 SCC。</p></details></li><li><p>若缩点图只有一个入度零分量，任取其中一个原顶点是否能到全图？</p><details><summary>展开解析</summary><p>可以，分量内互相可达，且唯一源分量能够到达所有 DAG 节点。</p></details></li><li id="guided-practice"><p>1↔2、2→3、3↔4，缩点后是什么？</p><details><summary>给我一点提示</summary><p>互相可达者合并。</p></details><details><summary>看看答案</summary><p>两点 DAG，从 {1,2} 指向 {3,4}。</p></details></li><li id="review-practice"><p>指向已完成分量的边是否更新 low？</p><details><summary>展开解析</summary><p>不更新。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.7.8-%E5%BC%BA%E8%BF%9E%E9%80%9A%E5%88%86%E9%87%8F.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.8，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="2.3.4.5.html">2.3.4.5 连通图与强连通图</a><a href="2.4.7.5.html">2.4.7.5 有向无环图的拓扑排序</a><a href="3.3.3.3.html">3.3.3.3 2-SAT</a></div></section></article></div><nav><a href="2.4.7.7.html">← 上一讲</a><a href="2.4.7.9.html">下一讲 →</a></nav></main></body></html>

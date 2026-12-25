@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>关系运算：大于、大于等于、小于、小于等于、等于、不等于 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.4.2 · 难度 1</div><h1>关系运算：大于、大于等于、小于、小于等于、等于、不等于</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">比较</a><a href="#chapter-2">类型和顺序</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">为何 C++ 的 1&lt;x&lt;5 不能表示数学区间？</p><p>关系运算 &lt;、&lt;=、&gt;、&gt;=、==、!= 对操作数比较并返回 bool。比较优先级低于算术运算。数学中的连续不等式在 C++ 中必须拆成逻辑合取。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">比较</h2>
+<h3 id="六种比较关系">六种比较关系</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&lt;</mo><annotation encoding="application/x-tex">&lt;</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\le</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&gt;</mo><annotation encoding="application/x-tex">&gt;</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≥</mo><annotation encoding="application/x-tex">\ge</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>=</mo><annotation encoding="application/x-tex">=</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≠</mo><annotation encoding="application/x-tex">\ne</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mo>,</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">60,60</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>59</mn><mo>,</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">59,60</annotation></semantics></math></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>C++ 等于写作 <code>==</code>，不等于写作 <code>!=</code>；比较结果为 bool。</p>
+<h3 id="数学链式比较如何翻译">数学链式比较如何翻译</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">int x=100;
+cout&lt;&lt;(10&lt;=x&lt;=20)&lt;&lt;&#x27;\n&#x27;; // 1
+cout&lt;&lt;(10&lt;=x &amp;&amp; x&lt;=20);  // 0</code></pre></div>
+<p>第一式先得到 true，再计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">1\le20</annotation></semantics></math>。第二式才表示闭区间成员关系。</p>
+<h3 id="比较器的一致顺序">比较器的一致顺序</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=4">PDF 第 4 页</a></div>
+<p>记录按分数降序、编号升序：(91,8) 在 (90,2) 前，后者在 (90,5) 前。</p>
+<p>分数相同再比较编号；完全相同的记录比较结果为 false。排序比较器须满足<a class="term-first" href="1.2.13.1.html" title="满足不可自比较、传递性以及不可比等价关系传递性的比较关系。">严格弱序</a>。<span class="term-explanations"><span class="term-explanation"><strong>严格弱序：</strong>满足不可自比较、传递性以及不可比等价关系传递性的比较关系。 <a class="term-source" href="1.2.13.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>判断 x 是否在闭区间 [1,10]：1&lt;=x &amp;&amp; x&lt;=10。写 1&lt;=x&lt;=10 时，第一次比较的 bool 被转换为 0 或 1，再与 10 比较。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>该<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>先求 1&lt;x，再将 bool 转成 0 或 1 与 5 比较，因而恒真。正确形式为 1&lt;x &amp;&amp; x&lt;5。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p><p>== 是相等比较，= 是赋值。整数比较可直接建立顺序；浮点近似值的比较应结合题目误差尺度。</p></div><div data-demo="1.2.4.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">类型和顺序</h2>
+<h3 id="有符号与无符号混合比较">有符号与无符号混合比较</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">int i=-1;
+unsigned int n=3;
+cout&lt;&lt;(i&lt;n)&lt;&lt;&#x27;\n&#x27;; // 0
+cout&lt;&lt;(i&gt;=0 &amp;&amp; (unsigned)i&lt;n);</code></pre></div>
+<p>同<a class="term-first" href="3.4.3.3.html" title="矩阵列空间或行空间的维数，亦等于消元后主元数量。">秩</a>的有符号和无符号整数比较时，有符号数转换为无符号。<span class="term-explanations"><span class="term-explanation"><strong>秩：</strong>矩阵列空间或行空间的维数，亦等于消元后主元数量。 <a class="term-source" href="3.4.3.3.html">详见本术语课程</a></span></span></p>
+<h3 id="成绩相同时按编号排序">成绩相同时按编号排序</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool cmp(const Student&amp; a,const Student&amp; b){
+    if(a.score!=b.score) return a.score&gt;b.score;
+    return a.id&lt;b.id;
+}</code></pre></div>
+<p>比较器满足严格弱序，等价记录的两个方向比较均为假。</p>
+<h3 id="浮点数的比较">浮点数的比较</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=7">PDF 第 7 页</a></div>
+<p>数值答案可按题目约定使用绝对或相对误差判断。排序时使用确定的严格弱序；将任意误差阈值直接放进比较器可能破坏等价关系的传递性。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 编写程序判断一个年份是否位于给定闭区间，并解释边界年份的结果。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p5711">洛谷例题：P5711</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5711">P5711：闰年判断</a></p>
+</div>
+<ul>
+<li><p>题目任务：判断给定年份是否为闰年。</p></li>
+<li><p>知识点应用：年份判定依赖多个关系条件的组合。</p></li>
+<li><p>解题切入：依次检查能否被 400 整除，或能否被 4 整除且不能被 100 整除。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>排序比较器中的关系运算</h3><div class="problem"><strong>问题</strong><p>给定记录 (score,id)，要求分数降序、同分编号升序。写出比较逻辑并分析相等记录。</p></div><p><strong>解法与推导。</strong>先比较 score：若不等则较大者在前，否则比较 id：较小者在前。等价于 return a.score!=b.score ? a.score&gt;b.score : a.id&lt;b.id;。记录两字段相同时返回 false，满足严格弱序。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>比较有符号数与无符号数</h3><p>在常见的 32 位 int 环境中，int x=-1; unsigned int y=1; 表达式 x&lt;y 为假，因为比较前 x 被转换为 unsigned int，得到 UINT_MAX。比较<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>长度与有符号<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>时尤其需要注意这一规则。可以先确认下标非负，再转换到相应无符号类型。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>x=20 时，1&lt;=x&lt;=10 的 C++ 值是什么？</p><details><summary>查看解析</summary><p>true；先得到 true，再比较 1&lt;=10。</p></details></li><li><p>为何不能用 score&gt;= 作为比较器？</p><details><summary>展开解析</summary><p>相同 score 时 a&lt;a 意义下会返回 true，破坏严格弱序。</p></details></li><li id="guided-practice"><p>x=8 时上述两种表达式各是什么？</p><details><summary>给我一点提示</summary><p>分别按运算次序计算。</p></details><details><summary>看看答案</summary><p>true、false。</p></details></li><li id="review-practice"><p>-1 &lt; 1u 的结果？</p><details><summary>展开解析</summary><p>false。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.4.2-%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%EF%BC%9A%E5%A4%A7%E4%BA%8E%E3%80%81%E5%A4%A7%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E3%80%81%E5%B0%8F%E4%BA%8E%E7%AD%89%E4%BA%8E%E3%80%81%E7%AD%89%E4%BA%8E%E3%80%81%E4%B8%8D%E7%AD%89%E4%BA%8E.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.4.2，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.4.1.html">← 上一讲</a><a href="1.2.4.3.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>树的定义与相关概念 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.2.1 · 难度 3</div><h1>树的定义与相关概念</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">树的结构</a><a href="#chapter-2">选择根</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">文件目录、家谱、游戏技能树都有由一个起点不断分支的结构。树让这类层级关系可以计算。</p><p>无向树是连通且无环的<a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>，n 个顶点恰有 n−1 条边；任意两点间有唯一<a class="term-first" href="1.3.4.1.html" title="不重复经过顶点的路径。">简单路径</a>。指定根后有父子、深度、<span class="term-first" title="有根树中由某节点及其所有后代组成的树。">子树</span>、叶等概念。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>简单路径：</strong>不重复经过顶点的路径。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">树的结构</h2>
+<h3 id="连接六个地点">连接六个地点</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>要求所有地点相互连通，同时没有简单环。这样的无向图称为树。删除边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1-3</annotation></semantics></math> 或增加边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">4-5</annotation></semantics></math>，分别会发生什么？</p>
+<figure class="lecture-figure"><img src="../figures/1.3.2.1-002.png" alt="连接六个地点" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="唯一简单路径">唯一简单路径</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf#page=3">PDF 第 3 页</a></div>
+<p>连通性保证路径存在。若两点间存在两条不同的简单路径，取它们分离并再次相遇的部分就构成环，矛盾。因此树中两不同顶点间恰有一条简单路径。删去任意一边破坏连通，增加一条原本不存在的边形成唯一环。</p>
+<h3 id="边数为何为-n-1">边数为何为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>？</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf#page=4">PDF 第 4 页</a></div>
+<p>在非单点树中，最长简单路径的端点只能与路径上的相邻顶点相连，否则可以延长路径或形成环。删去该端点及唯一边，剩下的仍是树。由单点树有 0 条边归纳得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">E(n)=E(n-1)+1=n-1</annotation></semantics></math>。连通图若有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 条边也必无环，否则删环边直至得到树，边数将小于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>边 1–2、1–3、3–4 构成树，以 1 为根，4 的深度为 2（根深度 0），3 的子树包含 3、4。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>根 1 的孩子为 2、3，2 的孩子为 4、5。4 的深度为 2，2 的子树含 2、4、5，<span class="term-first" title="有根树中没有孩子的节点。">叶节点</span>是 3、4、5。<span class="term-explanations"><span class="term-explanation"><strong>叶节点：</strong>有根树中没有孩子的节点。</span></span></p><p>无向树连通且无环，n 个节点有 n−1 条边，两点间有唯一简单路径。选根后才能确定父子、深度和子树。</p></div><div data-demo="1.3.2.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">选择根</h2>
+<h3 id="以-1-为根">以 1 为根</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf#page=5">PDF 第 5 页</a></div>
+<div class="center">
+
+</div>
+<p>每个非根结点到根路径上的下一点是父结点，其余邻居是孩子。2 的子树为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{2,4,5\}</annotation></semantics></math>。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.2.1-005.png" alt="以 1 为根" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="深度高度和叶子">深度、高度和叶子</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf#page=6">PDF 第 6 页</a></div>
+<p>根深度为 0；高度为到最深后代的边数。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">结点</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">深度</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">高度</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>没有孩子的结点是有根树的叶子。若根只有一个孩子，它的无向度为 1，却不是有根树的叶子。</p>
+<h3 id="换根与应用">换根与应用</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf#page=7">PDF 第 7 页</a></div>
+<p>以 4 为根时，路径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>2</mn><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4-2-1</annotation></semantics></math> 上的父子方向反转，其他边保持。无根树的边及距离不变。</p>
+<div class="block">
+<p><span>例题</span><a href="https://www.luogu.com.cn/problem/P1305">P1305 新二叉树</a>：从左右孩子关系恢复树并输出遍历结果。下一节讨论树的存储。</p>
+</div>
+<h3 id="换根改变哪些属性">换根改变哪些属性</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf#page=8">PDF 第 8 页</a></div>
+<p>路径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo>−</mo><mn>3</mn><mo>−</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">4-2-1-3-6</annotation></semantics></math> 长度为 4。将根由 1 改为 4，结点 2 的父亲变为 4，结点 1 的父亲变为 2。</p>
+<p>无根树的边、简单路径与两点距离均不变；父子关系、深度和子树集合依赖所选根。</p>
+<div class="worked-example" id="worked-example"><h3>由树的度数推导叶节点数量</h3><div class="problem"><strong>问题</strong><p>一棵无向树中有 5 个度为 3 的点、2 个度为 2 的点，其余均为度 1。求叶节点数。</p></div><p><strong>解法与推导。</strong>令叶数 L，总点数 L+7，边数 L+6。度数和为 L+5×3+2×2=L+19，应等于 2(L+6)，解得 L=7。更一般地，非平凡树的叶数等于 2+Σ(deg(v)−2)，其中和只对度至少 3 的点计算。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>根的选择改变哪些性质</h3><p>同一无向树换根后，节点度数与任意两点距离不变，但父亲、深度、子树和<a class="term-first" href="2.4.7.12.html" title="有根树中两个节点共同祖先中深度最大的节点。">最近公共祖先</a>可能改变。路径 1–2–3 以 1 为根时 2 的子树含 2、3，以 3 为根时则含 2、1。解题前应明确题目是否固定根。<span class="term-explanations"><span class="term-explanation"><strong>最近公共祖先：</strong>有根树中两个节点共同祖先中深度最大的节点。 <a class="term-source" href="2.4.7.12.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>给该树添加边 2–4 会发生什么？</p><details><summary>查看解析</summary><p>形成环 2–1–3–4–2，不再是树。</p></details></li><li><p>如果增加一个度为 4 的分叉点，在其余高阶点数不变的树中叶数增加多少？</p><details><summary>展开解析</summary><p>增加 2。</p></details></li><li id="guided-practice"><p>4 与 3 的唯一路径是什么？</p><details><summary>给我一点提示</summary><p>沿父链寻找两个分支的共同<span class="term-first" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</span>。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。</span></span></p></details><details><summary>看看答案</summary><p>4→2→1→3，长度为 3 条边。</p></details></li><li id="review-practice"><p>无向树 n=1 时边数？</p><details><summary>展开解析</summary><p>0。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.3.2.1-%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.2.1，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.1.3.html">← 上一讲</a><a href="1.3.2.2.html">下一讲 →</a></nav></main></body></html>

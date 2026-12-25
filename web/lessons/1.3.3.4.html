@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二叉搜索树的定义和构造 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.3.4-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.3.4 · 难度 4</div><h1>二叉搜索树的定义和构造</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">有序查找</a><a href="#chapter-2">实现与性质</a><a href="#chapter-3">树高与优化</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">在一本按字典序排列的词典中，可以根据当前页的内容决定向前还是向后查。<span class="term-first" title="左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。">二叉搜索树</span>将这种比较规则放在每个节点。<span class="term-explanations"><span class="term-explanation"><strong>二叉搜索树：</strong>左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。</span></span></p><p>二叉搜索树满足左<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>键小于根、右子树键大于根（重复键可计数）。查找比较后选择一个子树，插入找到空位，删除两孩子节点可用后继替代。操作 O(h)，未平衡时 h 可达 n。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">有序查找</h2>
+<h3 id="在动态集合中查找与插入">在动态集合中查找与插入</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.3.4-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0.pdf#page=2">PDF 第 2 页</a></div>
+<p>有序<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>可以二分查找，但在中间插入元素可能移动 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 个数。二叉搜索树把大小比较组织到树中。 约定<a class="term-first" href="1.2.1.1.html" title="语言预先保留并赋予特定语法意义的词。">关键字</a>互异：任一结点的左子树全部关键字小于该结点，右子树全部关键字大于该结点。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>关键字：</strong>语言预先保留并赋予特定语法意义的词。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+<div class="center">
+
+</div>
+<figure class="lecture-figure"><img src="../figures/1.3.3.4-002.png" alt="在动态集合中查找与插入" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="查找-4-与插入-5">查找 4 与插入 5</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.3.4-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0.pdf#page=3">PDF 第 3 页</a></div>
+<p>查找 4：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>&lt;</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">4&lt;6</annotation></semantics></math>，进入左子树；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>&gt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">4&gt;3</annotation></semantics></math>，进入右子树；找到 4。 插入 5：沿同样的比较路径到 4，因 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>&gt;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">5&gt;4</annotation></semantics></math>，将 5 作为 4 的右孩子。</p>
+<div class="center">
+
+</div>
+<p>每次比较排除整棵不可能包含目标的子树。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.3.4-003.png" alt="查找 4 与插入 5" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>依次插入 5、2、8、3，3 位于 2 的右侧。中序遍历得到 2、3、5、8。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>依次插入 6、2、8、4。6 成为根，2 在左侧，8 在右侧，4 小于 6 却大于 2，因此是 2 的右孩子。中序遍历输出 2、4、6、8。</p><p>查找每次只进入可能含答案的一侧，时间由<a class="term-first" href="1.3.2.1.html" title="从根到最深叶的最大距离，需统一按边数或节点数计量。">树高</a>决定。若按升序连续插入普通 BST，可能退化成一条链，因此需要平衡树来控制高度。<span class="term-explanations"><span class="term-explanation"><strong>树高：</strong>从根到最深叶的最大距离，需统一按边数或节点数计量。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.3.3.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现与性质</h2>
+<h3 id="查找与递归插入">查找与递归插入</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.3.4-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct Node{int key,l=0,r=0;};
+vector&lt;Node&gt; t(1); // 0 is null
+bool contains(int u,int x){
+    while(u &amp;&amp; t[u].key!=x)
+        u=x&lt;t[u].key?t[u].l:t[u].r;
+    return u!=0;
+}
+int insert(int u,int x){
+    if(!u){t.push_back({x,0,0});return t.size()-1;}
+    if(x&lt;t[u].key) t[u].l=insert(t[u].l,x);
+    else if(x&gt;t[u].key) t[u].r=insert(t[u].r,x);
+    return u;
+}
+// C++17: root = insert(root,x);</code></pre></div>
+<p>相同关键字直接忽略。C++17 中赋值右侧先求值，<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>新增结点后再定位左侧。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p>
+<h3 id="中序遍历得到升序序列">中序遍历得到升序序列</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.3.4-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0.pdf#page=5">PDF 第 5 页</a></div>
+<p>递归证明：左子树中序序列递增且所有值小于根，右子树中序序列递增且所有值大于根。拼接左序列、根、右序列仍递增。 上一页插入后的中序序列为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">1,3,4,5,6,8,9</annotation></semantics></math>。</p>
+<div class="block">
+<p><span>删除操作的思路</span>没有孩子直接删除；有一个孩子用该孩子替代；有两个孩子时，可用右子树最小关键字替代，再删除其原结点。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>删除拥有两个孩子的 BST 节点</h3><div class="problem"><strong>问题</strong><p>依次插入 8、3、10、1、6、4、7、14、13，删除键 3。给出用后继替代的过程。</p></div><p><strong>解法与推导。</strong>3 的右子树最小键为 4，即中序后继。将 3 的位置替换为 4，再从原位置删除 4（该节点至多有右孩子）。原左子树键均小于 4，剩余右子树键均大于 4，因此 BST 性质保持。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>删除二叉搜索树节点</h3><p>若删除节点只有一个孩子，可让父链接直接指向该孩子；若有两个孩子，可用右子树最小键（中序后继）替换当前键，再删除后继节点。必须同时处理附属记录和重复键约定。树高未平衡时最坏操作成本 O(n)。</p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">树高与优化</h2>
+<h3 id="同一组数不同的树高">同一组数，不同的树高</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.3.4-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0.pdf#page=6">PDF 第 6 页</a></div>
+<div class="center">
+
+</div>
+<p>插入顺序 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2,1,3</annotation></semantics></math> 得到左图，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1,2,3</annotation></semantics></math> 得到右图。查找与插入均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(h)</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 是树高；最坏达到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。 提高级的 <a class="term-first" href="2.3.3.6.html" title="每个节点左右子树高度差绝对值不超过一的平衡二叉搜索树。">AVL</a>、<a class="term-first" href="2.3.3.6.html" title="同时满足搜索键的二叉搜索树顺序和随机优先级堆序的平衡树。">Treap</a> 和 <a class="term-first" href="2.3.3.6.html" title="通过旋转将访问节点移到根、保证摊还复杂度的搜索树。">Splay</a> 通过不同策略控制操作代价。<span class="term-explanations"><span class="term-explanation"><strong>AVL：</strong>每个节点左右子树高度差绝对值不超过一的平衡二叉搜索树。 <a class="term-source" href="2.3.3.6.html">详见本术语课程</a></span><span class="term-explanation"><strong>Treap：</strong>同时满足搜索键的二叉搜索树顺序和随机优先级堆序的平衡树。 <a class="term-source" href="2.3.3.6.html">详见本术语课程</a></span><span class="term-explanation"><strong>Splay：</strong>通过旋转将访问节点移到根、保证摊还复杂度的搜索树。 <a class="term-source" href="2.3.3.6.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/1.3.3.4-006.png" alt="同一组数，不同的树高" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="删除有两个孩子的结点">删除有两个孩子的结点</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.3.4-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0.pdf#page=7">PDF 第 7 页</a></div>
+<p>删除键 4，其左子树键为 2、3，右子树键为 5、7。用右子树最小键 5 替换 4，再在右子树删除原 5。</p>
+<p>大于全部左子树键且不大于其余右子树键，故保持搜索树性质。重复键需先规定存储策略。</p>
+</section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>按 1、2、3、4 顺序插入空 BST，树形如何？</p><details><summary>查看解析</summary><p>退化为只含右孩子的链，查找最坏 O(n)。</p></details></li><li><p>能否选择左子树最大键替代？</p><details><summary>展开解析</summary><p>可以，它是中序前驱，证明对称。</p></details></li><li id="guided-practice"><p>再插入 3，应成为哪个节点的哪侧孩子？</p><details><summary>给我一点提示</summary><p>比较路径为 6→2→4。</p></details><details><summary>看看答案</summary><p>4 的左孩子。</p></details></li><li id="review-practice"><p>删除根且其左、右孩子都为空，结果？</p><details><summary>展开解析</summary><p>空树。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.3.4-%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E7%9A%84%E5%AE%9A%E4%B9%89%E5%92%8C%E6%9E%84%E9%80%A0.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.3.4，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.3.3.html">← 上一讲</a><a href="1.3.4.1.html">下一讲 →</a></nav></main></body></html>

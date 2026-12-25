@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二分图的判定 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.7 · 难度 6</div><h1>二分图的判定</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">二着色</a><a href="#chapter-2">算法与应用</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">双色染色怎样给出<a class="term-first" href="2.3.4.2.html" title="顶点可分为两组，每条边两端分别位于不同组的图。">二分图</a>的算法判定？<span class="term-explanations"><span class="term-explanation"><strong>二分图：</strong>顶点可分为两组，每条边两端分别位于不同组的图。 <a class="term-source" href="2.3.4.2.html">详见本术语课程</a></span></span></p><p>二分图判定使用 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 或 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 二染色。初始颜色未设，从每个未染色顶点开始染 0，邻居染相反色；遇到同色相邻点即发现冲突。总时间 O(n+m)。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">二着色</h2>
+<h3 id="两种环的区别">两种环的区别</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>沿环交替染色：三角形最终发生冲突，四边形可合法二染色。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.7-002.png" alt="两种环的区别" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>二染色为每个顶点赋 0 或 1，并要求相邻顶点颜色不同。</p></li>
+<li><p>若发现相邻顶点同色，则图不是二分图。</p></li>
+</ul>
+<h3 id="二着色算法的正确性">二着色算法的正确性</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>对每个未着色顶点赋色 0，DFS/BFS 扫描它的边；未着色邻点赋相反颜色。</p></li>
+<li><p>若发现一条同色边，现有搜索树两条路径与该边可导出奇环，因此不存在二分划分。</p></li>
+<li><p>若遍历结束无冲突，则颜色 0 和 1 的顶点集合直接构成合法二分图。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>三角形从 1 染 0，2、3 均需染 1，而边 2–3 产生冲突；四环则交替染色成功。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>初始化 color=-1。对每个未染点设 0 并 BFS，相邻未染点设为 color[u]^1；已染且同色则存在冲突。</p><p>若冲突边连接同色顶点，它们到 DFS/BFS 搜索树共同<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>的路径与该边组成奇环。因而判定失败不仅是局部现象，也有全局结构证据。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><div data-demo="2.4.7.7"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">算法与应用</h2>
+<h3 id="bfs-二染色">BFS 二染色</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=5">PDF 第 5 页</a></div>
+<p>同色边两端在搜索树中的深度奇偶相同；经<a class="term-first" href="2.4.7.12.html" title="有根树中两个节点共同祖先中深度最大的节点。">最近公共祖先</a>的树路径长度为偶数，再加这条边得到奇环。<span class="term-explanations"><span class="term-explanation"><strong>最近公共祖先：</strong>有根树中两个节点共同祖先中深度最大的节点。 <a class="term-source" href="2.4.7.12.html">详见本术语课程</a></span></span></p>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; col(n+1,-1);
+for(int s=1;s&lt;=n;++s) if(col[s]&lt;0){
+  queue&lt;int&gt; q; q.push(s); col[s]=0;
+  while(!q.empty()){
+    int u=q.front();q.pop();
+    for(int v:g[u]){
+      if(col[v]&lt;0){col[v]=col[u]^1;q.push(v);}
+      else if(col[v]==col[u]) return false;
+    }
+  }
+}
+return true;</code></pre></div>
+<h3 id="每个连通分量的两种染法">每个连通分量的两种染法</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=6">PDF 第 6 页</a></div>
+<p>在连通二分图中，固定一个点的颜色后，其余点的颜色由路径长度的奇偶性确定。另一种合法染法只能整体交换两种颜色。因此若题目要求每条边恰好一个端点被选中，可在每个连通分量中独立选择较小颜色类。</p>
+<h3 id="孤立点也是一个连通分量">孤立点也是一个连通分量</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=7">PDF 第 7 页</a></div>
+<p>图由路径 1-2-3 与孤立点 4 组成。路径二染色两类大小为 2、1，孤立点两类大小为 1、0。</p>
+<p>若要求选一侧覆盖每条边且最少选点，分别取较小类，总数 1；孤立点没有边，不需要选择。每个分量可独立交换两色。</p>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 时间 O(n+m)，空间 O(n+m)。</p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>图可能不连通；</p></li>
+<li><p><a class="term-first" href="1.3.4.1.html" title="起点与终点相同的边。">自环</a>立即冲突；<span class="term-explanations"><span class="term-explanation"><strong>自环：</strong>起点与终点相同的边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>二分图判定不等于<a class="term-first" href="3.3.3.6.html" title="使互不共享端点的匹配边数最多的方案。">最大匹配</a>算法。<span class="term-explanations"><span class="term-explanation"><strong>最大匹配：</strong>使互不共享端点的匹配边数最多的方案。 <a class="term-source" href="3.3.3.6.html">详见本术语课程</a></span></span></p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1330">洛谷例题：P1330</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span><a href="https://www.luogu.com.cn/problem/P1330">封锁阳光大学</a></span>每条边恰有一个被选择的端点，求最少选择顶点数；无解输出 <code>Impossible</code>。</p>
+</div>
+<p>每条边要求两端颜色相反。若某连通分量存在奇环，无解；否则其二染色方案只有交换两类的区别。设每个分量的两类大小为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i,b_i</annotation></semantics></math>，最优答案为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_i\min(a_i,b_i).</annotation></semantics></math> 孤立点的两类大小为 1 和 0，自然贡献 0。</p>
+<div class="worked-example" id="worked-example"><h3>从同色冲突恢复奇环</h3><div class="problem"><strong>问题</strong><p>二染色 BFS 在检查边 u-v 时发现二者同色。如何给出一个奇环作为证据？</p></div><p><strong>解法与推导。</strong>记录 BFS 树 parent 与 depth，从 u、v 沿父链向上找到最近共同祖先 w。两条树路径与冲突边组成简单环；同色意味着 depth[u] 与 depth[v] 奇偶相同，树路径总长度为偶数，再加冲突边得到奇数。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>用染色冲突构造反例</h3><p>BFS 为每个节点保存颜色、父节点和深度。若发现边 u−v 两端同色，可沿父链找到最近公共祖先，再连接两条树路径和冲突边，得到奇环。这不仅判定失败，还提供可独立核验的证据。自环直接构成长度 1 的奇环。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何不连通图不能只从顶点 1 搜一次？</p><details><summary>查看解析</summary><p>其他连通分量可能含奇环，必须遍历所有分量。</p></details></li><li><p>若发现自环 u-u，该图是否为二分图？</p><details><summary>展开解析</summary><p>不是，自环要求一个顶点与自身异色。</p></details></li><li id="guided-practice"><p>图有自环时会怎样？</p><details><summary>给我一点提示</summary><p>自环两端是同一点。</p></details><details><summary>看看答案</summary><p>必定染色冲突。</p></details></li><li id="review-practice"><p>三角形从一个顶点染色后哪条边冲突？</p><details><summary>展开解析</summary><p>另外两个顶点之间的边。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.7-%E4%BA%8C%E5%88%86%E5%9B%BE%E7%9A%84%E5%88%A4%E5%AE%9A.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.7，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.7.6.html">← 上一讲</a><a href="2.4.7.8.html">下一讲 →</a></nav></main></body></html>

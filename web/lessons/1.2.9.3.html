@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>常量与变量的作用范围 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.9.3 · 难度 2</div><h1>常量与变量的作用范围</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">名字的可见范围</a><a href="#chapter-2">对象的生命周期</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">在一个函数里定义的临时变量，另一个函数为什么不能直接访问？<span class="term-first" title="名字在程序文本中可以被使用的范围。">作用域</span>让名字只在合适的范围内可见，而<span class="term-first" title="对象存在、可按相应规则访问的时间范围。">生存期</span>决定对象存在多久。<span class="term-explanations"><span class="term-explanation"><strong>作用域：</strong>名字在程序文本中可以被使用的范围。</span><span class="term-explanation"><strong>生存期：</strong>对象存在、可按相应规则访问的时间范围。</span></span></p><p>名字的作用域由声明位置和语言规则决定。块内局部变量通常从声明处到块末尾可见，内层同名声明可遮蔽外层名字。作用域和对象生存期是不同概念，static 局部对象可跨调用保留值。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">名字的可见范围</h2>
+<h3 id="三个同名对象">三个同名对象</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">int x = 1;
+int main() {
+  int x = 2;
+  { int x = 3; std::cout &lt;&lt; x &lt;&lt; &#x27; &#x27;; }
+  std::cout &lt;&lt; x &lt;&lt; &#x27; &#x27; &lt;&lt; ::x;
+}</code></pre></div>
+<p>输出 3 2 1。内层声明遮蔽外层名字；离开块后恢复外层可见性。</p>
+<h3 id="名字查找的嵌套关系">名字查找的嵌套关系</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>查找从当前块向外逐层进行。</p>
+<figure class="lecture-figure"><img src="../figures/1.2.9.3-003.png" alt="名字查找的嵌套关系" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>int x=1; {int x=2; cout&lt;&lt;x;} cout&lt;&lt;x; 依次输出 2、1。函数局部变量通常不能在函数外使用其名字。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>int x=1; { int x=2; cout&lt;&lt;x; } cout&lt;&lt;x; 中，块内声明遮蔽外层名字，因此依次输出 2、1。块结束后内层自动对象生存期结束。</p><p>函数中的 static int cnt=0; 具有静态存储期，但名字仍只在相应作用域可见。多次调用时它保留上次的值，这与普通局部变量每次调用重新初始化不同。</p></div><div data-demo="1.2.9.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">对象的生命周期</h2>
+<h3 id="自动局部对象与静态局部对象">自动局部对象与静态局部对象</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">int count_calls() {
+  static int n = 0;
+  int step = 1;
+  n += step;
+  return n;
+}</code></pre></div>
+<p>连续调用三次分别返回 1、2、3。step 每次调用重新创建，n 在调用之间保留值。</p>
+<h3 id="三次调用的状态">三次调用的状态</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=5">PDF 第 5 页</a></div>
+<p>函数内部声明 <code>int a=0; static int b=0;</code>，每次调用将两者自增并输出。</p>
+<p>三次输出 (1,1)、(1,2)、(1,3)。a 每次初始化，b 跨调用保持状态。</p>
+<h3 id="作用域与生命周期">作用域与生命周期</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>作用域是名字可见的源代码区域；局部块中可声明与外层同名的变量。</p></li>
+<li><p>生命周期是对象存在的时间；普通局部对象在进入声明处创建，离开块时销毁。</p></li>
+<li><p>全局变量通常贯穿程序运行期；static 局部变量跨多次调用保留其值。</p></li>
+</ul>
+<h3 id="使用规则">使用规则</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>尽量把变量定义在最小必要作用域内。</p></li>
+<li><p>函数之间通过参数和返回值传递数据。</p></li>
+<li><p>全局变量适合少量确需共享的常量或状态；大量可变全局状态会增加模块耦合。</p></li>
+<li><p>循环体内声明的变量在每次进入相应作用域时创建。</p></li>
+</ul>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>不要在对象生命周期结束后使用其地址或引用。</p></li>
+<li><p>同名变量遮蔽外层变量容易造成误读。</p></li>
+<li><p>全局变量可能使函数行为依赖调用顺序。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 写一个包含全局变量、函数局部变量和内层块变量的程序，标注每个变量的作用域和生命周期。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>递归调用中的局部状态</h3><div class="problem"><strong>问题</strong><p>函数 f(int n) 中定义 int x=n，并在 n&gt;0 时调用 f(n−1)，返回后输出 x。调用 f(3) 的输出是什么？</p></div><p><strong>解法与推导。</strong>每次调用各有独立局部 x，最深调用 n=0 先输出 0，依次返回输出 1、2、3。若把 x 改成 static 并在每次调用赋值 x=n，所有调用共享同一对象，返回时可能均读到 0。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>同名变量遮蔽的调试</h3><p>全局 int ans=0; 函数内又写 int ans=1; 会创建局部对象并遮蔽全局名字。函数返回后全局 ans 仍为 0。调试“为什么全局答案没有更新”时，先检查声明是否意外重新创建对象。::ans 在全局<a class="term-first" href="1.2.1.3.html" title="用于组织名字并避免命名冲突的语言机制。">命名空间</a>存在同名变量时可显式访问它。<span class="term-explanations"><span class="term-explanation"><strong>命名空间：</strong>用于组织名字并避免命名冲突的语言机制。 <a class="term-source" href="1.2.1.3.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>函数中 static int cnt=0; 每次调用 ++cnt 并返回，连续调用三次返回什么？</p><details><summary>查看解析</summary><p>1、2、3。</p></details></li><li><p>为何<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>函数的中间状态通常应使用局部变量？<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>局部对象对应各自调用帧，避免递归层之间意外覆盖状态。</p></details></li><li id="guided-practice"><p>函数 void f(){static int n=0;cout&lt;&lt;++n;} 连续调用三次，输出什么？</p><details><summary>给我一点提示</summary><p>static 对象只初始化一次。</p></details><details><summary>看看答案</summary><p>依次输出 1、2、3。</p></details></li><li id="review-practice"><p>局部变量是否会在每次普通函数调用时自动保留旧值？</p><details><summary>展开解析</summary><p>不会，自动存储期对象每次调用重新建立。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.9.3-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.9.3，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.9.2.html">← 上一讲</a><a href="1.2.9.4.html">下一讲 →</a></nav></main></body></html>

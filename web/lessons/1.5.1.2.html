@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>进制与进制转换：二进制、八进制、十进制、十六进制 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.5.1.2 · 难度 1</div><h1>进制与进制转换：二进制、八进制、十进制、十六进制</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">位权</a><a href="#chapter-2">转换</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">为什么二进制 1011 和十进制 11 表示同一个数？进制的本质是每个数字位置都有不同权值。</p><p>b 进制数的值为 Σdᵢb^i，数字范围 0..b−1。转十进制可从高位反复 v=v*b+d；十进制转 b 进制反复取余、整除并逆序。十六进制 A..F 表示 10..15。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">位权</h2>
+<h3 id="同一个整数不同的数字串">同一个整数，不同的数字串</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=2">PDF 第 2 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>45</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>10</mn></msub><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>101101</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msub><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>55</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>8</mn></msub><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>16</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">(45)_{10}=(101101)_2=(55)_8=(2D)_{16}.</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 进制的数字 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math> 满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>d</mi><mi>i</mi></msub><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">0\le d_i&lt;b</annotation></semantics></math>；其表示的数值为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub><msup><mi>b</mi><mi>i</mi></msup></mrow><annotation encoding="application/x-tex">\sum_i d_i b^i</annotation></semantics></math>。十六进制 A 至 F 分别表示 10 至 15。</p>
+<h3 id="从高位读入累积法">从高位读入：累积法</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=3">PDF 第 3 页</a></div>
+<p>以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>101101</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msub><annotation encoding="application/x-tex">(101101)_2</annotation></semantics></math> 为例，每读一位就执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>←</mo><mn>2</mn><mi>v</mi><mo>+</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">v\leftarrow 2v+d</annotation></semantics></math>。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>→</mo><mn>1</mn><mo>→</mo><mn>2</mn><mo>→</mo><mn>5</mn><mo>→</mo><mn>11</mn><mo>→</mo><mn>22</mn><mo>→</mo><mn>45</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">0\to1\to2\to5\to11\to22\to45.</annotation></semantics></math> 读完任意前缀后，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 等于该前缀表示的值。下一位使旧位权全部乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，再加新数字。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>45 转二进制：45%2=1、22%2=0、11%2=1、5%2=1、2%2=0、1%2=1，逆序 101101；十六进制为 2D。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>将十进制 156 转为八进制：156÷8 得商 19 余 4；19÷8 得商 2 余 3；2÷8 得商 0 余 2。余数按产生顺序对应最低位到最高位，倒序得到 234₈。代回 2×64+3×8+4=156 可以核验。</p><p>若输入是任意 b 进制的<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>，可以维护 v，逐位执行 v=v*b+d。这个关系称为<span class="term-first" title="将多项式求值改写为逐步乘以自变量再加系数的形式。">霍纳求值</span>形式，即每读入新位时把已有数字整体向高位移动一格。转换前应验证 0≤d&lt;b，例如十六进制 A..F 对应 10..15。若输入位数超过整数类型容量，需使用高精度存储。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>霍纳求值：</strong>将多项式求值改写为逐步乘以自变量再加系数的形式。</span></span></p></div><div data-demo="1.5.1.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">转换</h2>
+<h3 id="反向恢复除基取余">反向恢复：除基取余</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=4">PDF 第 4 页</a></div>
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>b</mi><mi>q</mi><mo>+</mo><mi>r</mi><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">n=bq+r,\ 0\le r&lt;b</annotation></semantics></math>。末位为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>，剩余高位由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 表示。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></th>
+<th style="text-align: right;">商</th>
+<th style="text-align: right;">余数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>从下到上读余数，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>101101</mn><annotation encoding="application/x-tex">101101</annotation></semantics></math>。</p>
+<h3 id="通用的非负整数进制转换">通用的非负整数进制转换</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">string repr(unsigned long long n, int b) {
+    const string d = &quot;0123456789ABCDEF&quot;;
+    string s;
+    do {
+        s += d[n % b]; n /= b;
+    } while (n);
+    reverse(s.begin(), s.end());
+    return s;
+}</code></pre></div>
+<p>要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>≤</mo><mi>b</mi><mo>≤</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2\le b\le16</annotation></semantics></math>，<code>do while</code> 保证零也产生一位数字。</p>
+<h3 id="二进制的分组转换">二进制的分组转换</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=6">PDF 第 6 页</a></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>=</mo><msup><mn>2</mn><mn>3</mn></msup><mo>,</mo><mn>16</mn><mo>=</mo><msup><mn>2</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">8=2^3,16=2^4</annotation></semantics></math>，故每 3 位对应一位八进制，每 4 位对应一位十六进制。从右向左分组，高位可补零： <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>101</mn><mspace width="0.278em"></mspace><mn>101</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msub><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>55</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>8</mn></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0010</mn><mspace width="0.278em"></mspace><mn>1101</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msub><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>16</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">(101\;101)_2=(55)_8,\quad(0010\;1101)_2=(2D)_{16}.</annotation></semantics></math></p>
+<h3 id="从八进制到十六进制">从八进制到十六进制</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=7">PDF 第 7 页</a></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>735</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>8</mn></msub><annotation encoding="application/x-tex">(735)_8</annotation></semantics></math> 的三位二进制分组为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>111</mn><mspace width="0.222em"></mspace><mn>011</mn><mspace width="0.222em"></mspace><mn>101</mn></mrow><annotation encoding="application/x-tex">111\ 011\ 101</annotation></semantics></math>，合并为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>111011101</mn><annotation encoding="application/x-tex">111011101</annotation></semantics></math>。从右向左每四位分组，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0001</mn><mspace width="0.222em"></mspace><mn>1101</mn><mspace width="0.222em"></mspace><mn>1101</mn></mrow><annotation encoding="application/x-tex">0001\ 1101\ 1101</annotation></semantics></math>。</p>
+<p>对应十六进制为 1DD。直接以 2 为桥梁，无需先计算十进制值。</p>
+<h3 id="计算实现">计算实现</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">int x=0x1A; // 十六进制 1A，即十进制 26
+cout&lt;&lt;x&lt;&lt;&quot;\n&quot;;
+cout&lt;&lt;hex&lt;&lt;x&lt;&lt;&quot;\n&quot;;
+cout&lt;&lt;dec&lt;&lt;x&lt;&lt;&quot;\n&quot;;</code></pre></div>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 把十进制 2025 转换为二进制、八进制和十六进制，并验证各进制数值相同。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>任意进制的逐位转换</h3><div class="problem"><strong>问题</strong><p>将十六进制 2AF 转为十进制，再转为二进制。</p></div><p><strong>解法与推导。</strong>按 Horner 形式计算 ((2×16)+10)×16+15=687。十六进制每一位对应四个<a class="term-first" href="1.1.7.html" title="取值为 0 或 1 的基本信息单位；信息量也以 bit 计。">二进制位</a>，2→0010，A→1010，F→1111，连接并去前导零得到 1010101111。<span class="term-explanations"><span class="term-explanation"><strong>二进制位：</strong>取值为 0 或 1 的基本信息单位；信息量也以 bit 计。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>二进制转换与负数表示</h3><p>反复除二取余适用于非负整数。计算机中有符号负整数的位模式需依据具体表示规则理解；现代常见机器使用<span class="term-first" title="常见的有符号二进制整数表示，用模 2 的位宽次幂的剩余表示负数。">补码</span>。若要显示一个无符号值的固定宽度二进制，可以从最高位到最低位依次检查置位，保留前导零。<span class="term-explanations"><span class="term-explanation"><strong>补码：</strong>常见的有符号二进制整数表示，用模 2 的位宽次幂的剩余表示负数。</span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>二进制 11010 的十进制值？</p><details><summary>查看解析</summary><p>16+8+2=26。</p></details></li><li><p>为什么十六进制特别适合展示二进制位模式？</p><details><summary>展开解析</summary><p>16=2⁴，每个十六进制数字恰表示四位二进制。</p></details></li><li id="guided-practice"><p>将 1202₃ 转为十进制。</p><details><summary>给我一点提示</summary><p>逐位执行乘 3 加当前数字。</p></details><details><summary>看看答案</summary><p>1→5→15→47，答案 47。</p></details></li><li id="review-practice"><p>十进制 13 的八位无符号二进制？</p><details><summary>展开解析</summary><p>00001101。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.5.1.2-%E8%BF%9B%E5%88%B6%E4%B8%8E%E8%BF%9B%E5%88%B6%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%BA%8C%E8%BF%9B%E5%88%B6%E3%80%81%E5%85%AB%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E8%BF%9B%E5%88%B6%E3%80%81%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.5.1.2，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.5.1.1.html">← 上一讲</a><a href="1.5.2.1.html">下一讲 →</a></nav></main></body></html>

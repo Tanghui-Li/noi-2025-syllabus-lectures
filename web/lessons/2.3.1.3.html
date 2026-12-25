@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>单调队列 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.1.3 · 难度 5</div><h1>单调队列</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">滑动窗口</a><a href="#chapter-2">维护候选</a><a href="#chapter-3">应用</a><a href="#practice">练习</a><a href="#chapter-4">参考</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">每天记录气温，希望画出过去七天的最高温曲线。一条温度记录何时可以从候选队列永久删除？</p><p><span class="term-first" title="按键值保持单调顺序、淘汰过期或被支配候选的队列。">单调队列</span>维护候选<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>，使其值单调。滑动窗口最小值中，插入新元素前弹出队尾不优候选，查询前弹出超出窗口的队首。每项最多入队和出队一次，总时间 O(n)。<span class="term-explanations"><span class="term-explanation"><strong>单调队列：</strong>按键值保持单调顺序、淘汰过期或被支配候选的队列。</span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">滑动窗口</h2>
+<h3 id="相邻窗口重复计算">相邻窗口重复计算</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=2">PDF 第 2 页</a></div>
+<p>求序列 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">4,2,5,1,3,0</annotation></semantics></math> 中每个长度为 3 的连续区间的最小值。</p>
+<div class="center">
+
+</div>
+<p>答案依次为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2,1,1,0</annotation></semantics></math>。直接扫描每个窗口需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nk)</annotation></semantics></math>。哪些旧元素已不可能成为答案？</p>
+<figure class="lecture-figure"><img src="../figures/2.3.1.3-002.png" alt="相邻窗口重复计算" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="候选支配关系">候选支配关系</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=3">PDF 第 3 页</a></div>
+<p>设下标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i&lt;j</annotation></semantics></math> 且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>a</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">a_i\ge a_j</annotation></semantics></math>。当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 已进入窗口时：</p>
+<ul>
+<li><p>若未来窗口还包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>，它必然也包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>；</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>j</mi></msub><annotation encoding="application/x-tex">a_j</annotation></semantics></math> 不大于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math>，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 比 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 更晚离开。</p></li>
+</ul>
+<p>所以保留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 就足够，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 可以永久删除。</p>
+<div class="block">
+<p><span>单调队列</span>保留尚未过期、且未被更新元素支配的下标；下标递增，对应值严格递增。</p>
+</div>
+<h3 id="相等元素的两种保留规则">相等元素的两种保留规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=4">PDF 第 4 页</a></div>
+<p>求窗口最小值时，若新元素与队尾值相同，可以删旧留新：新元素更晚离开窗口。也可以保留两者，但队列需允许相等。</p>
+<p>若要求最早的最小值下标，就必须保留旧元素，直到它过期。值相同并不代表所有查询目标下都等价。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>a=[4,2,5,1,3]，窗口长度 3。窗口最小值依次为 2、1、1。插入 1 时，之前较大且更早过期的候选均可丢弃。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>设较早的一天温度为 20，今天为 25。只要未来窗口同时包含这两天，25 一定更优；而 20 还会更早离开窗口。因此 20 永远无需再作为最大值候选。</p><p>维护下标递增、值单调递减的 <a class="term-first" href="2.2.2.4.html" title="可从两端插入和删除元素的队列。">deque</a>。新元素从队尾淘汰较小候选，窗口移动时从队首删除过期下标，队首便是最大值。每项最多入队、出队各一次。<span class="term-explanations"><span class="term-explanation"><strong>deque：</strong>可从两端插入和删除元素的队列。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span></span></p></div><div data-demo="2.3.1.3"></div></div><div class="extension"><h3 id="extension">从前缀和推出有长度约束的最大子段和</h3><p>给定序列 a，要求长度在 [L,R] 的非空子段最大和。设 S[i]=a[1]+…+a[i]。以 i 结尾的最佳答案为 S[i]−min{S[j]:i−R≤j≤i−L, j≥0}。因此随着 i 递增，可将 j=i−L 入队，删除 j&lt;i−R 的队首，保持候选<a class="term-first" href="1.4.4.1.html" title="从序列开头累计到各位置的和。">前缀和</a>值递增。<span class="term-explanations"><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。 <a class="term-source" href="1.4.4.1.html">详见本术语课程</a></span></span></p><p>例如 a=[−2,5,−1,3,−4]，L=2,R=3。前缀 S=[0,−2,3,2,5,1]。i=2 时候选 j=0，得 3；i=3 时 j=0,1，最小 −2，得 4；i=4 时 j=1,2，最小 −2，得 7；i=5 时 j=2,3，最小 2，得 −1。全局最优 7，对应 [5,−1,3]。</p><p>每个前缀下标最多入队、出队各一次，时间 O(n)，空间 O(R−L+1) 用于队列（前缀<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>另计）。注意先使新下标满足最小长度，再淘汰过期元素，不能把尚未合法的 j 加入候选。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">维护候选</h2>
+<h3 id="逐个加入元素">逐个加入元素</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=5">PDF 第 5 页</a></div>
+<p>使用 0-based 下标，窗口长 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">k=3</annotation></semantics></math>。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></th>
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math></th>
+<th style="text-align: center;">候选下标:值</th>
+<th style="text-align: center;">输出</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0:4</td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1:2</td>
+<td style="text-align: center;">–</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">1:2,2:5</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3:1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3:1,4:3</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">5:0</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>每次先从队首删除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≤</mo><mi>i</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j\le i-k</annotation></semantics></math>，再从队尾删除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>≥</mo><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_j\ge a_i</annotation></semantics></math> 的候选，最后加入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>。</p>
+<h3 id="正确性不变量">正确性不变量</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=6">PDF 第 6 页</a></div>
+<p>所有队内下标都在当前窗口中，且下标与对应值严格递增。每个被淘汰而仍在窗口内的下标，都被某个更晚、值更小或相等的下标支配；若支配者随后被淘汰，此关系可传递。 因此窗口最小值等于队首对应的值。等值时保留更新的下标，可使队列更短。</p>
+<h3 id="完整的滑动窗口最小值函数">完整的滑动窗口最小值函数</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; window_min(const vector&lt;int&gt;&amp; a,int k){
+    deque&lt;int&gt; q; vector&lt;int&gt; ans;
+    for(int i=0;i&lt;(int)a.size();++i){
+        while(!q.empty() &amp;&amp; q.front()&lt;=i-k)
+            q.pop_front();
+        while(!q.empty() &amp;&amp; a[q.back()]&gt;=a[i])
+            q.pop_back();
+        q.push_back(i);
+        if(i&gt;=k-1) ans.push_back(a[q.front()]);
+    }
+    return ans;
+}</code></pre></div>
+<p>假设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1\le k\le n</annotation></semantics></math>。使用<a class="term-first" href="1.2.1.3.html" title="通常保存声明、模板等供其他源文件包含的文件。">头文件</a> <code>&lt;deque&gt;</code>、<code>&lt;vector&gt;</code>。<span class="term-explanations"><span class="term-explanation"><strong>头文件：</strong>通常保存声明、模板等供其他源文件包含的文件。 <a class="term-source" href="1.2.1.3.html">详见本术语课程</a></span></span></p>
+<h3 id="为什么是线性时间">为什么是线性时间？</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=8">PDF 第 8 页</a></div>
+<p>每个下标只加入一次，此后最多删除一次（从队首过期或从队尾被支配）。因此两层 while 的全部循环次数加起来至多为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>，总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。队列最多包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个元素，辅助空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k)</annotation></semantics></math>（不计输出）。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">应用</h2>
+<h3 id="p1886滑动窗口">P1886：滑动窗口</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=9">PDF 第 9 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P1886">P1886 滑动窗口</a> 同时要求最小值与最大值。将队尾比较改为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_j\le a_i</annotation></semantics></math>，得到值严格递减的队列，队首给出最大值。</p>
+<div class="block">
+<p><span>思考</span>若窗口长度变化，但左右端点都只向右移动，哪些步骤仍然适用？</p>
+</div>
+<p>可进一步用于形如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mo>+</mo><msub><mo>min</mo><mrow><mi>i</mi><mo>−</mo><mi>k</mi><mo>≤</mo><mi>j</mi><mo>&lt;</mo><mi>i</mi></mrow></msub><msub><mi>f</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">f_i=w_i+\min_{i-k\le j&lt;i}f_j</annotation></semantics></math> 的 <a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a>。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p>
+<div class="worked-example" id="worked-example"><h3>滑动窗口最值的支配关系</h3><div class="problem"><strong>问题</strong><p>数组 [5,3,4,2,6,1]，窗口长度 3，维护最小值的下标队列。</p></div><p><strong>解法与推导。</strong>处理前三项：插入 5，再用 3 弹掉 5，插入 4，队列为 [1,2]，最小值 3（0 基）。插入 2 时弹掉 4 和 3，队列 [3]，最小值 2；插入 6 得 [3,4]；插入 1 弹掉 6、2，最终最小值序列 3,2,2,1。每次被新元素淘汰的旧候选永远不可能更优。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>维护最优候选的支配关系</h3><p>窗口最大值队列保存下标递增、数值递减的候选。若新下标 j 的值不小于旧候选 i，且 i&lt;j，则 j 更晚过期，未来同时合法时不劣于 i；可删除 i。这个支配证明比背诵入队模板更关键。若需最早最大值的下标，则相等时不能随意删除较早候选。</p></div><div id="complete-program" class="program-example"><h3>滑动窗口最小值：完整实现</h3><h4>输入与约束</h4><p>输入 n,k（1≤k≤n≤10⁶），以及 n 个整数。</p><h4>输出</h4><p>按窗口左端点递增顺序输出所有长度 k 的窗口最小值。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>6 3
+5 3 4 2 6 1</pre></div><div><strong>输出</strong><pre>3 2 2 1</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>3 1
+4 -1 2</pre></div><div><strong>输出</strong><pre>4 -1 2</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n,k;cin&gt;&gt;n&gt;&gt;k;vector&lt;int&gt;a(n);deque&lt;int&gt;q;
+    for(int i=0;i&lt;n;i++){
+        cin&gt;&gt;a[i];
+        while(!q.empty()&amp;&amp;q.front()&lt;=i-k)q.pop_front();
+        while(!q.empty()&amp;&amp;a[q.back()]&gt;=a[i])q.pop_back();
+        q.push_back(i);
+        if(i+1&gt;=k)cout&lt;&lt;a[q.front()]&lt;&lt;(i==n-1?&#x27;\n&#x27;:&#x27; &#x27;);
+    }
+}</code></pre></div><p><a href="../programs/2.3.1.3.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>维护最大值时插入 x 应弹出哪些队尾？</p><details><summary>查看解析</summary><p>值不大于 x 的队尾候选；新项至少同样优且过期更晚。</p></details></li><li><p>为什么队列存下标而非只存数值更方便？</p><details><summary>展开解析</summary><p>可判断候选是否已经离开窗口，并区分相同值的不同出现位置。</p></details></li><li id="guided-practice"><p>数组 [2,5,1,4,3]，长度 3 的窗口最大值依次是什么？</p><details><summary>给我一点提示</summary><p>逐个移动窗口，注意 5 什么时候过期。</p></details><details><summary>看看答案</summary><p>5、5、4。</p></details></li><li id="review-practice"><p>全等数组，若仅求最大值，队列可只保留最新下标吗？</p><details><summary>展开解析</summary><p>可以，最新候选更晚过期。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.1.3-%E5%8D%95%E8%B0%83%E9%98%9F%E5%88%97.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.1.3，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="1.4.4.1.html">1.4.4.1 前缀和</a><a href="2.3.1.2.html">2.3.1.2 双端队列</a><a href="2.4.8.4.html">2.4.8.4 动态规划的常用优化</a></div></section></article></div><nav><a href="2.3.1.2.html">← 上一讲</a><a href="2.3.1.4.html">下一讲 →</a></nav></main></body></html>

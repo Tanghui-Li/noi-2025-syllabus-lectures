@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数组的读入与输出 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.7.2 · 难度 1</div><h1>数组的读入与输出</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">读取序列</a><a href="#chapter-2">输出与处理</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">怎样保证读入次数与<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>边界一致？<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><p>通常使用循环按<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>依次输入和输出数组元素。读入 n 后应保证数组容量不少于 n，输出时根据题意控制空格和换行。遍历时可同时统计最值或总和。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">读取序列</h2>
+<h3 id="已知长度">已知长度</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">int n; std::cin &gt;&gt; n;
+std::vector&lt;int&gt; a(n);
+for (int&amp; x : a) std::cin &gt;&gt; x;</code></pre></div>
+<p>输入第一项表示长度，引用将读入值写入<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>元素。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p>
+<h3 id="结束标记">结束标记</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">std::vector&lt;int&gt; a;
+int x;
+while (std::cin &gt;&gt; x &amp;&amp; x != 0)
+  a.push_back(x);</code></pre></div>
+<p>0 是结束标记。如果 0 是合法数据，应使用长度或 EOF <a class="term-first" href="1.1.3.html" title="通信双方共同遵守的数据格式和交互规则。">协议</a>。<span class="term-explanations"><span class="term-explanation"><strong>协议：</strong>通信双方共同遵守的数据格式和交互规则。 <a class="term-source" href="1.1.3.html">详见本术语课程</a></span></span></p>
+<h3 id="从样例检验读入与输出">从样例检验读入与输出</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>输入 n=4 和 3 1 4 2；依次保存到 a[0] 至 a[3]。</p></li>
+<li><p>若倒序输出，应从 i=n-1 开始递减至 0，得到 2 4 1 3。</p></li>
+<li><p>若需输出以空格分隔的序列，可在每个元素前判断是否是第一个元素。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>vector&lt;int&gt; a(n); for(int &amp;x:a) cin&gt;&gt;x; for(int i=0;i&lt;n;++i) cout&lt;&lt;a[i]&lt;&lt;(i+1==n?&#x27;\n&#x27;:&#x27; &#x27;);。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>输入 n=4 后有四个数，vector&lt;int&gt; a(n); for(int i=0;i&lt;n;i++)cin&gt;&gt;a[i]; 对应下标 0..3。若使用 1 基编号，应分配 n+1 项。</p><p>输出时可在 i&gt;0 时先打印空格，再打印 a[i]，最后换行。二<a class="term-first" href="3.4.3.3.html" title="有限维向量空间任意一组基中向量的个数。">维数</a>组要按题面规定的行列次序读入。<span class="term-explanations"><span class="term-explanation"><strong>维数：</strong>有限维向量空间任意一组基中向量的个数。 <a class="term-source" href="3.4.3.3.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.7.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">输出与处理</h2>
+<h3 id="控制分隔符">控制分隔符</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">for (int i = 0; i &lt; (int)a.size(); ++i) {
+  if (i) std::cout &lt;&lt; &#x27; &#x27;;
+  std::cout &lt;&lt; a[i];
+}
+std::cout &lt;&lt; &#x27;\n&#x27;;</code></pre></div>
+<p>元素之间插入空格；空数组输出空行。</p>
+<h3 id="读取成功才推进状态">读取成功才推进状态</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=6">PDF 第 6 页</a></div>
+<p>输入若干整数直到 EOF，使用 <code>while(cin &gt;&gt; x)</code>，仅在读入成功后保存 x。</p>
+<p>输入 3 5 后接 EOF，循环两次；若第三项不是整数，流进入失败状态。固定长度协议应按长度读入。</p>
+<h3 id="读入输出与数组初始化">读入输出与数组初始化</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">int n; cin &gt;&gt; n;
+vector&lt;int&gt; a(n);
+for (int i = 0; i &lt; n; ++i) cin &gt;&gt; a[i];
+for (int i = 0; i &lt; n; ++i)
+    cout &lt;&lt; a[i] &lt;&lt; (i + 1 == n ? &#x27;\n&#x27; : &#x27; &#x27;);</code></pre></div>
+<ul>
+<li><p>动态数组 <code>vector&lt;int&gt; a(n)</code> 创建 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个元素并进行值初始化；普通局部内置数组未显式初始化时不能直接读取。</p></li>
+<li><p>输入循环次数由题目给定的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 决定；输出格式应严格遵守空格、换行和小数位数要求。</p></li>
+<li><p>读取失败时应检查输入格式和数据数量，不能假设所有输入都必然成功。</p></li>
+</ul>
+<h3 id="行为与限制">行为与限制</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>分析</span> 读入和输出 n 个元素均为 O(n) 时间；数组空间为 O(n)。</p>
+</div>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 读入 n 个整数，输出它们的最大值、最小值和平均值。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>读入一遍即可完成的统计</h3><div class="problem"><strong>问题</strong><p>输入 n 个整数，计算最大值出现次数。比较保存整个数组与流式统计。</p></div><p><strong>解法与推导。</strong>若 n≥1，读首元素设 best=x,count=1；之后每读一项，若 x&gt;best 则更新 best 并置 count=1，若 x==best 则增加 count，否则保持。时间 O(n)，流式方案辅助空间 O(1)，无需保存所有输入。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>读取矩阵时确认行列语义</h3><p>题目给 H 行 W 列，若每个格子是独立整数，可使用 vector&lt;vector&lt;int&gt;&gt; a(H,vector&lt;int&gt;(W)); 再按 i=0..H−1、j=0..W−1 读取。对于每行连续的字符，例如 .#..，可用 string 读一整行并验证长度为 W。转置后新<a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a>的形状变成 W×H；非方阵样例尤其容易发现把行列互换的错误。<span class="term-explanations"><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>如何计算 n 个元素的和，并防止 int 求和溢出？</p><details><summary>查看解析</summary><p>初始化 long long sum=0，遍历每个元素 sum+=x，依据数据范围继续检查 long long 上界。</p></details></li><li><p>为什么不能在更新 best 时保留原 count？</p><details><summary>展开解析</summary><p>旧 count 统计的是此前较小最大值，新的最大值首次出现，应重新计数。</p></details></li><li id="guided-practice"><p>0 基长度 n，用 i&lt;=n 会怎样？</p><details><summary>给我一点提示</summary><p>最后访问下标 n。</p></details><details><summary>看看答案</summary><p>越界，产生<a class="term-first" href="1.2.2.1.html" title="语言标准对程序此种行为不规定结果，例如有符号整数溢出。">未定义行为</a>。<span class="term-explanations"><span class="term-explanation"><strong>未定义行为：</strong>语言标准对程序此种行为不规定结果，例如有符号整数溢出。 <a class="term-source" href="1.2.2.1.html">详见本术语课程</a></span></span></p></details></li><li id="review-practice"><p>2 行 3 列的矩阵转置后形状如何？</p><details><summary>展开解析</summary><p>3 行 2 列，原 a[i][j] 对应新 b[j][i]。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.7.2-%E6%95%B0%E7%BB%84%E7%9A%84%E8%AF%BB%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.7.2，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.7.1.html">← 上一讲</a><a href="1.2.7.3.html">下一讲 →</a></nav></main></body></html>

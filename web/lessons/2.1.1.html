@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux系统终端中常用的文件与目录操作命令 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.1.1 · 难度 5</div><h1>Linux系统终端中常用的文件与目录操作命令</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">路径与浏览</a><a href="#chapter-2">管理文件</a><a href="#chapter-3">检索与权限</a><a href="#chapter-4">组合命令</a><a href="#chapter-5">上机操作</a><a href="#chapter-6">专题推演</a><a href="#practice">练习</a><a href="#chapter-7">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">终端中怎样知道自己在哪、有哪些文件？</p><p>Linux 终端通过 shell 解析命令和参数。pwd 查看目录，ls 列举，cd 切换，mkdir 创建，cp 复制，mv 移动或重命名，rm 删除。引号保护含空格的路径，通配符由 shell 展开。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">路径与浏览</h2>
+<h3 id="目录路径和工作目录">目录、路径和工作目录</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>根目录 / 是 Linux 文件树的起点；绝对路径从 / 开始。</p></li>
+<li><p>相对路径从当前<a class="term-first" href="1.1.2.html" title="相对文件路径解析时采用的起始目录。">工作目录</a>开始；. 表示当前目录，.. 表示父目录，~ 通常展开为家目录。<span class="term-explanations"><span class="term-explanation"><strong>工作目录：</strong>相对文件路径解析时采用的起始目录。 <a class="term-source" href="1.1.2.html">详见本术语课程</a></span></span></p></li>
+<li><p>含空格的路径用引号包围；Linux 文件名通常区分大小写。</p></li>
+</ul>
+<h3 id="查看与切换目录">查看与切换目录</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="bash">pwd
+ls
+ls -la
+cd ~
+cd Documents
+cd ..</code></pre></div>
+<p>ls -l 显示详细信息；-a 包含以点开头的隐藏文件。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>在工作目录执行 mkdir practice; cp main.cpp practice/; cd practice; ls -l，可创建练习副本并查看属性。执行删除前先用 pwd 和 ls 核对目标。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>pwd 显示工作目录，ls 列出目录，cd 改变工作目录；mkdir 创建目录，cp 复制、mv 移动或重命名。路径含空格时用引号包围。</p><p>例如 mkdir work; cd work; cp ../a.cpp .; ls。点号是当前目录，双点号是父目录。rm 通常直接删除文件，使用前确认路径和匹配范围。</p></div><div data-demo="2.1.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">管理文件</h2>
+<h3 id="建立隔离的练习目录">建立隔离的练习目录</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="bash">mkdir -p ~/oi-demo/data
+cd ~/oi-demo
+printf &#x27;2 3\n&#x27; &gt; data/a.in
+cp data/a.in data/b.in
+mv data/b.in data/sample.in
+ls -l data</code></pre></div>
+<p>mkdir -p 自动创建缺少的父目录；cp 复制，mv 移动或重命名。</p>
+<h3 id="目录复制与删除">目录复制与删除</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="bash">cd ~/oi-demo
+cp -r data backup
+ls backup
+rm -i backup/sample.in
+rmdir empty_dir</code></pre></div>
+<p>最后一条仅在 empty_dir 存在且为空时成功。rm -i 在删除前询问；<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>删除前务必核对路径。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">检索与权限</h2>
+<h3 id="读取与搜索文本">读取与搜索文本</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="bash">cat data/a.in
+head -n 3 data/a.in
+wc -l data/a.in
+find . -name &#x27;*.cpp&#x27;
+grep -n &#x27;TODO&#x27; main.cpp</code></pre></div>
+<p>find 按文件属性搜索，grep 按文本内容搜索；最后两条可在已有源码的目录中执行。</p>
+<h3 id="权限与执行">权限与执行</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="bash">ls -l main
+chmod u+x main
+./main &lt; data/a.in &gt; result.out
+cat result.out</code></pre></div>
+<p>u+x 给文件所有者增加执行权限；重定向 &gt; 会覆盖原文件。这里假设已编译得到 main。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">组合命令</h2>
+<h3 id="管道和错误输出">管道和错误输出</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="bash">find . -name &#x27;*.cpp&#x27; | wc -l
+./main &lt; data/a.in &gt; result.out 2&gt; error.log
+diff -u expected.out result.out</code></pre></div>
+<p>管道连接前一命令的输出与后一命令的输入；2&gt; 单独重定向错误输出。diff 对比两个文本文件。</p>
+<h3 id="区分目录查询与文件内容查询">区分目录查询与文件内容查询</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=9">PDF 第 9 页</a></div>
+<p>执行 <code>pwd</code> 确认位置，<code>find . -name ’*.cpp’</code> 查找文件名，<code>grep -n ’main’ main.cpp</code> 查找内容及行号。</p>
+<p>前者遍历目录项，后者扫描文件内容。两者可结合用于定位大型练习目录中的代码。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">上机操作</h2>
+<h3 id="从空目录到测试目录">从空目录到测试目录</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>在家目录创建新的 practice，建立 src 与 data。</p></li>
+<li><p>复制一份源文件到 src，将样例输入放进 data。</p></li>
+<li><p>使用 find 验证源文件的位置，使用 ls -l 核对文件大小与权限；最后清理自己创建的临时文件。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">专题推演</h2>
+<h3 id="从当前目录到安全的文件操作">从当前目录到安全的文件操作</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="bash">pwd
+find . -maxdepth 2 -type f -name &#x27;*.cpp&#x27;
+mkdir -p ~/oi/task1/{src,data,build}
+cp main.cpp ~/oi/task1/src/</code></pre></div>
+<ul>
+<li><p><code>pwd</code> 确认当前目录；相对路径均以该目录为起点。<code>find</code> 可按名称、类型和目录深度筛选文件。</p></li>
+<li><p><code>mkdir -p</code> 可一次创建多级目录；花括号展开由 shell 完成，生成多个路径。</p></li>
+<li><p>删除操作前先用 <code>pwd</code> 和 <code>ls</code> 核实目标；对递归删除尤其要确认路径没有多余空格或通配符误匹配。</p></li>
+</ul>
+<div class="block">
+<p><span>练习</span> 在个人目录建立独立练习区，分别存放源文件、输入样例和输出结果；使用 <code>find</code> 验证目录结构。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>组织批量测试目录</h3><div class="problem"><strong>问题</strong><p>目录 cases/ 中有 01.in、02.in 和对应 .ans 文件，如何在终端逐个运行程序并比较输出？</p></div><p><strong>解法与推导。</strong>可用 shell 循环：for f in cases/*.in; do ./solve &lt; &quot;$f&quot; &gt; &quot;${f%.in}.out&quot; &amp;&amp; diff -u &quot;${f%.in}.ans&quot; &quot;${f%.in}.out&quot;; done。引号防止空格路径被拆分，参数展开 %.in 去掉后缀。运行前确认通配符匹配的文件确实存在。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>怎样把 a.cpp 重命名为 b.cpp？</p><details><summary>查看解析</summary><p>mv a.cpp b.cpp。</p></details></li><li><p>为何删除文件时应先用 ls 检查通配符展开范围？</p><details><summary>展开解析</summary><p>通配符由 shell 展开，过宽的模式可能匹配非<a class="term-first" href="1.1.8.html" title="通常尚需链接的编译及汇编产物。">目标文件</a>。<span class="term-explanations"><span class="term-explanation"><strong>目标文件：</strong>通常尚需链接的编译及汇编产物。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>当前 /home/u/work，../a.cpp 对应哪里？</p><details><summary>给我一点提示</summary><p>先返回父目录。</p></details><details><summary>看看答案</summary><p>/home/u/a.cpp。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-7">参考资料</h2><div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.1.1-Linux%E7%B3%BB%E7%BB%9F%E7%BB%88%E7%AB%AF%E4%B8%AD%E5%B8%B8%E7%94%A8%E7%9A%84%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%93%8D%E4%BD%9C%E5%91%BD%E4%BB%A4.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.1.1，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>GNU Coreutils：<a href="https://www.gnu.org/software/coreutils/manual/" class="uri">https://www.gnu.org/software/coreutils/manual/</a>；Bash：<a href="https://www.gnu.org/software/bash/manual/" class="uri">https://www.gnu.org/software/bash/manual/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.5.5.1.html">← 上一讲</a><a href="2.1.2.html">下一讲 →</a></nav></main></body></html>

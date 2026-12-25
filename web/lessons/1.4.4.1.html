@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>前缀和 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.4.1 · 难度 3</div><h1>前缀和</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">问题与推导</a><a href="#chapter-2">实现与分析</a><a href="#chapter-3">二维推广</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">想知道一周任意几天的总步数，可以先保存每天的累计步数，然后用两次查表算出任意连续区间的和。</p><p><span class="term-first" title="从序列开头累计到各位置的和。">前缀和</span> S[0]=0,S[i]=S[i−1]+a[i]（1 起始）。区间 [l,r] 的和等于 S[r]−S[l−1]，因为相同前缀抵消。<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a> O(n)，每次查询 O(1)。<span class="term-explanations"><span class="term-explanation"><strong>前缀和：</strong>从序列开头累计到各位置的和。</span><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">问题与推导</h2>
+<h3 id="大量区间求和">大量区间求和</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=2">PDF 第 2 页</a></div>
+<p>给定一个长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的静态<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">a_1,\ldots,a_n</annotation></semantics></math>，回答 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 个查询：每次给出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>l</mi><mo>≤</mo><mi>r</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1\le l\le r\le n</annotation></semantics></math>，求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mi>l</mi></mrow><mi>r</mi></msubsup><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_{i=l}^r a_i</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>直接逐项累加：最坏每次 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，总计 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nq)</annotation></semantics></math>。</p></li>
+<li><p>相邻查询可能反复计算相同的元素和。</p></li>
+</ul>
+<p>能否一次预处理，之后每个查询只做常数次运算？</p>
+<h3 id="前缀和与相消">前缀和与相消</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=3">PDF 第 3 页</a></div>
+<p>定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></msubsup><msub><mi>a</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">S_0=0,\quad S_i=\sum_{j=1}^{i}a_j</annotation></semantics></math>，于是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S_i=S_{i-1}+a_i</annotation></semantics></math>。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>r</mi></msub><mo>−</mo><msub><mi>S</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></munderover><msub><mi>a</mi><mi>j</mi></msub><mo>−</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mi>l</mi></mrow><mi>r</mi></munderover><msub><mi>a</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">S_r-S_{l-1}=\sum_{j=1}^r a_j-\sum_{j=1}^{l-1}a_j=\sum_{j=l}^r a_j.</annotation></semantics></math> 两个前缀的公共部分恰好抵消；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mn>0</mn></msub><annotation encoding="application/x-tex">S_0</annotation></semantics></math> 对应空前缀，使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">l=1</annotation></semantics></math> 也使用同一公式。</p>
+<h3 id="手算一组查询">手算一组查询</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>sum</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>10</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>8</mn><mo>,</mo><mspace width="1.0em"></mspace><mo>sum</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>6</mn><mo>−</mo><mn>7</mn><mo>=</mo><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{sum}(2,4)=10-2=8,\quad \operatorname{sum}(3,3)=6-7=-1.</annotation></semantics></math> 前缀和可以下降；公式不要求元素非负。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>a=[3,−1,4,2]，S=[0,3,2,6,8]；区间 [2,4] 和为 8−3=5。二维前缀和可用容斥求矩形和。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>数组 [4,2,7,1,3] 的 1 基前缀和为 [0,4,6,13,14,17]。查询 [2,4] 得 14−4=10，减掉的正是区间前面多算的部分。</p><p>预处理 O(n)，查询 O(1)。数组不变且查询很多时尤其适合；若需频繁修改，可继续学习<a class="term-first" href="2.3.3.2.html" title="利用二进制分块维护前缀统计和点修改的数据结构。">树状数组</a>。<span class="term-explanations"><span class="term-explanation"><strong>树状数组：</strong>利用二进制分块维护前缀统计和点修改的数据结构。 <a class="term-source" href="2.3.3.2.html">详见本术语课程</a></span></span></p></div><div data-demo="1.4.4.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现与分析</h2>
+<h3 id="预处理与查询">预处理与查询</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;long long&gt; prefix(const vector&lt;int&gt;&amp; a){
+  vector&lt;long long&gt; s(a.size()+1,0);
+  for(size_t i=0;i&lt;a.size();++i) s[i+1]=s[i]+a[i];
+  return s;
+}
+long long query(const vector&lt;long long&gt;&amp; s,int l,int r){
+  return s[r]-s[l-1]; // l,r: 1-based, inclusive
+}</code></pre></div>
+<p>原数组在 C++ 中从<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> 0 开始；查询端点采用题目中的一基编号。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="时间与空间">时间与空间</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>预处理 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，每次查询 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>；总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+q)</annotation></semantics></math>，额外空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p></li>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">|a_i|\le M</annotation></semantics></math>，前缀和绝对值至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">nM</annotation></semantics></math>，据此选择整数类型。</p></li>
+<li><p>若数组频繁修改，普通前缀和更新可能需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>；可进一步学习树状数组。</p></li>
+<li><p>最小值不能通过两个前缀最小值相减恢复。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">二维推广</h2>
+<h3 id="矩形和的容斥">矩形和的容斥</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=7">PDF 第 7 页</a></div>
+<p>定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></msubsup><msubsup><mo>∑</mo><mrow><mi>y</mi><mo>=</mo><mn>1</mn></mrow><mi>j</mi></msubsup><msub><mi>a</mi><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">S_{i,j}=\sum_{x=1}^{i}\sum_{y=1}^{j}a_{x,y}</annotation></semantics></math>，第 0 行和第 0 列均为零。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>S</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>S</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>S</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">S_{i,j}=a_{i,j}+S_{i-1,j}+S_{i,j-1}-S_{i-1,j-1}.</annotation></semantics></math> 矩形 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo>,</mo><mi>d</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">[u,d]\times[l,r]</annotation></semantics></math> 的和为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>r</mi></mrow></msub><mo>−</mo><msub><mi>S</mi><mrow><mi>u</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>r</mi></mrow></msub><mo>−</mo><msub><mi>S</mi><mrow><mi>d</mi><mo>,</mo><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>S</mi><mrow><mi>u</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">S_{d,r}-S_{u-1,r}-S_{d,l-1}+S_{u-1,l-1}.</annotation></semantics></math> 预处理 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(nm)</annotation></semantics></math>，单次矩形查询 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>。</p>
+<h3 id="前缀和还可以统计区间数量">前缀和还可以统计区间数量</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=8">PDF 第 8 页</a></div>
+<p>若要查询区间中偶数的数量，将每个元素替换为指示变量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>a</mi><mi>i</mi></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> 为偶数</mtext></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">b_i=[a_i\text{ 为偶数}]</annotation></semantics></math>。</p>
+<p>数组 [3,8,2,5,4] 对应 [0,1,1,0,1]，前缀和 [0,0,1,2,2,3]。1-based 区间 [2,4] 的答案为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>4</mn></msub><mo>−</mo><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">S_4-S_1=2</annotation></semantics></math>。</p>
+<h3 id="练习">练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=9">PDF 第 9 页</a></div>
+<p>给定<a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{pmatrix}1&amp;2&amp;3\\4&amp;5&amp;6\end{pmatrix}</annotation></semantics></math>，手算二维前缀表并求右侧 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times2</annotation></semantics></math> 矩形的和。<span class="term-explanations"><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span></span></p>
+<p>进一步：<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>所有固定高度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>、宽度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> 的子矩形，如何求最大元素和？<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p2004">洛谷例题：P2004</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=10">PDF 第 10 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P2004">P2004：领地选择</a></p>
+</div>
+<ul>
+<li><p>题目任务：在矩阵中选择固定大小子矩形，使元素和最大。</p></li>
+<li><p>知识点应用：二维前缀和可以在常数时间计算任意矩形区域的和。</p></li>
+<li><p>解题切入：预处理二维前缀和后枚举矩形左上角。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>二维前缀和的矩形查询</h3><div class="problem"><strong>问题</strong><p>矩阵三行为 [1,2,3]、[4,5,6]、[7,8,9]，求右下 2×2 矩形之和。</p></div><p><strong>解法与推导。</strong>定义 S[i][j] 为从 (1,1) 到 (i,j) 的矩形和。递推 S[i][j]=a[i][j]+S[i−1][j]+S[i][j−1]−S[i−1][j−1]。查询 [2,3]×[2,3] 得 S[3][3]−S[1][3]−S[3][1]+S[1][1]=45−6−12+1=28。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>二维前缀和的容斥</h3><p>定义 s[i][j] 为左上角至 (i,j) 的矩形和。递推 s[i][j]=s[i−1][j]+s[i][j−1]−s[i−1][j−1]+a[i][j]。查询 [x1,x2]×[y1,y2] 同样取四项容斥。预处理 O(HW)，每次查询 O(1)。</p></div><div id="complete-program" class="program-example"><h3>二维前缀和的矩形查询：完整实现</h3><h4>输入与约束</h4><p>输入 H、W、Q（H,W≤1000，Q≤200000），矩阵元素绝对值≤10⁹；随后 Q 行 r1 c1 r2 c2，均为合法的 1 基闭区间。</p><h4>输出</h4><p>逐行输出每个矩形的元素和。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>3 3 2
+1 2 3
+4 5 6
+7 8 9
+2 2 3 3
+1 1 1 3</pre></div><div><strong>输出</strong><pre>28
+6</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>1 1 1
+-10
+1 1 1 1</pre></div><div><strong>输出</strong><pre>-10</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int H,W,Q;cin&gt;&gt;H&gt;&gt;W&gt;&gt;Q;
+    vector&lt;vector&lt;long long&gt;&gt; s(H+1,vector&lt;long long&gt;(W+1));
+    for(int i=1;i&lt;=H;i++) for(int j=1;j&lt;=W;j++){
+        long long x;cin&gt;&gt;x;
+        s[i][j]=x+s[i-1][j]+s[i][j-1]-s[i-1][j-1];
+    }
+    while(Q--){
+        int a,b,c,d;cin&gt;&gt;a&gt;&gt;b&gt;&gt;c&gt;&gt;d;
+        cout&lt;&lt;s[c][d]-s[a-1][d]-s[c][b-1]+s[a-1][b-1]&lt;&lt;&#x27;\n&#x27;;
+    }
+}</code></pre></div><p><a href="../programs/1.4.4.1.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>区间 [1,3] 的和？</p><details><summary>查看解析</summary><p>S[3]−S[0]=6。</p></details></li><li><p>为什么要加回 S[1][1]？</p><details><summary>展开解析</summary><p>它被上方与左方两块同时减去，需恢复一次。</p></details></li><li id="guided-practice"><p>上述数组中 [1,3] 和 [5,5] 的和？</p><details><summary>给我一点提示</summary><p>统一用 s[r]−s[l−1]。</p></details><details><summary>看看答案</summary><p>13 和 3。</p></details></li><li id="review-practice"><p>矩阵 [1,2];[3,4] 的 s[2][2]？</p><details><summary>展开解析</summary><p>10。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考资料</h2><div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.4.4.1-%E5%89%8D%E7%BC%80%E5%92%8C.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.4.1，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.3.5.html">← 上一讲</a><a href="1.4.4.2.html">下一讲 →</a></nav></main></body></html>

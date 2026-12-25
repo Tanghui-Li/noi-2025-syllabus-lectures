@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二维凸包 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.4.8.3 · 难度 8</div><h1>二维凸包</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">凸性与边界</a><a href="#chapter-2">单调链实现</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">想象在桌面上钉了许多钉子，用一根橡皮筋从外部圈住它们。橡皮筋收紧后形成的最小凸边界就是<span class="term-first" title="包含给定点集的最小凸集。">凸包</span>。<span class="term-explanations"><span class="term-explanation"><strong>凸包：</strong>包含给定点集的最小凸集。</span></span></p><p>二维凸包是包含所有点的最小凸集。Andrew 单调链先按坐标排序去重，再构造下壳和上壳；加入新点时利用<a class="term-first" href="3.4.8.1.html" title="二维向量的有向面积量 a_x b_y−a_y b_x，用于判断转向。">叉积</a>删除导致非凸转向的末点。排序 O(n log n)，扫描 O(n)。<span class="term-explanations"><span class="term-explanation"><strong>叉积：</strong>二维向量的有向面积量 a_x b_y−a_y b_x，用于判断转向。 <a class="term-source" href="3.4.8.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">凸性与边界</h2>
+<h3 id="怎样用最短围栏包围点集">怎样用最短围栏包围点集？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>凸包是包含点集的最小凸集。对非退化点集，围栏的最短长度为凸包周长；内点无需成为边界顶点。</p>
+<figure class="lecture-figure"><img src="../figures/3.4.8.3-002.png" alt="怎样用最短围栏包围点集？" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="左转与凸链">左转与凸链</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=3">PDF 第 3 页</a></div>
+<p>将点按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y)</annotation></semantics></math> 字典序排序。下凸链从左向右走，连续三点应严格左转（只保留极点）。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">o(A,B,C)\le0</annotation></semantics></math>，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 位于弦 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">AC</annotation></semantics></math> 上或其上方的内侧，不能成为新下链的必要拐点。</p>
+<h3 id="观察一次弹栈">观察一次弹栈</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+
+</div>
+<p>新点 C 使 A、B、C 右转，弹出 B；继续检查前面一条边，直至恢复左转。</p>
+<figure class="lecture-figure"><img src="../figures/3.4.8.3-004.png" alt="观察一次弹栈" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>点 (0,0),(2,0),(2,2),(0,2),(1,1)，内部点 (1,1) 被弹出，凸包为四个角点。<a class="term-first" href="1.5.2.2.html" title="若干点位于同一条直线上。">共线</a>边界点是否保留取决于弹栈使用 &lt;0 或 ≤0。<span class="term-explanations"><span class="term-explanation"><strong>共线：</strong>若干点位于同一条直线上。 <a class="term-source" href="1.5.2.2.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>将点按 x、y 排序，从左向右维护下凸壳。新点加入时，若最后三个点形成右转，就弹出中间点，因为它落在新边界内侧。反向扫描得到上凸壳，最后合并。</p><p>叉积符号判断转向，不需要计算角度。每个点入栈一次、出栈至多一次，因此扫描 O(n)，排序 O(n log n)。是否保留共线边界点由题意决定。</p></div><div data-demo="3.4.8.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">单调链实现</h2>
+<h3 id="分别构造下链与上链">分别构造下链与上链</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;P&gt; chain(const vector&lt;P&gt;&amp; p){
+  vector&lt;P&gt; h;
+  for(P c:p){
+    while(h.size()&gt;=2 &amp;&amp; orient(h[h.size()-2],h.back(),c)&lt;=0)
+      h.pop_back();
+    h.push_back(c);
+  }
+  return h;
+}</code></pre></div>
+<p>输入点按正向或反向字典序排列。orient 与上一讲一致。</p>
+<h3 id="排序去重与拼接">排序、去重与拼接</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;P&gt; hull(vector&lt;P&gt; p){
+  sort(p.begin(),p.end(),[](P a,P b){
+    return tie(a.x,a.y)&lt;tie(b.x,b.y);});
+  p.erase(unique(p.begin(),p.end(),[](P a,P b){
+    return a.x==b.x &amp;&amp; a.y==b.y;}),p.end());
+  if(p.size()&lt;=1) return p;
+  auto lo=chain(p);reverse(p.begin(),p.end());
+  auto hi=chain(p);
+  lo.pop_back();hi.pop_back();
+  lo.insert(lo.end(),hi.begin(),hi.end());return lo;
+}</code></pre></div>
+<p>全共线时只返回两个端点；结果逆时针且首尾不重复。</p>
+<h3 id="复杂度和不变量">复杂度和不变量</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=7">PDF 第 7 页</a></div>
+<p>每次加入新点后，栈保存已扫描点的下凸链。弹出的点位于新弦的内侧或与弦共线，不再需要作为极点。每个点各入栈、出栈至多一次；构造上下链为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，排序为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>。</p>
+<h3 id="共线边界点的两种输出要求">共线边界点的两种输出要求</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=8">PDF 第 8 页</a></div>
+<p>点集 (0,0)、(1,0)、(2,0)、(2,2)、(0,2)。若只保留极端顶点，(1,0) 应被弹出；若要求输出全部边界点，则需保留它。</p>
+<p>Andrew 算法可通过选择叉积小于等于零或严格小于零的弹栈条件控制，但全共线情形须另外避免上下链重复。</p>
+<h3 id="复杂度与旋转卡壳">复杂度与旋转卡壳</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=9">PDF 第 9 页</a></div>
+<p>排序耗时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>。每个点在上下链构造中最多入栈、出栈常数次，因此扫描为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，总复杂度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>。凸包可用于最远点对、直径、最小宽度和碰撞边界。<strong>旋转卡壳</strong>维护两条互相平行的支撑线；当一条支撑线沿凸包边旋转时，另一条支撑线的接触顶点沿凸包边界单调移动。利用这一对踵点的单调性，可在线性时间内求凸多边形直径等问题。</p>
+<h3 id="周长及退化情形">周长及退化情形</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=10">PDF 第 10 页</a></div>
+<p>对凸包顶点依次求相邻欧氏距离并闭合。单点周长为 0，两点退化凸包按往返距离为线段长度的两倍。若题目要求保留全部共线边界点，需另行设计共线处理并避免重复。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p2742">洛谷例题：P2742</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P2742">P2742：二维凸包／圈奶牛</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>给定平面上的点，求能包围所有点的最短围栏长度。</p></li>
+<li><p><strong>知识点应用：</strong>最短围栏的边界就是点集的二维凸包；Andrew 或 Graham 算法可构造凸包顶点序列。</p></li>
+<li><p><strong>解题切入：</strong>按坐标排序，利用叉积维护上下凸壳，再累加相邻凸包顶点间的欧氏距离。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>单调链构造凸包的弹栈过程</h3><div class="problem"><strong>问题</strong><p>点集按字典序为 (0,0),(0,3),(1,1),(2,0),(3,3)。构建下凸壳，说明内点何时被弹出。</p></div><p><strong>解法与推导。</strong>先加入 (0,0),(0,3)，加入 (1,1) 时叉积为负，弹出 (0,3)；加入 (2,0) 时 (0,0)→(1,1)→(2,0) 右转，弹出 (1,1)；加入 (3,3) 时保持左转。下壳为 (0,0),(2,0),(3,3)，上壳反向扫描保留 (0,3)。合并去重复端点，得到凸包四顶点 (0,0),(2,0),(3,3),(0,3)。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>凸包是否保留共线边界点</h3><p>单调链构建时，对连续三点使用叉积判定转向。若需要最少顶点表示凸包，常在叉积≤0 时弹栈，去掉边界中间共线点；若要<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>全部边界点，需改用严格条件并单独处理全共线与重复点。两种约定会影响返回序列但不改变凸集。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>所有点共线且只需要极端顶点时，凸包应保留几个点？</p><details><summary>查看解析</summary><p>若有至少两个不同点，保留两个端点；只有一个不同点则保留一个。</p></details></li><li><p>若希望保留边界共线点，弹栈条件应该如何调整？</p><details><summary>展开解析</summary><p>在该构造方向下，仅在叉积严格小于 0 时弹出，保留等于 0 的点，并对全共线情形避免重复输出。</p></details></li><li id="guided-practice"><p>四个正方形顶点再加中心点，凸包有几个顶点？</p><details><summary>给我一点提示</summary><p>中心点在四条外边构成的区域内部。</p></details><details><summary>看看答案</summary><p>4 个。</p></details></li><li id="review-practice"><p>所有点共线，最少顶点表示的非空凸包有几个顶点？</p><details><summary>展开解析</summary><p>若至少两个不同点则 2 个，否则 1 个。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.4.8.3-%E4%BA%8C%E7%BB%B4%E5%87%B8%E5%8C%85.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.4.8.3，难度系数 8。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Andrew, Another efficient algorithm for convex hulls in two dimensions, Information Processing Letters, 1979.</p></li>
+<li><p>de Berg et al., Computational Geometry: Algorithms and Applications, 3rd ed., 2008.</p></li>
+</ul>
+</section></article></div><nav><a href="3.4.8.2.html">← 上一讲</a><a href="3.4.8.4.html">下一讲 →</a></nav></main></body></html>

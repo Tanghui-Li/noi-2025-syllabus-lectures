@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>乘法原理 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.5.4.3-%E4%B9%98%E6%B3%95%E5%8E%9F%E7%90%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.5.4.3 · 难度 2</div><h1>乘法原理</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">分步计数</a><a href="#chapter-2">应用</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">多步选择为何常用乘法计数？</p><p>乘法原理适用于逐步完成的选择：若每个阶段在此前任意合法选择下均有固定数量 aᵢ 种选择，则总数 ∏aᵢ。若后续选择数变化，可按分支求和。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">分步计数</h2>
+<h3 id="从三件上衣与两条裤子选搭配">从三件上衣与两条裤子选搭配</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.5.4.3-%E4%B9%98%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=2">PDF 第 2 页</a></div>
+<p>每套搭配由一件上衣和一条裤子组成。每种上衣都有两种裤子可选，故共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>3</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2+2+2=3\times2=6</annotation></semantics></math> 种。</p>
+<div class="block">
+<p><span>乘法原理</span>完成方案需依次执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 步；任意长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i-1</annotation></semantics></math> 的合法前缀均有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math> 个合法延伸，则总数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></msubsup><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\prod_{i=1}^ka_i</annotation></semantics></math>。</p>
+</div>
+<h3 id="乘法原理不要求选择相互独立">乘法原理不要求选择相互独立</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.5.4.3-%E4%B9%98%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=3">PDF 第 3 页</a></div>
+<p>五人中选出不同的班长与副班长：第一步 5 种，第二步依赖首选的人，但每个前缀均剩 4 种，故共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">5\times4=20</annotation></semantics></math> 种。 若第一步的三种选择分别有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2,2,1</annotation></semantics></math> 个后继，则总数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">2+2+1=5</annotation></semantics></math>。</p>
+<h3 id="每层分支数不同的计数">每层分支数不同的计数</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.5.4.3-%E4%B9%98%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=4">PDF 第 4 页</a></div>
+<p>三位数由数字 0、1、2、3 构成，允许重复但首位非零。首位 3 种，第二、三位各 4 种，共 48 种。</p>
+<p>若不允许重复，首位 3 种，第二位从剩余 3 种选择，第三位剩 2 种，共 18 种。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>3 件上衣、4 条裤子各选一件，共 12 套。长度 3 的二进制串每位 2 种，共 8 个。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>3 件上衣各能搭配 2 条裤子，共 6 套；若搭配限制不同，需按第一步分别计数。</p><p>n 位二进制串每位有 2 种选择，共 2^n 种。乘法原理要求每步选择数适合相乘，不要求概率独立。</p></div><div data-demo="1.5.4.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">应用</h2>
+<h3 id="密码整数与排列">密码、整数与排列</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.5.4.3-%E4%B9%98%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=5">PDF 第 5 页</a></div>
+<div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">四位<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>允许重复<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>4</mn></msup><annotation encoding="application/x-tex">10^4</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">四位正整数允许重复</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>⋅</mo><msup><mn>10</mn><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">9\cdot10^3</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">四位正整数各位不同</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>⋅</mo><mn>9</mn><mo>⋅</mo><mn>8</mn><mo>⋅</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">9\cdot9\cdot8\cdot7</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>是否允许首位为 0、是否允许重复，会改变每一层的合法分支数。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.5.4.3-%E4%B9%98%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=6">PDF 第 6 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 用乘法原理计算 4 位数字密码的数量，分别讨论允许重复与不允许重复。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>带有限制的分阶段选择</h3><div class="problem"><strong>问题</strong><p>用数字 0..9 组成三位正整数，要求各位互异。求方案数。</p></div><p><strong>解法与推导。</strong>百位不能为 0，共 9 种；十位可用除百位外任意数字，共 9 种；个位排除前两位，共 8 种。每阶段对任一先前选择均有固定数量，乘得 9×9×8=648。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>选择数量依赖上一步时怎么办</h3><p>三条道路从 A 通向 B1、B2、B3，随后分别有 2、4、1 条道路通向 C。三类首步各固定一条，第二步方案数并不相同，总方案数为 1×2+1×4+1×1=7。先按第一步分类，再在每类内部使用乘法原理。若统一有 k 种后续选择，才可直接写 3k。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>四位密码允许数字重复，共多少种（首位可为 0）？</p><details><summary>查看解析</summary><p>10⁴=10000。</p></details></li><li><p>如果改为三位偶数且各位互异，如何分类？</p><details><summary>展开解析</summary><p>个位为 0 时 9×8=72；个位为 2,4,6,8 时 4×8×8=256，总计 328。</p></details></li><li id="guided-practice"><p>三位正整数共有多少？</p><details><summary>给我一点提示</summary><p>百位 9 种，后两位各 10 种。</p></details><details><summary>看看答案</summary><p>900。</p></details></li><li id="review-practice"><p>两个不同起点选择，后续分别有 3 和 5 种方案，总数？</p><details><summary>展开解析</summary><p>8；两类方案互斥，因此相加。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.5.4.3-%E4%B9%98%E6%B3%95%E5%8E%9F%E7%90%86.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.5.4.3，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.5.4.2.html">← 上一讲</a><a href="1.5.4.4.html">下一讲 →</a></nav></main></body></html>

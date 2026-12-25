@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文件的基本概念、文本文件的基本操作 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.12.1-%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E3%80%81%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.12.1 · 难度 2</div><h1>文件的基本概念、文本文件的基本操作</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">文件与流</a><a href="#chapter-2">读写</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">如何从文本文件读取不定数量的整数？</p><p>文件是由文件系统管理的数据序列，通过路径定位。文本文件以字符编码表达内容，流式接口按字符或格式读写。打开文件需要检查是否成功，写入后关闭或让 RAII 对象析构。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">文件与流</h2>
+<h3 id="语法与语义">语法与语义</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.12.1-%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E3%80%81%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>文件是由文件系统管理的持久化数据对象。</p></li>
+<li><p>ifstream 用于输入文件，ofstream 用于输出文件，fstream 可读写。</p></li>
+<li><p>文件流打开失败时会进入失败状态；is_open 或流状态可用于检查。</p></li>
+<li><p>缓冲区暂存输入输出数据，关闭文件时会刷新相关缓冲。</p></li>
+</ul>
+<h3 id="文本流的打开与读取">文本流的打开与读取</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.12.1-%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E3%80%81%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>ifstream in("data.txt") 打开输入文件；若 !in，说明打开失败或流状态异常。</p></li>
+<li><p>while (getline(in,line)) 每次读取一行，条件失败时停止。</p></li>
+<li><p>ofstream out("result.txt") 打开输出文件，默认会截断已有内容；离开<a class="term-first" href="1.2.9.3.html" title="名字在程序文本中可以被使用的范围。">作用域</a>时自动关闭。<span class="term-explanations"><span class="term-explanation"><strong>作用域：</strong>名字在程序文本中可以被使用的范围。 <a class="term-source" href="1.2.9.3.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>ifstream in(&quot;input.txt&quot;); ofstream out(&quot;output.txt&quot;); int a,b; if(in&gt;&gt;a&gt;&gt;b) out&lt;&lt;a+b&lt;&lt;&#x27;\n&#x27;;。相对路径从<a class="term-first" href="1.1.2.html" title="相对文件路径解析时采用的起始目录。">工作目录</a>解析。<span class="term-explanations"><span class="term-explanation"><strong>工作目录：</strong>相对文件路径解析时采用的起始目录。 <a class="term-source" href="1.1.2.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>ifstream in(&quot;data.txt&quot;); 检查 if(!in) 后使用 while(in&gt;&gt;x) 读取。文件流规则类似 cin。文件 3 5 7 的和为 15。</p><p>ofstream 可写文件，默认打开已有文件通常截断旧内容。流对象离开作用域时关闭文件；应检查读写失败。</p></div><div data-demo="1.2.12.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">读写</h2>
+<h3 id="从文件读取整数并求和">从文件读取整数并求和</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.12.1-%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E3%80%81%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">#include &lt;fstream&gt;
+int main() {
+    std::ifstream in(&quot;data.txt&quot;);
+    if (!in) return 1;
+    long long x, sum = 0;
+    while (true) {
+        in &gt;&gt; std::ws;
+        if (in.bad()) return 2;
+        if (in.eof()) break;
+        if (!(in &gt;&gt; x)) return 2;
+        sum += x;
+    }
+    std::ofstream out(&quot;result.txt&quot;);
+    if (!out) return 1;
+    out &lt;&lt; sum &lt;&lt; &#x27;\n&#x27;;
+    return out ? 0 : 1;
+}</code></pre></div>
+<p>假定所有输入整数及其部分和均可由 <code>long long</code> 表示。</p>
+<h3 id="流状态与逐行读取">流状态与逐行读取</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.12.1-%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E3%80%81%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.pdf#page=5">PDF 第 5 页</a></div>
+<p><code>while (getline(in,line))</code> 适合逐行处理文本；<code>while (in &gt;&gt; x)</code> 适合按字段读取整数。读取失败可能是文件结束，也可能是格式错误或 <a class="term-first" href="1.1.1.html" title="计算机与外界交换数据的设备或操作。">I/O</a> 故障。<span class="term-explanations"><span class="term-explanation"><strong>I/O：</strong>计算机与外界交换数据的设备或操作。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p>
+<p>相对路径由工作目录决定；输出流默认截断文件，追加模式使用 <code>ios::app</code>。</p>
+<h3 id="整数输入与整行输入">整数输入与整行输入</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.12.1-%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E3%80%81%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.pdf#page=6">PDF 第 6 页</a></div>
+<p>文本首行整数 3，次行 hello world。格式化输入读整数后通常留下换行符，getline 可能先读到空行。</p>
+<p>若<a class="term-first" href="1.1.3.html" title="通信双方共同遵守的数据格式和交互规则。">协议</a>规定丢弃首行余下内容，先 ignore 到换行再 getline。<span class="term-explanations"><span class="term-explanation"><strong>协议：</strong>通信双方共同遵守的数据格式和交互规则。 <a class="term-source" href="1.1.3.html">详见本术语课程</a></span></span></p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.12.1-%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E3%80%81%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 创建一个文本文件，写入若干整数，再由程序读取并计算总和。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>按记录读取文本文件</h3><div class="problem"><strong>问题</strong><p>文件每行包含一个学生编号和成绩，直到文件结束。如何避免最后一条记录被重复统计？</p></div><p><strong>解法与推导。</strong>使用 while(in&gt;&gt;id&gt;&gt;score) 作为循环条件，只有两个字段成功读取时才统计。不要先判断 !in.eof() 再读取，因为 EOF 状态往往在读取失败后才设置。对格式错误可检查 fail 状态并报告。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>逐行读取与逐词读取</h3><p>一行含姓名 Alice Li 和下一行的分数 95，若直接使用 in&gt;&gt;name，只得到 Alice。getline(in,name) 则读取到换行符之前的完整一行。若先用 &gt;&gt; 读入整数，再切换 getline，输入缓冲区可能保留上一行换行符；可在题目格式明确时用 ignore 丢弃该行剩余内容。读入方式应与实际记录的边界一致。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>打开不存在的输入文件后应如何判断？</p><details><summary>查看解析</summary><p>检查 if(!in) 或 is_open()，并在读入失败时停止或报告错误。</p></details></li><li><p>空文件的循环会执行几次？</p><details><summary>展开解析</summary><p>零次，第一次提取即失败。</p></details></li><li id="guided-practice"><p>为何不用 while(!in.eof()) 直接读并处理？</p><details><summary>给我一点提示</summary><p>失败可能在读取后才被发现。</p></details><details><summary>看看答案</summary><p>可能处理旧值，应检查提取操作是否成功。</p></details></li><li id="review-practice"><p>空行能否作为一条合法记录？</p><details><summary>展开解析</summary><p>取决于格式；getline 可以读出<a class="term-first" href="1.2.8.1.html" title="编码为零、用于标记 C 风格字符串结束的字符。">空字符</a>串，而 &gt;&gt; 通常跳过前导空白。<span class="term-explanations"><span class="term-explanation"><strong>空字符：</strong>编码为零、用于标记 C 风格字符串结束的字符。 <a class="term-source" href="1.2.8.1.html">详见本术语课程</a></span></span></p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.12.1-%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5%E3%80%81%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.12.1，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.11.5.html">← 上一讲</a><a href="1.2.12.2.html">下一讲 →</a></nav></main></body></html>

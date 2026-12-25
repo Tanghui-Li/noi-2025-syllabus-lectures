@@ -1,0 +1,181 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>后缀数组 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.3.2.4 · 难度 8</div><h1>后缀数组</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">后缀的有序表示</a><a href="#chapter-2">倍增构造</a><a href="#chapter-3">最长公共前缀</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">把一个<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>的所有后缀排好序，有许多问题会变得清楚：重复子串出现在相邻后缀的公共前缀中。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p><p><span class="term-first" title="按后缀字典序排列其起始位置的数组。">后缀数组</span> SA 将所有后缀按字典序排列，rank 为逆排列，<span class="term-first" title="两个字符串开头连续相同的最长片段，或该片段的长度。">LCP</span> 描述相邻后缀最长公共前缀。<a class="term-first" href="1.4.3.5.html" title="预处理二的幂次对应的操作，再按二进制组合。">倍增法</a>对长度 2^k 的排名二元组排序，计数排序实现常为 O(n log n)。Kasai 算法 O(n) 求相邻 LCP。<span class="term-explanations"><span class="term-explanation"><strong>后缀数组：</strong>按后缀字典序排列其起始位置的数组。</span><span class="term-explanation"><strong>LCP：</strong>两个字符串开头连续相同的最长片段，或该片段的长度。</span><span class="term-explanation"><strong>倍增法：</strong>预处理二的幂次对应的操作，再按二进制组合。 <a class="term-source" href="1.4.3.5.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">后缀的有序表示</h2>
+<h3 id="排序后的后缀与相邻公共前缀">排序后的后缀与相邻公共前缀</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">排名</th>
+<th style="text-align: right;">起点</th>
+<th style="text-align: left;">后缀</th>
+<th style="text-align: right;">height</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">a</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">ana</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">anana</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">banana</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">na</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">nana</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>采用从 0 开始的<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">sa[k]</annotation></semantics></math> 是排名为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 的后缀起点，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>k</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">rk[i]</annotation></semantics></math> 是起点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 的后缀排名。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="逐个比较整条后缀的代价">逐个比较整条后缀的代价</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=3">PDF 第 3 页</a></div>
+<p>一次比较可能读取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 个字符。直接比较排序最坏需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^2\log n)</annotation></semantics></math> 时间。希望用较短片段的排名替代重复字符串比较：先比较长度 1，再把已知排名拼成长度 2、4、8 的排名。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>banana 的 0 起始 SA 为 [5,3,1,0,4,2]，相邻 LCP 为 [1,3,0,0,2]。任意两个后缀的 LCP 等于其排名之间相邻 LCP 的最小值。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>s=&quot;banana&quot; 的后缀按字典序是 a、ana、anana、banana、na、nana。相邻的 ana 和 anana 共享长度为 3 的前缀 ana，因此存在长度 3 的重复子串。</p><p>若任意两个后缀共享前缀 P，那么字典序夹在它们之间的后缀也共享 P。这个连续性是 LCP 区间最小值查询与重复子串统计的基础。</p></div><div data-demo="3.3.2.4"></div></div><div class="extension"><h3 id="extension">SA 与 LCP 解决最长公共子串</h3><p>给定字符串 A=&quot;ababa&quot;、B=&quot;babc&quot;，拼接 A+&quot;#&quot;+B（分隔符不属于字符集），构造后缀数组与 LCP。来自不同原字符串的相邻后缀之间的最大 LCP 即为最长公共子串长度。这里最大长度为 3，对应 &quot;bab&quot;。</p><p>证明：若 A 与 B 有某长度 L 的共同子串，则分别存在一个后缀以该串为前缀。所有具有同一前缀的后缀在字典序中形成连续区间；该区间含两种来源，必存在相邻位置来自不同来源。它们的 LCP 至少为 L。反向显然，跨来源相邻后缀的公共前缀是共同子串。</p><p>可推广到多个字符串：对 SA 上的窗口维护来源覆盖数，并用<a class="term-first" href="2.3.1.3.html" title="按键值保持单调顺序、淘汰过期或被支配候选的队列。">单调队列</a>维护窗口内 LCP 最小值；在覆盖全部来源的窗口中最大化该最小值。分隔符应按需要分别唯一，避免跨边界匹配。<span class="term-explanations"><span class="term-explanation"><strong>单调队列：</strong>按键值保持单调顺序、淘汰过期或被支配候选的队列。 <a class="term-source" href="2.3.1.3.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">倍增构造</h2>
+<h3 id="第一轮两个长度为-1-的片段">第一轮：两个长度为 1 的片段</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=4">PDF 第 4 页</a></div>
+<p>对 banana，将字符排名设为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>n</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a=0,b=1,n=2</annotation></semantics></math>。越界排名为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">起点</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">首段</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">次段</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">新排名</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>相同二元组得到相同新排名；下一轮使用长度 2 的片段。</p>
+<h3 id="倍增排序正确性">倍增排序正确性</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=5">PDF 第 5 页</a></div>
+<p>归纳假设：第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 轮排名准确反映每个后缀长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>t</mi></msup><annotation encoding="application/x-tex">2^t</annotation></semantics></math> 的前缀字典序。下一轮按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mi>a</mi><mi>n</mi><mi>k</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>r</mi><mi>a</mi><mi>n</mi><mi>k</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo>+</mo><msup><mn>2</mn><mi>t</mi></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(rank[i],rank[i+2^t])</annotation></semantics></math> 排序，恰好比较前半段和后半段两个长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>t</mi></msup><annotation encoding="application/x-tex">2^t</annotation></semantics></math> 的片段，因此得到长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">2^{t+1}</annotation></semantics></math> 的正确顺序。长度达到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 后，所有不同后缀均被完整区分。基数排序版构建 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>；Kasai 计算 LCP 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+<h3 id="倍增构造比较排序版本">倍增构造：比较排序版本</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">// s is nonempty; 0-based suffix starts
+int n=s.size(); vector&lt;int&gt; sa(n),r(n),nr(n);
+iota(sa.begin(),sa.end(),0);
+for(int i=0;i&lt;n;++i) r[i]=(unsigned char)s[i];
+for(int w=1; w&lt;n; w*=2){
+  auto key=[&amp;](int i){return make_pair(r[i],
+                       i+w&lt;n?r[i+w]:-1);};
+  sort(sa.begin(),sa.end(),[&amp;](int a,int b){
+    return key(a)&lt;key(b);});
+  nr[sa[0]]=0;
+  for(int i=1;i&lt;n;++i) nr[sa[i]]=nr[sa[i-1]]+
+                             (key(sa[i-1])!=key(sa[i]));
+  r.swap(nr); if(r[sa.back()]==n-1) break;
+}</code></pre></div>
+<p>每轮比较排序耗时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>；计数排序可将每轮降到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。单字符时初始 SA 即答案。</p>
+<h3 id="基数排序优化">基数排序优化</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=7">PDF 第 7 页</a></div>
+<p>若每轮用比较排序，单轮 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>，总复杂度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><msup><mo>log</mo><mn>2</mn></msup><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log^2 n)</annotation></semantics></math>。利用<a class="term-first" href="1.2.1.1.html" title="语言预先保留并赋予特定语法意义的词。">关键字</a>是整数排名，可对第二关键字和第一关键字做两次计数排序（基数排序），每轮 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，总复杂度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math>。实现时要正确处理越界位置、相同二元组和新排名编号。字符初始排名应按字符集压缩。<span class="term-explanations"><span class="term-explanation"><strong>关键字：</strong>语言预先保留并赋予特定语法意义的词。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">最长公共前缀</h2>
+<h3 id="kasai-的关键下界">Kasai 的关键下界</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=8">PDF 第 8 页</a></div>
+<p>若后缀 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 与其字典序前驱 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 共享长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h&gt;0</annotation></semantics></math> 的前缀，则去掉首字符后，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i+1</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">j+1</annotation></semantics></math> 仍共享长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h-1</annotation></semantics></math> 的前缀（当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h&gt;1</annotation></semantics></math> 时两者均非空）。后缀 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i+1</annotation></semantics></math> 的直接前驱位于两者字典序区间内，故也至少共享这一前缀。</p>
+<h3 id="kasai线性构造-lcp">Kasai：线性构造 LCP</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; rk(n),h(n);
+for(int i=0;i&lt;n;++i) rk[sa[i]]=i;
+int k=0;
+for(int i=0;i&lt;n;++i){
+  if(rk[i]==0){k=0;continue;}
+  int j=sa[rk[i]-1];
+  while(i+k&lt;n &amp;&amp; j+k&lt;n &amp;&amp; s[i+k]==s[j+k]) ++k;
+  h[rk[i]]=k;
+  if(k) --k;
+}</code></pre></div>
+<p>相邻后缀的已知公共前缀每次最多减少一个字符，累计扩展次数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+<h3 id="任意后缀间-lcp-化为-rmq">任意后缀间 LCP 化为 RMQ</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=10">PDF 第 10 页</a></div>
+<p>有序后缀中，以同一字符串为前缀的后缀必连续。因此若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>r</mi><mi>k</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&lt;</mo><mi>b</mi><mo>=</mo><mi>r</mi><mi>k</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>j</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">a=rk[i]&lt;b=rk[j]</annotation></semantics></math>，则 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>C</mi><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>min</mo><mrow><mi>k</mi><mo>=</mo><mi>a</mi><mo>+</mo><mn>1</mn></mrow><mi>b</mi></munderover><mi>h</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">LCP(i,j)=\min_{k=a+1}^b height[k].</annotation></semantics></math> banana 的 ana 与 anana 的 LCP 为 3；a 与 anana 的 LCP 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\min(1,3)=1</annotation></semantics></math>。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i=j</annotation></semantics></math>，返回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">n-i</annotation></semantics></math>。</p>
+<h3 id="用后缀数组找重复子串">用后缀数组找重复子串</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=11">PDF 第 11 页</a></div>
+<p>banana 的零基 SA 为 [5,3,1,0,4,2]，相邻 LCP 为 [0,1,3,0,0,2]（首项设 0）。</p>
+<p>最大 LCP 为 3，对应后缀 ana 与 anana，共同前缀 ana。</p>
+<p>任意重复子串至少对应两个后缀，其相同前缀的后缀集合在字典序中连续，所以最长重复子串长度等于最大 LCP。</p>
+<h3 id="不同子串计数">不同子串计数</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=12">PDF 第 12 页</a></div>
+<p>第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个后缀的全部非空前缀共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>s</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">n-sa[k]</annotation></semantics></math> 个，其中与之前后缀重复的最长前缀长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">height[k]</annotation></semantics></math>（同前缀后缀连续）。因此不同子串数 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>k</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>s</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mi>h</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>2</mn></mfrac><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><mi>h</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_k(n-sa[k]-height[k])=\frac{n(n+1)}2-\sum_kheight[k].</annotation></semantics></math> banana 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>21</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">21-6=15</annotation></semantics></math>。最长重复子串长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mi>h</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\max height[k]</annotation></semantics></math>。</p>
+<h3 id="用后缀数组定位模式串">用后缀数组定位模式串</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=13">PDF 第 13 页</a></div>
+<p>所有以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> 为前缀的后缀在 SA 中连续。用两个二分边界分别寻找首个与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> 比较不小于的后缀、首个比较大于的后缀（比较时只检查至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>P</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|P|</annotation></semantics></math>，已完整匹配 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> 视为相等）。由两边界之差得到出现次数，每次查询耗时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>P</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(|P|\log n)</annotation></semantics></math>。在 banana 中，模式 ana 对应排名 1、2。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p3809">洛谷例题：P3809</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=14">PDF 第 14 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3809">P3809：后缀排序（SA）</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>将字符串的所有非空后缀按字典序排序，并输出其起始位置。</p></li>
+<li><p><strong>知识点应用：</strong>后缀数组直接给出后缀的字典序次序；倍增或基数排序可高效构造。</p></li>
+<li><p><strong>解题切入：</strong>先按首字符排序，再倍增长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>k</mi></msup><annotation encoding="application/x-tex">2^k</annotation></semantics></math> 的前缀排名，按两个关键字排序并更新<a class="term-first" href="2.5.3.2.html" title="在给定等价关系下，与某元素等价的所有元素组成的集合。">等价类</a>。<span class="term-explanations"><span class="term-explanation"><strong>等价类：</strong>在给定等价关系下，与某元素等价的所有元素组成的集合。 <a class="term-source" href="2.5.3.2.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>用 LCP 计算重复子串</h3><div class="problem"><strong>问题</strong><p>字符串 banana 的后缀数组（0 基）为 [5,3,1,0,4,2]，相邻 LCP 为 [1,3,0,0,2]。求不同非空子串数量及最长重复子串。</p></div><p><strong>解法与推导。</strong>全部后缀前缀总数为 6×7/2=21。按字典序加入后缀时，与上一后缀的 LCP 正是已经出现的最长共同前缀长度，故不同子串数为 21−(1+3+0+0+2)=15。相邻 LCP 最大值为 3，对应 ana；若两个不相邻后缀有共同前缀，夹在它们之间的后缀也具有该前缀。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>后缀数组的区间最小值关系</h3><p>设 height[i]=LCP(sa[i−1],sa[i])，两个排名 p&lt;q 的后缀公共前缀长度等于 min(height[p+1..q])。因为字典序位于二者之间的串必须共享其公共前缀；若所有相邻对共享更长前缀，则端点也共享，矛盾。可用静态 <a class="term-first" href="2.3.3.5.html" title="区间最值查询，通常指 Range Minimum Query（区间最小值查询）。">RMQ</a> 结构加速查询。<span class="term-explanations"><span class="term-explanation"><strong>RMQ：</strong>区间最值查询，通常指 Range Minimum Query（区间最小值查询）。 <a class="term-source" href="2.3.3.5.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>不同子串数量如何由 SA 与 LCP 得到？</p><details><summary>查看解析</summary><p>n(n+1)/2 减去所有相邻 LCP 之和，因为每个后缀新增此前未覆盖的前缀。</p></details></li><li><p>如果要求重复出现的两段不能重叠，只取最大 LCP 是否足够？</p><details><summary>展开解析</summary><p>不够，还需检查起点距离至少为子串长度，可二分长度并对 LCP 连续分组统计最大、最小起点。</p></details></li><li id="guided-practice"><p>s=&quot;aaaa&quot;，不同的非空子串有几个？</p><details><summary>给我一点提示</summary><p>虽然位置很多，但长度相同的子串内容相同。</p></details><details><summary>看看答案</summary><p>4：a、aa、aaa、aaaa。</p></details></li><li id="review-practice"><p>相邻后缀 LCP 应直接查哪一项？</p><details><summary>展开解析</summary><p>height[q]，其中 q=p+1。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.3.2.4-%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84.pdf#page=15">PDF 第 15 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.2.4，难度系数 8。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Manber and Myers, Suffix Arrays: A New Method for On-Line String Searches, SIAM Journal on Computing, 1993.</p></li>
+<li><p>OI Wiki：后缀数组。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="2.4.4.5.html">2.4.4.5 基数排序</a><a href="2.3.1.5.html">2.3.1.5 ST表（Sparse Table）</a><a href="3.3.2.6.html">3.3.2.6 后缀自动机</a></div></section></article></div><nav><a href="3.3.2.3.html">← 上一讲</a><a href="3.3.2.5.html">下一讲 →</a></nav></main></body></html>

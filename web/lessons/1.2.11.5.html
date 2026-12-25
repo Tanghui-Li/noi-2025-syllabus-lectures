@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>引用 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.11.5-%E5%BC%95%E7%94%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.11.5 · 难度 5</div><h1>引用</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">引用与对象</a><a href="#chapter-2">生命周期</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">引用能否在初始化后重新绑定到其他对象？</p><p>引用是已有对象的<span class="term-first" title="不同名字或表达式指代同一个对象的关系。">别名</span>，定义时绑定对象，之后赋值修改的是被引用对象。普通<a class="term-first" href="1.2.4.5.html" title="能够标识对象或函数的表达式类别，例如变量名。">左值</a>引用 T&amp; 需绑定适当左值，const T&amp; 可以绑定只读视图及某些临时对象。<span class="term-explanations"><span class="term-explanation"><strong>别名：</strong>不同名字或表达式指代同一个对象的关系。</span><span class="term-explanation"><strong>左值：</strong>能够标识对象或函数的表达式类别，例如变量名。 <a class="term-source" href="1.2.4.5.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">引用与对象</h2>
+<h3 id="引用赋值不改变绑定">引用赋值不改变绑定</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.11.5-%E5%BC%95%E7%94%A8.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">int x=3,y=7;
+int&amp; r=x;
+r=y; y=9;
+cout&lt;&lt;x&lt;&lt;&#x27; &#x27;&lt;&lt;r&lt;&lt;&#x27; &#x27;&lt;&lt;y; // 7 7 9</code></pre></div>
+<p>r 始终绑定 x；r=y 把 y 的值赋给 x。</p>
+<h3 id="引用与指针的对象关系">引用与指针的对象关系</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.11.5-%E5%BC%95%E7%94%A8.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>引用是对象别名；<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>可改变指向。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/1.2.11.5-003.png" alt="引用与指针的对象关系" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="常量引用读取容器">常量引用读取容器</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.11.5-%E5%BC%95%E7%94%A8.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">long long sum(const vector&lt;int&gt;&amp; a) {
+  long long s=0;
+  for(int x:a) s+=x;
+  return s;
+}</code></pre></div>
+<p>避免复制整个<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>int a=4; int &amp;r=a; int b=8; r=b; 后 a=8，r 仍引用 a。引用常用于函数参数和范围循环。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>int a=5,b=9; int&amp; r=a; r=b; 将 b 的值赋给 a，不是改变 r 的绑定。之后 b=7 不影响 a 或 r。</p><p>const int&amp; cr=a 限制通过 cr 写入，但 a 仍可通过原名字修改。返回局部对象引用会在对象<a class="term-first" href="1.2.9.3.html" title="对象存在、可按相应规则访问的时间范围。">生存期</a>结束后悬空。<span class="term-explanations"><span class="term-explanation"><strong>生存期：</strong>对象存在、可按相应规则访问的时间范围。 <a class="term-source" href="1.2.9.3.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.11.5"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">生命周期</h2>
+<h3 id="返回仍然存活的对象">返回仍然存活的对象</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.11.5-%E5%BC%95%E7%94%A8.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">int&amp; first(vector&lt;int&gt;&amp; a) {
+  return a.front(); // require nonempty a
+}
+vector&lt;int&gt; a{4,7};
+first(a)=9;</code></pre></div>
+<p>返回引用可作为赋值左侧；容器扩容或删除可能使引用失效。</p>
+<h3 id="引用返回与赋值">引用返回与赋值</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.11.5-%E5%BC%95%E7%94%A8.pdf#page=6">PDF 第 6 页</a></div>
+<p>函数返回仍存在的<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>元素的 int 引用，调用者赋值可直接修改元素。数组 [2,5,7] 的<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> 1 引用赋值 9 后为 [2,9,7]。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<p>容器重新分配<a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>或删除对应元素可能使引用失效。<span class="term-explanations"><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p>
+<h3 id="临时对象与局部对象">临时对象与局部对象</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.11.5-%E5%BC%95%E7%94%A8.pdf#page=7">PDF 第 7 页</a></div>
+<p><code>const int&amp; r=3;</code> 直接绑定临时量并延长其生命周期至本地引用的生命周期结束。返回局部变量的引用无法延长局部对象的生命周期；引用参数绑定的临时量也不会因函数返回该引用而继续存活。</p>
+<div class="worked-example" id="worked-example"><h3>引用作为别名与交换工具</h3><div class="problem"><strong>问题</strong><p>实现 void swap2(int&amp; a,int&amp; b)，并考虑 swap2(x,x) 的执行结果。</p></div><p><strong>解法与推导。</strong>先 int tmp=a，再 a=b，最后 b=tmp。两个引用可以绑定到同一对象；swap2(x,x) 依次保存和写回同一值，结果不变。引用参数使函数直接修改调用者对象。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>用引用实现就地交换</h3><p>函数 void exchange(int&amp; a,int&amp; b){int t=a;a=b;b=t;} 直接修改调用者的两个整数。调用 exchange(x,x) 时，两个<a class="term-first" href="1.2.9.1.html" title="函数定义中用于接收调用信息的参数。">形参</a>绑定同一对象，这种情况叫别名，交换结果仍应保持 x 原值。更复杂的原地运算若假设输入和输出对象互不重叠，应写清接口条件，否则别名可能改变求值过程。<span class="term-explanations"><span class="term-explanation"><strong>形参：</strong>函数定义中用于接收调用信息的参数。 <a class="term-source" href="1.2.9.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>int &amp;r=a; r++ 后谁的值改变？</p><details><summary>查看解析</summary><p>a 的值改变，因为 r 是 a 的别名。</p></details></li><li><p>int&amp; r=x; r=y; 是否会使 r 改为引用 y？</p><details><summary>展开解析</summary><p>不会，赋值修改 x 的值，引用仍绑定 x。</p></details></li><li id="guided-practice"><p>x=3，int&amp; y=x; ++y; x+=2; y 最终？</p><details><summary>给我一点提示</summary><p>两者访问同一对象。</p></details><details><summary>看看答案</summary><p>6。</p></details></li><li id="review-practice"><p>x=7，调用 exchange(x,x) 后 x 等于多少？</p><details><summary>展开解析</summary><p>7；临时变量保存旧值，两个引用最终仍指向同一个整数。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.11.5-%E5%BC%95%E7%94%A8.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.11.5，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.11.4.html">← 上一讲</a><a href="1.2.12.1.html">下一讲 →</a></nav></main></body></html>

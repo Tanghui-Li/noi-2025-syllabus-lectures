@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数值哈希函数构造 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.5.1-%E6%95%B0%E5%80%BC%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%9E%84%E9%80%A0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.5.1 · 难度 5</div><h1>数值哈希函数构造</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">哈希函数</a><a href="#chapter-2">去重</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">数值键怎样映射到较小的桶<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>？<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><p>哈希函数把键映射到有限桶编号，目标是分布较均匀且计算快。整数可用取模或混合<a class="term-first" href="1.2.4.6.html" title="直接按整数的二进制位进行运算。">位运算</a>；哈希值相同不保证键相同。<span class="term-explanations"><span class="term-explanation"><strong>位运算：</strong>直接按整数的二进制位进行运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">哈希函数</h2>
+<h3 id="巨大值域如何映射到有限表长">巨大值域如何映射到有限表长</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.5.1-%E6%95%B0%E5%80%BC%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%9E%84%E9%80%A0.pdf#page=2">PDF 第 2 页</a></div>
+<p>若键可能为任意 32 位整数，直接数组寻址可能需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>32</mn></msup><annotation encoding="application/x-tex">2^{32}</annotation></semantics></math> 个槽。取表长 7，以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>x</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>7</mn></mrow></mrow><annotation encoding="application/x-tex">h(x)=x\bmod7</annotation></semantics></math> 为例：</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">键</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">17</th>
+<th style="text-align: right;">-4</th>
+<th style="text-align: right;">12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">桶</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>这里余数取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0,7)</annotation></semantics></math> 内的代表元。不同键映射到同一桶时，必须保存并比较真实键。</p>
+<h3 id="非负桶号">非负桶号</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.5.1-%E6%95%B0%E5%80%BC%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%9E%84%E9%80%A0.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">int bucket(long long x, int m) {
+    long long r=x%m; // m &gt; 0
+    if(r&lt;0) r+=m;
+    return int(r);
+}</code></pre></div>
+<p>同一个键在同一散列参数下必须得到同一个桶号。</p>
+<h3 id="期望查找代价来自什么">期望查找代价来自什么</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.5.1-%E6%95%B0%E5%80%BC%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%9E%84%E9%80%A0.pdf#page=4">PDF 第 4 页</a></div>
+<p>假设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个键在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 个桶上近似均匀散列，拉链法的期望桶长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mi>n</mi><mi>/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">\alpha=n/m</annotation></semantics></math>，期望查找代价为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1+\alpha)</annotation></semantics></math>。 固定取模函数可能被全部<a class="term-first" href="1.5.3.3.html" title="两个整数之差能被给定模数整除的关系。">同余</a>的键击穿。使用随机参数改善分布，仍需正确处理碰撞。<span class="term-explanations"><span class="term-explanation"><strong>同余：</strong>两个整数之差能被给定模数整除的关系。 <a class="term-source" href="1.5.3.3.html">详见本术语课程</a></span></span></p>
+<h3 id="装载因子与冲突长度">装载因子与冲突长度</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.5.1-%E6%95%B0%E5%80%BC%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%9E%84%E9%80%A0.pdf#page=5">PDF 第 5 页</a></div>
+<p>使用链地址法，设 12 个不同键均匀散列到 4 个桶，平均每桶 3 个键。若增加至 8 桶，平均为 1.5。</p>
+<p>均匀散列假设下，查询的期望代价与<a class="term-first" href="2.3.5.3.html" title="哈希表中元素数量与桶数量之比。">装载因子</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mi>n</mi><mi>/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">\alpha=n/m</annotation></semantics></math> 有关；恶意集中于同一桶时仍可能线性退化。<span class="term-explanations"><span class="term-explanation"><strong>装载因子：</strong>哈希表中元素数量与桶数量之比。 <a class="term-source" href="2.3.5.3.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>h(x)=x mod 7 时 10 与 17 都落入桶 3，构成冲突。对于具有规则分布的输入，可使用更合适的混合函数。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>简单哈希 h(x)=x mod M 将整数映射到 0..M−1；例如 M=7 时 3、10、17 都落到桶 3。哈希值相等不代表键相等。</p><p>选择合适桶数与混合函数可减少规律数据造成的聚集。负数取模需规范化；哈希表仍须保存原键以判定相等，平均性能依赖分布。</p></div><div data-demo="2.3.5.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">去重</h2>
+<h3 id="保留第一次出现的整数">保留第一次出现的整数</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.5.1-%E6%95%B0%E5%80%BC%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%9E%84%E9%80%A0.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">unordered_set&lt;long long&gt; seen;
+for (long long x : a) {
+    if (seen.insert(x).second) cout &lt;&lt; x &lt;&lt; &#x27; &#x27;;
+}</code></pre></div>
+<p>哈希表中保存真实键；若两个键散列到相同位置，<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>仍会进行相等比较。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p4305">洛谷例题：P4305</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.5.1-%E6%95%B0%E5%80%BC%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%9E%84%E9%80%A0.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P4305">P4305：不重复数字</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>多组数据中删除重复整数并保留首次出现顺序。</p></li>
+<li><p><strong>知识点应用：</strong>哈希集合记录整数是否已经出现。</p></li>
+<li><p><strong>解题切入：</strong>按输入顺序插入哈希集合，只有首次插入成功时输出。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>构造复合键哈希</h3><div class="problem"><strong>问题</strong><p>要把整数坐标 (x,y) 存进哈希表，x,y 均为非负 32 位整数。如何无碰撞地编码为 64 位键，再选哈希函数？</p></div><p><strong>解法与推导。</strong>使用 uint64_t(x)&lt;&lt;32 | uint64_t(y)，高 32 位和低 32 位分别保留两个字段，编码本身为单射。哈希到有限桶仍可能冲突；可用标准整数哈希或合适混合函数。若坐标有符号，先按明确的 32 位表示转换。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>哈希函数与键的实际分布</h3><p>若键均为 1024 的倍数，而桶数为 1024，直接取模使所有键落入同一桶。增大桶数未必能消除这种规律；可先采用适当的整数混合函数打散高低位，再将哈希值映射为桶<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>。哈希表正确性仍来自实际键相等比较，良好分布主要影响查找时间。对可能刻意构造的输入，应考虑最坏复杂度及随机化防护。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>若所有键都是 7 的倍数，上述哈希效果如何？</p><details><summary>查看解析</summary><p>全部落入同一桶，冲突严重。</p></details></li><li><p>用 x+y 作为唯一键有何问题？</p><details><summary>展开解析</summary><p>不同坐标如 (1,4) 与 (2,3) 得到同值，无法唯一恢复。</p></details></li><li id="guided-practice"><p>M=11 时 26 落到哪个桶？</p><details><summary>给我一点提示</summary><p>取余。</p></details><details><summary>看看答案</summary><p>4。</p></details></li><li id="review-practice"><p>桶数 8，键 0、8、16、24 直接取模时用到几个桶？</p><details><summary>展开解析</summary><p>一个，全部落在 0 号桶。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.5.1-%E6%95%B0%E5%80%BC%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%9E%84%E9%80%A0.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.5.1，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.4.6.html">← 上一讲</a><a href="2.3.5.2.html">下一讲 →</a></nav></main></body></html>

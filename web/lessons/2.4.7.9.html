@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>割点、割边 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.9 · 难度 7</div><h1>割点、割边</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">删除后的连通性</a><a href="#chapter-2">DFS 树上的判定</a><a href="#chapter-3">分量与应用</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">一张图中的某条道路被封闭后，是否会使网络分成两部分？这正是<span class="term-first" title="删除后使无向图连通分量数增加的边。">割边</span>问题。若关闭的是某个路口，则对应<span class="term-first" title="删除后使无向图连通分量数增加的顶点。">割点</span>问题。<span class="term-explanations"><span class="term-explanation"><strong>割边：</strong>删除后使无向图连通分量数增加的边。</span><span class="term-explanation"><strong>割点：</strong>删除后使无向图连通分量数增加的顶点。</span></span></p><p>无向 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 的 <span class="term-first" title="无向图 DFS 中记录当前子树可经树边和至多一条返祖边到达的最早访问编号。">low</span>[u] 是<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>通过树边和一条返祖边可达的最小 <a class="term-first" href="2.4.7.10.html" title="按深度优先遍历的首次访问顺序分配的编号。">dfn</a>。树边 u-v 是桥当 low[v]&gt;dfn[u]；非根 u 为割点当存在孩子 v 满足 low[v]≥dfn[u]；根需至少两个 DFS 孩子。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>low：</strong>无向图 DFS 中记录当前子树可经树边和至多一条返祖边到达的最早访问编号。</span><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>dfn：</strong>按深度优先遍历的首次访问顺序分配的编号。 <a class="term-source" href="2.4.7.10.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">删除后的连通性</h2>
+<h3 id="一条边与一个顶点的作用">一条边与一个顶点的作用</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,4)</annotation></semantics></math> 是桥，顶点 3、4 是割点。三角形内部删去任意一条边仍保持连通。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.9-002.png" alt="一条边与一个顶点的作用" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>割点删除后使连通分量数增加；</p></li>
+<li><p>桥删除后使连通分量数增加。</p></li>
+<li><p>DFS 树边与返祖边决定子树能否绕过父结点连接到更早<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>三角形 1–2–3–1 外加 3–4，3–4 是桥，3 是割点。三角形内部返祖边使其余树边不满足桥条件。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>用 DFS 访问<a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>时，dfn[u] 是首次访问时间，low[u] 是从 u 的 DFS 子树内部出发，沿 DFS 树向下走若干步、再经至多一条非树边回到祖先所能到达的最小 dfn（也允许停在当前节点）。若树边 u→v 满足 low[v]&gt;dfn[u]，说明 v 的子树没有绕过该边连回 u 或更早祖先的道路，因此该边为桥。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p><p>割点的判据稍有不同：对于非根 u，只要存在一个 DFS 儿子 v 满足 low[v]≥dfn[u]，删去 u 就会使该子树与 u 的祖先侧断开。等号说明子树只能绕回 u，本身仍依赖 u。DFS 根则当且仅当它有至少两个 DFS 儿子时是割点。<a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">重边</a>图中应按输入边编号跳过父边，不能跳过所有连接父点的边。<span class="term-explanations"><span class="term-explanation"><strong>重边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div><div data-demo="2.4.7.9"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">DFS 树上的判定</h2>
+<h3 id="树边与返祖边">树边与返祖边</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+
+</div>
+<p>返祖边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3-1</annotation></semantics></math> 使 2–3 不成为桥；4 无法绕过父边到达祖先，3–4 为桥。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.9-004.png" alt="树边与返祖边" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="割点与桥的严格不等号">割点与桥的严格不等号</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>对 DFS 树边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>，若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&gt;</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">low[v]&gt;dfn[u]</annotation></semantics></math>，子树无法通过返祖边到达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 或其祖先，边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(u,v)</annotation></semantics></math> 是桥。</p></li>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≥</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">low[v]\ge dfn[u]</annotation></semantics></math>，子树无法到达 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的严格祖先；删除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 会使该子树断开，非根 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 是割点。</p></li>
+<li><p>根结点是割点当且仅当 DFS 树孩子数至少为 2；多重边场景必须用边编号跳过父边，不能只按父顶点跳过。</p></li>
+</ul>
+<h3 id="重边下的桥判定">重边下的桥判定</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=6">PDF 第 6 页</a></div>
+<p>顶点 u、v 之间存在两条平行边。DFS 沿第一条从 u 到 v，另一条使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">low(v)\le dfn(u)</annotation></semantics></math>，故第一条不为桥。</p>
+<p>实现中只跳过进入 v 的那条原边编号；若跳过所有指向父结点的边，就会遗漏这一条返祖边。</p>
+<h3 id="无向图的桥与割点">无向图的桥与割点</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">// g[u]: pairs (v,edge_id); each edge has one id
+void dfs(int u,int pe){
+  dfn[u]=low[u]=++timer; int children=0;
+  for(auto [v,id]:g[u]){
+    if(id==pe) continue;
+    if(!dfn[v]){
+      ++children; dfs(v,id); low[u]=min(low[u],low[v]);
+      if(low[v]&gt;dfn[u]) bridge[id]=true;
+      if(pe!=-1 &amp;&amp; low[v]&gt;=dfn[u]) cut[u]=true;
+    } else low[u]=min(low[u],dfn[v]);
+  }
+  if(pe==-1 &amp;&amp; children&gt;1) cut[u]=true;
+}</code></pre></div>
+<p>从每个未访问顶点以 <code>pe=-1</code> 开始；使用边编号可正确处理平行边。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">分量与应用</h2>
+<h3 id="删除桥后的分量">删除桥后的分量</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=8">PDF 第 8 页</a></div>
+<p>求出所有桥后，忽略这些边并重新 DFS，得到<a class="term-first" href="2.3.4.6.html" title="连通图删除任意一条边后仍连通的性质。">边双连通</a>分量。两个不同分量之间的边必为桥；将每个分量缩成一点，得到森林。<span class="term-explanations"><span class="term-explanation"><strong>边双连通：</strong>连通图删除任意一条边后仍连通的性质。 <a class="term-source" href="2.3.4.6.html">详见本术语课程</a></span></span></p>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> Tarjan 一次 DFS O(n+m)，额外空间 O(n+m)。</p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>割点使用大于等于，桥使用严格大于；</p></li>
+<li><p>根结点单独处理；</p></li>
+<li><p>平行边要用边编号跳过父边。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p3388">洛谷例题：P3388</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3388">P3388：割点（割顶）</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求无向图中删除后会增加连通分量数的顶点。</p></li>
+<li><p><strong>知识点应用：</strong>DFS 时间戳与 low 值判定割点条件。</p></li>
+<li><p><strong>解题切入：</strong>根结点单独判断；非根结点检查 low[child]&gt;=dfn[u]。</p></li>
+</ul>
+<h3 id="洛谷例题p8436">洛谷例题：P8436</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P8436">P8436：边双连通分量</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求无向图的边双连通分量。</p></li>
+<li><p><strong>知识点应用：</strong>先识别桥，再忽略桥做连通分量搜索。</p></li>
+<li><p><strong>解题切入：</strong>按边编号处理重边，避免把平行边误判为桥。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>由桥构造边双缩点树</h3><div class="problem"><strong>问题</strong><p>无向图由三个环依次用两条桥连接。删除所有桥后得到什么结构？如何支持查询两点间必经桥的数量？</p></div><p><strong>解法与推导。</strong>每个环成为一个边双连通分量，<a class="term-first" href="2.4.7.8.html" title="将一个分量合并为代表点并保留分量间连接的操作。">缩点</a>后两条桥连接三个超级节点，形成一棵树。原图任意两点间必经桥数量等于其所属分量在缩点树上的距离，可<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a>深度与 <a class="term-first" href="2.4.7.12.html" title="有根树中两个节点共同祖先中深度最大的节点。">LCA</a> 回答。若同分量则答案 0。<span class="term-explanations"><span class="term-explanation"><strong>缩点：</strong>将一个分量合并为代表点并保留分量间连接的操作。 <a class="term-source" href="2.4.7.8.html">详见本术语课程</a></span><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span><span class="term-explanation"><strong>LCA：</strong>有根树中两个节点共同祖先中深度最大的节点。 <a class="term-source" href="2.4.7.12.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>桥与平行边的反例</h3><p>两个顶点间有两条不同无向边。DFS 经第一条边从 u 到 v 时，第二条边可作为返祖边回到 u，于是 low[v]=dfn[u]，第一条不满足桥判据。若程序简单跳过所有 to==parent 的邻边，就会误报桥，必须按边编号仅跳过原树边。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>有重边时跳过父亲顶点而非父边编号有何风险？</p><details><summary>查看解析</summary><p>可能漏掉另一条通向父亲的边，错误判断桥。</p></details></li><li><p>为什么连通图的桥缩点图不可能有环？</p><details><summary>展开解析</summary><p>若某桥在缩点图环上，环提供另一条连接路径，原边就不再是桥。</p></details></li><li id="guided-practice"><p>图由三角形 1–2–3–1 及边 3–4 组成，割点、桥分别是什么？</p><details><summary>给我一点提示</summary><p>三角形内部有绕行路径，而 4 仅通过 3 连接。</p></details><details><summary>看看答案</summary><p>割点为 3，桥为 3–4。</p></details></li><li id="review-practice"><p>上述图有桥吗？</p><details><summary>展开解析</summary><p>没有。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2><div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.4.7.9-%E5%89%B2%E7%82%B9%E3%80%81%E5%89%B2%E8%BE%B9.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.9，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.7.8.html">← 上一讲</a><a href="2.4.7.10.html">下一讲 →</a></nav></main></body></html>

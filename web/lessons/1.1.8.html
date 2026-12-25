@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>程序设计语言以及程序编译和运行的基本概念 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.1.8-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80%E4%BB%A5%E5%8F%8A%E7%A8%8B%E5%BA%8F%E7%BC%96%E8%AF%91%E5%92%8C%E8%BF%90%E8%A1%8C%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.1.8 · 难度 1</div><h1>程序设计语言以及程序编译和运行的基本概念</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">表示与翻译</a><a href="#chapter-2">运行</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">写完第一份 C++ 程序后，你会点击运行，源代码如何变成 <a class="term-first" href="1.1.1.html" title="执行机器指令、进行运算和控制的部件。">CPU</a> 能执行的指令？<span class="term-explanations"><span class="term-explanation"><strong>CPU：</strong>执行机器指令、进行运算和控制的部件。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p><p>高级语言通过语法和语义描述算法。C++ 的典型构建流程包括<span class="term-first" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</span>、编译、汇编和链接，生成可执行文件；解释器也可以直接执行或分阶段执行源程序。运行时程序处理实际输入，产生输出。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">表示与翻译</h2>
+<h3 id="程序的不同表示">程序的不同表示</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.1.8-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80%E4%BB%A5%E5%8F%8A%E7%A8%8B%E5%BA%8F%E7%BC%96%E8%AF%91%E5%92%8C%E8%BF%90%E8%A1%8C%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>机器指令是处理器能执行的指令编码；汇编语言用符号表示机器指令。</p></li>
+<li><p>高级语言提供变量、控制结构和函数；C++ 是本课程主要使用的语言。</p></li>
+<li><p>源代码是人编辑的程序文本，<span class="term-first" title="将源程序翻译为目标代码的程序。">编译器</span>将其翻译为目标代码，<span class="term-first" title="将目标文件与所需库组合成可执行文件的工具。">链接器</span>组合所需<span class="term-first" title="通常尚需链接的编译及汇编产物。">目标文件</span>及库。<span class="term-explanations"><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。</span><span class="term-explanation"><strong>链接器：</strong>将目标文件与所需库组合成可执行文件的工具。</span><span class="term-explanation"><strong>目标文件：</strong>通常尚需链接的编译及汇编产物。</span></span></p></li>
+</ul>
+<h3 id="编译与解释">编译与解释</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.1.8-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80%E4%BB%A5%E5%8F%8A%E7%A8%8B%E5%BA%8F%E7%BC%96%E8%AF%91%E5%92%8C%E8%BF%90%E8%A1%8C%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>编译通常在运行前产生可执行代码；解释执行由解释器在运行时处理程序。</p></li>
+<li><p>有些语言实现结合<a class="term-first" href="1.1.7.html" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</a>码、解释执行与即时编译。<span class="term-explanations"><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span></span></p></li>
+<li><p>C++ 常见流程为预处理、编译、汇编、链接，再启动程序。</p></li>
+</ul>
+<h3 id="从源文件到可执行文件">从源文件到可执行文件</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.1.8-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80%E4%BB%A5%E5%8F%8A%E7%A8%8B%E5%BA%8F%E7%BC%96%E8%AF%91%E5%92%8C%E8%BF%90%E8%A1%8C%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">阶段</th>
+<th style="text-align: center;">典型产物</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">预处理</td>
+<td style="text-align: center;">展开<a class="term-first" href="1.2.1.3.html" title="通常保存声明、模板等供其他源文件包含的文件。">头文件</a>与宏后的文本<span class="term-explanations"><span class="term-explanation"><strong>头文件：</strong>通常保存声明、模板等供其他源文件包含的文件。 <a class="term-source" href="1.2.1.3.html">详见本术语课程</a></span></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">编译</td>
+<td style="text-align: center;">汇编代码</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">汇编</td>
+<td style="text-align: center;">目标文件</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">链接</td>
+<td style="text-align: center;">可执行文件</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>编译驱动程序通常自动完成这些步骤。执行程序时，<a class="term-first" href="1.1.2.html" title="管理硬件资源并为程序提供运行环境的系统软件。">操作系统</a>创建<a class="term-first" href="1.1.2.html" title="正在运行的程序实例，拥有执行状态和操作系统分配的资源。">进程</a>并装载程序。<span class="term-explanations"><span class="term-explanation"><strong>操作系统：</strong>管理硬件资源并为程序提供运行环境的系统软件。 <a class="term-source" href="1.1.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>进程：</strong>正在运行的程序实例，拥有执行状态和操作系统分配的资源。 <a class="term-source" href="1.1.2.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>源文件 main.cpp 中的 #include 展开头文件声明；编译器检查类型并生成目标代码；链接器解析外部符号。缺少分号常产生编译错误，未定义的函数可能造成链接错误，除零等问题可能在运行时出现。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>预处理展开头文件和宏，编译生成较低层代码，汇编产生目标文件，链接将目标文件与库连接成可执行程序。操作系统负责装载与执行。</p><p>可以分别试用 <a class="term-first" href="1.1.12.html" title="GNU C++ 编译器驱动程序。">g++</a> -E main.cpp、g++ -S main.cpp、g++ -c main.cpp 和 g++ main.cpp -o solve，观察各阶段的产物。<span class="term-explanations"><span class="term-explanation"><strong>g++：</strong>GNU C++ 编译器驱动程序。 <a class="term-source" href="1.1.12.html">详见本术语课程</a></span></span></p></div><div data-demo="1.1.8"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">运行</h2>
+<h3 id="从文本到可执行文件">从文本到可执行文件</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.1.8-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80%E4%BB%A5%E5%8F%8A%E7%A8%8B%E5%BA%8F%E7%BC%96%E8%AF%91%E5%92%8C%E8%BF%90%E8%A1%8C%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="bash">g++ main.cpp -o main
+./main</code></pre></div>
+<p>第一条生成可执行文件 main；第二条从当前目录启动它。</p>
+<h3 id="定位不同阶段的错误">定位不同阶段的错误</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.1.8-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80%E4%BB%A5%E5%8F%8A%E7%A8%8B%E5%BA%8F%E7%BC%96%E8%AF%91%E5%92%8C%E8%BF%90%E8%A1%8C%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>漏写分号或变量未声明：编译错误。</p></li>
+<li><p>声明了函数但链接时没有定义：链接错误。</p></li>
+<li><p>除以零、非法访问<a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>可能导致运行异常；公式写错可能输出错误答案。<span class="term-explanations"><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="三种错误的产生阶段">三种错误的产生阶段</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.1.8-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80%E4%BB%A5%E5%8F%8A%E7%A8%8B%E5%BA%8F%E7%BC%96%E8%AF%91%E5%92%8C%E8%BF%90%E8%A1%8C%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=7">PDF 第 7 页</a></div>
+<p>缺少右括号：编译器不能解析语法。声明但未实现一个被调用的函数：通常链接时报告未定义引用。越界访问：可能构建成功，但运行行为未定义。</p>
+<p>根据错误出现的阶段定位原因。</p>
+<div class="worked-example" id="worked-example"><h3>从源文件到可执行文件</h3><div class="problem"><strong>问题</strong><p>项目含 main.cpp 与 util.cpp，main 调用 util.cpp 中定义的 solve。只执行 g++ main.cpp -o app 出现 undefined reference。如何诊断并修复？</p></div><p><strong>解法与推导。</strong>若 main 已看见 solve 声明，编译阶段可能通过，但链接器未找到定义。可执行 g++ main.cpp util.cpp -o app，或分别用 -c 得到目标文件，再链接两者。若声明与定义的参数类型不一致，也可能产生符号不匹配。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>从构建产物定位问题</h3><p>若 main.cpp 中调用 helper()，其声明已知但定义未链接，源文件可通过单独编译，链接时却会报未定义引用。把 helper.cpp 与 main.cpp 一同交给 g++ 即可在一般情况下解决。区分编译诊断和链接诊断很重要：前者通常涉及语法类型，后者涉及跨文件符号及库。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>程序编译成功但输出错误，属于哪个阶段需要检查？</p><details><summary>查看解析</summary><p>运行时逻辑及数据处理过程；编译成功只说明构建成功。</p></details></li><li><p>修改 util.cpp 后只重新链接旧 util.o，运行结果为何不变？</p><details><summary>展开解析</summary><p>目标文件仍包含旧实现，需要先重新编译改动源文件。</p></details></li><li id="guided-practice"><p>修改源文件后，为什么旧可执行文件输出不变？</p><details><summary>给我一点提示</summary><p>编辑与构建是两个动作。</p></details><details><summary>看看答案</summary><p>重新编译和链接成功后，源码修改才反映在新程序中。</p></details></li><li id="review-practice"><p>只用 g++ -c main.cpp 能直接运行生成文件吗？</p><details><summary>展开解析</summary><p>通常不能；它生成待链接的目标文件。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.1.8-%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80%E4%BB%A5%E5%8F%8A%E7%A8%8B%E5%BA%8F%E7%BC%96%E8%AF%91%E5%92%8C%E8%BF%90%E8%A1%8C%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.1.8，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+</ul>
+</section></article></div><nav><a href="1.1.7.html">← 上一讲</a><a href="1.1.9.html">下一讲 →</a></nav></main></body></html>

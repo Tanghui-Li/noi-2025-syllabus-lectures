@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>迭代加深搜索 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.6.5 · 难度 7</div><h1>迭代加深搜索</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">问题</a><a href="#chapter-2">算法</a><a href="#chapter-3">实现与分析</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">怎样用接近 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 的空间找到较浅的解？<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p><p>迭代加深 DFS 依次设深度限制 0,1,2,…，每次执行限深搜索直到找到解。对单位步数问题首次找到目标的限制即最短深度；空间接近 DFS，在分支数大于 1 时重复浅层代价常可接受。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">问题</h2>
+<h3 id="待解决的问题">待解决的问题</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 若目标解深度未知，<a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 可能占用大量<a class="term-first" href="1.1.1.html" title="程序运行时存放数据和指令的存储空间。">内存</a>；深度优先搜索则可能先走入很深的无效分支。迭代加深兼顾两者。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>内存：</strong>程序运行时存放数据和指令的存储空间。 <a class="term-source" href="1.1.1.html">详见本术语课程</a></span></span></p>
+</div>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>深度限制 DFS 只搜索不超过 limit 的状态。</p></li>
+<li><p>迭代加深依次运行 limit=0,1,2,...，直到找到解。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>目标深度为 3，依次完成深度 0、1、2 的搜索，再在限制 3 中找到。可结合启发式界形成 IDA*。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>迭代加深搜索从深度限制 0、1、2…依次执行深度受限 DFS，第一次找到解时深度最小（每步等代价）。</p><p>在分支因子 b&gt;1 的均匀搜索树中，深层节点占大多数，重复访问浅层的总开销与最深轮同阶。空间只需当前路径及必要状态。</p></div><div data-demo="2.4.6.5"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">算法</h2>
+<h3 id="算法步骤">算法步骤</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>每轮执行深度限制 DFS；</p></li>
+<li><p>若未找到解，增加限制。</p></li>
+<li><p>浅层结点会重复访问，但搜索树大部分结点通常位于较深层。</p></li>
+</ul>
+<h3 id="小规模示例">小规模示例</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>分支因子 b、最浅解深度 d 的搜索树中，</p></li>
+<li><p>迭代加深总访问量仍由最深层主导，</p></li>
+<li><p>约为 O(b 的 d 次方)。</p></li>
+</ul>
+<h3 id="逐次提高深度上界">逐次提高深度上界</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>先限制<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>深度为 0，再依次尝试 1、2、3...，每次都从初始状态搜索。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p></li>
+<li><p>深度上限为 d 时只<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>长度不超过 d 的路径；若有解，首次成功的上限等于最少步数。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>若分支数为 b&gt;1，重复访问浅层的代价相对最深层通常只增加常数因子；空间与递归深度成正比。</p></li>
+</ul>
+<h3 id="深度限制必须随状态路径更新">深度限制必须随状态路径更新</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=7">PDF 第 7 页</a></div>
+<p>在深度限制 D 的搜索中，若同一状态先以深度 D 到达，此时无法继续扩展；之后从另一条较短路径到达时仍可能有解。</p>
+<p>因此不能简单用全局 visited 禁止再次访问；可记录到达该状态的最小深度，并在更浅到达时重新扩展（状态充分时）。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与分析</h2>
+<h3 id="深度限制搜索">深度限制搜索</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=8">PDF 第 8 页</a></div>
+<p>在无权图中，最短路可取<a class="term-first" href="1.3.4.1.html" title="不重复经过顶点的路径。">简单路径</a>，故只禁止当前递归路径上的重复顶点不会漏掉最短解。每轮重新开始。<span class="term-explanations"><span class="term-explanation"><strong>简单路径：</strong>不重复经过顶点的路径。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<div class="code-box"><pre><code class="cpp">bool dfs(int u,int rem){
+  if(u==target) return true;
+  if(rem==0) return false;
+  inPath[u]=true;
+  for(int v:g[u]) if(!inPath[v])
+    if(dfs(v,rem-1)) {inPath[u]=false;return true;}
+  inPath[u]=false;
+  return false;
+}
+for(int lim=0;lim&lt;=maxDepth;++lim)
+  if(dfs(start,lim)){answer=lim;break;}</code></pre></div>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 最坏时间指数级；额外空间 O(d)，比 BFS 的大队列节省内存。</p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>有环图需处理当前路径重复状态；</p></li>
+<li><p>找到解后立即停止外层迭代；</p></li>
+<li><p>深度限制必须与题目步数范围相容。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="迭代加深搜索的深度界">迭代加深搜索的深度界</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>迭代加深从深度限制 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D=0</annotation></semantics></math> 开始，逐步增加限制并执行深度受限 DFS；第一次找到目标时，若每步代价相同，则得到最少步数解。</p></li>
+<li><p>每轮 DFS 会重复访问浅层结点，但浅层结点数量通常远少于最深层，重复成本可控；额外空间主要是递归路径，约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(D)</annotation></semantics></math>。</p></li>
+<li><p>深度限制本身保证终止；当前路径环检测可以减少重复探索。普通全局 visited 可能错误剪掉以更大剩余深度再次到达的状态；若<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>不同，普通迭代加深不保证最小总代价。<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="为什么重复搜索仍然有价值">为什么重复搜索仍然有价值？</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=12">PDF 第 12 页</a></div>
+<p>设每个结点至多有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b&gt;1</annotation></semantics></math> 个孩子，最浅解深度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>。结点总访问数上界 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>d</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>i</mi></munderover><msup><mi>b</mi><mi>j</mi></msup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>d</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>−</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>b</mi><mi>j</mi></msup><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{i=0}^{d}\sum_{j=0}^{i}b^j=\sum_{j=0}^{d}(d-j+1)b^j=O(b^d).</annotation></semantics></math> 深层结点占主导，反复访问浅层的额外代价只是常数倍。递归栈深度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(d)</annotation></semantics></math>（不缓存完整前沿）。 IDA* 使用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">g+h</annotation></semantics></math> 作为阈值；若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 是剩余最小代价的下界，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>+</mo><mi>h</mi><mo>&gt;</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">g+h&gt;T</annotation></semantics></math> 才能安全剪掉当前分支。</p>
+<h3 id="洛谷例题p2324">洛谷例题：P2324</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P2324">P2324：骑士精神</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>在有限步数内将棋盘变换到目标布局。</p></li>
+<li><p><strong>知识点应用：</strong>迭代加深结合启发式估价可限制搜索深度并排除不可能分支。</p></li>
+<li><p><strong>解题切入：</strong>逐步增加深度限制；在每层用估价函数剪枝。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>迭代加深的重复开销</h3><div class="problem"><strong>问题</strong><p>完全<a class="term-first" href="1.3.3.4.html" title="左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。">二叉搜索树</a>目标深度为 d，每次限深 DFS 搜索到该深度的所有节点，估算 IDDFS 总节点访问数。<span class="term-explanations"><span class="term-explanation"><strong>二叉搜索树：</strong>左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。 <a class="term-source" href="1.3.3.4.html">详见本术语课程</a></span></span></p></div><p><strong>解法与推导。</strong>深度 k 的满二叉树有 2^(k+1)−1 个点，总访问 Σ_{k=0}^d(2^(k+1)−1)=2^(d+2)−d−3，为 Θ(2^d)，与最后一次搜索同阶。内存仅需当前递归路径及状态恢复信息。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>深度限制与状态去重的关系</h3><p>深度受限 DFS 到达相同状态时，剩余可走步数可能不同。若只用全局 visited 标记，第一次从较长路径到达状态，可能阻止后来从较短路径再次到达并继续搜索。可用当前递归路径上的访问标记防环，或记录某状态已搜索过的最大剩余深度，仅在新预算不更大时剪枝。每轮迭代加深还需按其语义重新初始化状态。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何不直接无限深 DFS 寻找最短路径？</p><details><summary>查看解析</summary><p>可能先找到很深的解或陷入无限分支，无法保证最少步数。</p></details></li><li><p>分支因子接近 1 时重复开销为何更明显？</p><details><summary>展开解析</summary><p>搜索树近似链，每次限深都重复大部分先前路径，累计可能为 Θ(d²)。</p></details></li><li id="guided-practice"><p>最浅解深度为 3，依次运行哪些限制？</p><details><summary>给我一点提示</summary><p>从 0 开始增加。</p></details><details><summary>看看答案</summary><p>0、1、2、3。</p></details></li><li id="review-practice"><p>第一次到状态 u 剩 1 步，第二次剩 3 步，能否直接因访问过而剪掉？</p><details><summary>展开解析</summary><p>不能；第二次可能发现第一次深度预算不足的解。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.4.6.5-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E6%B7%B1%E6%90%9C%E7%B4%A2.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.6.5，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.6.4.html">← 上一讲</a><a href="2.4.7.1.html">下一讲 →</a></nav></main></body></html>

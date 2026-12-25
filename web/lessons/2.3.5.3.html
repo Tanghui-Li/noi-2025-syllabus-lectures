@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>哈希冲突的常用处理方法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.5.3 · 难度 6</div><h1>哈希冲突的常用处理方法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">冲突</a><a href="#chapter-2">实现</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">哈希表遇到相同桶的不同键，怎样仍然准确查找？</p><p><span class="term-first" title="不同键映射到同一哈希值或桶的现象。">哈希冲突</span>可用链地址法在每桶维护<a class="term-first" href="1.3.1.1.html" title="通过节点间链接表示顺序的结构。">链表</a>或动态<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>，也可用开放寻址按探测序列寻找空槽。负载因子 α=n/m 影响期望探测次数；开放寻址删除需注意墓碑标记。<span class="term-explanations"><span class="term-explanation"><strong>哈希冲突：</strong>不同键映射到同一哈希值或桶的现象。</span><span class="term-explanation"><strong>链表：</strong>通过节点间链接表示顺序的结构。 <a class="term-source" href="1.3.1.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">冲突</h2>
+<h3 id="结构及操作">结构及操作</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>拉链法在桶中保存链表或动态数组；</p></li>
+<li><p>开放寻址法沿探测序列寻找空槽。</p></li>
+<li><p>线性探测按固定步长，二次探测改变步长，双重哈希使用第二个哈希函数。</p></li>
+</ul>
+<h3 id="同一组键两种存储方法">同一组键，两种存储方法</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<p>取表长 7，依次插入 10、17、-4（桶号均为 3）。</p>
+<ul>
+<li><p>拉链法：桶 3 保存三个真实键。</p></li>
+<li><p>线性探测：三个键分别放入槽 3、4、5。</p></li>
+</ul>
+<p>删除 17 后，若把槽 4 标为从未使用，则查找 -4 会在槽 4 提前停止。故需保留墓碑。</p>
+<h3 id="开放寻址的删除与插入">开放寻址的删除与插入</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>槽位有三种状态：从未使用、占用、已删除。查找遇到从未使用槽可停止；遇到已删除槽必须继续。</p></li>
+<li><p>插入时记录首个已删除槽，但继续查找，直到找到同键或从未使用槽，避免创建重复键。</p></li>
+<li><p>最多探测表长次，防止满表循环。若无同键且无可用槽，则扩容重散列。</p></li>
+<li><p>线性探测步长为 1；双重哈希的步长应与表长<a class="term-first" href="1.5.3.5.html" title="两个整数的最大公约数为 1。">互质</a>，才能遍历所有槽位。<span class="term-explanations"><span class="term-explanation"><strong>互质：</strong>两个整数的最大公约数为 1。 <a class="term-source" href="1.5.3.5.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="删除标记为何不能提前终止查找">删除标记为何不能提前终止查找</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<p>表长 5，哈希为模 5，插入 1、6、11，线性探测后占位置 1、2、3。删除 6 若将位置 2 直接改成从未使用，查询 11 会错误提前停止。</p>
+<p>改成墓碑标记，查找继续向后，插入则可复用它（仍需先排除重复键）。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>容量 7，h(x)=x mod 7，线性探测插入 3、10、17，分别占 3、4、5。查找 17 需沿探测链检查。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>链地址法给每个桶维护键列表。M=5 时 2、7、12 都落桶 2，查询 7 时仍比较原键。</p><p>开放寻址法在冲突后探测其他位置；删除时通常需要墓碑标记，以免提前终止其他键的查找。<span class="term-first" title="哈希表中元素数量与桶数量之比。">装载因子</span>为元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>除桶数，过高时可扩容重建。<span class="term-explanations"><span class="term-explanation"><strong>装载因子：</strong>哈希表中元素数量与桶数量之比。</span><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span></span></p></div><div data-demo="2.3.5.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现</h2>
+<h3 id="查找插入位置最多探测表长次">查找插入位置：最多探测表长次</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">// state: 0 never used, 1 occupied, 2 deleted
+int locate(long long x) {
+    int first=-1, p=bucket(x,M);
+    for(int k=0;k&lt;M;++k,p=(p+1)%M) {
+        if(state[p]==1 &amp;&amp; key[p]==x) return p;
+        if(state[p]==2 &amp;&amp; first==-1) first=p;
+        if(state[p]==0) return first==-1?p:first;
+    }
+    return first; // -1 means no free slot
+}</code></pre></div>
+<p>返回已有键的位置或可插入槽位。插入写入键和占用状态；查找只接受占用且键相等的返回位置。</p>
+<h3 id="扩容与复杂度">扩容与复杂度</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<p>拉链法在均匀散列下期望代价 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>n</mi><mi>/</mi><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1+n/m)</annotation></semantics></math>。开放寻址需同时控制实际键数与墓碑占用比例；达到阈值时重建表。单次探测最坏 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(m)</annotation></semantics></math>。按几何倍数扩容使重散列开销摊还到插入序列。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p4305">洛谷例题：P4305</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P4305">P4305：不重复数字</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>多组数据中判断整数是否已经出现。</p></li>
+<li><p><strong>知识点应用：</strong>可用标准哈希<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>观察冲突处理策略；自定义哈希表需实现拉链或开放寻址。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>在自定义表中分别测试冲突、查找、插入和删除标记。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>开放寻址的查找与删除</h3><div class="problem"><strong>问题</strong><p>容量 7 的线性探测表，h(x)=x mod 7，插入 5、12、19、26，再删除 12。画出后续查找 26 的探测路径。</p></div><p><strong>解法与推导。</strong>四键占槽 5,6,0,1。删除 12 时槽 6 设为墓碑，查找 26 从 5 开始，经过墓碑 6、槽 0，最终在 1 找到。若直接标为空，查找可能在 6 提前失败。插入可复用墓碑，但仍应确认不存在同键。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>观察线性探测的聚集现象</h3><p>容量 7，h(x)=x mod7。依次插入 1、8、15 后占据位置 1、2、3。再插入本应位于桶 2 的键 2，会跳过两个占用位置而到达 4。这种连续占用区增长称为聚集；即使原始桶不同，也可能加入同一个探测区。负载较高时探测次数增加，通常需要在表过满前扩容并重新插入所有键。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>直接清空槽 4 后为何可能查找不到 17？</p><details><summary>查看解析</summary><p>查找可能在空槽 4 提前停止，需墓碑或重排策略。</p></details></li><li><p>为什么负载因子接近 1 时探测代价上升？</p><details><summary>展开解析</summary><p>可用空槽减少，碰撞链与聚集现象使寻找位置所需探测增多。</p></details></li><li id="guided-practice"><p>线性探测中直接清空中间已占位置有何风险？</p><details><summary>给我一点提示</summary><p>查找可能在空位提前停止。</p></details><details><summary>看看答案</summary><p>后方因冲突移入的键可能无法找到。</p></details></li><li id="review-practice"><p>查询不存在的键 22（初始桶为 1），何时结束？</p><details><summary>展开解析</summary><p>无墓碑且未满时，依次检查 1、2、3、4，到空桶 5 即可结束。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.5.3-%E5%93%88%E5%B8%8C%E5%86%B2%E7%AA%81%E7%9A%84%E5%B8%B8%E7%94%A8%E5%A4%84%E7%90%86%E6%96%B9%E6%B3%95.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.5.3，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.5.2.html">← 上一讲</a><a href="2.4.1.1.html">下一讲 →</a></nav></main></body></html>

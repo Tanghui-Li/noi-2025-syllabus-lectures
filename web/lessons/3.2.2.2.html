@@ -1,0 +1,257 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>动态树：LCT | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.2.2.2 · 难度 10 · CTS</div><h1>动态树：LCT</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">动态森林与辅助树</a><a href="#chapter-2">优选路径</a><a href="#chapter-3">实现</a><a href="#chapter-4">复杂度与应用</a><a href="#practice">练习</a><a href="#chapter-5">参考资料</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">树的边不断加入和删除，怎样继续查询任意两点间路径信息？</p><p><span class="term-first" title="支持动态森林连边、断边与路径操作的数据结构。">Link-Cut Tree</span> 用辅助 <a class="term-first" href="2.3.3.6.html" title="通过旋转将访问节点移到根、保证摊还复杂度的搜索树。">Splay</a> 表示动态森林中的首选路径。access 改变从根到目标节点的首选路径，makeRoot 通过路径翻转重新定根；link、cut 改变森林边，split 暴露两点路径以维护可合并信息。Splay 旋转前必须正确下传反转和其他标记。<span class="term-explanations"><span class="term-explanation"><strong>Link-Cut Tree：</strong>支持动态森林连边、断边与路径操作的数据结构。</span><span class="term-explanation"><strong>Splay：</strong>通过旋转将访问节点移到根、保证摊还复杂度的搜索树。 <a class="term-source" href="2.3.3.6.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">动态森林与辅助树</h2>
+<h3 id="动态森林问题">动态森林问题</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=2">PDF 第 2 页</a></div>
+<p>一棵<strong>森林</strong>是若干棵互不相交的树组成的图。考虑森林中的动态操作：</p>
+<ul>
+<li><p>连接两棵不同的树（<code>link</code>）；</p></li>
+<li><p>删除一条现有边（<code>cut</code>）；</p></li>
+<li><p>查询两个结点是否连通；</p></li>
+<li><p>查询或修改两个结点之间路径上的信息。</p></li>
+</ul>
+<p>普通<a class="term-first" href="3.2.2.1.html" title="选重儿子形成重链，将树上路径拆成少量连续编号区间的方法。">树链剖分</a>适合边集固定的树；边不断变化时，原来的<a class="term-first" href="3.2.2.1.html" title="最大子树儿子为重儿子，连续重边组成重链，其余父子边为轻边。">重链</a>划分可能失效。<span class="term-explanations"><span class="term-explanation"><strong>树链剖分：</strong>选重儿子形成重链，将树上路径拆成少量连续编号区间的方法。 <a class="term-source" href="3.2.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>重链：</strong>最大子树儿子为重儿子，连续重边组成重链，其余父子边为轻边。 <a class="term-source" href="3.2.2.1.html">详见本术语课程</a></span></span></p>
+<div class="block">
+<p><span>动态树</span> Link-Cut Tree（简称 LCT）是一种维护动态森林的数据结构，使用伸展树维护森林中的优选路径。</p>
+</div>
+<h3 id="辅助树与实树">辅助树与实树</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=3">PDF 第 3 页</a></div>
+<p><strong>实树</strong>指题目中真正维护的森林。 <strong>辅助树</strong>是 LCT 内部用于组织结点的<a class="term-first" href="1.3.3.4.html" title="左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。">二叉搜索树</a>；它的边不一定是实树中的父子边。<span class="term-explanations"><span class="term-explanation"><strong>二叉搜索树：</strong>左子树键小于根、右子树键大于根的二叉树（重复键另定规则）。 <a class="term-source" href="1.3.3.4.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>一条实树路径可被拆成若干条优选路径。</p></li>
+<li><p>每条优选路径在一棵辅助伸展树中按路径顺序排列。</p></li>
+<li><p>辅助树的父<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>既可能表示辅助树父子关系，也可能表示指向实树路径上方的路径父关系。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="block">
+<p><span>关键区别</span> 辅助树中的左右儿子关系表示优选路径的顺序；辅助树根的父指针可能仍指向实树中的路径父亲。</p>
+</div>
+<h3 id="lct-的辅助树与原树边">LCT 的辅助树与原树边</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>Link-Cut Tree 用若干条辅助 splay 树表示原树中的 preferred path；辅助树的左右儿子关系表示路径序列，父指针还可能表示虚边连接。</p></li>
+<li><p><code>access(x)</code> 反复把结点到根路径上的 preferred path 调整为一条辅助树；<code>makeroot(x)</code> 通过 access 和翻转标记把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 设为原树根。</p></li>
+<li><p><code>link(x,y)</code> 前需确认两点不在同一连通分量；<code>cut(x,y)</code> 必须确认它们在原树中确实相邻，否则可能切断错误结构。</p></li>
+</ul>
+<div class="block">
+<p><span>核心不变量</span> 每棵辅助 splay 的中序序列对应一条 preferred path；懒翻转只改变路径方向，不改变原树边集合。</p>
+</div>
+<h3 id="伸展树lct-的平衡机制">伸展树：LCT 的平衡机制</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=5">PDF 第 5 页</a></div>
+<p><strong>伸展树（Splay）</strong>是一种自调整二叉搜索树。它通过旋转把访问结点移到树根附近，不显式维护高度平衡条件。</p>
+<ul>
+<li><p>一次旋转改变局部父子关系，同时保持中序顺序。</p></li>
+<li><p>连续执行双旋（zig-zig 或 zig-zag）将目标结点伸展到指定位置。</p></li>
+<li><p>伸展树的操作具有摊还 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> <a class="term-first" href="2.4.1.1.html" title="算法操作数量随输入规模增长的趋势。">时间复杂度</a>。<span class="term-explanations"><span class="term-explanation"><strong>时间复杂度：</strong>算法操作数量随输入规模增长的趋势。 <a class="term-source" href="2.4.1.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<p>LCT 用伸展树维护每条优选路径，因此可以动态改变哪些实树边属于优选路径。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>link(1,2)、link(2,3) 建成链；makeRoot(1);access(3);splay(3) 后，辅助树表示 1 到 3 的路径，可查询路径和。cut(2,3) 后 3 独立。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>Link-Cut Tree 把动态森林分为若干偏爱路径，每条路径由伸展树维护。access(x) 暴露原树根到 x 的路径；makeRoot(x) 在暴露后反转路径，将 x 变成表示树的根。</p><p>查询 u..v 时先 makeRoot(u)，再 access(v)、splay(v)，此时 v 的辅助树表示整条路径，可读出聚合值。link 需连接不同树，cut 需确认两点确为原树相邻节点。普通 LCT 支持这些操作的摊还 O(log n)。</p></div><div data-demo="3.2.2.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">优选路径</h2>
+<h3 id="优选路径与-access">优选路径与 access</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=6">PDF 第 6 页</a></div>
+<p>对一个结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>，其优选儿子是当前被选为优选路径延续方向的儿子；其他儿子对应虚边。 <strong>access</strong>(x) 操作将从实树根到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的路径调整为优选路径。</p>
+<ol>
+<li><p>从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 沿路径父指针向上访问。</p></li>
+<li><p>每到一个结点，将原来的优选右<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>替换为刚处理的路径段。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>对访问到的结点执行伸展，维护辅助树聚合信息。</p></li>
+</ol>
+<p>执行后，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 所在辅助树包含根到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的整条路径，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 被伸展到辅助树根。</p>
+<h3 id="access-的实树与辅助树">access 的实树与辅助树</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>考虑根为 1 的路径 1-2-3 与另一分支 2-4。若优选路径原为 1-2-3，access(4) 将从 4 到根的路径设为优选路径。</p></li>
+<li><p>在 splay(2) 后，用新路径部分替换 2 的右子树，原右子树脱离辅助树但保留实树父子关系。</p></li>
+<li><p>辅助树的父指针可能同时表示实树虚边；isroot(x) 必须检查 x 是否实际为其父亲的左右儿子。</p></li>
+</ul>
+<h3 id="makerootsplit-与路径表示">makeroot、split 与路径表示</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=8">PDF 第 8 页</a></div>
+<p><strong>makeroot</strong>(x)：先执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>c</mi><mi>c</mi><mi>e</mi><mi>s</mi><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">access(x)</annotation></semantics></math>，再翻转辅助树中序顺序，使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 成为实树根。 <strong>split</strong>(x,y)：先令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 为实树根，再执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>c</mi><mi>c</mi><mi>e</mi><mi>s</mi><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">access(y)</annotation></semantics></math>；此时 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 的路径恰好由以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 为根的辅助树表示。</p>
+<div class="block">
+<p><span>路径聚合</span> 若辅助树每个结点维护点权和，那么执行 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>p</mi><mi>l</mi><mi>i</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">split(x,y)</annotation></semantics></math> 后，辅助树根的聚合值就是实树路径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>⤳</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x\leadsto y</annotation></semantics></math> 上的权值和。</p>
+</div>
+<p>路径加法可以通过辅助树的<a class="term-first" href="2.3.3.3.html" title="记录已作用于当前区间但尚未传给孩子的更新操作。">懒标记</a>完成；懒标记是暂存于整棵辅助子树上的统一修改值。<span class="term-explanations"><span class="term-explanation"><strong>懒标记：</strong>记录已作用于当前区间但尚未传给孩子的更新操作。 <a class="term-source" href="2.3.3.3.html">详见本术语课程</a></span></span></p>
+<h3 id="翻转标记与懒标记">翻转标记与懒标记</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=9">PDF 第 9 页</a></div>
+<p><strong>翻转标记</strong>表示交换一个辅助树结点的左右儿子，并将翻转状态传给儿子。 它用于改变路径方向，而不逐个交换路径上的结点。 <strong>加法标记</strong>表示辅助子树中每个结点的点权都增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>。 若辅助子树大小为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">sz</annotation></semantics></math>、权值和为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>u</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">sum</annotation></semantics></math>，则 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>u</mi><mi>m</mi><mo>←</mo><mi>s</mi><mi>u</mi><mi>m</mi><mo>+</mo><mi>d</mi><mo>⋅</mo><mi>s</mi><mi>z</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mo>←</mo><mi>v</mi><mi>a</mi><mi>l</mi><mo>+</mo><mi>d</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">sum\gets sum+d\cdot sz,\qquad val\gets val+d.</annotation></semantics></math> 在旋转或访问儿子之前，必须先下传尚未处理的翻转与加法标记，保证局部结构和聚合值一致。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现</h2>
+<h3 id="核心数组与聚合信息">核心数组与聚合信息</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=10">PDF 第 10 页</a></div>
+<div class="code-box"><pre><code class="">struct Node {
+    int ch[2]={0,0}, fa=0, sz=1;
+    long long val=0, sum=0, add=0;
+    bool rev=false;
+} t[N];
+bool isRoot(int x) {
+    int f=t[x].fa;
+    return !f || (t[f].ch[0]!=x &amp;&amp; t[f].ch[1]!=x);
+}
+void pull(int x) {
+    t[x].sz=1; t[x].sum=t[x].val;
+    for(int k=0;k&lt;2;k++) if(t[x].ch[k]) {
+        int y=t[x].ch[k];
+        t[x].sz+=t[y].sz; t[x].sum+=t[y].sum;
+    }
+}</code></pre></div>
+<h3 id="翻转与路径加标记">翻转与路径加标记</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="">void applyRev(int x) {
+    if(!x) return;
+    swap(t[x].ch[0],t[x].ch[1]); t[x].rev^=1;
+}
+void applyAdd(int x,long long d) {
+    if(!x) return;
+    t[x].val+=d;
+    t[x].sum+=d*t[x].sz;
+    t[x].add+=d;
+}</code></pre></div>
+<p>翻转标记交换左右儿子；加法标记同时更新结点值、子树和及待下传的增量。</p>
+<h3 id="下传标记">下传标记</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="">void pushDown(int x) {
+    if(t[x].rev) {
+        applyRev(t[x].ch[0]);
+        applyRev(t[x].ch[1]);
+        t[x].rev=false;
+    }
+    if(t[x].add) {
+        applyAdd(t[x].ch[0],t[x].add);
+        applyAdd(t[x].ch[1],t[x].add);
+        t[x].add=0;
+    }
+}</code></pre></div>
+<h3 id="辅助树旋转">辅助树旋转</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=13">PDF 第 13 页</a></div>
+<div class="code-box"><pre><code class="">void rotate(int x) {
+    int y=t[x].fa, z=t[y].fa;
+    int k=(t[y].ch[1]==x), w=t[x].ch[k^1];
+    if(!isRoot(y)) t[z].ch[t[z].ch[1]==y]=x;
+    t[x].fa=z;
+    t[x].ch[k^1]=y; t[y].fa=x;
+    t[y].ch[k]=w; if(w) t[w].fa=y;
+    pull(y); pull(x);
+}</code></pre></div>
+<p>当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 是辅助树根时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 是路径父亲，不属于辅助树的左右儿子关系。</p>
+<h3 id="伸展操作-splay">伸展操作 splay</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=14">PDF 第 14 页</a></div>
+<div class="code-box"><pre><code class="">void splay(int x) {
+    static int st[N]; int top=0, y=x;
+    st[++top]=y;
+    while(!isRoot(y)) st[++top]=y=t[y].fa;
+    while(top) pushDown(st[top--]);
+    while(!isRoot(x)) {
+        int y=t[x].fa, z=t[y].fa;
+        if(!isRoot(y)) {
+            bool same=(t[y].ch[1]==x)==(t[z].ch[1]==y);
+            rotate(same?y:x);
+        }
+        rotate(x);
+    }
+}</code></pre></div>
+<h3 id="优选路径调整-access">优选路径调整 access</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=15">PDF 第 15 页</a></div>
+<div class="code-box"><pre><code class="">void access(int x) {
+    int u=x;
+    for(int y=0;x;x=t[y=x].fa) {
+        splay(x);
+        t[x].ch[1]=y;
+        if(y) t[y].fa=x;
+        pull(x);
+    }
+    splay(u);
+}</code></pre></div>
+<p>每轮接入刚处理好的路径段，最后伸展原访问结点，统一接口约定。</p>
+<h3 id="makeroot-与-findroot">makeroot 与 findroot</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=16">PDF 第 16 页</a></div>
+<div class="code-box"><pre><code class="">void makeroot(int x) {
+    access(x); applyRev(x);
+}
+int findroot(int x) {
+    access(x);
+    while(true) {
+        pushDown(x);
+        if(!t[x].ch[0]) break;
+        x=t[x].ch[0];
+    }
+    splay(x); return x;
+}</code></pre></div>
+<h3 id="split-与路径操作">split 与路径操作</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=17">PDF 第 17 页</a></div>
+<div class="code-box"><pre><code class="">void split(int x,int y) {
+    makeroot(x); access(y);
+}
+long long pathSum(int x,int y) {
+    split(x,y); return t[y].sum;
+}
+void pathAdd(int x,int y,long long d) {
+    split(x,y); applyAdd(y,d);
+}</code></pre></div>
+<h3 id="linkcut-与连通性">link、cut 与连通性</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=18">PDF 第 18 页</a></div>
+<div class="code-box"><pre><code class="">bool connected(int x,int y) {
+    return x==y || findroot(x)==findroot(y);
+}
+void link(int x,int y) {
+    makeroot(x);
+    if(findroot(y)!=x) t[x].fa=y;
+}
+void cut(int x,int y) {
+    makeroot(x); access(y);
+    // x、y 必须是原森林中的直接相邻结点
+    if(t[y].ch[0]==x &amp;&amp; t[x].ch[1]==0) {
+        t[y].ch[0]=0; t[x].fa=0; pull(y);
+    }
+}</code></pre></div>
+<p>路径查询、修改要求两点连通；<code>link</code> 只允许连接不同连通分量；<code>cut</code> 的上述检查确保删除的是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x-y</annotation></semantics></math> 这条直接边。</p>
+<h3 id="判断-cut-的两点是否真相邻">判断 cut 的两点是否真相邻</h3>
+<div class="source-frame" id="pdf-frame-19" data-pdf-frame="19"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=19">PDF 第 19 页</a></div>
+<p>执行 makeroot(x)、access(y)、splay(y) 后，辅助树表示 x 到 y 的路径。若原树 x、y 直接相邻，应有 y 的左孩子为 x 且 x 没有右孩子（已正确下传翻转）。</p>
+<p>若路径含其他结点，直接切断 y 的整个左子树会删除错误的原树边。</p>
+<p>cut 的前提是存在所指定的原树边。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">复杂度与应用</h2>
+<h3 id="复杂度与实现边界">复杂度与实现边界</h3>
+<div class="source-frame" id="pdf-frame-20" data-pdf-frame="20"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=20">PDF 第 20 页</a></div>
+<p>LCT 的伸展操作具有<a class="term-first" href="2.3.3.2.html" title="对一系列操作的总成本求平均所得的渐近开销，不要求输入随机。">摊还复杂度</a>：<span class="term-explanations"><span class="term-explanation"><strong>摊还复杂度：</strong>对一系列操作的总成本求平均所得的渐近开销，不要求输入随机。 <a class="term-source" href="2.3.3.2.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p><code>access</code>、<code>makeroot</code>、<code>findroot</code>：摊还 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p><code>link</code>、<code>cut</code>、路径查询与路径修改：摊还 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。</p></li>
+<li><p><a class="term-first" href="2.4.1.2.html" title="算法所需存储空间随输入规模增长的趋势。">空间复杂度</a>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>空间复杂度：</strong>算法所需存储空间随输入规模增长的趋势。 <a class="term-source" href="2.4.1.2.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<p><strong>实现检查：</strong></p>
+<ul>
+<li><p>区分辅助树根与实树根。</p></li>
+<li><p>旋转前正确下传所有懒标记。</p></li>
+<li><p>修改左右儿子后维护父指针与聚合值。</p></li>
+<li><p><code>cut</code> 应验证两点确实由一条直接边连接。</p></li>
+<li><p>题目要求的路径信息必须能在辅助树上高效合并。</p></li>
+</ul>
+<h3 id="练习与延伸">练习与延伸</h3>
+<div class="source-frame" id="pdf-frame-21" data-pdf-frame="21"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=21">PDF 第 21 页</a></div>
+<ol>
+<li><p>手工模拟一次 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>c</mi><mi>c</mi><mi>e</mi><mi>s</mi><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">access(x)</annotation></semantics></math>，记录每一步被替换的优选右子树。</p></li>
+<li><p>将路径和维护改为路径最大值，需要怎样修改 <code>pull</code> 和懒标记？</p></li>
+<li><p>为什么 <code>makeroot</code> 必须翻转辅助树中序顺序？</p></li>
+<li><p>设计支持<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>的 LCT：边权应如何映射到结点？<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>阅读 Sleator 与 Tarjan 的动态树数据结构工作，理解优选路径与摊还分析。</p></li>
+</ol>
+<h3 id="洛谷例题p3690">洛谷例题：P3690</h3>
+<div class="source-frame" id="pdf-frame-22" data-pdf-frame="22"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=22">PDF 第 22 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3690">P3690：动态树</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>维护一个森林，支持连接、断开两点间的边，以及查询两点路径上的<a class="term-first" href="1.2.4.6.html" title="对应位不同则为 1、相同则为 0 的运算。">异或</a>和。<span class="term-explanations"><span class="term-explanation"><strong>异或：</strong>对应位不同则为 1、相同则为 0 的运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>知识点应用：</strong>Link-Cut Tree 用辅助 splay 维护 preferred path，通过 access、makeroot、link、cut 和 split 操作动态表示树路径；本题维护路径异或和。</p></li>
+<li><p><strong>解题切入：</strong>通过 makeroot 与 access 暴露整条路径，并在辅助树聚合中将区间和改为按位异或；本讲的 sum/add 代码用于展示聚合与懒标记接口，不能直接作为本题的异或实现。</p></li>
+</ul>
+<div class="extension"><h3 id="extension">LCT 的 access 为什么能够暴露整条路径</h3><p>辅助 Splay 按原树路径从上至下的次序排列节点。access(x) 从 x 开始反复将当前节点 y 旋至其辅助树根，断开其旧右子树作为虚边连接，再把上一轮已暴露的路径接为 y 的右子树。随后沿原树路径父关系继续向上。</p><p>每轮处理后，已构造的辅助路径从当前 y 延伸至 x。到达原树根后，将 x 再 splay 到辅助根，此时整棵辅助树的中序恰为原树根到 x 的路径。makeRoot(x) 在 access 后施加翻转，使路径方向反转，再通过标记下传维护逻辑结构。</p><p>这里普通父指针可同时编码辅助父与路径父；判断辅助根必须检查父节点是否真的把当前节点当成孩子。修改 ch、fa 与聚合值时，应保证每次旋转后 pull，并在 splay 之前按<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>到后代顺序 push。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><div class="worked-example" id="worked-example"><h3>动态森林中的翻转标记与辅助根</h3><div class="problem"><strong>问题</strong><p>LCT 中执行 makeRoot(u) 后再 link(u,v)，为何通常要先判断 findRoot(v) 是否等于 u？</p></div><p><strong>解法与推导。</strong>makeRoot(u) 将所在树的根调整为 u，之后若 v 已在同一连通分量，添加边将形成环，违反动态森林约束。若不连通，可令 u 的路径父指针指向 v。访问辅助 Splay 时，isRoot(x) 判断其是否不是父节点的左右孩子；它与原森林是否有父亲不同。reverse 标记必须在旋转前从辅助根向下传播，保证左右子树表示的路径次序正确。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>路径翻转时为什么要下推标记</h3><p>LCT 的辅助伸展树中序顺序代表一条路径从浅到深的排列。makeRoot 会将暴露路径反转，因此需要交换左右孩子并记录 rev 懒标记。若接下来要旋转某节点，必须先沿其辅助树祖先链自顶向下传播标记，否则孩子的实际方向可能和结构中存储的方向不一致，旋转会破坏路径表示。对于非交换的路径摘要还要同步交换正反向结果。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>辅助 Splay 的父亲指针一定等于原森林父亲吗？</p><details><summary>查看解析</summary><p>不一定，辅助树的边编码首选路径顺序，另有虚边关系。核心操作的复杂度为摊还 O(log n)。</p></details></li><li><p>cut(u,v) 暴露路径后，为何不能无条件删除 v 的整个左子树？</p><details><summary>展开解析</summary><p>只有 u、v 在原树中直接相邻时才可切断对应边；若中间还有节点，直接断开会切错边。应检查暴露后的相邻结构。</p></details></li><li id="guided-practice"><p>连接同一棵树内已有连通的两点会怎样？</p><details><summary>给我一点提示</summary><p>森林不能含环。</p></details><details><summary>看看答案</summary><p>会形成环，应拒绝该 link。</p></details></li><li id="review-practice"><p>如果路径维护<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>拼接，反转后只交换左右孩子够吗？<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>还需使维护的正向、反向摘要同步交换或重新计算。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考资料</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-23" data-pdf-frame="23"><a href="../../pdf/3.2.2.2-%E5%8A%A8%E6%80%81%E6%A0%91%EF%BC%9ALCT.pdf#page=23">PDF 第 23 页</a></div>
+<p><strong>大纲依据</strong></p>
+<ul>
+<li><p>《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》</p></li>
+<li><p>CCF NOI科学委员会全体审定，日期：2025年4月15日。</p></li>
+<li><p>对应位置：2.3.2 数据结构。 知识点：复杂树；难度系数 10；项目编号 3.2.2.2。</p></li>
+</ul>
+<p><strong>说明</strong></p>
+<ul>
+<li><p>本讲义围绕对应知识点独立组织教学内容。</p></li>
+<li><p>术语、算法、代码与例题以本讲正文中的定义和约定为准。</p></li>
+<li><p>参考资料及延伸阅读列于本页或正文相应位置。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="2.3.3.6.html">2.3.3.6 平衡树：AVL、Treap、Splay等</a><a href="3.2.2.1.html">3.2.2.1 树链剖分</a></div></section></article></div><nav><a href="3.2.2.1.html">← 上一讲</a><a href="3.2.2.3.html">下一讲 →</a></nav></main></body></html>

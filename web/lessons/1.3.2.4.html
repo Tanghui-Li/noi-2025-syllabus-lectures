@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二叉树的表示与存储 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.3.2.4-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.3.2.4 · 难度 4</div><h1>二叉树的表示与存储</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">显式存储</a><a href="#chapter-2">隐式位置</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">稀疏二叉树适合直接按完全二叉树<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>保存吗？<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><p>普通二叉树可用两个下标或<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a> l[u]、r[u] 保存孩子，空节点用 0 或 <a class="term-first" href="1.2.11.1.html" title="不指向任何对象或函数的指针值。">nullptr</a> 表示。根可能由输入指定，也可通过标记所有孩子找到唯一无父节点的根。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>nullptr：</strong>不指向任何对象或函数的指针值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">显式存储</h2>
+<h3 id="结点编号不等于位置">结点编号不等于位置</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.3.2.4-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>1 的左孩子为 4，右孩子为 2；4 的右孩子为 3。</p>
+<figure class="lecture-figure"><img src="../figures/1.3.2.4-002.png" alt="结点编号不等于位置" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="两个数组保存链接">两个数组保存链接</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.3.2.4-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">u</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">lc[u]</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">rc[u]</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>0 表示空孩子。若另有结点数据，可以再开<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a> value。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="读入左右孩子并找根">读入左右孩子并找根</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.3.2.4-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; lc(n+1),rc(n+1),indeg(n+1);
+for(int u=1;u&lt;=n;++u){
+    cin&gt;&gt;lc[u]&gt;&gt;rc[u];
+    if(lc[u]) ++indeg[lc[u]];
+    if(rc[u]) ++indeg[rc[u]];
+}
+int root=1;
+while(indeg[root]) ++root;</code></pre></div>
+<p>输入保证为非空二叉树，非根结点均恰作为一次孩子出现。</p>
+<h3 id="根与编号无关">根与编号无关</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.3.2.4-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=5">PDF 第 5 页</a></div>
+<p>三条记录为：1 的孩子均为空，2 的左孩子为 1、右孩子为 3，3 的孩子均为空。</p>
+<p>统计被引用为孩子的次数：1、3 各一次，2 为零，故根是 2。一般输入若保证是一棵树，唯一未被引用的结点就是根。</p>
+<h3 id="结构体形式">结构体形式</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.3.2.4-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct Node {
+    int value;
+    int left=0,right=0;
+};
+vector&lt;Node&gt; t(n+1);</code></pre></div>
+<p>也可采用真实指针；数组下标便于预分配结点池和统一空值。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>l[1]=2,r[1]=3,l[2]=4，其余为空，对应根 1、左右孩子 2、3、节点 2 的左孩子 4。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>可用 lc[u]、rc[u] 保存左右孩子编号，0 表示空。也可用节点<a class="term-first" href="1.2.10.1.html" title="将多个相关字段组织为一种自定义类型的机制。">结构体</a>保存两个指针。<span class="term-explanations"><span class="term-explanation"><strong>结构体：</strong>将多个相关字段组织为一种自定义类型的机制。 <a class="term-source" href="1.2.10.1.html">详见本术语课程</a></span></span></p><p>只有右孩子的长链若按完全二叉树编号，编号会指数增长；显式记录孩子只需 O(n) 空间。</p></div><div data-demo="1.3.2.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">隐式位置</h2>
+<h3 id="为什么一般树不用堆式编号">为什么一般树不用堆式编号？</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.3.2.4-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=7">PDF 第 7 页</a></div>
+<p>将根置于 1，左右孩子置于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>i</mi><mo>,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2i,2i+1</annotation></semantics></math>。四个结点一路向右时，位置为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">1,3,7,15</annotation></semantics></math>；高度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 的树最坏可能需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>h</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{h+1}-1</annotation></semantics></math> 个数组位置。显式链接只需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 空间。完全二叉树没有中间空洞，下一讲介绍其特殊性质。</p>
+<div class="worked-example" id="worked-example"><h3>用空标记序列化二叉树</h3><div class="problem"><strong>问题</strong><p>采用前序遍历，空节点用 # 表示。编码 A B # # C # # 对应什么结构？为什么该表示唯一？</p></div><p><strong>解法与推导。</strong>读取 A 作为根，<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>读取左<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a> B 及其两个空孩子，再读取右子树 C 及其两个空孩子。每次读取非空节点后必须解析两个子树，空标记直接结束，故递归语法唯一确定结构。n 个真实节点有 n−1 条真实边，空孩子数为 2n−(n−1)=n+1。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>用数组下标表示任意二叉树</h3><p>任意二叉树可用 left[u]、right[u] 保存孩子编号，0 表示空节点。相比按完全二叉树位置编号，这种表示只需要与实际节点数成正比的空间。对于长度 n 的单链，位置编号可能指数增长，而显式孩子编号仍只需 O(n) 空间。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么稀疏二叉树不适合直接用 2i、2i+1 的数组编号？</p><details><summary>查看解析</summary><p>长链可能需要指数级下标，孩子数组只需 O(n) 空间。</p></details></li><li><p>只有左孩子的根 A、孩子 B 应怎样编码？</p><details><summary>展开解析</summary><p>A B # # #，最后一个 # 是 A 的空右子树。</p></details></li><li id="guided-practice"><p>只有 parent 数组能区分左右孩子吗？</p><details><summary>给我一点提示</summary><p>一个父节点可能有两个孩子。</p></details><details><summary>看看答案</summary><p>不能，需额外记录顺序。</p></details></li><li id="review-practice"><p>只有右孩子的链使用 1 基位置编号，前三个编号？</p><details><summary>展开解析</summary><p>1、3、7。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.3.2.4-%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E8%A1%A8%E7%A4%BA%E4%B8%8E%E5%AD%98%E5%82%A8.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.3.2.4，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.3.2.3.html">← 上一讲</a><a href="1.3.2.5.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>位集合（bitset） | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.2.2.6 · 难度 5</div><h1>位集合（bitset）</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">用位表示集合</a><a href="#chapter-2">批量状态转移</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">如果一个背包只问哪些重量能够凑出，我们其实只需要为每种重量保存一个开关。<span class="term-first" title="用二进制位表示的固定长度布尔状态集合。">bitset</span> 可以将一整组布尔<a class="term-first" href="2.4.8.3.html" title="用整数位或其他紧凑编码表示多个离散状态分量。">状态压缩</a>，并行完成转移。<span class="term-explanations"><span class="term-explanation"><strong>bitset：</strong>用二进制位表示的固定长度布尔状态集合。</span><span class="term-explanation"><strong>状态压缩：</strong>用整数位或其他紧凑编码表示多个离散状态分量。 <a class="term-source" href="2.4.8.3.html">详见本术语课程</a></span></span></p><p>bitset&lt;N&gt; 表示编译期固定长度的位序列，支持 set、reset、flip、test、count 及按位逻辑和移位。它可利用机器字并行处理布尔状态，常用于可达性和集合运算。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">用位表示集合</h2>
+<h3 id="编号与显示顺序">编号与显示顺序</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">A=\{1,3,5\}</annotation></semantics></math>。第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 位表示元素 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 是否存在；输出<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>从最高位开始。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/2.2.2.6-002.png" alt="编号与显示顺序" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="集合运算">集合运算</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">bitset&lt;8&gt; a,b;
+a.set(1).set(3).set(5);
+b.set(3).set(4);
+cout&lt;&lt;(a&amp;b).count(); // 1
+cout&lt;&lt;(a|b).count(); // 4
+cout&lt;&lt;(a^b).count(); // 3</code></pre></div>
+<p>与、或、<a class="term-first" href="1.2.4.6.html" title="对应位不同则为 1、相同则为 0 的运算。">异或</a>分别表示交、并、对称差。移位丢弃超出固定长度的位。<span class="term-explanations"><span class="term-explanation"><strong>异或：</strong>对应位不同则为 1、相同则为 0 的运算。 <a class="term-source" href="1.2.4.6.html">详见本术语课程</a></span></span></p>
+<h3 id="查询设置清除与翻转">查询、设置、清除与翻转</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">bitset&lt;8&gt; a;
+a.set(3);    // {3}
+a.set(1);    // {1,3}
+a.flip(1);   // {3}
+a.reset(3);  // empty
+cout&lt;&lt;a.none(); // true</code></pre></div>
+<p>set、reset、flip 也可不带<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>，作用于全部位。test 检查指定位置，any、none、all 分别判断是否有位为 1、全为 0、全为 1。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>bitset&lt;8&gt; a(0b10110010),b(0b00111000); (a&amp;b).count()=2。背包可达性可写 bits|=bits&lt;&lt;w。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>初始只有重量 0 可达。物品重 3 时，f&lt;&lt;3 把所有可达重量向右侧数值更大的位置移动 3 格，与 f 作或即得到 {0,3}。再处理重量 5，得到 {0,3,5,8}。</p><p>位集合的操作通常以机器字为单位，比逐位 bool 转移更快。编译时需确定 bitset 的长度；超出有效位宽的位会丢弃，因此要先根据题目容量确定大小。</p></div><div data-demo="2.2.2.6"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">批量状态转移</h2>
+<h3 id="可达重量的递推">可达重量的递推</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf#page=5">PDF 第 5 页</a></div>
+<p>重量集合初始为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">S=\{0\}</annotation></semantics></math>。加入重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> 的物品后，新的可达集合为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>∪</mo><mo stretchy="false" form="prefix">{</mo><mi>x</mi><mo>+</mo><mi>w</mi><mo>:</mo><mi>x</mi><mo>∈</mo><mi>S</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">S\cup\{x+w:x\in S\}</annotation></semantics></math>。位集合的左移正好对应整体平移。</p>
+<h3 id="依次加入-234">依次加入 2、3、4</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf#page=6">PDF 第 6 页</a></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo><mo>→</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo><mo>→</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">}</mo><mo>→</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>9</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\{0\}\to\{0,2\}\to\{0,2,3,5\}\to\{0,2,3,4,5,6,7,9\}.</annotation></semantics></math> 每一步使用更新前的集合，因此每个物品最多选择一次。只关心不超过容量的非负重量时，可截断更高位。</p>
+<h3 id="可达性背包">0/1 可达性背包</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">constexpr int M=1000;
+bitset&lt;M+1&gt; can; can.set(0);
+for(int w:weights) can |= can&lt;&lt;w;
+cout&lt;&lt;can.test(target);</code></pre></div>
+<p>假定重量非负且目标在 0 到 M。通常实现使用机器字批量操作；具体复杂度与库实现有关。</p>
+<h3 id="容量限制下的位移语义">容量限制下的位移语义</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf#page=8">PDF 第 8 页</a></div>
+<p>bitset 长度为 6，代表重量 0 至 5。起始只置位 0，加入重量 4 后可达 0、4；再加入重量 3 后可达 0、3、4。</p>
+<p>超过 5 的位在左移时自动丢弃。对于非负重量，丢弃超容量状态不会影响以后合法状态。</p>
+<div class="worked-example" id="worked-example"><h3>位并行传递可达性</h3><div class="problem"><strong>问题</strong><p>物品重量 2、3、7，各用至多一次，维护 bitset&lt;16&gt; f。依次给出可达重量集合。</p></div><p><strong>解法与推导。</strong>初始 {0}；f|=f&lt;&lt;2 后为 {0,2}；处理 3 得 {0,2,3,5}；处理 7 得 {0,2,3,5,7,9,10,12}。一次移位基于更新前的位集合，代表选择当前物品，再与不选集合合并。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>位集合加速可达性转移</h3><p><a class="term-first" href="1.5.4.1.html" title="所有元素均属于给定集合的集合。">子集</a>和的 f 表示哪些重量可达，处理重量 w 时执行 f |= f&lt;&lt;w。右侧基于旧位集产生结果，所以每件仅被使用一次。若最大容量为 W，底层按机器字并行处理，常见实现的单轮成本约 O(W/字长)，但标准库不规定精确实现复杂度。<span class="term-explanations"><span class="term-explanation"><strong>子集：</strong>所有元素均属于给定集合的集合。 <a class="term-source" href="1.5.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>bits 初始只有第 0 位为 1，依次对重量 3、5 做上述更新，可达哪些重量？</p><details><summary>查看解析</summary><p>0、3、5、8（位宽足够时）。</p></details></li><li><p>若需要统计每个重量对应的方案数，bitset 是否足够？</p><details><summary>展开解析</summary><p>不够，它只保存是否可达，需要整数 <a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 或其他计数结构。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>再加入重量 2 的一件物品，哪些重量可达？</p><details><summary>给我一点提示</summary><p>旧集合与旧集合每项加 2 后的集合取并。</p></details><details><summary>看看答案</summary><p>{0,2,3,5,7,8,10}。</p></details></li><li id="review-practice"><p>已有可达 {0,3}，加入重量 2 后？</p><details><summary>展开解析</summary><p>{0,2,3,5}。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.2.2.6-%E4%BD%8D%E9%9B%86%E5%90%88%EF%BC%88bitset%EF%BC%89.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.2.2.6，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="2.2.2.5.html">← 上一讲</a><a href="2.2.2.7.html">下一讲 →</a></nav></main></body></html>

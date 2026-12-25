@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>同余式 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.5.2.1 · 难度 5</div><h1>同余式</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">概念</a><a href="#chapter-2">性质与推导</a><a href="#chapter-3">应用</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro"><a class="term-first" href="1.5.3.3.html" title="两个整数之差能被给定模数整除的关系。">同余</a>式为什么可以做加减乘法？<span class="term-explanations"><span class="term-explanation"><strong>同余：</strong>两个整数之差能被给定模数整除的关系。 <a class="term-source" href="1.5.3.3.html">详见本术语课程</a></span></span></p><p>a≡b (mod m) 当且仅当 m 整除 a−b。此关系保持加法、减法、乘法；消去公因子时必须考虑与模数的 <a class="term-first" href="1.5.3.5.html" title="同时整除两个整数的最大正整数（另约定 gcd(0,0)=0）。">gcd</a>。剩余类可用 0..m−1 表示。<span class="term-explanations"><span class="term-explanation"><strong>gcd：</strong>同时整除两个整数的最大正整数（另约定 gcd(0,0)=0）。 <a class="term-source" href="1.5.3.5.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">概念</h2>
+<h3 id="定义与记号">定义与记号</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>若 m 为正整数且 m 整除 a−b，则 a 与 b 模 m 同余，记作 a 与 b 在模 m 意义下相等。</p></li>
+<li><p>同余关系是等价关系。</p></li>
+</ul>
+<h3 id="研究对象">研究对象</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=3">PDF 第 3 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 同余把整数按除以固定模数后的余数分类，把无限整数问题转化为有限剩余类上的运算。</p>
+</div>
+<div class="embedded-example"><p class="example-label">示例</p><p>14≡2 (mod 6)，因为差 12 可被 6 整除。3x≡3y (mod 6) 只推出 x≡y (mod 2)。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>a≡b (mod m) 表示 m 整除 a−b。若 a≡b、c≡d，则 (a+c)−(b+d) 和 ac−bd=a(c−d)+d(a−b) 均为 m 的倍数。</p><p>因此计算长乘积可逐次取模。但约去因子需要条件：2x≡2y (mod6) 只能推出 x≡y (mod3)，不能一般推出模 6 相等。</p></div><div data-demo="2.5.2.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">性质与推导</h2>
+<h3 id="性质与公式">性质与公式</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>同余对加、减、乘封闭。</p></li>
+<li><p>乘法可用于快速幂取模；</p></li>
+<li><p>除法不能随意约去因子，需确认该因子与模数<a class="term-first" href="1.5.3.5.html" title="两个整数的最大公约数为 1。">互质</a>或使用<a class="term-first" href="2.5.2.6.html" title="与原元素相乘得到单位元的元素。">逆元</a>。<span class="term-explanations"><span class="term-explanation"><strong>互质：</strong>两个整数的最大公约数为 1。 <a class="term-source" href="1.5.3.5.html">详见本术语课程</a></span><span class="term-explanation"><strong>逆元：</strong>与原元素相乘得到单位元的元素。 <a class="term-source" href="2.5.2.6.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="同余关系的运算法则">同余关系的运算法则</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>a<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≡</mo><annotation encoding="application/x-tex">\equiv</annotation></semantics></math>b (mod m) 表示 m 整除 a-b，m 为正整数。</p></li>
+<li><p>若 a<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≡</mo><annotation encoding="application/x-tex">\equiv</annotation></semantics></math>b 且 c<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≡</mo><annotation encoding="application/x-tex">\equiv</annotation></semantics></math>d，则 a+c<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≡</mo><annotation encoding="application/x-tex">\equiv</annotation></semantics></math>b+d、ac<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≡</mo><annotation encoding="application/x-tex">\equiv</annotation></semantics></math>bd；可对非负整数幂反复使用乘法规则。</p></li>
+<li><p>例如 17<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≡</mo><annotation encoding="application/x-tex">\equiv</annotation></semantics></math>2 (mod 5)，故 17²<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≡</mo><annotation encoding="application/x-tex">\equiv</annotation></semantics></math>4；模意义下的除法需要额外检查可逆性。</p></li>
+</ul>
+<h3 id="计算示例">计算示例</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>计算大整数幂模 m 时，每次乘法后取模；</p></li>
+<li><p>解 ax 与 b 模 m 同余 时，先判断 gcd(a,m) 是否整除 b。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">应用</h2>
+<h3 id="正模数下的快速幂">正模数下的快速幂</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=7">PDF 第 7 页</a></div>
+<p>假设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mi>e</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m&gt;0,e\ge0</annotation></semantics></math>；使用 GCC 的 <code>__int128</code> 承接两个 64 位整数的乘积。</p>
+<div class="code-box"><pre><code class="cpp">long long norm(long long x,long long m){
+  long long r=x%m; return r&lt;0?r+m:r;
+}
+long long qpow(long long a,long long e,long long m){
+  a=norm(a,m); long long r=1%m;
+  for(;e;e&gt;&gt;=1){
+    if(e&amp;1) r=(__int128)r*a%m;
+    a=(__int128)a*a%m;
+  }
+  return r;
+}</code></pre></div>
+<h3 id="条件与边界">条件与边界</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>模数必须为正；</p></li>
+<li><p>模运算中的除法需要逆元；</p></li>
+<li><p>C++ 负数 % 的结果可能为负。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="同余方程的可解条件">同余方程的可解条件</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>一次同余方程 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>x</mi><mo>≡</mo><mi>b</mi><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ax\equiv b\pmod m</annotation></semantics></math> 有解当且仅当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>gcd</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\gcd(a,m)\mid b</annotation></semantics></math>；当最大公因数为 1 时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 在模 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 下存在逆元。</p></li>
+<li><p>例：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>x</mi><mo>≡</mo><mn>8</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>14</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">6x\equiv8\pmod{14}</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>gcd</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>6</mn><mo>,</mo><mn>14</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gcd(6,14)=2</annotation></semantics></math> 且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>∣</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2\mid8</annotation></semantics></math>，可约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>x</mi><mo>≡</mo><mn>4</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>7</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">3x\equiv4\pmod7</annotation></semantics></math>，解得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≡</mo><mn>6</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>7</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x\equiv6\pmod7</annotation></semantics></math>。</p></li>
+<li><p>若约去公因数，模数也要同时约小；解的周期从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 变为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mo>gcd</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m/\gcd(a,m)</annotation></semantics></math>。</p></li>
+</ul>
+<h3 id="同余方程的解集与周期">同余方程的解集与周期</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>方程 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>x</mi><mo>≡</mo><mi>b</mi><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ax\equiv b\pmod m</annotation></semantics></math> 若有解，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mo>gcd</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g=\gcd(a,m)</annotation></semantics></math>，则解按模 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">m/g</annotation></semantics></math> 周期重复；在模 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 的完整剩余系中通常有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 个解。</p></li>
+<li><p>例：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>x</mi><mo>≡</mo><mn>8</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>14</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">6x\equiv8\pmod{14}</annotation></semantics></math> 化为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>x</mi><mo>≡</mo><mn>4</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>7</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">3x\equiv4\pmod7</annotation></semantics></math>，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≡</mo><mn>6</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>7</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x\equiv6\pmod7</annotation></semantics></math>；模 14 下对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>6</mn><mo>,</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">x=6,13</annotation></semantics></math>。</p></li>
+<li><p>求解前先计算 gcd 并判断可解条件；约化后再求逆元，最后恢复原模数下的解集。</p></li>
+</ul>
+<h3 id="同余式何时可以约去公因子">同余式何时可以约去公因子</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=11">PDF 第 11 页</a></div>
+<p>由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>x</mi><mo>≡</mo><mi>a</mi><mi>y</mi><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">ax\equiv ay\pmod m</annotation></semantics></math> 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>∣</mo><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m\mid a(x-y)</annotation></semantics></math>。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mo>gcd</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d=\gcd(a,m)</annotation></semantics></math>，约去 d 后得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≡</mo><mi>y</mi><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mrow><mi>m</mi><mi>/</mi><mi>d</mi></mrow><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x\equiv y\pmod{m/d}</annotation></semantics></math>。</p>
+<p>例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>≡</mo><mn>2</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">2x\equiv2\pmod6</annotation></semantics></math> 等价于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≡</mo><mn>1</mn><mrow><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x\equiv1\pmod3</annotation></semantics></math>，模 6 的解为 1、4。只有 d=1 时才能保持原模数。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="洛谷例题p1082">洛谷例题：P1082</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1082">P1082：同余方程</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求解一元线性同余方程。</p></li>
+<li><p><strong>知识点应用：</strong>将同余方程转化为整数方程，并用<a class="term-first" href="2.5.2.7.html" title="还求整数系数 x,y 使 ax+by=gcd(a,b) 的欧几里得算法。">扩展欧几里得</a>算法求解。<span class="term-explanations"><span class="term-explanation"><strong>扩展欧几里得：</strong>还求整数系数 x,y 使 ax+by=gcd(a,b) 的欧几里得算法。 <a class="term-source" href="2.5.2.7.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>先检查 gcd 是否整除右侧，再求一组解并规范化。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>消去公因子时的模数变化</h3><div class="problem"><strong>问题</strong><p>解 6x≡8 (mod 14)。为什么不能把两侧直接除以 2 而保持模 14？</p></div><p><strong>解法与推导。</strong>原式等价于 14|(6x−8)，除以公因数 2 后得到 7|(3x−4)，即 3x≡4 mod 7。3 的模 7 逆元为 5，x≡20≡6 mod 7。因此模 14 有两个解 6、13。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>若 gcd(c,m)=1 且 ca≡cb (mod m)，能推出什么？</p><details><summary>查看解析</summary><p>a≡b (mod m)，因为 c 存在模逆。</p></details></li><li><p>6x≡9 mod 14 有解吗？</p><details><summary>展开解析</summary><p>没有，因为 gcd(6,14)=2 不整除 9。</p></details></li><li id="guided-practice"><p>求 17² mod5。</p><details><summary>给我一点提示</summary><p>17≡2。</p></details><details><summary>看看答案</summary><p>4。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.5.2.1-%E5%90%8C%E4%BD%99%E5%BC%8F.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.5.2.1，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.5.1.2.html">← 上一讲</a><a href="2.5.2.2.html">下一讲 →</a></nav></main></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>布尔型：bool | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.2.4-%E5%B8%83%E5%B0%94%E5%9E%8B%EF%BC%9Abool.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.2.4 · 难度 1</div><h1>布尔型：bool</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">逻辑状态</a><a href="#chapter-2">条件求值</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">走进一个房间时，灯要么开，要么关。程序里许多条件也只有真与假两种状态，bool 用来保存这种判断结果。</p><p>bool 有 true 和 false 两个值；整数转换为 bool 时，零为 false，非零为 true。比较、逻辑运算返回<span class="term-first" title="仅取 true 与 false 两种逻辑值的值或变量。">布尔值</span>，条件语句根据其真假选择执行路径。<span class="term-explanations"><span class="term-explanation"><strong>布尔值：</strong>仅取 true 与 false 两种逻辑值的值或变量。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">逻辑状态</h2>
+<h3 id="扫描数组时是否已找到-7">扫描数组时是否已找到 7？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.2.4-%E5%B8%83%E5%B0%94%E5%9E%8B%EF%BC%9Abool.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">已读元素</th>
+<th style="text-align: right;">无</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">found</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>布尔类型只有 true、false 两个取值，默认输出 1、0，也可使用 boolalpha 输出文本。</p>
+<h3 id="是否存在与是否全部满足">是否存在与是否全部满足</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.2.4-%E5%B8%83%E5%B0%94%E5%9E%8B%EF%BC%9Abool.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool found=false, allPositive=true;
+for(int x:a){
+    found=found || (x==7);
+    allPositive=allPositive &amp;&amp; (x&gt;0);
+}
+cout&lt;&lt;found&lt;&lt;&#x27; &#x27;&lt;&lt;allPositive;</code></pre></div>
+<p>空<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>中不存在 7；所有元素均为正的全称条件为真。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="空集合的布尔初值">空集合的布尔初值</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.2.4-%E5%B8%83%E5%B0%94%E5%9E%8B%EF%BC%9Abool.pdf#page=4">PDF 第 4 页</a></div>
+<p>判断 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>7</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[2,4,7]</annotation></semantics></math> 是否存在奇数、是否全部偶数。初值为 false、true，处理 7 后为 true、false。</p>
+<p>空数组中没有奇数，但全称命题“全部为偶数”成立，恰与初值一致。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>bool ok=(n%2==0); 当 n=8 时为 true，n=7 时为 false。默认 cout 输出 1 或 0，boolalpha 输出 true 或 false。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>bool ok=(score&gt;=60); 根据分数得到 true 或 false。可以直接 if(ok) 执行后续操作。若要统计及格人数，把每次判断的 bool 值加到整数计数器中即可。</p><p>布尔<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>转换到整数时，false 为 0、true 为 1；反过来整数 0 转为 false，任何非零整数转为 true。因此 bool(-2) 也是 true。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.2.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">条件求值</h2>
+<h3 id="整数与布尔值">整数与布尔值</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.2.4-%E5%B8%83%E5%B0%94%E5%9E%8B%EF%BC%9Abool.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool a=0,b=-3;
+cout&lt;&lt;a&lt;&lt;&#x27; &#x27;&lt;&lt;b&lt;&lt;&#x27;\n&#x27;; // 0 1
+int x=true;           // 1
+if(b) cout&lt;&lt;&quot;yes\n&quot;;</code></pre></div>
+<p>零转为假，非零整数转为真；比较的结果也是布尔值。</p>
+<h3 id="先检查范围再访问">先检查范围再访问</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.2.4-%E5%B8%83%E5%B0%94%E5%9E%8B%EF%BC%9Abool.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">if(i&gt;=0 &amp;&amp; i&lt;n &amp;&amp; a[i]&gt;0)
+    cout&lt;&lt;&quot;valid\n&quot;;</code></pre></div>
+<p>内置逻辑与从左到右<a class="term-first" href="1.2.4.3.html" title="逻辑运算的结果已确定时不再求值右侧操作数。">短路求值</a>。<span class="term-explanations"><span class="term-explanation"><strong>短路求值：</strong>逻辑运算的结果已确定时不再求值右侧操作数。 <a class="term-source" href="1.2.4.3.html">详见本术语课程</a></span></span></p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.2.4-%E5%B8%83%E5%B0%94%E5%9E%8B%EF%BC%9Abool.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 编写程序判断一个整数是否同时为正数、偶数且小于 100。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>用布尔状态描述约束</h3><div class="problem"><strong>问题</strong><p>判断一个整数是否为四位正偶数，并进一步统计数组中满足条件的元<a class="term-first" href="1.5.3.1.html" title="大于 1 且只有 1 和自身两个正因数的整数。">素数</a>量。<span class="term-explanations"><span class="term-explanation"><strong>素数：</strong>大于 1 且只有 1 和自身两个正因数的整数。 <a class="term-source" href="1.5.3.1.html">详见本术语课程</a></span></span></p></div><p><strong>解法与推导。</strong>定义谓词 ok(x)=(1000&lt;=x &amp;&amp; x&lt;=9999 &amp;&amp; x%2==0)。循环将 bool 值累加到 count（true 转为 1、false 转为 0）。条件结构可以拆成多个具名布尔变量，便于测试范围、奇偶性等独立规则。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>用布尔状态表达约束</h3><p>设 bool seen[3]={false,false,false}，处理编号 1、1、2 时，第一次出现才将 seen[x] 置真并增加不同值计数。最终计数为 2。布尔状态尤其适合表达“是否已访问”“是否存在”“是否可达”，比反复比较特殊整数标记更直接。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>bool b=-2; b 的值是什么？</p><details><summary>查看解析</summary><p>true，因为 -2 非零。</p></details></li><li><p>x=-2468 是否满足上述条件？</p><details><summary>展开解析</summary><p>不满足，虽然为偶数，但不在正四位数范围。</p></details></li><li id="guided-practice"><p>bool a=0,b=-3; 表达式 a||b 的值是什么？</p><details><summary>给我一点提示</summary><p>非零整数转换为 true。</p></details><details><summary>看看答案</summary><p>true。</p></details></li><li id="review-practice"><p>把 seen[1] 重置为 false 会改变此前的计数器吗？</p><details><summary>展开解析</summary><p>不会，若二者需一致，必须同步维护计数。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.2.4-%E5%B8%83%E5%B0%94%E5%9E%8B%EF%BC%9Abool.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.2.4，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.2.3.html">← 上一讲</a><a href="1.2.3.1.html">下一讲 →</a></nav></main></body></html>

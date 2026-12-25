@@ -1,0 +1,171 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>虚树 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.2.2.5 · 难度 8</div><h1>虚树</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">虚树模型</a><a href="#chapter-2">构造</a><a href="#chapter-3">应用</a><a href="#practice">练习</a><a href="#chapter-4">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">树上只关心少量关键点时，遍历整棵树可能远比实际需要的工作多。<span class="term-first" title="保留关键点及必要最近公共祖先、压缩无关路径得到的树。">虚树</span>保留这些点的<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>关系，把中间无关节点压缩掉。<span class="term-explanations"><span class="term-explanation"><strong>虚树：</strong>保留关键点及必要最近公共祖先、压缩无关路径得到的树。</span><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p><p>虚树将原树中一组关键节点及必要的 <a class="term-first" href="2.4.7.12.html" title="有根树中两个节点共同祖先中深度最大的节点。">LCA</a> 保留下来，连接它们在原树中的祖先关系，压缩无关路径。将关键点按 <a class="term-first" href="2.4.7.10.html" title="按深度优先遍历的首次访问顺序分配的编号。">DFS 序</a>排序，加入相邻点的 LCA，去重后用栈构造。k 个关键点通常只需 O(k) 个虚树节点。<span class="term-explanations"><span class="term-explanation"><strong>LCA：</strong>有根树中两个节点共同祖先中深度最大的节点。 <a class="term-source" href="2.4.7.12.html">详见本术语课程</a></span><span class="term-explanation"><strong>DFS 序：</strong>按深度优先遍历的首次访问顺序分配的编号。 <a class="term-source" href="2.4.7.10.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">虚树模型</h2>
+<h3 id="只关心少量关键结点">只关心少量关键结点</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=2">PDF 第 2 页</a></div>
+<p>给定一棵有根树，结点数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>。某次询问只涉及其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个<strong>关键结点</strong>，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≪</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k\ll n</annotation></semantics></math>。 如果每次都在原树上遍历相关<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>，代价可能与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 同阶。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p>
+<div class="block">
+<p><span>虚树</span> 虚树是从原树中抽取关键结点及其必要的公共祖先，保留它们之间的祖先关系，并用一条虚边表示原树上一段路径的压缩树。</p>
+</div>
+<p>虚树结点仍然是原树结点；虚边代表原树中的一条路径，不代表原树中新增了一条边。</p>
+<h3 id="先备知识dfs-序与祖先判断">先备知识：DFS 序与祖先判断</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=3">PDF 第 3 页</a></div>
+<p><strong><a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">深度优先搜索</a>序（DFS 序）</strong>是在深度优先遍历中首次访问结点时分配的编号，记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dfn[u]</annotation></semantics></math>。 若 DFS 同时记录子树结束位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mi>u</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">out[u]</annotation></semantics></math>，则 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> 是 </mtext><mspace width="0.333em"></mspace></mrow><mi>v</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> 的祖先</mtext></mrow><mo>⇔</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≤</mo><mi>d</mi><mi>f</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≤</mo><mi>o</mi><mi>u</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">u\text{ 是 }v\text{ 的祖先}\iff
+    dfn[u]\le dfn[v]\le out[u].</annotation></semantics></math> 因为 DFS 会在离开 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 之前完整遍历 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的子树，所以子树对应连续区间。 祖先判断可在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> 时间完成。<span class="term-explanations"><span class="term-explanation"><strong>深度优先搜索：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="先备知识最近公共祖先">先备知识：最近公共祖先</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=4">PDF 第 4 页</a></div>
+<p><strong>最近公共祖先</strong>（Lowest Common Ancestor，LCA）是两个结点共同祖先中深度最大的结点，记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>c</mi><mi>a</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">lca(u,v)</annotation></semantics></math>。 例如，若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 位于根的不同儿子子树中，它们的 LCA 就是根。 构建虚树需要对关键结点求若干次 LCA。 可使用树上<a class="term-first" href="1.4.3.5.html" title="预处理二的幂次对应的操作，再按二进制组合。">倍增</a>或<a class="term-first" href="3.2.2.1.html" title="选重儿子形成重链，将树上路径拆成少量连续编号区间的方法。">树链剖分</a>实现 LCA；本讲假设 LCA 查询为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>倍增：</strong>预处理二的幂次对应的操作，再按二进制组合。 <a class="term-source" href="1.4.3.5.html">详见本术语课程</a></span><span class="term-explanation"><strong>树链剖分：</strong>选重儿子形成重链，将树上路径拆成少量连续编号区间的方法。 <a class="term-source" href="3.2.2.1.html">详见本术语课程</a></span></span></p>
+<h3 id="为什么要加入关键结点的-lca">为什么要加入关键结点的 LCA</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=5">PDF 第 5 页</a></div>
+<p>只保留关键结点，可能无法表达它们在原树上的分叉位置。 例如两个关键结点分属不同子树时，它们的最近公共祖先是连接两侧路径所必需的分叉点。 将按 DFS 序排序后的相邻关键结点的 LCA 加入集合，可以补齐这些分叉点。</p>
+<div class="block">
+<p><span>候选结点集合</span> 原关键结点集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>，加上相邻关键结点的 LCA，再去重，构成虚树的结点集合。</p>
+</div>
+<p>该集合大小不超过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2k-1</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\ge1</annotation></semantics></math>）。</p>
+<h3 id="虚树的关键点闭包">虚树的关键点闭包</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>虚树只保留查询涉及的关键点及其必要的最近公共祖先；按 DFS 序排序关键点，再用栈连接祖先关系。</p></li>
+<li><p>若关键点数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>，加入相邻关键点的 LCA 后，虚树结点数至多约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2k-1</annotation></semantics></math>；因此可把对整棵树的 <a class="term-first" href="1.4.9.1.html" title="定义可复用的子问题状态，通过转移和初值计算答案的方法。">DP</a> 缩减到与关键点数相关的规模。<span class="term-explanations"><span class="term-explanation"><strong>DP：</strong>定义可复用的子问题状态，通过转移和初值计算答案的方法。 <a class="term-source" href="1.4.9.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>虚树<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>通常取原树上父子路径长度或路径信息；边表示一条被压缩的原树路径，不代表原树中存在直接边。<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="为何只需相邻关键点的-lca">为何只需相邻关键点的 LCA</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=7">PDF 第 7 页</a></div>
+<p>任取关键点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math>，设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mo>lca</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u=\operatorname{lca}(a,b)</annotation></semantics></math>。</p>
+<ul>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 为关键点，则已包含在候选集合中。</p></li>
+<li><p>否则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math> 位于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的不同儿子子树中。</p></li>
+<li><p>每个儿子子树在 DFS 序中对应连续区间。从一个含关键点的儿子子树过渡到下一个时，存在一对相邻关键点，其 LCA 正是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>。</p></li>
+</ul>
+<p>故任意关键点对的 LCA 均包含在候选集合中。若题目要求保留原树根，应在排序前加入根。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>根 1 的孩子 2、3，2 的孩子 4、5，关键点为 4、5、3。加入 LCA(4,5)=2 和跨子树 LCA=1，虚树包含 1,2,3,4,5；边可记录原路径长度。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>考虑根 1 的孩子为 2、3，2 的孩子为 4、5，3 的孩子为 6、7。关键点集合为 {4,5,7}。它们按 DFS 序排列为 4、5、7；相邻点的 LCA 为 2、1，加入后得到 {1,2,4,5,7}。虚树边为 1→2、2→4、2→5、1→7，其中 1→7 压缩了两条原边。</p><p>一般先将 k 个关键点按 DFS 序排序，加入相邻点的 LCA，再次排序去重。任意需要保留的分叉点，至少有两个孩子子树包含关键点；DFS 序中这些子树对应连续区间，故在两个相邻区间交界处必出现一对关键点，其 LCA 就是该分叉点。这样最多加入 k−1 个新节点。最后用栈寻找当前节点在保留集合中的最近祖先，连接虚边。</p></div><div data-demo="3.2.2.5"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">构造</h2>
+<h3 id="构建步骤">构建步骤</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=8">PDF 第 8 页</a></div>
+<p>给定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个关键结点：</p>
+<ol>
+<li><p>按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">dfn</annotation></semantics></math> 从小到大排序关键结点。</p></li>
+<li><p>对每一对相邻关键结点求 LCA，将这些 LCA 加入集合。</p></li>
+<li><p>对合并后的集合按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>f</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">dfn</annotation></semantics></math> 排序并去重。</p></li>
+<li><p>用单调栈维护当前结点的祖先链，依次建立虚边。</p></li>
+</ol>
+<p><strong>单调栈</strong>是一种只从栈顶按特定条件弹出元素、并保持栈内关系的栈结构；这里栈中始终保存当前 DFS 序位置对应的祖先链。</p>
+<h3 id="用栈连接虚边">用栈连接虚边</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=9">PDF 第 9 页</a></div>
+<p>按 DFS 序遍历所有候选结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>：</p>
+<ul>
+<li><p>当栈非空且栈顶不是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的祖先时，弹出栈顶。</p></li>
+<li><p>若栈仍非空，连接栈顶与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>，形成一条虚边。</p></li>
+<li><p>将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 入栈。</p></li>
+</ul>
+<p>由于候选结点已经按 DFS 序排列，弹栈后栈顶就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 在候选结点中最近的祖先。 虚边方向通常由祖先指向后代；边权可定义为原树上两端点之间的距离。</p>
+<h3 id="一棵虚树的构造">一棵虚树的构造</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>原树中 1 的孩子是 2、3，2 的孩子是 4、5，3 的孩子是 6、7。关键点为 4、5、7。</p></li>
+<li><p>加入相邻关键点 LCA：4 与 5 的 LCA 是 2，5 与 7 的 LCA 是 1；虚树结点为 1、2、4、5、7。</p></li>
+<li><p>虚边为 1-2、2-4、2-5、1-7，最后一条表示原树的两条边；每条虚边可记录原路径的长度或代价。</p></li>
+</ul>
+<h3 id="c祖先判断与构建框架">C++：祖先判断与构建框架</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="">vector&lt;int&gt; buildVirtualTree(vector&lt;int&gt; key) {
+    sort(key.begin(), key.end(),
+         [](int a,int b){ return dfn[a]&lt;dfn[b]; });
+    key.erase(unique(key.begin(),key.end()),key.end());
+    int k=key.size();
+    vector&lt;int&gt; nodes=key;
+    for(int i=1;i&lt;k;i++)
+        nodes.push_back(lca(key[i-1],key[i]));
+    sort(nodes.begin(),nodes.end(),
+         [](int a,int b){ return dfn[a]&lt;dfn[b]; });
+    nodes.erase(unique(nodes.begin(),nodes.end()),nodes.end());
+    // 接下来用栈连接 nodes 中的结点
+    return nodes;
+}</code></pre></div>
+<p>若关键结点为空，应直接返回空虚树；只有一个关键结点时，虚树只有该结点。</p>
+<h3 id="c用栈建立虚边">C++：用栈建立虚边</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="">vector&lt;pair&lt;int,long long&gt;&gt; vt[N];
+void connectVirtualTree(const vector&lt;int&gt;&amp; nodes) {
+    vector&lt;int&gt; st;
+    for(int x:nodes) {
+        while(!st.empty() &amp;&amp;
+              !(dfn[st.back()]&lt;=dfn[x] &amp;&amp; dfn[x]&lt;=out[st.back()]))
+            st.pop_back();
+        if(!st.empty()) {
+            int p=st.back();
+            vt[p].push_back({x, dist[x]-dist[p]});
+        }
+        st.push_back(x);
+    }
+}</code></pre></div>
+<p>每次询问后需要清空本次虚树使用过的<a class="term-first" href="1.3.4.3.html" title="为每个顶点保存其出边或相邻顶点的列表。">邻接表</a>，或使用时间戳避免清空全部 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个结点。<span class="term-explanations"><span class="term-explanation"><strong>邻接表：</strong>为每个顶点保存其出边或相邻顶点的列表。 <a class="term-source" href="1.3.4.3.html">详见本术语课程</a></span></span></p>
+<h3 id="正确性要点">正确性要点</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>相邻关键结点的 LCA 补入所有必要的分叉位置。</p></li>
+<li><p>按 DFS 序排序后，候选结点的祖先关系具有区间嵌套结构。</p></li>
+<li><p>弹出所有非祖先栈顶后，栈顶就是当前结点在候选集合中的最近祖先。</p></li>
+<li><p>每条虚边连接相邻的候选祖先关系，压缩路径内部不作为虚树结点的结点。</p></li>
+</ul>
+<p>因而虚树保留了关键结点之间的树形连接关系，并且不会引入原树中不存在的分叉。</p>
+<h3 id="复杂度">复杂度</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=14">PDF 第 14 页</a></div>
+<p>设原树有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个结点，本次询问有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 个关键结点，LCA 查询复杂度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>L</mi><mi>C</mi><mi>A</mi></mrow></msub><annotation encoding="application/x-tex">T_{LCA}</annotation></semantics></math>。</p>
+<ul>
+<li><p>排序关键结点：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>log</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k\log k)</annotation></semantics></math>。</p></li>
+<li><p>相邻 LCA：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><msub><mi>T</mi><mrow><mi>L</mi><mi>C</mi><mi>A</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(kT_{LCA})</annotation></semantics></math>。</p></li>
+<li><p>合并、排序和去重候选结点：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>log</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k\log k)</annotation></semantics></math>。</p></li>
+<li><p>栈构建：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k)</annotation></semantics></math>，每个结点最多入栈、出栈一次。</p></li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>log</mo><mi>k</mi><mo>+</mo><mi>k</mi><msub><mi>T</mi><mrow><mi>L</mi><mi>C</mi><mi>A</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>V</mi><mrow><mi>v</mi><mi>i</mi><mi>r</mi><mi>t</mi><mi>u</mi><mi>a</mi><mi>l</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">T=O(k\log k+kT_{LCA}),\qquad |V_{virtual}|=O(k).</annotation></semantics></math> 若 LCA 使用倍增，整体为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>k</mi><mo>log</mo><mi>n</mi><mo>+</mo><mi>k</mi><mo>log</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k\log n+k\log k)</annotation></semantics></math>。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">应用</h2>
+<h3 id="虚边权值">虚边权值</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=15">PDF 第 15 页</a></div>
+<p>若原树边有非负权值，定义根到结点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的距离为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dis[u]</annotation></semantics></math>。 对虚边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>（其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的祖先），其路径长度为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>d</mi><mi>i</mi><mi>s</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mi>d</mi><mi>i</mi><mi>s</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">w(u,v)=dis[v]-dis[u].</annotation></semantics></math> 若原树是无权树，则虚边长度为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><mi>d</mi><mi>e</mi><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">dep[v]-dep[u].</annotation></semantics></math> 虚边可以保留原路径上的距离、边数或其他可沿路径累积的信息；若问题需要路径内部结点信息，应额外设计相应的路径聚合方式。</p>
+<h3 id="虚树上何时使用路径和或最小值">虚树上何时使用路径和或最小值</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=16">PDF 第 16 页</a></div>
+<p>原树路径 u-a-b-v 的边权为 3、8、2。虚边 u-v 代表整条路径：若求两点距离，其权为 13；若要切断这条路径的最小代价，则为 2。</p>
+<p>虚树只压缩拓扑结构，聚合方式仍由原问题的目标决定。</p>
+<h3 id="洛谷例题p2495">洛谷例题：P2495</h3>
+<div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=17">PDF 第 17 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P2495">P2495：消耗战</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>多次给出树上的关键点集合，求切断根到所有关键点路径的最小边权代价。</p></li>
+<li><p><strong>知识点应用：</strong>虚树只保留关键点、它们的必要 LCA 以及根，将原树中与本次询问无关的<a class="term-first" href="2.3.2.1.html" title="查找集合代表时将沿途节点直接连接到代表。">路径压缩</a>。<span class="term-explanations"><span class="term-explanation"><strong>路径压缩：</strong>查找集合代表时将沿途节点直接连接到代表。 <a class="term-source" href="2.3.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>将根加入关键点集合，虚边权取原路径的最小边权，再做树形 DP。</p></li>
+</ul>
+<h3 id="消耗战压缩树上的最小割代价">消耗战：压缩树上的最小割代价</h3>
+<div class="source-frame" id="pdf-frame-18" data-pdf-frame="18"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=18">PDF 第 18 页</a></div>
+<p>对虚边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w(u,v)</annotation></semantics></math> 为原路径的最小边权，可用倍增维护。定义 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(u)</annotation></semantics></math> 为使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 与其虚子树内所有关键点断开的最小代价。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mo>+</mo><mi>∞</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>u</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> 为关键点</mtext></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><munder><mo>∑</mo><mrow><mi>v</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> 为虚儿子</mtext></mrow></mrow></munder><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>F</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">其他情况</mtext><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">F(u)=\begin{cases}
+ +\infty,&amp;u\text{ 为关键点},\\
+ \displaystyle\sum_{v\text{ 为虚儿子}}\min\{w(u,v),F(v)\},&amp;\text{其他情况}.
+ \end{cases}</annotation></semantics></math> 非关键叶子的空和为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>。对每个儿子，或切断对应路径上最便宜的边，或保留路径并在儿子子树内部断开。各儿子路径互不重叠，代价相加；答案为原树根的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> 值。</p>
+<h3 id="典型应用与练习">典型应用与练习</h3>
+<div class="source-frame" id="pdf-frame-19" data-pdf-frame="19"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=19">PDF 第 19 页</a></div>
+<p>虚树常用于：</p>
+<ul>
+<li><p>多次询问，每次只涉及少量特殊点的树形 DP；</p></li>
+<li><p>关键点之间的距离、最小连接代价或路径覆盖问题；</p></li>
+<li><p>需要将原树上的复杂度从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 降到与关键点数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 相关的问题。</p></li>
+</ul>
+<ol>
+<li><p>证明相邻 DFS 序关键点的 LCA 足以补齐虚树分叉点。</p></li>
+<li><p>若边权为正，如何在虚树上计算连接所有关键点的最小子树权值？</p></li>
+<li><p>多次询问时，如何只清空本次涉及的虚树结点？</p></li>
+</ol>
+<div class="worked-example" id="worked-example"><h3>虚树上的关键点距离和</h3><div class="problem"><strong>问题</strong><p>给定原树的一组 k 个关键点，求所有无序关键点对的距离之和。如何在虚树上完成？</p></div><p><strong>解法与推导。</strong>构造含关键点及必要 LCA 的虚树，虚边长度为两端在原树中的深度差（带权树用根距离差）。后序计算每个虚树节点子树内关键点数 cnt。对虚边父→子，恰有 cnt[child]·(k−cnt[child]) 对关键点的路径经过该压缩路径，其贡献为边长乘该数量。对所有虚边求和即得答案。构树约 O(k log k+k·LCA代价)，DP O(k)。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>虚树边长与原树信息</h3><p>虚树只保存关键点及其必要分叉祖先，父子之间可能跨越多条原边。若问题依赖距离，虚边长应为原树两点距离；若依赖路径最小边权，则需用相应路径查询<a class="term-first" href="1.1.8.html" title="正式编译前展开头文件、宏等源代码指令的过程。">预处理</a>摘要。构建虚树并不会自动保留被压缩路径上的全部信息。<span class="term-explanations"><span class="term-explanation"><strong>预处理：</strong>正式编译前展开头文件、宏等源代码指令的过程。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为何加入相邻 DFS 序关键点的 LCA 已足够？</p><details><summary>查看解析</summary><p>每个必要的分叉祖先的不同关键子树在 DFS 序中形成相邻块，块边界的相邻点 LCA 正好产生该祖先。</p></details></li><li><p>虚树节点自身是 LCA 但不在关键点集合中，计数初值应是多少？</p><details><summary>展开解析</summary><p>0；只有真正的关键点初始贡献 1。</p></details></li><li id="guided-practice"><p>上述虚树中若关键点只剩 {4,5}，是否一定要保留原树根 1？</p><details><summary>给我一点提示</summary><p>虚树可以以关键点的共同祖先为根。</p></details><details><summary>看看答案</summary><p>不必，保留 2、4、5 即可；若题目需要到<a class="term-first" href="3.4.1.1.html" title="乘法阶等于模数欧拉函数值的可逆剩余。">原根</a>的路径，再额外加入根。<span class="term-explanations"><span class="term-explanation"><strong>原根：</strong>乘法阶等于模数欧拉函数值的可逆剩余。 <a class="term-source" href="3.4.1.1.html">详见本术语课程</a></span></span></p></details></li><li id="review-practice"><p>虚树一条边跨越原树三条边，能直接把它的长度记为 1 吗？</p><details><summary>展开解析</summary><p>仅当题目统计虚边数；原树距离必须使用真实长度。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考资料</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-20" data-pdf-frame="20"><a href="../../pdf/3.2.2.5-%E8%99%9A%E6%A0%91.pdf#page=20">PDF 第 20 页</a></div>
+<p><strong>大纲依据</strong></p>
+<ul>
+<li><p>《中国全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》</p></li>
+<li><p>CCF NOI科学委员会全体审定，日期：2025年4月15日。</p></li>
+<li><p>对应位置：2.3.2 数据结构。 知识点：复杂树；难度系数 8；项目编号 3.2.2.5。</p></li>
+</ul>
+<p><strong>说明</strong></p>
+<ul>
+<li><p>本讲义围绕对应知识点独立组织教学内容。</p></li>
+<li><p>术语、算法、代码与例题以本讲正文中的定义和约定为准。</p></li>
+<li><p>参考资料及延伸阅读列于本页或正文相应位置。</p></li>
+</ul>
+</section></article></div><nav><a href="3.2.2.4.html">← 上一讲</a><a href="3.2.3.1.html">下一讲 →</a></nav></main></body></html>

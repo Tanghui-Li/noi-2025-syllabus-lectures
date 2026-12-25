@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>高精度整数除以单精度整数的商和余数 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.5.4-%E9%AB%98%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E9%99%A4%E4%BB%A5%E5%8D%95%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E7%9A%84%E5%95%86%E5%92%8C%E4%BD%99%E6%95%B0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.5.4 · 难度 4</div><h1>高精度整数除以单精度整数的商和余数</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">长除法</a><a href="#chapter-2">实现</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">用一个很长的整数除以较小的整数时，我们并不需要先存下整个被除数的数值。只需依次读取数字，并记住上一次的余数。</p><p>从最高位向最低位处理被除数，维护余数 r，读取数字 d 后 t=10r+d，商位 q=t/b，新余数 r=t%b。要求 b&gt;0，t 的类型能容纳 10b。复杂度 O(n)。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">长除法</h2>
+<h3 id="除以-8">1007 除以 8</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.5.4-%E9%AB%98%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E9%99%A4%E4%BB%A5%E5%8D%95%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E7%9A%84%E5%95%86%E5%92%8C%E4%BD%99%E6%95%B0.pdf#page=2">PDF 第 2 页</a></div>
+<p>与加减乘不同，长除法从最高位开始。每次把当前余数乘 10，再加入下一位。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">读入</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">当前数</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">47</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">商位</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">余数</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>去掉商的前导零，得到 125 余 7。</p>
+<h3 id="状态只需要一个余数">状态只需要一个余数</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.5.4-%E9%AB%98%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E9%99%A4%E4%BB%A5%E5%8D%95%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E7%9A%84%E5%95%86%E5%92%8C%E4%BD%99%E6%95%B0.pdf#page=3">PDF 第 3 页</a></div>
+<p>设已处理前缀 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>d</mi><mi>Q</mi><mo>+</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">P=dQ+r</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">0\le r&lt;d</annotation></semantics></math>。加入下一位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>：<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>P</mi><mo>+</mo><mi>x</mi><mo>=</mo><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>10</mn><mi>r</mi><mo>+</mo><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">10P+x=d(10Q)+10r+x.</annotation></semantics></math>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mi>r</mi><mo>+</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>d</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">q=\lfloor(10r+x)/d\rfloor</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>←</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mi>r</mi><mo>+</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>d</mi></mrow></mrow><annotation encoding="application/x-tex">r\gets(10r+x)\bmod d</annotation></semantics></math>。因为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>r</mi><mo>+</mo><mi>x</mi><mo>&lt;</mo><mn>10</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">10r+x&lt;10d</annotation></semantics></math>，商位一定在 0 到 9 之间。</p>
+<h3 id="商中间出现零也必须保留">商中间出现零也必须保留</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.5.4-%E9%AB%98%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E9%99%A4%E4%BB%A5%E5%8D%95%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E7%9A%84%E5%95%86%E5%92%8C%E4%BD%99%E6%95%B0.pdf#page=4">PDF 第 4 页</a></div>
+<p>手算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10007</mn><mo>÷</mo><mn>97</mn></mrow><annotation encoding="application/x-tex">10007\div97</annotation></semantics></math>，依次读入各位，记录本轮的新余量、商位和余数。</p>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">输入位</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>r</mi><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">10r+x</annotation></semantics></math></th>
+<th style="text-align: right;">商位</th>
+<th style="text-align: right;">新余数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">7</td>
+<td style="text-align: right;">307</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">16</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>删去商的前导零得 103，余 16；中间的 0 必须保留。核对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>97</mn><mo>⋅</mo><mn>103</mn><mo>+</mo><mn>16</mn><mo>=</mo><mn>10007</mn></mrow><annotation encoding="application/x-tex">97\cdot103+16=10007</annotation></semantics></math>。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>1234÷12：读 1 得商 0 余 1，读 2 得 1 余 0，读 3 得 0 余 3，读 4 得 2 余 10，商 102。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>以 123456÷13 为例。从左往右读入，每次令 t=10r+d，其中 r 是前一步余数，d 是新数字。六步得到 (商位,余数) 为 (0,1)、(0,12)、(9,6)、(4,12)、(9,8)、(6,8)。去掉商的前导零，得到商 9496、余 8，核验 9496×13+8=123456。</p><p>长除法成立的理由是：若已读前缀 P=bQ+r，读入 d 后的新前缀为 10P+d=b(10Q)+(10r+d)。对括号内的数进行整数除法，就可得到新商 Q&#x27;=10Q+floor((10r+d)/b) 和新余数。由于 r&lt;b，新商位一定在 0..9。要求除数 b&gt;0，并且 10r+d 不发生类型溢出。</p></div><div data-demo="1.4.5.4"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现</h2>
+<h3 id="商与余数正-int-除数">商与余数（正 int 除数）</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.5.4-%E9%AB%98%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E9%99%A4%E4%BB%A5%E5%8D%95%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E7%9A%84%E5%95%86%E5%92%8C%E4%BD%99%E6%95%B0.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">pair&lt;string,int&gt; divide(const string&amp; a,int d){
+    long long r=0; string q;
+    for(char ch:a){
+        long long t=10*r+ch-&#x27;0&#x27;;
+        q+=char(&#x27;0&#x27;+t/d); r=t%d;
+    }
+    auto p=q.find_first_not_of(&#x27;0&#x27;);
+    if(p==string::npos) q=&quot;0&quot;;
+    else q=q.substr(p);
+    return {q,(int)r};
+}</code></pre></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d&gt;0</annotation></semantics></math>，使用 long long 保存中间值；若除数本身为 long long，则需重新检查 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>r</mi><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">10r+x</annotation></semantics></math> 的范围。</p>
+<h3 id="复杂度与应用">复杂度与应用</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.5.4-%E9%AB%98%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E9%99%A4%E4%BB%A5%E5%8D%95%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E7%9A%84%E5%95%86%E5%92%8C%E4%BD%99%E6%95%B0.pdf#page=6">PDF 第 6 页</a></div>
+<p>每读一位只做常数次单精度运算，时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，保存商需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。若只求余数，只保留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 即可。因 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">0\le r&lt;d</annotation></semantics></math> 且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 是正 int，临时量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>r</mi><mo>+</mo><mi>x</mi><mo>&lt;</mo><mn>10</mn><mi>d</mi></mrow><annotation encoding="application/x-tex">10r+x&lt;10d</annotation></semantics></math>，所以使用 long long 计算中间值。<a href="https://www.luogu.com.cn/problem/P1480">P1480 A/B Problem</a>：输出 divide 返回的商。练习：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">0/7</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">15/20</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>123456</mn><mi>/</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">123456/1</annotation></semantics></math>。</p>
+<div class="worked-example" id="worked-example"><h3>长除法的循环不变量</h3><div class="problem"><strong>问题</strong><p>求 98765 除以 97 的商和余数，逐位维护 r。</p></div><p><strong>解法与推导。</strong>读 9 得 q=0,r=9；读 8 得 q=1,r=1；读 7 得 q=0,r=17；读 6 得 q=1,r=79；读 5 得 q=8,r=19。去前导零，商 1018、余 19；97×1018+19=98765。每个前缀均满足 prefix=b×quotient+r 且 0≤r&lt;b。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>边读边求余数</h3><p>如果只需要大整数模 b 的余数，可以省去商<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>，依次执行 r=(10r+d)%b。例如 12345 mod 7，从 0 得余数 1,5,4,2,4。循环结束即最终余数，额外空间 O(1)。除数必须为正，乘加需避免溢出。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>1000÷7 的商和余数？</p><details><summary>查看解析</summary><p>142 余 6。</p></details></li><li><p>为什么每个新商位不会超过 9？</p><details><summary>展开解析</summary><p>读取前 r&lt;b，故 10r+d&lt;10b，商位必在 0..9。</p></details></li><li id="guided-practice"><p>用逐位除法计算 10001÷100。</p><details><summary>给我一点提示</summary><p>每次新余数都小于 100。</p></details><details><summary>看看答案</summary><p>商 100，余数 1。</p></details></li><li id="review-practice"><p>1000000000000 mod 9？</p><details><summary>展开解析</summary><p>1，因为 10≡1 mod9。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.5.4-%E9%AB%98%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E9%99%A4%E4%BB%A5%E5%8D%95%E7%B2%BE%E5%BA%A6%E6%95%B4%E6%95%B0%E7%9A%84%E5%95%86%E5%92%8C%E4%BD%99%E6%95%B0.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.5.4，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.5.3.html">← 上一讲</a><a href="1.4.6.1.html">下一讲 →</a></nav></main></body></html>

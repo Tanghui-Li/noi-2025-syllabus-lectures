@@ -1,0 +1,83 @@
+:root{color-scheme:light;--bg:#f2f6f5;--paper:#fff;--ink:#18312d;--muted:#526a65;--accent:#146858;--line:#d7e4df;--soft:#eaf5f0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 system-ui,-apple-system,"Microsoft YaHei",sans-serif}header{background:#103c3b;color:white;padding:15px max(20px,calc((100vw - 960px)/2));display:flex;justify-content:space-between;gap:12px}header a{color:#e1f5ee;text-decoration:none}main{max-width:960px;margin:auto;padding:36px 20px 60px}.eyebrow{color:var(--accent);font-weight:700;font-size:14px}h1{font-size:clamp(26px,4.5vw,42px);line-height:1.35;margin:12px 0 28px;overflow-wrap:anywhere}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:22px 27px}h2{font-size:21px;margin:0 0 10px;color:var(--accent)}p{margin:9px 0;overflow-wrap:anywhere}a{color:var(--accent)}details{margin-top:12px;background:var(--soft);padding:10px 15px;border-radius:8px}summary{cursor:pointer;font-weight:600}nav{display:flex;justify-content:space-between;margin-top:30px}button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--accent);color:white;padding:6px 13px;border-radius:6px;cursor:pointer}button:disabled{opacity:.45;cursor:default}input,select{max-width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}.demo{margin-top:20px;padding:16px;background:var(--soft);border-radius:10px}.demo h3{font-size:16px;margin:0 0 12px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cells{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}.cell{min-width:42px;text-align:center;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);font-variant-numeric:tabular-nums}.cell.hot{background:var(--accent);color:#fff}.cell small{display:block;font-size:11px;opacity:.7}.result{font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}.bars{display:flex;gap:8px;align-items:flex-end;height:175px;margin:15px 0}.bar{flex:1;min-width:0;background:var(--accent);color:white;text-align:center;border-radius:5px 5px 0 0;display:flex;justify-content:center;align-items:flex-start;font-size:13px;padding-top:4px}.bar.hot{background:#b86c23}svg{width:100%;max-height:330px;display:block;margin:12px 0}svg text{fill:var(--ink);font-size:14px}svg line,svg path{stroke:var(--muted);stroke-width:2;fill:none}svg circle{fill:var(--paper);stroke:var(--accent);stroke-width:2}svg circle.hot{fill:#e3b55b}pre{overflow:auto;background:var(--soft);padding:14px;border-radius:8px;font:14px/1.6 monospace}@media(max-width:600px){main{padding:22px 12px}section{padding:16px}header{font-size:14px}}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121d1c;--paper:#1e2d2a;--ink:#e1eeea;--muted:#afc8c0;--accent:#93d8bf;--line:#3a5049;--soft:#263d35}button,.cell.hot,.bar{color:#102e25}}
+.deep{padding:28px 32px}.chapter-index{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:12px 0 30px;padding:12px;border-radius:8px;background:var(--soft)}.chapter-index a{font-size:14px;padding:3px 9px;text-decoration:none;border:1px solid var(--line);border-radius:5px}.reading h2.chapter{font-size:25px;border-bottom:2px solid var(--line);padding-bottom:9px;margin:34px 0 18px;scroll-margin-top:20px}.reading h3{font-size:19px;margin:25px 0 10px;line-height:1.5}.reading ul,.reading ol{padding-left:1.6em}.reading li+li{margin-top:6px}.reading math[display=block]{display:block;overflow-x:auto;margin:16px 0;padding:6px 0}.table-scroll{max-width:100%;overflow:auto;margin:16px 0}table{border-collapse:collapse;font-size:15px;width:max-content;max-width:100%}th,td{border:1px solid var(--line);padding:8px 12px}th{background:var(--soft)}.reading .block,.reading .alertblock,.reading .exampleblock{border-left:3px solid var(--accent);background:var(--soft);padding:10px 15px;margin:12px 0}.reading .block p>span:first-child{font-weight:700}.code-box{position:relative}.code-box pre{padding-top:38px;white-space:pre;tab-size:2}.copy-code{position:absolute;right:8px;top:8px;font-size:12px}.lecture-figure{margin:18px 0}.lecture-figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}.lecture-figure figcaption,.figure-note{font-size:13px;color:var(--muted)}.demo button:focus-visible,.chapter-index a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}@media(max-width:600px){.deep{padding:16px}.reading h2.chapter{font-size:22px}}@media print{header,nav,.controls,.copy-code{display:none}section{border:0;padding:0}.reading h2,.reading h3{break-after:avoid}body{background:white;color:black}}
+
+.demo-help{color:var(--muted);font-size:14px;line-height:1.6}.highlight-cell{background:#efcc8c!important;color:#19352c}.grid-button,.obstacle{min-width:42px;min-height:42px}.obstacle{background:#536661;color:white}.demo label{font-size:14px;display:flex;gap:5px;align-items:center}.demo label input{max-width:160px}.demo .table-scroll{max-height:400px;overflow:auto}
+
+.lesson-nav{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;margin:0 0 24px;font-size:14px}.lesson-nav a{padding:6px 12px;background:var(--paper);border:1px solid var(--line);border-radius:7px;text-decoration:none}.supplement{padding:26px 32px;scroll-margin-top:12px}.supplement h3{font-size:20px;margin:24px 0 8px}.supplement h4{font-size:16px;margin:18px 0 8px}.problem{padding:14px 18px;background:var(--soft);border-left:4px solid var(--accent);border-radius:5px}.problem p{margin:4px 0}.sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sample-grid>div{min-width:0}.sample-grid pre{margin:7px 0}.supplement details{margin:14px 0}.supplement .reading{margin-top:12px}@media(max-width:600px){.supplement{padding:16px}.sample-grid{grid-template-columns:1fr}}
+
+/* Continuous textbook layout: the chapter, not the source of its content,
+   determines placement. */
+.lesson-main{max-width:1250px;padding:34px 24px 70px}
+.lesson-main h1{margin-bottom:22px}
+.lesson-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:25px;align-items:start}
+.article-toc{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0;padding:12px 12px 16px;border-left:2px solid var(--line);font-size:14px;line-height:1.55}
+.article-toc strong{margin:0 0 8px 7px;color:var(--muted)}
+.article-toc a{padding:6px 9px;border-radius:5px;text-decoration:none;overflow-wrap:anywhere}
+.article-toc a:hover,.article-toc a:focus-visible{background:var(--soft)}
+.textbook{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:26px clamp(18px,3.8vw,46px) 38px}
+.textbook .lead{font-size:17px;line-height:1.85;color:var(--muted);margin:0 0 24px}
+.textbook .lead p:first-child{margin-top:0}
+.textbook .lesson-chapter{background:none;border:0;border-radius:0;margin:0;padding:0}
+.textbook .chapter{scroll-margin-top:20px}
+.textbook .lesson-chapter:first-of-type>.chapter{margin-top:18px}
+.textbook h3{scroll-margin-top:20px}
+.textbook h4{font-size:16px;margin:20px 0 8px}
+.textbook .embedded-example{margin:20px 0 24px;padding:12px 17px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 7px 7px 0}
+.textbook .embedded-example>.example-label{font-weight:650;font-size:14px;color:var(--accent);margin:0 0 4px}
+.textbook .embedded-example .demo{background:var(--paper);border:1px solid var(--line);margin:14px 0 4px}
+.textbook .extension,.textbook .worked-example,.textbook .program-example{margin-top:26px}
+.textbook .worked-example .problem{margin:10px 0 14px}
+.textbook .exercise-list{padding-left:1.8em}
+.textbook .exercise-list>li{margin-bottom:16px}
+.textbook .exercise-list details{margin:9px 0 0}
+.textbook .related-links{display:flex;flex-direction:column;gap:7px;font-size:15px}
+.textbook .sample-grid pre{padding:12px;min-height:52px}
+.textbook .demo h3{margin-top:0}
+.textbook .demo .table-scroll table{min-width:100%;width:max-content}
+.textbook .demo .cell small{overflow-wrap:anywhere}
+@media(max-width:900px){.lesson-layout{grid-template-columns:1fr;gap:14px}.article-toc{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--paper)}.article-toc strong{width:100%;margin:0 0 4px 8px}.article-toc a{padding:4px 8px}.lesson-main{padding:22px 12px 50px}}
+@media(max-width:600px){.textbook{padding:18px 15px 28px}.textbook .embedded-example{padding:10px 12px}.textbook h2.chapter{font-size:22px}}
+@media print{.lesson-layout{display:block}.textbook{border:0;padding:0}.article-toc{display:none}.textbook .embedded-example{background:none}}
+
+/* A question opens the explanation; examples and exercises stay in their
+   original textbook chapters. */
+.textbook .lead{color:var(--ink);line-height:1.9}
+.textbook .opening-question{font-size:1.06em;line-height:1.8;margin-bottom:14px;font-weight:550}
+.textbook .guided-example{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.textbook .guided-example .example-label{font-weight:650;color:var(--accent);font-size:14px;margin:0 0 6px}
+.textbook p{line-height:1.85;margin:10px 0}
+.textbook .exercise-list>li{margin-bottom:20px;padding-left:3px}
+.textbook .exercise-list details summary{font-size:14px;color:var(--accent)}
+.textbook .exercise-list details[open] summary{margin-bottom:6px}
+.textbook .exercise-list details p{margin:6px 0}
+
+/* Short visible definitions accompany the first prose occurrence only. */
+.textbook .term-first{color:inherit;text-decoration:none;border-bottom:1px dotted var(--accent)}
+.textbook a.term-first{color:var(--accent);text-decoration:none}
+.textbook a.term-first:hover,.textbook a.term-first:focus-visible{text-decoration:underline}
+.textbook .term-explanations{display:block;margin:7px 0 12px;padding:6px 0 6px 12px;border-left:2px solid var(--line);font-size:.86rem;line-height:1.65;color:var(--muted);font-weight:400}
+.textbook .term-explanation{display:block;margin:3px 0}
+.textbook .term-explanation strong{font-weight:600;color:var(--ink)}
+.textbook .term-source{font-size:.82em;white-space:nowrap}
+
+.textbook #review-example{margin:24px 0 18px;padding-top:8px;border-top:1px solid var(--line)}
+.textbook #review-example h3{margin-top:12px}
+
+/* Compact links back to the corresponding PDF page; never replace native prose. */
+.textbook .source-frame{font-size:.76rem;line-height:1.25;margin:-5px 0 12px;text-align:right}
+.textbook .source-frame a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+.textbook .source-frame a:hover{text-decoration:underline}
+.textbook .math-unit h3{margin-top:22px}
+.textbook .math-unit math[display=block]{display:block;max-width:100%;overflow-x:auto;margin:18px auto}
+.textbook .math-unit pre{overflow:auto;padding:14px;border:1px solid var(--line);border-radius:7px;background:var(--soft);font-size:.88rem;line-height:1.5}
+.textbook .math-unit figure{max-width:100%;margin:18px auto;text-align:center}
+.textbook .math-unit svg{max-width:100%;height:auto}
+
+/* Reading tools and accessible mathematical experiments. */
+.reading-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 18px;font-size:.85rem;color:var(--muted)}
+.reading-tools button{background:var(--paper);color:var(--accent);border:1px solid var(--line);font-size:inherit}
+.pdf-links-hidden .source-frame{display:none}
+.math-lab svg{width:100%;max-width:560px;height:auto;display:block;margin:12px auto}
+.math-lab .controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.math-lab input[type=range]{width:116px;accent-color:var(--accent);padding:0}
+.math-lab output{min-width:2.5ch;text-align:right;font-variant-numeric:tabular-nums}

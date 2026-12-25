@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深度优先遍历 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.8.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.8.1 · 难度 4</div><h1>深度优先遍历</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">从搜索到遍历</a><a href="#chapter-2">性质</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">遍历一般图时为什么要记录访问标记？</p><p>图的 <a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 从某顶点出发标记已访问，<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>遍历未访问邻居。对不连通图需从每个未访问顶点启动 DFS。<a class="term-first" href="1.3.4.3.html" title="为每个顶点保存其出边或相邻顶点的列表。">邻接表</a>实现时间 O(n+m)。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>邻接表：</strong>为每个顶点保存其出边或相邻顶点的列表。 <a class="term-source" href="1.3.4.3.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">从搜索到遍历</h2>
+<h3 id="遍历整张图">遍历整张图</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.8.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=2">PDF 第 2 页</a></div>
+<p>深度优先搜索可以为寻找解而提前停止；本讲要求每个顶点访问一次。设无向边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>,</mo><mn>13</mn><mo>,</mo><mn>23</mn><mo>,</mo><mn>34</mn></mrow><annotation encoding="application/x-tex">12,13,23,34</annotation></semantics></math>，顶点 5 孤立，邻居按编号递增<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p>
+<div class="center">
+
+</div>
+<p>由 1 开始先走到 2，再到 3、4，最后另从 5 启动。</p>
+<figure class="lecture-figure"><img src="../figures/1.4.8.1-002.png" alt="遍历整张图" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="完整遍历与时间戳">完整遍历与时间戳</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.8.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=3">PDF 第 3 页</a></div>
+<div class="code-box"><pre><code class="cpp">int timer=0;
+void dfs(int u){
+    tin[u]=++timer;
+    for(int v:g[u]) if(!tin[v]){
+        parent[v]=u; dfs(v);
+    }
+    tout[u]=++timer;
+}
+for(int u=1;u&lt;=n;++u)
+    if(!tin[u]) dfs(u);</code></pre></div>
+<p>首次进入记录 tin，所有邻接项处理完毕记录 tout。<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>初始化为 0。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="调用区间嵌套">调用区间嵌套</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.8.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">结点</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">tin</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">tout</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>DFS 树中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>当且仅当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>t</mi><mi>i</mi><msub><mi>n</mi><mi>v</mi></msub><mo>,</mo><mi>t</mi><mi>o</mi><mi>u</mi><msub><mi>t</mi><mi>v</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>⊆</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>t</mi><mi>i</mi><msub><mi>n</mi><mi>u</mi></msub><mo>,</mo><mi>t</mi><mi>o</mi><mi>u</mi><msub><mi>t</mi><mi>u</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">[tin_v,tout_v]\subseteq[tin_u,tout_u]</annotation></semantics></math>。非祖先的两次递归调用区间不相交。<span class="term-explanations"><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p>
+<h3 id="用时间区间判断祖先">用时间区间判断祖先</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.8.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=5">PDF 第 5 页</a></div>
+<p>有向 DFS 树中，发现/完成时间为 u:(2,7)，v:(3,4)，w:(5,6)。v、w 的时间区间都包含于 u 的区间，但彼此不包含。</p>
+<p>DFS 树中祖先的发现与完成区间包含后代区间，互不为祖先的结点区间相离。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>图边 1–2、1–3、2–4，邻居升序时从 1 访问顺序为 1,2,4,3。递归返回时可以计算<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>信息。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>图边 1–2、1–3、2–4、3–4，按升序邻居 DFS 可得 1,2,4,3。进入节点立即标记，遇到已访问点跳过。</p><p>非连通图可从每个未访问点启动遍历得到森林。邻接表总成本 O(n+m)；深链可使用显式栈。</p></div><div data-demo="1.4.8.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">性质</h2>
+<h3 id="树边与非树边">树边与非树边</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.8.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=6">PDF 第 6 页</a></div>
+<p>第一次发现结点的边为树边，形成 DFS 森林。在无向简单图中，非树边只连接 DFS 树中的祖先与后代：若连接两个不相交的递归分支，先处理的一支就会发现另一支。该性质将用于<a class="term-first" href="2.4.7.9.html" title="删除后使无向图连通分量数增加的顶点。">割点</a>和桥。<span class="term-explanations"><span class="term-explanation"><strong>割点：</strong>删除后使无向图连通分量数增加的顶点。 <a class="term-source" href="2.4.7.9.html">详见本术语课程</a></span></span></p>
+<h3 id="复杂度与实现选择">复杂度与实现选择</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.8.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=7">PDF 第 7 页</a></div>
+<p>每个顶点进入一次，每个邻接项扫描一次，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>；递归栈最坏 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。显式栈若要保留完全相同的进入与退出次序，须保存每个调用的下一条待扫描边。</p>
+<div class="worked-example" id="worked-example"><h3>DFS 森林与连通块计数</h3><div class="problem"><strong>问题</strong><p><a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a> n=6，边 1–2、2–3、4–5。按顶点编号扫描，每遇未访问点执行 DFS。得到哪些连通块？<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div><p><strong>解法与推导。</strong>第一次从 1 访问 1,2,3；第二次从 4 访问 4,5；最后 6 单独成块。因此连通块数为 3，DFS 森林有三棵树。每个点访问一次，双向边记录检查两次，复杂度 O(n+m)。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>遍历森林与递归深度</h3><p>从一个顶点开始 DFS 只能访问其可达区域。要遍历整个无向图，可依次检查所有顶点，每遇到未访问点便启动一次 DFS，每次启动对应一个连通分量。邻接表实现总时间 O(n+m)，递归深度最坏 O(n)，长链可改用显式栈。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>存在环时如何避免无限递归？</p><details><summary>查看解析</summary><p>进入顶点立即标记 visited，之后不再递归进入已访问顶点。</p></details></li><li><p>若图是<a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>，按相同方式的 DFS 启动次数是否等于<a class="term-first" href="2.3.4.5.html" title="有向图中任意两点相互可达的极大顶点集合。">强连通分量</a>数？<span class="term-explanations"><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>强连通分量：</strong>有向图中任意两点相互可达的极大顶点集合。 <a class="term-source" href="2.3.4.5.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>不保证，单向可达可能跨越不同 SCC，需专门的 SCC 算法。</p></details></li><li id="guided-practice"><p>只跳过父节点为何不够？</p><details><summary>给我一点提示</summary><p>图可能有环。</p></details><details><summary>看看答案</summary><p>非树边可能进入其他已访问点。</p></details></li><li id="review-practice"><p>三个孤立点需要启动几次 DFS？</p><details><summary>展开解析</summary><p>3 次。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.8.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.8.1，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.7.2.html">← 上一讲</a><a href="1.4.8.2.html">下一讲 →</a></nav></main></body></html>

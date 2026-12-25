@@ -1,0 +1,164 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最小生成树：Prim和Kruskal等算法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.1 · 难度 6</div><h1>最小生成树：Prim和Kruskal等算法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">生成树与割</a><a href="#chapter-2">Kruskal</a><a href="#chapter-3">Prim</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">要让所有村庄通过道路相连，同时尽量少花修路费用。只要网络连通，就不必保留多余的环，目标自然变成<span class="term-first" title="连通无向带权图中连接全部顶点且总边权最小的树。">最小生成树</span>。<span class="term-explanations"><span class="term-explanation"><strong>最小生成树：</strong>连通无向带权图中连接全部顶点且总边权最小的树。</span></span></p><p>最小生成树是在连通无向带权图中选 n−1 条边连通全部顶点且权值和最小。Kruskal 按权升序加不成环的边；Prim 从当前树选择最轻跨<a class="term-first" href="2.4.7.9.html" title="删除后使无向图连通分量数增加的边。">割边</a>。割性质保证安全选择。<span class="term-explanations"><span class="term-explanation"><strong>割边：</strong>删除后使无向图连通分量数增加的边。 <a class="term-source" href="2.4.7.9.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">生成树与割</h2>
+<h3 id="在五个顶点间建设道路">在五个顶点间建设道路</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>使所有顶点连通，并使选中道路的总权最小。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.1-002.png" alt="在五个顶点间建设道路" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="问题与基本概念">问题与基本概念</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>生成树是连通<a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>的极小连通子图，含 n−1 条边。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>MST 是总权值最小的生成树。</p></li>
+</ul>
+<h3 id="割性质与-kruskal">割性质与 Kruskal</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>把顶点划成两个非空集合称为割；连接两侧的边称为跨割边。</p></li>
+<li><p>最小权跨割边可被纳入某棵最小生成树：若原最优树不含它，加入形成环，再移除环上另一跨割边，权值不会增大。</p></li>
+<li><p>Kruskal 按权排序并用<a class="term-first" href="2.3.2.1.html" title="维护不相交集合的合并与代表查询的数据结构。">并查集</a>判断连通；Prim 每次选连接已选点集与未选点集的最小权边。<span class="term-explanations"><span class="term-explanation"><strong>并查集：</strong>维护不相交集合的合并与代表查询的数据结构。 <a class="term-source" href="2.3.2.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>边 AB=1、BC=2、AC=4、CD=3、BD=5，Kruskal 选择 AB、BC、CD，总权 6。排序加并查集 O(m log m)。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>四点环<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>依次 1、2、3、4，另有对角线权 10。Kruskal 从小到大考虑边，前 3 条已经连通所有顶点，权和 6；其余边无需加入。<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p><p>并查集检测加入某条边是否形成环。Prim 则从一个连通块出发，每次选择连接外部节点的最小边。两种算法都可由割性质证明。</p></div><div data-demo="2.4.7.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">Kruskal</h2>
+<h3 id="按边权扫描">按边权扫描</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">边</th>
+<th style="text-align: center;">权重</th>
+<th style="text-align: center;">操作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1–2</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">合并</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3–4</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">合并</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2–3</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">合并</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4–5</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">合并</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>已选四条边，形成总权为 6 的生成树。并查集保存已选森林的连通分量。</p>
+<h3 id="kruskal-的交换论证">Kruskal 的交换论证</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<p>设已选边形成森林 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>，并且存在某棵最小生成树 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> 包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>。取下一条连接不同分量的最<a class="term-first" href="3.2.2.1.html" title="最大子树儿子为重儿子，连续重边组成重链，其余父子边为轻边。">轻边</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">e=(u,v)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>轻边：</strong>最大子树儿子为重儿子，连续重边组成重链，其余父子边为轻边。 <a class="term-source" href="3.2.2.1.html">详见本术语课程</a></span></span></p>
+<ul>
+<li><p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>∈</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">e\in T</annotation></semantics></math>，直接保留不变量。</p></li>
+<li><p>否则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>+</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">T+e</annotation></semantics></math> 出现唯一环；该环上存在一条跨越 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> 两个分量、且不属于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> 的边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>。</p></li>
+<li><p>由于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> 是当前最轻可选边，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w(e)\le w(f)</annotation></semantics></math>。用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> 替换 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> 仍为生成树，总权不增加。</p></li>
+</ul>
+<p>归纳至选满 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 条边，即得到最小生成树。</p>
+<h3 id="如何处理不连通图与重权边">如何处理不连通图与重权边</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<p>顶点 1、2 之间有权 1 的边，3、4 之间有权 2 的边，无跨分量边。Kruskal 选择两条边后结束，得到最小生成森林。</p>
+<p>连通 n 点图的生成树必须有 n-1 条边；若选边数不足，原图不连通。相同权边的顺序可改变生成树，但最优权和不变。</p>
+<h3 id="kruskal边排序与合并">Kruskal：边排序与合并</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">// edges contains (w,u,v), sorted by weight
+sort(edges.begin(),edges.end());
+long long ans=0; int cnt=0;
+for(auto [w,u,v]:edges){
+  int x=find(u),y=find(v);
+  if(x==y) continue;
+  unite(x,y); ans+=w; ++cnt;
+  if(cnt==n-1) break;
+}
+// cnt &lt; n-1 means graph disconnected</code></pre></div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">Prim</h2>
+<h3 id="从顶点-1-扩展">从顶点 1 扩展</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=9">PDF 第 9 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">已选集合</th>
+<th style="text-align: center;">最轻跨割边</th>
+<th style="text-align: center;">总权</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1\}</annotation></semantics></math></td>
+<td style="text-align: center;">1–2</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2\}</annotation></semantics></math></td>
+<td style="text-align: center;">2–3</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2,3\}</annotation></semantics></math></td>
+<td style="text-align: center;">3–4</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2,3,4\}</annotation></semantics></math></td>
+<td style="text-align: center;">4–5</td>
+<td style="text-align: center;">6</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>每一步维持一棵树。由割性质，选出的边可与已选边一起包含在某棵最小生成树中。</p>
+<h3 id="prim邻接矩阵实现">Prim：邻接矩阵实现</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=10">PDF 第 10 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;long long&gt; d(n,INF);vector&lt;bool&gt; used(n);
+d[0]=0;long long ans=0;
+for(int it=0;it&lt;n;++it){
+  int u=-1;
+  for(int v=0;v&lt;n;++v)
+    if(!used[v]&amp;&amp;(u&lt;0||d[v]&lt;d[u])) u=v;
+  if(d[u]==INF){ /* disconnected */ break; }
+  used[u]=true;ans+=d[u];
+  for(int v=0;v&lt;n;++v) if(!used[v])
+    d[v]=min(d[v],w[u][v]);
+}</code></pre></div>
+<p><a class="term-first" href="2.5.4.1.html" title="按行列排列的一组元素，可表示线性映射等对象。">矩阵</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">w[u][v]</annotation></semantics></math> 对不存在的边取 INF；时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>，适于稠密图。<span class="term-explanations"><span class="term-explanation"><strong>矩阵：</strong>按行列排列的一组元素，可表示线性映射等对象。 <a class="term-source" href="2.5.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="复杂度分析">复杂度分析</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> Kruskal O(m log m)；堆优化 Prim O(m log n)；矩阵 Prim O(n 的平方)。</p>
+</div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>MST 适用于无向图；</p></li>
+<li><p>负边权不影响算法；</p></li>
+<li><p>相同权值可能产生多棵不同 MST，但总权值相同。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p3366">洛谷例题：P3366</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P3366">P3366：最小生成树</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求连通无向带权图的最小生成树权值。</p></li>
+<li><p><strong>知识点应用：</strong>Kruskal 按边权排序并借助并查集判断是否形成环。</p></li>
+<li><p><strong>解题切入：</strong>依次选取连接不同连通块的边，直到选出 n−1 条。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>割性质与最小生成树唯一性</h3><div class="problem"><strong>问题</strong><p>四点无向图边 AB=1、BC=2、CD=3、DA=4、AC=5。求 MST，并证明边权互异时 MST 唯一。</p></div><p><strong>解法与推导。</strong>Kruskal 依次选 AB、BC、CD，权和 6。若存在两棵不同 MST，取两树对称差中权值最小的边 e，设其在 T1 不在 T2。向 T2 加 e 形成环，环中存在不在 T1 的边 f；权互异且 e 最小，所以 w(e)&lt;w(f)，替换后得到更小的 T2，矛盾。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>最小生成树的割性质</h3><p>对任意将顶点分成两部分的割，跨割的最小权边可以属于某棵最小生成树。若当前最优树不含该边，加入会形成环，环上必有另一条跨割边；删除后权值不增。Kruskal 和 Prim 都可基于此论证安全选择。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>图不连通时 Kruskal 输出什么？</p><details><summary>查看解析</summary><p>各连通分量的最小生成树组成的最小生成森林。</p></details></li><li><p>边权相等是否必然导致多个 MST？</p><details><summary>展开解析</summary><p>不必然，例如图本身就是树，只有一个生成树。</p></details></li><li id="guided-practice"><p>若图有 n 个顶点但最终只选到 n−2 条边，说明什么？</p><details><summary>给我一点提示</summary><p>生成树必须恰有 n−1 条边。</p></details><details><summary>看看答案</summary><p>原图不连通，得到的是至少两个连通分量的生成森林。</p></details></li><li id="review-practice"><p>边权全相同时，最小生成树是否唯一？</p><details><summary>展开解析</summary><p>不一定；任何生成树总权相同。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2><div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.4.7.1-%E6%9C%80%E5%B0%8F%E7%94%9F%E6%88%90%E6%A0%91%EF%BC%9APrim%E5%92%8CKruskal%E7%AD%89%E7%AE%97%E6%B3%95.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.1，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.6.5.html">← 上一讲</a><a href="2.4.7.2.html">下一讲 →</a></nav></main></body></html>

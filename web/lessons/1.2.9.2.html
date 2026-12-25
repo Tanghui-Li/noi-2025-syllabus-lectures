@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>传值参数与传引用参数 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.9.2 · 难度 3</div><h1>传值参数与传引用参数</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">值参数与引用参数</a><a href="#chapter-2">选择接口</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">想写一个交换两个变量的函数，函数执行完以后，调用者手里的变量也必须改变。参数传递方式决定了函数能否直接操作这些对象。</p><p>传值参数创建独立参数对象，修改它通常不改变调用者的<a class="term-first" href="1.2.9.1.html" title="调用函数时实际传入的表达式或值。">实参</a>。<span class="term-first" title="让形参成为实参对象的别名，而不另行复制该对象。">传引用</span>参数 T&amp; 绑定已有对象，可修改原对象；const T&amp; 允许避免复制并限制通过该引用修改。<span class="term-explanations"><span class="term-explanation"><strong>实参：</strong>调用函数时实际传入的表达式或值。 <a class="term-source" href="1.2.9.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>传引用：</strong>让形参成为实参对象的别名，而不另行复制该对象。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">值参数与引用参数</h2>
+<h3 id="这个交换为何无效">这个交换为何无效</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">void swap_value(int a, int b) {
+  int t = a; a = b; b = t;
+}
+// In main:
+int x = 3, y = 7;
+swap_value(x, y);</code></pre></div>
+<p>调用结束时 x=3、y=7。<a class="term-first" href="1.2.9.1.html" title="函数定义中用于接收调用信息的参数。">形参</a>是两个独立对象。<span class="term-explanations"><span class="term-explanation"><strong>形参：</strong>函数定义中用于接收调用信息的参数。 <a class="term-source" href="1.2.9.1.html">详见本术语课程</a></span></span></p>
+<h3 id="值参数与实参的对象关系">值参数与实参的对象关系</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p>初始化后，a 与 b 的改变不影响 x 与 y。</p>
+<figure class="lecture-figure"><img src="../figures/1.2.9.2-003.png" alt="值参数与实参的对象关系" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="引用交换">引用交换</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">void swap_ref(int&amp; a, int&amp; b) {
+  int t = a; a = b; b = t;
+}
+// In main:
+int x = 3, y = 7;
+swap_ref(x, y);</code></pre></div>
+<p>a 是 x 的<a class="term-first" href="1.2.11.5.html" title="不同名字或表达式指代同一个对象的关系。">别名</a>，b 是 y 的别名。调用后 x=7、y=3。<span class="term-explanations"><span class="term-explanation"><strong>别名：</strong>不同名字或表达式指代同一个对象的关系。 <a class="term-source" href="1.2.11.5.html">详见本术语课程</a></span></span></p>
+<h3 id="两个引用绑定同一对象">两个引用绑定同一对象</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=5">PDF 第 5 页</a></div>
+<p>设 <code>int x=3; int&amp; a=x; int&amp; b=x;</code>，a=5 后读取 b 得 5；b=8 后 x 为 8。</p>
+<p>交换函数两个引用参数若绑定同一个变量，最终值不变。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>void inc(int &amp;x){++x;} 调用 inc(a) 后 a 增加 1；若参数改为 int x，则只改变副本。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>void f(int x){x=9;} 中 x 是独立的参数对象；调用 f(a) 不会修改 a。void g(int&amp; x){x=9;} 中 x 是调用者对象的别名，调用 g(a) 后 a 会成为 9。</p><p>如果只读取很大的 vector，可传 const vector&lt;int&gt;&amp;，避免复制并限制通过该引用写入。小整数传值通常简单且高效。</p></div><div data-demo="1.2.9.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">选择接口</h2>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">void addOne(int &amp;x){ ++x; }
+long long sum(const vector&lt;int&gt;&amp; a){
+    long long s=0;
+    for(int x:a) s+=x;
+    return s;
+}</code></pre></div>
+<h3 id="使用规则">使用规则</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>小型基本类型通常按值传递。</p></li>
+<li><p>需要修改调用者变量时使用非 const 引用。</p></li>
+<li><p>只读访问大型 vector、string 等对象时常用 const T&amp;。</p></li>
+<li><p>引用参数必须绑定到有效对象。</p></li>
+</ul>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>误用传值会导致调用者看不到修改。</p></li>
+<li><p>非 const 引用不能绑定到某些临时值。</p></li>
+<li><p>只读参数优先考虑 const 引用以表达接口约束。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 分别用传值和传引用实现“将整数加一”，比较调用后原变量的值。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>避免复制大型容器</h3><div class="problem"><strong>问题</strong><p>有 vector&lt;int&gt; a 含 100 万元素，函数只统计其总和。比较参数 vector&lt;int&gt; a、vector&lt;int&gt;&amp; a 与 const vector&lt;int&gt;&amp; a。</p></div><p><strong>解法与推导。</strong>传值通常复制整个<a class="term-first" href="1.2.13.2.html" title="用于组织和管理一组元素的数据结构或库类型。">容器</a>，额外时间和空间 O(n)；非常量引用不复制但允许修改原容器；常量引用同样不复制，并限制通过该引用修改。只读统计适合 const vector&lt;int&gt;&amp;。如果确实需要独立修改副本，传值更自然。<span class="term-explanations"><span class="term-explanation"><strong>容器：</strong>用于组织和管理一组元素的数据结构或库类型。 <a class="term-source" href="1.2.13.2.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>值传递的独立副本</h3><p>void reverse_copy(vector&lt;int&gt; a) 中 a 是独立容器；排序或反转不会修改调用者的 vector，但复制需要线性时间和空间。若函数只读，可传 const vector&lt;int&gt;&amp;；若确实需要改变原数据，传 vector&lt;int&gt;&amp;。类型签名本身能表达一部分修改意图。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>void f(int x,int &amp;y){x=7;y=8;}，a=1,b=2，f(a,b) 后？</p><details><summary>查看解析</summary><p>a=1，b=8。</p></details></li><li><p>函数需要在调用者<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>末尾添加元素，应使用什么参数？<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><details><summary>展开解析</summary><p>vector&lt;int&gt;&amp;，或明确返回新容器，由调用者接收。</p></details></li><li id="guided-practice"><p>int a=3; 调用 void f(int&amp; x){++x;} 后 a 为多少？</p><details><summary>给我一点提示</summary><p>引用与原对象共享存储。</p></details><details><summary>看看答案</summary><p>4。</p></details></li><li id="review-practice"><p>要让函数对原数组就地排序，应怎样传 vector？</p><details><summary>展开解析</summary><p>传非 const 引用。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.9.2-%E4%BC%A0%E5%80%BC%E5%8F%82%E6%95%B0%E4%B8%8E%E4%BC%A0%E5%BC%95%E7%94%A8%E5%8F%82%E6%95%B0.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.9.2，难度系数 [3]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.9.1.html">← 上一讲</a><a href="1.2.9.3.html">下一讲 →</a></nav></main></body></html>

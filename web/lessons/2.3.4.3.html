@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>欧拉图 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.4.3 · 难度 6</div><h1>欧拉图</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">结构</a><a href="#chapter-2">操作</a><a href="#chapter-3">实现与代价</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">能否一笔画完整张图，每条线只画一次？<span class="term-first" title="恰好经过每条边一次的游走。">欧拉道路</span>正是在问这件事。起点终点不同与相同，会产生不同的度数条件。<span class="term-explanations"><span class="term-explanation"><strong>欧拉道路：</strong>恰好经过每条边一次的游走。</span></span></p><p><span class="term-first" title="起点与终点相同且恰好经过每条边一次的游走。">欧拉回路</span>恰好经过每条边一次并回到起点，欧拉道路不要求回到起点。<a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>的非零度顶点连通时，全偶度存在欧拉回路，恰有两个奇度点存在开放欧拉道路。<span class="term-explanations"><span class="term-explanation"><strong>欧拉回路：</strong>起点与终点相同且恰好经过每条边一次的游走。</span><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">结构</h2>
+<h3 id="要维护的信息">要维护的信息</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 欧拉道路要求每条边恰好经过一次；欧拉回路还要求起点与终点相同。研究对象是边的遍历。</p>
+</div>
+<h3 id="结构及操作">结构及操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>无向连通图存在欧拉回路当且仅当所有顶点度数为偶数；</p></li>
+<li><p>存在欧拉道路时奇度顶点恰有 0 或 2 个。</p></li>
+<li><p><a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>需考察<a class="term-first" href="2.4.7.5.html" title="进入或离开某顶点的有向边数。">入度</a>与出度差。<span class="term-explanations"><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>入度：</strong>进入或离开某顶点的有向边数。 <a class="term-source" href="2.4.7.5.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>三角形各点度 2，存在回路 1→2→3→1。四点路径端点度 1、中间度 2，只存在开放道路。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>三角形 1–2–3–1 每点度为 2，可从 1 出发绕一圈回到 1。再添加 3–4，只有 3 和 4 度为奇数，可从 3 走到 4，例如 3→1→2→3→4。</p><p>除了度数，还要保证所有有边的顶点位于同一连通分量。Hierholzer 算法不断沿未使用边行走，回退时记录节点，逆序形成完整道路。</p></div><div data-demo="2.3.4.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">操作</h2>
+<h3 id="操作规则">操作规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>Hierholzer 算法沿未使用边深入，无法继续时将顶点加入答案；</p></li>
+<li><p>最终逆序得到路径。</p></li>
+<li><p>每条边需要唯一编号，防止无向边被重复使用。</p></li>
+</ul>
+<h3 id="一次操作的过程">一次操作的过程</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>无向图有两个奇度顶点时，从其中一个开始，最终在另一个结束；</p></li>
+<li><p>所有度数为偶数时可从任意含边顶点出发并回到起点。</p></li>
+</ul>
+<h3 id="从度数理解欧拉图">从度数理解欧拉图</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>走过一条边后进入一个中间点，还需要沿另一条未使用边离开，因此中间点的边成对出现。</p></li>
+<li><p>无向图存在欧拉回路要求所有非零度顶点在同一连通分量且度数均为偶数。</p></li>
+<li><p>恰有两个奇度点时存在从一个奇度点到另一个的欧拉道路；有向图需检查入度与出度及底图连通性。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与代价</h2>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">void dfs(int u){
+ while(ptr[u]&lt;(int)g[u].size()){auto e=g[u][ptr[u]++];
+  if(used[e.id]) continue; used[e.id]=1; dfs(e.to);
+ } path.push_back(u);
+}</code></pre></div>
+<h3 id="操作代价">操作代价</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 判定和构造均 O(n+m)；若要求字典序最小路径，可先排序邻接边。</p>
+</div>
+<h3 id="边界与维护">边界与维护</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>度数条件还需配合非零度顶点连通性；</p></li>
+<li><p><a class="term-first" href="1.3.4.1.html" title="同一顶点对之间存在多条独立边的情形。">平行边</a>要分别编号；<span class="term-explanations"><span class="term-explanation"><strong>平行边：</strong>同一顶点对之间存在多条独立边的情形。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>孤立点不影响含边部分。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="有向欧拉通路的度数与连通性">有向欧拉通路的度数与连通性</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>有向欧拉回路要求每个顶点入度等于出度，并且所有非零度顶点位于同一个<a class="term-first" href="2.3.4.5.html" title="有向图中任意两点相互可达的极大顶点集合。">强连通分量</a>中（忽略孤立点）。<span class="term-explanations"><span class="term-explanation"><strong>强连通分量：</strong>有向图中任意两点相互可达的极大顶点集合。 <a class="term-source" href="2.3.4.5.html">详见本术语课程</a></span></span></p></li>
+<li><p>有向欧拉通路若起点为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>、终点为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>，则 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mi>u</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>i</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">out(s)=in(s)+1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>n</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>o</mi><mi>u</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">in(t)=out(t)+1</annotation></semantics></math>，其余顶点入度等于出度；非零度顶点还须满足相应的弱连通条件。</p></li>
+<li><p>无向图中，欧拉回路要求连通且所有度为偶数；欧拉通路要求连通且恰有 0 或 2 个奇度顶点。</p></li>
+</ul>
+<h3 id="欧拉道路的充分条件">欧拉道路的充分条件</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>无向图含边部分连通且度数均为偶数时，从任意含边顶点不断走未使用边，必回到起点才会停止。</p></li>
+<li><p>若仍有未使用边，由连通性可在已构造回路的某顶点找到未使用边，继续走出闭回路并拼接；有限次后覆盖全部边。</p></li>
+<li><p>若有两个奇度顶点，先在两点之间加一条虚边，求欧拉回路，再删除该虚边得到欧拉道路。</p></li>
+</ul>
+<h3 id="非零度顶点的连通性">非零度顶点的连通性</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=12">PDF 第 12 页</a></div>
+<p>两个互不相连的三角形中，所有顶点度数均为 2，但不存在经过全部边的一条欧拉道路。</p>
+<p>所以无向图的度数条件必须和非零度顶点处于同一连通分量结合。孤立点无边可走，不影响非空边集的欧拉遍历。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="洛谷例题p7771">洛谷例题：P7771</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P7771">P7771：欧拉路径</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求有向图字典序最小的欧拉路径。</p></li>
+<li><p><strong>知识点应用：</strong>检查入度出度条件后使用 Hierholzer 算法构造路径。</p></li>
+<li><p><strong>解题切入：</strong>为每条边编号，沿未使用边深入，回溯时加入答案。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>根据度数构造欧拉道路</h3><div class="problem"><strong>问题</strong><p>无向图边 1–2、2–3、3–1、3–4、4–5、5–3、5–6，判断是否存在欧拉道路。</p></div><p><strong>解法与推导。</strong>度数依次 2,2,4,2,3,1，仅 5、6 为奇度且图连通，因此存在从 5 到 6 的开放欧拉道路，例如 5→3→1→2→3→4→5→6。每条边恰使用一次。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>欧拉回路的拼接性质</h3><p>若连通无向图所有顶点度数为偶数，从任意有边顶点沿未使用边走，首次无边可走时必回到起点：每次进入非起点都消耗一条边，偶度保证还有一条未使用边可离开。若仍有未用边，连通性保证已有闭合<a class="term-first" href="1.3.4.1.html" title="相邻顶点由边连接的序列，允许重复顶点及边。">游走</a>上的某点连接未用边；从那里再走一个闭合游走并拼入原序列。Hierholzer 的回退实现正是隐式完成这些拼接。<span class="term-explanations"><span class="term-explanation"><strong>游走：</strong>相邻顶点由边连接的序列，允许重复顶点及边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>四个奇度顶点的连通无向图是否存在欧拉道路？</p><details><summary>查看解析</summary><p>不存在；每个非端点的进入和离开必须成对。</p></details></li><li><p>若加一条 5–6 的平行边，度数条件如何变化？</p><details><summary>展开解析</summary><p>5、6 均变为偶度，所有非零度点连通，因此存在欧拉回路。</p></details></li><li id="guided-practice"><p>两个彼此不连接的三角形，每个顶点都是偶度，存在覆盖所有边的欧拉回路吗？</p><details><summary>给我一点提示</summary><p>检查连通性。</p></details><details><summary>看看答案</summary><p>不存在。</p></details></li><li id="review-practice"><p>所有顶点度数均偶但图含两个互不连通且有边的分量，是否有覆盖全部边的欧拉回路？</p><details><summary>展开解析</summary><p>没有，度数条件之外还需有边顶点处于同一连通分量。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.3.4.3-%E6%AC%A7%E6%8B%89%E5%9B%BE.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.4.3，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.4.2.html">← 上一讲</a><a href="2.3.4.4.html">下一讲 →</a></nav></main></body></html>

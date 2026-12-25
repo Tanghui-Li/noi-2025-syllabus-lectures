@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>广度优先遍历 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.8.2-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.8.2 · 难度 4</div><h1>广度优先遍历</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">层序遍历</a><a href="#chapter-2">树的性质</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">怎样按与起点的距离逐层访问图？</p><p>图的 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 使用队列，初始点距离为 0，未发现邻居的距离设为 d[u]+1 并入队。无权图中首次发现距离最短，<a class="term-first" href="1.3.4.3.html" title="为每个顶点保存其出边或相邻顶点的列表。">邻接表</a>复杂度 O(n+m)。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>邻接表：</strong>为每个顶点保存其出边或相邻顶点的列表。 <a class="term-source" href="1.3.4.3.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">层序遍历</h2>
+<h3 id="同一张图换一种顺序">同一张图，换一种顺序</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.8.2-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=2">PDF 第 2 页</a></div>
+<div class="center">
+
+</div>
+<p>从 1 出发，依次发现 2、3、4；顶点 5 在另一连通分量。蓝线为 BFS 树边。</p>
+<figure class="lecture-figure"><img src="../figures/1.4.8.2-002.png" alt="同一张图，换一种顺序" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="队列的演算">队列的演算</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.8.2-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">出队</th>
+<th style="text-align: center;">新发现</th>
+<th style="text-align: center;">队列</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2,3</td>
+<td style="text-align: center;">2,3</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">空</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">空</td>
+<td style="text-align: center;">空</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">空</td>
+<td style="text-align: center;">空</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>第一次入队时记录父结点、所属分量及到该轮起点的距离。</p>
+<h3 id="遍历森林与分量编号">遍历森林与分量编号</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.8.2-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">int cnt=0;
+for(int s=1;s&lt;=n;++s) if(!comp[s]){
+    queue&lt;int&gt; q; q.push(s); comp[s]=++cnt;
+    dist[s]=0;
+    while(!q.empty()){
+        int u=q.front(); q.pop();
+        for(int v:g[u]) if(!comp[v]){
+            comp[v]=cnt; parent[v]=u;
+            dist[v]=dist[u]+1; q.push(v);
+        }
+    }
+}</code></pre></div>
+<p><a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>中 cnt 为连通分量数；<a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>中它只是搜索森林的根数。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>边 1–2、1–3、2–4、3–4，从 1 出发各点距离为 0,1,1,2；4 的前驱可为 2 或 3。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>边 1–2、1–3、2–4、3–4，起点 1。先访问 1，再 2、3，最后 4，距离为 0,1,1,2。</p><p>在入队瞬间标记并记 dist[v]=dist[u]+1，避免同一节点重复入队。无权图首次发现距离即最短。</p></div><div data-demo="1.4.8.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">树的性质</h2>
+<h3 id="为什么父指针可以恢复最短路">为什么父指针可以恢复最短路？</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.8.2-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=5">PDF 第 5 页</a></div>
+<p>队列按距离非降序处理，第一次发现 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 时记录 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>a</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">parent[v]</annotation></semantics></math>，距离比父结点大 1。沿父<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>走到起点恰经过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">dist[v]</annotation></semantics></math> 条边。无向图中任意边两端的 BFS 距离最多相差 1。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<h3 id="bfs-树不是原图的全部最短路径">BFS 树不是原图的全部最短路径</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.8.2-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=6">PDF 第 6 页</a></div>
+<p>菱形图有边 1-2、1-3、2-4、3-4。BFS 从 1 出发，若先访问 2，则 4 的父亲为 2。</p>
+<p>父指针只保存一条最短路 1-2-4；另一条 1-3-4 同样最短。若求最短路条数，应对满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d(v)=d(u)+1</annotation></semantics></math> 的边累计方案。</p>
+<h3 id="dfs-与-bfs-的联系">DFS 与 BFS 的联系</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.8.2-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=7">PDF 第 7 页</a></div>
+<p>二者都只需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math> 时间和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> 辅助空间；<a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 适合<a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>嵌套和回溯，BFS 适合层次与无权最短路。树形输入可直接跳过父结点，一般图必须记录访问状态。<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p>
+<div class="worked-example" id="worked-example"><h3>多源 BFS 求最近设施距离</h3><div class="problem"><strong>问题</strong><p>无权路径 1–2–3–4–5–6，设施在 2 和 6。求每个点到最近设施的距离。</p></div><p><strong>解法与推导。</strong>同时令 d[2]=d[6]=0 并入队，其他为未发现。第一层发现 1,3,5，第二层发现 4。最终距离为 [1,0,1,2,1,0]。多源 BFS 等价于增加一个虚拟源连接各设施的零代价起点初始化。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>为什么首次入队就应标记</h3><p>无权图 BFS 按距离层次扩展。首次发现 v 时设置 dist[v]=dist[u]+1 并入队，之后不再重复入队。若等到出队才标记，同层多个父节点可能重复加入 v，造成额外空间和工作量。保存首次发现时的父节点即可恢复一条最短路。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>为什么普通 BFS 不保证任意带权图最短路？</p><details><summary>查看解析</summary><p>扩展顺序依据边数而非总权值，较少边的路径可能更重。</p></details></li><li><p>为什么不需要对每个设施分别运行 BFS？</p><details><summary>展开解析</summary><p>所有设施同时扩展时，首次发现即从某个最近设施到达。</p></details></li><li id="guided-practice"><p>为何 4 的距离是 2？</p><details><summary>给我一点提示</summary><p>两条边即可到达。</p></details><details><summary>看看答案</summary><p>更短层已经先处理。</p></details></li><li id="review-practice"><p>起点距离为 0，其首次发现的邻居距离？</p><details><summary>展开解析</summary><p>1。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.8.2-%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.8.2，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.8.1.html">← 上一讲</a><a href="1.4.8.3.html">下一讲 →</a></nav></main></body></html>

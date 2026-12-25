@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>偶图（二分图） | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.4.2 · 难度 6</div><h1>偶图（二分图）</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">结构</a><a href="#chapter-2">操作</a><a href="#chapter-3">实现与代价</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">如何判断一张图能否分成互不相连的两组内部顶点？</p><p><span class="term-first" title="顶点可分为两组，每条边两端分别位于不同组的图。">二分图</span>顶点可分为互不相交的 U、V，每条边连接两侧。<a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>为二分图当且仅当不存在奇环，也等价于可以用两种颜色给相邻顶点异色。<span class="term-explanations"><span class="term-explanation"><strong>二分图：</strong>顶点可分为两组，每条边两端分别位于不同组的图。</span><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">结构</h2>
+<h3 id="要维护的信息">要维护的信息</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=2">PDF 第 2 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 若顶点可分成两个集合，且每条边连接不同集合中的顶点，则图具有二部结构，常用于冲突建模。</p>
+</div>
+<h3 id="结构及操作">结构及操作</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>二分图（偶图）可划分为 L、R 两部分，所有边端点分别来自两侧。</p></li>
+<li><p>无向图是二分图当且仅当不含奇环。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>四环 1–2–3–4–1 可分为 {1,3} 与 {2,4}；三角形无法二染色。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>二分图可把顶点染成两色，每条边两端颜色不同。四边形可交替染色，三角形沿环交替后首尾颜色冲突。</p><p>二分图当且仅当不存在奇环。对每个连通分量用 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 染色；遇到同色邻居即失败。孤立点可任取颜色。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p></div><div data-demo="2.3.4.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">操作</h2>
+<h3 id="操作规则">操作规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>从每个未染色顶点开始 BFS/<a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a>，赋颜色 0；<span class="term-explanations"><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>邻点赋相反颜色。</p></li>
+<li><p>若发现相邻顶点同色，则图不是二分图。</p></li>
+</ul>
+<h3 id="一次操作的过程">一次操作的过程</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>长度为 3 的环要求沿环交替染色，最终会要求起点同时为两种颜色，因此奇环不可二染色。</p></li>
+</ul>
+<h3 id="二分图与奇环">二分图与奇环</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>若顶点可分为两组，且每条边跨组，则沿任意闭合路径颜色必须交替，环长度为偶数。</p></li>
+<li><p>三角形从任一点着色，第三条边必连接同色点，因此不是二分图。</p></li>
+<li><p>无向图无奇环当且仅当可二着色；可从各连通分量分别按距离奇偶染色。</p></li>
+</ul>
+<h3 id="从奇环构造矛盾">从奇环构造矛盾</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=7">PDF 第 7 页</a></div>
+<p>设三角形 1-2-3-1，从 1 染色 0，沿 1-2 将 2 染为 1，沿 2-3 将 3 染为 0。边 3-1 两端同色，产生矛盾。</p>
+<p>一般奇环沿边交替变色奇数次，回到起点时要求颜色改变，故奇环不可能二染色。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">实现与代价</h2>
+<h3 id="实现片段">实现片段</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=8">PDF 第 8 页</a></div>
+<div class="code-box"><pre><code class="cpp">for(int s=1;s&lt;=n;s++) if(col[s]==-1){
+ queue&lt;int&gt; q; q.push(s); col[s]=0;
+ while(!q.empty()){int u=q.front();q.pop();
+  for(int v:g[u]) if(col[v]==-1) col[v]=col[u]^1,q.push(v);
+  else if(col[v]==col[u]) ok=false;
+ }}</code></pre></div>
+<h3 id="操作代价">操作代价</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>复杂度结论</span> 二染色时间 O(n+m)，空间 O(n+m)。必须遍历所有连通分量。</p>
+</div>
+<h3 id="边界与维护">边界与维护</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>不能只从顶点 1 开始；</p></li>
+<li><p><a class="term-first" href="1.3.4.1.html" title="起点与终点相同的边。">自环</a>立即冲突；<span class="term-explanations"><span class="term-explanation"><strong>自环：</strong>起点与终点相同的边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>二分图判定与<a class="term-first" href="3.3.3.6.html" title="使互不共享端点的匹配边数最多的方案。">最大匹配</a>是不同问题。<span class="term-explanations"><span class="term-explanation"><strong>最大匹配：</strong>使互不共享端点的匹配边数最多的方案。 <a class="term-source" href="3.3.3.6.html">详见本术语课程</a></span></span></p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="二分图的匹配与染色">二分图的匹配与染色</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=11">PDF 第 11 页</a></div>
+<ul>
+<li><p>二分图的顶点可划分为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> 两部分，每条边只连接两侧；等价判定是图中不存在奇环。</p></li>
+<li><p>BFS/DFS 染色时给起点染色 0，所有邻点染成相反颜色；若遇到相邻顶点颜色相同，则不是二分图。</p></li>
+<li><p>匹配是两两不共享端点的边集合；最大匹配是边数最大的匹配。二分图最大匹配可用<a class="term-first" href="3.3.3.6.html" title="匹配中连接两个未匹配点的交替路径；流网络中指残量为正的源汇路径。">增广路</a>算法求解。<span class="term-explanations"><span class="term-explanation"><strong>增广路：</strong>匹配中连接两个未匹配点的交替路径；流网络中指残量为正的源汇路径。 <a class="term-source" href="3.3.3.6.html">详见本术语课程</a></span></span></p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="洛谷例题p1330">洛谷例题：P1330</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=12">PDF 第 12 页</a></div>
+<div class="block">
+<p><span><a href="https://www.luogu.com.cn/problem/P1330">封锁阳光大学</a></span>每条边恰有一个被选择的端点，求最少选择顶点数；无解输出 <code>Impossible</code>。</p>
+</div>
+<p>每条边要求两端颜色相反。若某连通分量存在奇环，无解；否则其二染色方案只有交换两类的区别。设每个分量的两类大小为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i,b_i</annotation></semantics></math>，最优答案为 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_i\min(a_i,b_i).</annotation></semantics></math> 孤立点的两类大小为 1 和 0，自然贡献 0。</p>
+<div class="worked-example" id="worked-example"><h3>由二染色构造二分划分</h3><div class="problem"><strong>问题</strong><p>图边为 1–2、2–3、3–4、4–5、5–6、6–1、2–5。给出二分划分。</p></div><p><strong>解法与推导。</strong>从 1 染为 0，沿六环交替染色，得到 U={1,3,5}、V={2,4,6}。额外边 2–5 仍连接异色点，因此是二分图。若加边 1–3，则同色冲突，且形成三角形 1–2–3–1。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>二分图与奇环</h3><p>无向图是二分图当且仅当不存在奇数长度的环。若可二染色，沿环每条边必切换颜色，回到起点需要偶数次切换。反过来，在每个连通分量按 BFS 距离奇偶染色，若某边两端同色，两条树路径与该边构成奇环。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>树一定是二分图吗？</p><details><summary>查看解析</summary><p>是。按根深度奇偶染色，每条父子边连接异色点。</p></details></li><li><p>为什么任意偶环都可以二染色？</p><details><summary>展开解析</summary><p>沿环逐点交替，偶数长度使最后一个点与起点异色。</p></details></li><li id="guided-practice"><p>五边形是二分图吗？</p><details><summary>给我一点提示</summary><p>环长为奇数。</p></details><details><summary>看看答案</summary><p>不是。</p></details></li><li id="review-practice"><p>五边形能否二染色？</p><details><summary>展开解析</summary><p>不能。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.3.4.2-%E5%81%B6%E5%9B%BE%EF%BC%88%E4%BA%8C%E5%88%86%E5%9B%BE%EF%BC%89.pdf#page=13">PDF 第 13 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.4.2，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.4.1.html">← 上一讲</a><a href="2.3.4.3.html">下一讲 →</a></nav></main></body></html>

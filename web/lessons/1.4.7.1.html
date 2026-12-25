@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深度优先搜索 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.7.1 · 难度 5</div><h1>深度优先搜索</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">选择树</a><a href="#chapter-2">图上的 DFS</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">走迷宫时，可以沿一条路走到底，再回到岔路探索其他方向。这就是<span class="term-first" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">深度优先搜索</span>的直观过程。<span class="term-explanations"><span class="term-explanation"><strong>深度优先搜索：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。</span></span></p><p>深度优先搜索沿一个决策分支深入直到终止，再回溯尝试其他分支。搜索树的节点代表部分解，剪枝可排除无解分支；回溯需恢复共享状态。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">选择树</h2>
+<h3 id="怎样枚举集合的所有子集">怎样枚举集合的所有子集？</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=2">PDF 第 2 页</a></div>
+<p>对集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2,3\}</annotation></semantics></math>，每个元素有选与不选两种选择。把选择过程组织成树。</p>
+<div class="center">
+
+</div>
+<p>深度优先：沿某条分支一直走到<a class="term-first" href="1.3.2.1.html" title="有根树中没有孩子的节点。">叶结点</a>，再返回最近仍有选择的结点。<span class="term-explanations"><span class="term-explanation"><strong>叶结点：</strong>有根树中没有孩子的节点。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/1.4.7.1-002.png" alt="怎样枚举集合的所有子集？" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="递归调用负责保存选择位置">递归调用负责保存选择位置</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=3">PDF 第 3 页</a></div>
+<p>状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i,S)</annotation></semantics></math> 表示已经决定前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i-1</annotation></semantics></math> 个元素，当前选择集合为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>。从该状态产生两个子状态：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i+1,S)</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>S</mi><mo>∪</mo><mo stretchy="false" form="prefix">{</mo><mi>i</mi><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i+1,S\cup\{i\})</annotation></semantics></math>。 当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i=n+1</annotation></semantics></math>，输出一个完整<a class="term-first" href="1.5.4.1.html" title="所有元素均属于给定集合的集合。">子集</a>。每条根到叶的路径唯一确定一个子集，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>n</mi></msup><annotation encoding="application/x-tex">2^n</annotation></semantics></math> 个。<span class="term-explanations"><span class="term-explanation"><strong>子集：</strong>所有元素均属于给定集合的集合。 <a class="term-source" href="1.5.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="枚举全部子集">枚举全部子集</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; chosen;
+void dfs(int i,int n){
+    if(i&gt;n){
+        for(int x:chosen) cout&lt;&lt;x&lt;&lt;&#x27; &#x27;;
+        cout&lt;&lt;&#x27;\n&#x27;; return;
+    }
+    dfs(i+1,n); // do not choose i
+    chosen.push_back(i);
+    dfs(i+1,n); // choose i
+    chosen.pop_back();
+}</code></pre></div>
+<p><a class="term-first" href="1.2.9.4.html" title="函数直接或间接调用自身以解决较小规模问题。">递归</a>返回后撤销本层选择，保证兄弟分支从正确的状态开始。结点数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>n</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(2^n)</annotation></semantics></math>，逐个输出全部元素需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><msup><mn>2</mn><mi>n</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n2^n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>递归：</strong>函数直接或间接调用自身以解决较小规模问题。 <a class="term-source" href="1.2.9.4.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p><a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a> {1,2,3} 的子集：每层决定当前元素选或不选，深度 3，共 8 个叶。时间与访问状态数及处理代价相关。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>生成 {1,2,3} 的所有子集时，每层决定一个元素选或不选。先全选得 {1,2,3}，撤销 3 得 {1,2}，继续回溯探索其他分支。</p><p>递归前修改状态，返回后恢复，保证兄弟分支互不影响。普通图遍历中的访问标记通常不必恢复，因为目标是每点访问一次。</p></div><div data-demo="1.4.7.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">图上的 DFS</h2>
+<h3 id="当不同搜索路径到达同一状态">当不同搜索路径到达同一状态</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=5">PDF 第 5 页</a></div>
+<p>在图中，同一顶点可能沿不同路径到达，且图可能含环。若目标是访问所有可达顶点，首次到达时就标记。</p>
+<div class="center">
+
+</div>
+<p>标记后不再进入该顶点，即可避免在三角形中重复绕行。</p>
+<figure class="lecture-figure"><img src="../figures/1.4.7.1-005.png" alt="当不同搜索路径到达同一状态" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="图的可达性与连通分量">图的可达性与连通分量</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">void dfs_graph(int u){
+    vis[u]=true;
+    for(int v:g[u])
+        if(!vis[v]) dfs_graph(v);
+}
+int components=0; // undirected graph
+for(int u=1;u&lt;=n;++u){
+    if(!vis[u]){ ++components; dfs_graph(u); }
+}</code></pre></div>
+<p><a class="term-first" href="1.3.4.3.html" title="为每个顶点保存其出边或相邻顶点的列表。">邻接表</a>的全图遍历时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>，标记和递归栈额外空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>邻接表：</strong>为每个顶点保存其出边或相邻顶点的列表。 <a class="term-source" href="1.3.4.3.html">详见本术语课程</a></span></span></p>
+<h3 id="两种状态管理服务于不同目标">两种状态管理服务于不同目标</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=7">PDF 第 7 页</a></div>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">任务</th>
+<th style="text-align: left;">状态处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">枚举全部子集</td>
+<td style="text-align: left;">每个选择分支都要探索，返回时恢复 chosen。</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">判断可达性</td>
+<td style="text-align: left;">同一顶点只访问一次，访问标记贯穿整个搜索。</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">枚举<a class="term-first" href="1.3.4.1.html" title="不重复经过顶点的路径。">简单路径</a><span class="term-explanations"><span class="term-explanation"><strong>简单路径：</strong>不重复经过顶点的路径。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></td>
+<td style="text-align: left;">当前路径上的顶点不可重复，返回时解除路径标记。</td>
+</tr>
+</tbody>
+</table></div>
+<div class="block">
+<p><span>课堂思考</span>从 1 到 4 枚举所有简单路径时，为什么不能使用始终不撤销的全局访问标记？</p>
+</div>
+<h3 id="枚举路径与判定可达的区别">枚举路径与判定可达的区别</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=8">PDF 第 8 页</a></div>
+<p><a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a> 1 与 2、3 相连，2 与 4 相连，3 与 4 相连。求可达性时，访问过 4 后不必再次展开。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<p>枚举从 1 到 4 的简单路径时，1-2-4 与 1-3-4 都应计入，访问标记仅限当前路径，回溯时恢复。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="p5318查找文献">P5318：查找文献</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=9">PDF 第 9 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P5318">P5318 查找文献</a>：按照文献之间的有向引用关系，从编号 1 开始分别执行 DFS 和 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a>，优先访问编号较小的未访问文献。 将每个顶点的出边按编号排序，DFS 在首次进入时输出编号；BFS 在首次入队时标记、出队时输出。两次遍历分别初始化访问标记。 这道题强调遍历顺序，而不是所有路径的枚举。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p>
+<div class="worked-example" id="worked-example"><h3>回溯生成全排列</h3><div class="problem"><strong>问题</strong><p>输出 {1,2,3} 的全部排列，设计递归状态与恢复规则。</p></div><p><strong>解法与推导。</strong>状态由当前路径 path 与 used <a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>构成。每层枚举未使用元素 x，标记并加入 path，递归后弹出 x 并取消标记。长度等于 n 时输出。共有 n! 个叶，输出本身需要 Ω(n·n!) 时间。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>回溯时何时恢复状态</h3><p>枚举不重复排列时，选中 x 后设置 used[x]=true，递归处理下一位，返回后恢复 false。否则兄弟分支无法再次选择 x。普通连通性 DFS 的 visited 通常不恢复，因为目标是每个顶点只访问一次；二者状态含义不同。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>枚举 n 个元素的全部子集有多少叶？</p><details><summary>查看解析</summary><p>2^n。</p></details></li><li><p>若含重复值 1,1,2，如何避免重复排列？</p><details><summary>展开解析</summary><p>排序后在同一递归层跳过相同值的重复候选，或用每种值的剩余次数作为状态。</p></details></li><li id="guided-practice"><p>四个不同元素的子集枚举有多少个叶？</p><details><summary>给我一点提示</summary><p>每个元素有两种选择。</p></details><details><summary>看看答案</summary><p>16。</p></details></li><li id="review-practice"><p>枚举三个不同对象排列有几个叶？</p><details><summary>展开解析</summary><p>6。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.4.7.1-%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E6%90%9C%E7%B4%A2.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.7.1，难度系数 [5]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.6.5.html">← 上一讲</a><a href="1.4.7.2.html">下一讲 →</a></nav></main></body></html>

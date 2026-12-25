@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文本文件类型与二进制文件类型 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.12.2-%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.12.2 · 难度 2</div><h1>文本文件类型与二进制文件类型</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">表示</a><a href="#chapter-2">读写</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">文本 123 与二进制整数 123 有什么区别？</p><p>文本格式以可解释字符表示数字、分隔符等，二进制格式直接保存<a class="term-first" href="1.1.3.html" title="通信双方共同遵守的数据格式和交互规则。">协议</a>规定的<a class="term-first" href="1.1.7.html" title="常见计算机中由 8 个二进制位组成的存储单位。">字节</a>。文本易于观察和交换；二进制可更紧凑，但需定义<span class="term-first" title="多字节数据的各字节在存储中的排列顺序。">字节序</span>、字段宽度及编码。<span class="term-explanations"><span class="term-explanation"><strong>协议：</strong>通信双方共同遵守的数据格式和交互规则。 <a class="term-source" href="1.1.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>字节：</strong>常见计算机中由 8 个二进制位组成的存储单位。 <a class="term-source" href="1.1.7.html">详见本术语课程</a></span><span class="term-explanation"><strong>字节序：</strong>多字节数据的各字节在存储中的排列顺序。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">表示</h2>
+<h3 id="整数-1000-的两种表示">整数 1000 的两种表示</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.12.2-%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B.pdf#page=2">PDF 第 2 页</a></div>
+<p>整数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1000</mn><annotation encoding="application/x-tex">1000</annotation></semantics></math> 的十六进制为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>𝟶𝟹</mn><mi>𝙴</mi><mn>𝟾</mn></mrow><annotation encoding="application/x-tex">\mathtt{03E8}</annotation></semantics></math>。ASCII 兼容编码下文本 1000 有四字节；32 位小端无符号整数格式也有四字节：</p>
+<div class="center">
+<div class="table-scroll"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">文本</td>
+<td style="text-align: center;">31</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">二进制</td>
+<td style="text-align: center;">E8</td>
+<td style="text-align: center;">03</td>
+<td style="text-align: center;">00</td>
+<td style="text-align: center;">00</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>每项均为十六进制字节。文本还可带换行等分隔符。</p>
+<h3 id="文件模式和格式">文件模式和格式</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.12.2-%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B.pdf#page=3">PDF 第 3 页</a></div>
+<p>文本流可用格式化读写；二进制模式保留字节流，避免平台相关的换行转换。二进制格式须约定字段宽度、字节序与编码。对象表示可能含填充字节，<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>值也不是可移植文件数据。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p>
+<div class="embedded-example"><p class="example-label">示例</p><p>十进制数 12345 以 ASCII 文本占 5 字节（不计换行）；32 位二进制整数占 4 字节。直接写入<a class="term-first" href="1.2.10.1.html" title="将多个相关字段组织为一种自定义类型的机制。">结构体</a>可能包含填充且不跨平台兼容。<span class="term-explanations"><span class="term-explanation"><strong>结构体：</strong>将多个相关字段组织为一种自定义类型的机制。 <a class="term-source" href="1.2.10.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>ASCII 文本为三个字符；32 位整数对象表示通常为四字节。文本可直接阅读，二进制依赖约定的布局。</p><p>跨平台二进制交换需说明整数宽度、字节序和字段布局。ios::binary 只控制文件模式，不自动规定序列化格式。</p></div><div data-demo="1.2.12.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">读写</h2>
+<h3 id="写入固定小端格式">写入固定小端格式</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.12.2-%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B.pdf#page=4">PDF 第 4 页</a></div>
+<div class="code-box"><pre><code class="cpp">// Assume 8-bit bytes and uint32_t is available.
+void write32(ostream&amp; out,uint32_t x){
+    for(int k=0;k&lt;4;++k){
+        unsigned char b=(x&gt;&gt;(8*k))&amp;255u;
+        out.write(reinterpret_cast&lt;const char*&gt;(&amp;b),1);
+    }
+}</code></pre></div>
+<p>以二进制模式打开输出文件，写完检查流状态。</p>
+<h3 id="字节序影响数值">字节序影响数值</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.12.2-%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B.pdf#page=5">PDF 第 5 页</a></div>
+<p>四字节的十六进制表示为 78 56 34 12。按无符号 32 位小端解释为 0x12345678，大端为 0x78563412。</p>
+<p>文件格式须约定字段顺序、位宽及字节序；读取时确认获得完整四字节。</p>
+<h3 id="按同一格式读回">按同一格式读回</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.12.2-%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B.pdf#page=6">PDF 第 6 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool read32(istream&amp; in,uint32_t&amp; x){
+    uint32_t v=0;
+    for(int k=0;k&lt;4;++k){
+        unsigned char b;
+        if(!in.read(reinterpret_cast&lt;char*&gt;(&amp;b),1))
+            return false;
+        v|=uint32_t(b)&lt;&lt;(8*k);
+    }
+    x=v; return true;
+}</code></pre></div>
+<p>读取四个完整字节后才更新结果。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.12.2-%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 将整数 2025 分别写入文本文件和二进制文件，比较文件内容与大小。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>设计跨平台二进制记录</h3><div class="problem"><strong>问题</strong><p>要存储 32 位无符号编号和 16 位成绩。设计固定长度记录，说明字节序与填充问题。</p></div><p><strong>解法与推导。</strong>规定记录恰好 6 字节，编号按<span class="term-first" title="多字节整数的低有效字节位于低地址的排列方式。">小端序</span>写入 4 字节，成绩按同样规则写入 2 字节。逐字段编码可避免 C++ 结构体对齐、平台字节序等差异。文本 CSV 则便于人工查看但长度通常随数值变化。<span class="term-explanations"><span class="term-explanation"><strong>小端序：</strong>多字节整数的低有效字节位于低地址的排列方式。</span></span></p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>字节序改变整数的解释</h3><p>以十六进制 0x1234 为例，若约定以两个字节存储，<span class="term-first" title="多字节整数的高有效字节位于低地址的排列方式。">大端序</span>按 12 34 排列，小端序按 34 12 排列。读取固定协议中的大端无符号值可写 (unsigned(b[0])&lt;&lt;8)|unsigned(b[1])，其中 b 的元素类型为 unsigned char 且每字节八位。直接将文件字节复制到机器整数会依赖主机表示；保存跨平台记录时应明确宽度、符号与字节序。<span class="term-explanations"><span class="term-explanation"><strong>大端序：</strong>多字节整数的高有效字节位于低地址的排列方式。</span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>二进制文件能否用普通文本编辑器可靠查看所有内容？</p><details><summary>查看解析</summary><p>通常不能，任意字节序列可能不是有效文本编码。</p></details></li><li><p>为何不宜直接假设 sizeof(Record)==6？</p><details><summary>展开解析</summary><p><a class="term-first" href="1.1.8.html" title="将源程序翻译为目标代码的程序。">编译器</a>可能在字段之间或末尾加入对齐填充。<span class="term-explanations"><span class="term-explanation"><strong>编译器：</strong>将源程序翻译为目标代码的程序。 <a class="term-source" href="1.1.8.html">详见本术语课程</a></span></span></p></details></li><li id="guided-practice"><p>将文本字节直接拷入 int 就能得到 123 吗？</p><details><summary>给我一点提示</summary><p>两种编码不同。</p></details><details><summary>看看答案</summary><p>不能，需要文本解析。</p></details></li><li id="review-practice"><p>大端字节 01 02 表示哪个十进制无符号数？</p><details><summary>展开解析</summary><p>256+2=258。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.12.2-%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.12.2，难度系数 [2]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.12.1.html">← 上一讲</a><a href="1.2.12.3.html">下一讲 →</a></nav></main></body></html>

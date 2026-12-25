@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>并查集 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.3.2.1 · 难度 6</div><h1>并查集</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">从关系到集合</a><a href="#chapter-2">森林表示</a><a href="#chapter-3">两种优化</a><a href="#chapter-4">例题与应用</a><a href="#practice">练习</a><a href="#chapter-5">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">联机游戏里不断出现结盟操作，每次询问两名玩家是否属于同一个联盟。我们只需维护集合代表，而无需保存每个联盟的完整成员名单。</p><p><span class="term-first" title="维护不相交集合的合并与代表查询的数据结构。">并查集</span>维护不相交集合，find 返回代表元，union 合并两个集合。<span class="term-first" title="查找集合代表时将沿途节点直接连接到代表。">路径压缩</span>缩短查找路径，按<a class="term-first" href="3.4.3.3.html" title="矩阵列空间或行空间的维数，亦等于消元后主元数量。">秩</a>或大小合并限制<a class="term-first" href="1.3.2.1.html" title="从根到最深叶的最大距离，需统一按边数或节点数计量。">树高</a>，两者合用时<a class="term-first" href="2.3.3.2.html" title="对一系列操作的总成本求平均所得的渐近开销，不要求输入随机。">摊还复杂度</a> O(α(n))。<span class="term-explanations"><span class="term-explanation"><strong>并查集：</strong>维护不相交集合的合并与代表查询的数据结构。</span><span class="term-explanation"><strong>路径压缩：</strong>查找集合代表时将沿途节点直接连接到代表。</span><span class="term-explanation"><strong>秩：</strong>矩阵列空间或行空间的维数，亦等于消元后主元数量。 <a class="term-source" href="3.4.3.3.html">详见本术语课程</a></span><span class="term-explanation"><strong>树高：</strong>从根到最深叶的最大距离，需统一按边数或节点数计量。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>摊还复杂度：</strong>对一系列操作的总成本求平均所得的渐近开销，不要求输入随机。 <a class="term-source" href="2.3.3.2.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">从关系到集合</h2>
+<h3 id="亲戚关系">亲戚关系</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=2">PDF 第 2 页</a></div>
+<p>有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个人，依次发生两类事件：</p>
+<ul>
+<li><p>告知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math> 具有亲戚关系（关系取传递闭包）；</p></li>
+<li><p>询问 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math> 是否属于同一亲戚<a class="term-first" href="3.4.2.1.html" title="满足封闭、结合律、单位元和每元素逆元的带二元运算的集合。">群</a>体。<span class="term-explanations"><span class="term-explanation"><strong>群：</strong>满足封闭、结合律、单位元和每元素逆元的带二元运算的集合。 <a class="term-source" href="3.4.2.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<p>假设目前已知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>∼</mo><mn>2</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>2</mn><mo>∼</mo><mn>3</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>4</mn><mo>∼</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1\sim2,\ 2\sim3,\ 4\sim5</annotation></semantics></math>。</p>
+<div class="center">
+
+</div>
+<p>若再告知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>∼</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">3\sim4</annotation></semantics></math>，下一次询问 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>∼</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">1\sim5</annotation></semantics></math> 的答案是什么？</p>
+<figure class="lecture-figure"><img src="../figures/2.3.2.1-002.png" alt="亲戚关系" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="从图搜索到集合划分">从图搜索到集合划分</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=3">PDF 第 3 页</a></div>
+<p>把关系视为无向边，每次询问可以用 <a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a>/<a class="term-first" href="1.4.7.1.html" title="沿分支尽量深入，再回退探索其他分支的搜索方法。">DFS</a> 检查连通性，单次最坏 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>DFS：</strong>沿分支尽量深入，再回退探索其他分支的搜索方法。 <a class="term-source" href="1.4.7.1.html">详见本术语课程</a></span></span></p>
+<div class="block">
+<p><span>观察</span>只增加关系时，连通分量只能合并。我们只需要维护当前集合划分，而无需保留所有边。</p>
+</div>
+<p>并查集（Disjoint Set Union, DSU）提供：</p>
+<ul>
+<li><p><code>find(x)</code>：返回集合的代表元；</p></li>
+<li><p><code>unite(x,y)</code>：合并两个元素所属的集合。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>初始 1..5 各自成集，合并 (1,2)、(3,4)、(2,3) 后，1..4 属同一集合，5 独立。判断连通只需比较 find 结果。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>初始每个玩家代表自己。合并 1、2 后让 2 的根指向 1；合并 3、4 后让 4 指向 3；再合并 2、4 时先找根 1、3，再连接两根。此时 1、2、3、4 都能沿父链找到同一代表。</p><p>路径压缩在 find 时把沿途节点直接挂到根，按大小或秩合并减少长链。两种优化同时使用时，一系列操作的摊还代价近似常数。</p></div><div data-demo="2.3.2.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">森林表示</h2>
+<h3 id="让每棵树代表一个集合">让每棵树代表一个集合</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+
+</div>
+<ul>
+<li><p>每个元素存储父<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">p[x]</annotation></semantics></math>，根满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">p[x]=x</annotation></semantics></math>；<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>沿父指针一定到达唯一根；两个元素同集合当且仅当根相同。</p></li>
+</ul>
+<figure class="lecture-figure"><img src="../figures/2.3.2.1-004.png" alt="让每棵树代表一个集合" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="初始化与朴素查询">初始化与朴素查询</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">vector&lt;int&gt; p(n+1);
+for (int i=1;i&lt;=n;++i) p[i]=i;
+int find_root(int x) {
+    while (p[x]!=x) x=p[x];
+    return x;
+}</code></pre></div>
+<p>每个元素起初单独成树。查询沿父指针走到根，代价与路径长度成正比。</p>
+<h3 id="合并只改变一个根的父指针">合并只改变一个根的父指针</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=6">PDF 第 6 页</a></div>
+<div class="center">
+
+</div>
+<p>合并前先找两个根。若相同，不修改；否则令其中一个根指向另一个根。两棵不相交的树变成一棵树，不会形成环。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.2.1-006.png" alt="合并只改变一个根的父指针" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="朴素合并">朴素合并</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">bool unite(int x,int y) {
+    x=find_root(x); y=find_root(y);
+    if (x==y) return false;
+    p[x]=y;
+    return true;
+}</code></pre></div>
+<p>返回值表示是否真的减少了一个连通分量。</p>
+<h3 id="退化成链">退化成链</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=8">PDF 第 8 页</a></div>
+<div class="center">
+
+</div>
+<p>按次序合并 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>…</mi><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(1,2),(2,3),\ldots,(n-1,n)</annotation></semantics></math>，得到长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 的父指针链。随后重复查询 1，每次需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Theta(n)</annotation></semantics></math> 时间。如何缩短路径？</p>
+<figure class="lecture-figure"><img src="../figures/2.3.2.1-008.png" alt="退化成链" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">两种优化</h2>
+<h3 id="按秩合并">按秩合并</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=9">PDF 第 9 页</a></div>
+<p>维护根的秩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>，初值为 0。合并时将低秩根挂到高秩根；秩相同才令新根秩加 1。</p>
+<div class="center">
+
+</div>
+<p>合并后 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">r(A)</annotation></semantics></math> 保持 2。这里秩是高度的上界。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.2.1-009.png" alt="按秩合并" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="为什么秩最多为-lfloorlog_2-nrfloor">为什么秩最多为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\log_2 n\rfloor</annotation></semantics></math>？</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=10">PDF 第 10 页</a></div>
+<p>证明：秩为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 的根至少代表 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>r</mi></msup><annotation encoding="application/x-tex">2^r</annotation></semantics></math> 个元素。</p>
+<ul>
+<li><p>初始 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r=0</annotation></semantics></math>，集合大小 1；</p></li>
+<li><p>不同秩合并时，高秩根保持秩，集合只增大；</p></li>
+<li><p>两个秩同为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 的根合并，至少有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>r</mi></msup><mo>+</mo><msup><mn>2</mn><mi>r</mi></msup><mo>=</mo><msup><mn>2</mn><mrow><mi>r</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2^r+2^r=2^{r+1}</annotation></semantics></math> 个元素。</p></li>
+</ul>
+<p>不压缩路径时，沿父指针秩严格增加，树高至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor\log_2 n\rfloor</annotation></semantics></math>。</p>
+<h3 id="路径压缩查到根后顺便更新">路径压缩：查到根后顺便更新</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=11">PDF 第 11 页</a></div>
+<div class="center">
+
+</div>
+<p>只改变指向同一根的路径，不改变任何集合。压缩后秩仍是高度上界，不需要重新计算秩。</p>
+<figure class="lecture-figure"><img src="../figures/2.3.2.1-011.png" alt="路径压缩：查到根后顺便更新" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="完整的并查集类1-based">完整的并查集类（1-based）</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=12">PDF 第 12 页</a></div>
+<div class="code-box"><pre><code class="cpp">struct DSU {
+    vector&lt;int&gt; p,r;
+    DSU(int n):p(n+1),r(n+1,0){
+        iota(p.begin(),p.end(),0);
+    }
+    int find(int x){
+        return p[x]==x?x:p[x]=find(p[x]);
+    }
+    bool unite(int x,int y){
+        x=find(x); y=find(y);
+        if(x==y) return false;
+        if(r[x]&lt;r[y]) swap(x,y);
+        p[y]=x;
+        if(r[x]==r[y]) ++r[x];
+        return true;
+    }
+};</code></pre></div>
+<p>需要 <code>&lt;vector&gt;</code>、<code>&lt;numeric&gt;</code>、<code>&lt;algorithm&gt;</code> 及 <code>std</code> <a class="term-first" href="1.2.1.3.html" title="用于组织名字并避免命名冲突的语言机制。">名字空间</a>。<span class="term-explanations"><span class="term-explanation"><strong>名字空间：</strong>用于组织名字并避免命名冲突的语言机制。 <a class="term-source" href="1.2.1.3.html">详见本术语课程</a></span></span></p>
+<h3 id="复杂度与按大小合并">复杂度与按大小合并</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=13">PDF 第 13 页</a></div>
+<p>按秩合并配合路径压缩，初始化 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>，随后 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 次操作总时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mi>α</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(m\alpha(n))</annotation></semantics></math>（经典摊还上界，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 为反 Ackermann 函数），空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>。</p>
+<div class="block">
+<p><span>另一种合并策略</span>维护根的集合大小 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">sz</annotation></semantics></math>，把较小集合挂到较大集合，并更新 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">sz</annotation></semantics></math>。不压缩时，每次某结点深度增加，其所在集合大小至少翻倍。</p>
+</div>
+<p>仅增加关系的连通性问题适用；一般删边或拆分集合需要其他结构。</p>
+<h3 id="同时维护连通分量大小">同时维护连通分量大小</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=14">PDF 第 14 页</a></div>
+<p>初始化每个集合大小为 1。合并根 x、y 时，若 x=y 直接返回；否则把较小集合挂到较大集合，例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">p[x]=y</annotation></semantics></math>，并令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>←</mo><mi>s</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>+</mo><mi>s</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>y</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">sz[y]\gets sz[x]+sz[y]</annotation></semantics></math>。</p>
+<p>查询元素 u 所在集合大小时，读取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>z</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>f</mi><mi>i</mi><mi>n</mi><mi>d</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">sz[find(u)]</annotation></semantics></math>；非根上的旧 sz 不再表示真实集合大小。合并成功时分量数减 1，可同时维护全图连通分量数。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题与应用</h2>
+<h3 id="p3367处理在线操作">P3367：处理在线操作</h3>
+<div class="source-frame" id="pdf-frame-15" data-pdf-frame="15"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=15">PDF 第 15 页</a></div>
+<div class="code-box"><pre><code class="cpp">int n,m; cin&gt;&gt;n&gt;&gt;m;
+DSU d(n);
+while(m--){
+    int z,x,y; cin&gt;&gt;z&gt;&gt;x&gt;&gt;y;
+    if(z==1) d.unite(x,y);
+    else cout&lt;&lt;(d.find(x)==d.find(y)?&quot;Y&quot;:&quot;N&quot;)&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<p><a href="https://www.luogu.com.cn/problem/P3367">P3367 并查集</a>：直接使用前一节的类。<a href="https://www.luogu.com.cn/problem/P1551">P1551 亲戚</a> 则先处理全部关系，再处理询问。</p>
+<h3 id="p1955相等与不等约束">P1955：相等与不等约束</h3>
+<div class="source-frame" id="pdf-frame-16" data-pdf-frame="16"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=16">PDF 第 16 页</a></div>
+<p><a href="https://www.luogu.com.cn/problem/P1955">P1955 程序自动分析</a>：给定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x_i=x_j</annotation></semantics></math> 或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>≠</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x_i\ne x_j</annotation></semantics></math> 的约束，判断是否可以同时满足。</p>
+<ol>
+<li><p>对出现的变量编号<a class="term-first" href="2.4.2.1.html" title="将有限个实际值映射到保持大小关系的紧凑编号。">离散化</a>；<span class="term-explanations"><span class="term-explanation"><strong>离散化：</strong>将有限个实际值映射到保持大小关系的紧凑编号。 <a class="term-source" href="2.4.2.1.html">详见本术语课程</a></span></span></p></li>
+<li><p>合并所有相等关系；</p></li>
+<li><p>检查每条不等关系的两个代表元是否相同。</p></li>
+</ol>
+<p>若没有矛盾，给每个<a class="term-first" href="2.5.3.2.html" title="在给定等价关系下，与某元素等价的所有元素组成的集合。">等价类</a>分配不同整数，即构造出一个解。为什么不能一边读入一边立即判断不等约束？<span class="term-explanations"><span class="term-explanation"><strong>等价类：</strong>在给定等价关系下，与某元素等价的所有元素组成的集合。 <a class="term-source" href="2.5.3.2.html">详见本术语课程</a></span></span></p>
+<div class="worked-example" id="worked-example"><h3>动态连通性中的合并代价</h3><div class="problem"><strong>问题</strong><p>初始 8 个独立点，依次合并 (1,2),(3,4),(1,3),(5,6),(7,8),(5,7),(1,5)。按大小合并时树高最大可能为多少？</p></div><p><strong>解法与推导。</strong>前三次建立大小 4 的树，后三次建立另一棵大小 4 的树，最后等大树合并，未压缩时高度至多 3。一般某点深度每增加 1，其所在集合大小至少翻倍，故仅按大小合并也有 O(log n) 高度。路径压缩进一步优化摊还代价。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>并查集维护额外信息</h3><p>按大小合并时，只有根的 size 有意义。合并不同根 a,b 后让较小树根指向较大树根，并将 size 加到新根。若两者已同根，不能再次加大小。用分量数初始化为 n，每次成功合并减一，可同时统计连通块数量。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>普通并查集能直接支持删除一条边后判断连通吗？</p><details><summary>查看解析</summary><p>不能直接维护任意拆分；可考虑离线逆序或可撤销并查集等方法。</p></details></li><li><p>可撤销并查集为何通常避免路径压缩？</p><details><summary>展开解析</summary><p>压缩会改变大量父指针，回滚记录成本增大；按大小合并只需记录有限个字段。</p></details></li><li id="guided-practice"><p>合并 (1,2)、(2,3)、(4,5) 后，询问 1 与 5、2 与 3 是否同集合？</p><details><summary>给我一点提示</summary><p>沿合并关系追踪即可。</p></details><details><summary>看看答案</summary><p>前者否，后者是。</p></details></li><li id="review-practice"><p>5 个点执行合并 (1,2),(2,3),(1,3)，分量数？</p><details><summary>展开解析</summary><p>3。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2><div class="source-frame" id="pdf-frame-17" data-pdf-frame="17"><a href="../../pdf/2.3.2.1-%E5%B9%B6%E6%9F%A5%E9%9B%86.pdf#page=17">PDF 第 17 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.3.2.1，难度系数 [6]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.3.1.5.html">← 上一讲</a><a href="2.3.2.2.html">下一讲 →</a></nav></main></body></html>

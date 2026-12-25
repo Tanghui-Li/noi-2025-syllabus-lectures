@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>使用图形界面新建、复制、删除、移动文件或目录 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.1.9-%E4%BD%BF%E7%94%A8%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E6%96%B0%E5%BB%BA%E3%80%81%E5%A4%8D%E5%88%B6%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E7%A7%BB%E5%8A%A8%E6%96%87%E4%BB%B6%E6%88%96%E7%9B%AE%E5%BD%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.1.9 · 难度 1</div><h1>使用图形界面新建、复制、删除、移动文件或目录</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">文件管理</a><a href="#chapter-2">实操</a><a href="#chapter-3">专题推演</a><a href="#practice">练习</a><a href="#chapter-4">参考资料</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">复制、移动和重命名文件会改变什么？</p><p>文件用于持久保存数据，目录组织文件和子目录。复制创建另一份数据，移动改变所在位置（跨文件系统可能采用复制再删除），重命名改变名称。删除方式取决于系统和操作位置，回收站有时允许恢复。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">文件管理</h2>
+<h3 id="建立比赛练习目录">建立比赛练习目录</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.1.9-%E4%BD%BF%E7%94%A8%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E6%96%B0%E5%BB%BA%E3%80%81%E5%A4%8D%E5%88%B6%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E7%A7%BB%E5%8A%A8%E6%96%87%E4%BB%B6%E6%88%96%E7%9B%AE%E5%BD%95.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>打开文件管理器，在文档目录中创建 practice 文件夹。</p></li>
+<li><p>在 practice 内创建 A 和 B 两个子目录；将 A 的源文件保存为 main.cpp。</p></li>
+<li><p>查看地址栏，确认当前目录；启用显示文件扩展名，避免 main.cpp.txt。</p></li>
+</ul>
+<h3 id="复制和移动">复制和移动</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.1.9-%E4%BD%BF%E7%94%A8%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E6%96%B0%E5%BB%BA%E3%80%81%E5%A4%8D%E5%88%B6%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E7%A7%BB%E5%8A%A8%E6%96%87%E4%BB%B6%E6%88%96%E7%9B%AE%E5%BD%95.pdf#page=3">PDF 第 3 页</a></div>
+<ul>
+<li><p>在 A 中选中 main.cpp，复制并粘贴到 B：两个目录各保留一份。</p></li>
+<li><p>剪切 B 中的文件并粘贴到其他目录：文件位置改变。</p></li>
+<li><p>重命名文件时保留 .cpp 后缀，核对是否覆盖同名文件。</p></li>
+</ul>
+<h3 id="文件的两个版本">文件的两个版本</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.1.9-%E4%BD%BF%E7%94%A8%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E6%96%B0%E5%BB%BA%E3%80%81%E5%A4%8D%E5%88%B6%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E7%A7%BB%E5%8A%A8%E6%96%87%E4%BB%B6%E6%88%96%E7%9B%AE%E5%BD%95.pdf#page=4">PDF 第 4 页</a></div>
+<p>复制 main.cpp 到备份目录后编辑原文件，备份保持不变；移动原文件则使旧路径不再存在，<a class="term-first" href="1.1.10.html" title="整合源代码编辑、构建、运行和调试功能的软件。">IDE</a> 可能仍引用旧路径。<span class="term-explanations"><span class="term-explanation"><strong>IDE：</strong>整合源代码编辑、构建、运行和调试功能的软件。 <a class="term-source" href="1.1.10.html">详见本术语课程</a></span></span></p>
+<p>分别查看完整路径和修改时间，确认编辑对象。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>在文件管理器新建 contest 文件夹，再新建 main.cpp；复制为 backup.cpp 后编辑 main.cpp，两个文件相互独立。打开文件扩展名显示可以辨别 main.cpp 与 main.cpp.txt。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>复制产生独立文件，移动改变所在位置；重命名扩展名通常不改变内部数据格式。删除可能移到回收站或直接删除。</p><p>练习目录可保存 a.cpp、sample.in、sample.out，并设置 backup 子目录保存旧版本。开启扩展名显示，避免误建 a.cpp.txt；覆盖文件前确认目标内容。</p></div><div data-demo="1.1.9"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实操</h2>
+<h3 id="删除与恢复">删除与恢复</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.1.9-%E4%BD%BF%E7%94%A8%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E6%96%B0%E5%BB%BA%E3%80%81%E5%A4%8D%E5%88%B6%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E7%A7%BB%E5%8A%A8%E6%96%87%E4%BB%B6%E6%88%96%E7%9B%AE%E5%BD%95.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>在练习目录创建临时文本文件，选中后使用删除操作。</p></li>
+<li><p>若文件进入回收站或废纸篓，可以在其中恢复；永久删除一般不能这样恢复。</p></li>
+<li><p>实操只使用临时文件，核对最终目录结构和文件内容。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">专题推演</h2>
+<h3 id="图形界面文件管理的可复现流程">图形界面文件管理的可复现流程</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.1.9-%E4%BD%BF%E7%94%A8%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E6%96%B0%E5%BB%BA%E3%80%81%E5%A4%8D%E5%88%B6%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E7%A7%BB%E5%8A%A8%E6%96%87%E4%BB%B6%E6%88%96%E7%9B%AE%E5%BD%95.pdf#page=6">PDF 第 6 页</a></div>
+<ol>
+<li><p>新建目录 <code>OI-practice</code>，在其中建立 <code>src</code>、<code>data</code> 和 <code>output</code> 三个子目录。</p></li>
+<li><p>将源文件复制到 <code>src</code>，将题目样例放入 <code>data</code>；复制用于备份，移动会改变原文件位置。</p></li>
+<li><p>重命名文件时保留扩展名；删除前确认当前选中对象和回收站策略。</p></li>
+<li><p>使用文件属性查看文件类型、大小和修改时间；通过排序和搜索定位多个版本中的最新文件。</p></li>
+</ol>
+<div class="block">
+<p><span>练习</span> 建立上述目录结构，复制一份源文件并重命名为 <code>main.cpp</code>，再说明如何确认原文件仍然存在。</p>
+</div>
+<h3 id="文件管理中的版本与备份">文件管理中的版本与备份</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.1.9-%E4%BD%BF%E7%94%A8%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E6%96%B0%E5%BB%BA%E3%80%81%E5%A4%8D%E5%88%B6%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E7%A7%BB%E5%8A%A8%E6%96%87%E4%BB%B6%E6%88%96%E7%9B%AE%E5%BD%95.pdf#page=7">PDF 第 7 页</a></div>
+<ul>
+<li><p>源文件、可执行文件、输入数据和输出结果分开放置，能减少误覆盖；文件名可包含题号和用途，但提交文件名应服从题目要求。</p></li>
+<li><p>复制用于保留原件，移动改变文件位置，重命名改变目录项名称，删除通常移入回收站或直接移除。</p></li>
+<li><p>多个同名文件应核对完整路径和修改时间；不要只依赖桌面快捷方式判断文件实际位置。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>建立可复现实验目录</h3><div class="problem"><strong>问题</strong><p>在文件管理器中为同一道题保存源代码、样例和答案，设计目录结构并说明复制与重命名的区别。</p></div><p><strong>解法与推导。</strong>可建 problem/，其中 main.cpp、sample.in、sample.ans 与 tests/。复制 main.cpp 到 backup.cpp 是保存独立快照；重命名改变目录项，通常不复制内容。启用显示扩展名可发现 sample.in.txt 等误命名。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>把 main.cpp 复制到 backup 目录再修改原文件，备份会同步修改吗？</p><details><summary>查看解析</summary><p>普通文件复制不会同步，两份文件具有独立内容。</p></details></li><li><p>怎样避免将生成的 output.txt 覆盖标准答案 sample.ans？</p><details><summary>展开解析</summary><p>使用独立文件名保存实际输出，再比较两个文件。</p></details></li><li id="guided-practice"><p>复制 a.cpp 为 b.cpp 后修改 b.cpp，原文件会变吗？</p><details><summary>给我一点提示</summary><p>两份独立文件。</p></details><details><summary>看看答案</summary><p>通常不会。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考资料</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.1.9-%E4%BD%BF%E7%94%A8%E5%9B%BE%E5%BD%A2%E7%95%8C%E9%9D%A2%E6%96%B0%E5%BB%BA%E3%80%81%E5%A4%8D%E5%88%B6%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E7%A7%BB%E5%8A%A8%E6%96%87%E4%BB%B6%E6%88%96%E7%9B%AE%E5%BD%95.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.1.9，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+</ul>
+</section></article></div><nav><a href="1.1.8.html">← 上一讲</a><a href="1.1.10.html">下一讲 →</a></nav></main></body></html>

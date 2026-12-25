@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>高精度的加法 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.4.5.1 · 难度 4</div><h1>高精度的加法</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">表示大整数</a><a href="#chapter-2">实现与证明</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">当两个整数各有几百位时，内置整数类型已经无法直接保存它们。我们仍可以像在纸上做竖式一样，把每一位的计算分开。</p><p>大整数可按低位在前存储十进制位。逐位求 t=aᵢ+bᵢ+carry，输出 t%10，carry=t/10，直到两数和进位处理完。复杂度 O(max(n,m))。</p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">表示大整数</h2>
+<h3 id="计算超过整数范围的和">计算超过整数范围的和</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf#page=2">PDF 第 2 页</a></div>
+<p>例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>99999999999999999999</mn><mo>+</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">99999999999999999999+8</annotation></semantics></math>。每一位的运算仍很小，但整个数已经超出 64 位整数。用十进制数字<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>保存：<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<div class="center">
+
+</div>
+<p>约定最低位在<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a> 0，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 位的权为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mi>i</mi></msup><annotation encoding="application/x-tex">10^i</annotation></semantics></math>。缺少的高位视为 0。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<figure class="lecture-figure"><img src="../figures/1.4.5.1-002.png" alt="计算超过整数范围的和" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="竖式加法的局部规则">竖式加法的局部规则</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf#page=3">PDF 第 3 页</a></div>
+<p>当前位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo>+</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">t=a_i+b_i+c_i</annotation></semantics></math>。写下 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>10</mn></mrow></mrow><annotation encoding="application/x-tex">t\bmod10</annotation></semantics></math>，向高位传递 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mi>t</mi><mi>/</mi><mn>10</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">c_{i+1}=\lfloor t/10\rfloor</annotation></semantics></math>。两位数字最多为 9，进位最多为 1，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≤</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">t\le19</annotation></semantics></math>。</p>
+<h3 id="逐位计算-9998">逐位计算 999+8</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math></td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math></td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">进入进位</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">输出位</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">新进位</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>结果倒序输出为 1007；最后一次进位必须写出。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>987+65：个位 7+5=12 写 2 进 1，十位 8+6+1=15 写 5 进 1，百位 9+1=10 写 0 进 1，最终 1052。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>把 876 和 95 按低位优先存成 [6,7,8] 和 [5,9]。第 0 位 6+5=11，写 1、进 1；第 1 位 7+9+1=17，写 7、进 1；第 2 位 8+0+1=9，写 9。结果数组为 [1,7,9]，倒序输出 971。缺少的高位可以按零读取。</p><p>设处理完最低 k 位后，已经输出的低 k 位表示 R，进位为 c。<span class="term-first" title="每次循环迭代前后都成立、用于论证程序正确性的性质。">循环不变量</span>是：两个输入最低 k 位所表示的数之和等于 R+c×10^k。下一位把 c 与两个新数字相加，再拆成个位和新进位，于是等式仍成立。每位最多处理一次，因此时间和结果空间均为 O(max(n,m))，其中 n、m 是输入位数。<span class="term-explanations"><span class="term-explanation"><strong>循环不变量：</strong>每次循环迭代前后都成立、用于论证程序正确性的性质。</span></span></p></div><div data-demo="1.4.5.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">实现与证明</h2>
+<h3 id="以字符串作为输入输出">以字符串作为输入输出</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">string add(string a,string b){
+    reverse(a.begin(),a.end());
+    reverse(b.begin(),b.end());
+    string c; int carry=0;
+    for(size_t i=0;i&lt;max(a.size(),b.size())||carry;++i){
+        int t=carry;
+        if(i&lt;a.size()) t+=a[i]-&#x27;0&#x27;;
+        if(i&lt;b.size()) t+=b[i]-&#x27;0&#x27;;
+        c+=char(&#x27;0&#x27;+t%10); carry=t/10;
+    }
+    while(c.size()&gt;1&amp;&amp;c.back()==&#x27;0&#x27;) c.pop_back();
+    reverse(c.begin(),c.end()); return c;
+}</code></pre></div>
+<p>输入为非空十进制非负整数<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>；允许前导零。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span></span></p>
+<h3 id="为什么逐位处理正确">为什么逐位处理正确？</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf#page=6">PDF 第 6 页</a></div>
+<p>处理完前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 位时，保持<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>k</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mn>10</mn><mi>i</mi></msup><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>k</mi></mrow></munder><msub><mi>r</mi><mi>i</mi></msub><msup><mn>10</mn><mi>i</mi></msup><mo>+</mo><msub><mi>c</mi><mi>k</mi></msub><msup><mn>10</mn><mi>k</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{i&lt;k}(a_i+b_i)10^i=\sum_{i&lt;k}r_i10^i+c_k10^k.</annotation></semantics></math>初始两边均为 0；每轮用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>k</mi></msub><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub><mo>+</mo><msub><mi>c</mi><mi>k</mi></msub><mo>=</mo><msub><mi>r</mi><mi>k</mi></msub><mo>+</mo><mn>10</mn><msub><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">a_k+b_k+c_k=r_k+10c_{k+1}</annotation></semantics></math> 保持等式。所有位处理完且进位归零时，结果即为原数之和。</p>
+<h3 id="不同位数与最高进位">不同位数与最高进位</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf#page=7">PDF 第 7 页</a></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>99999</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">99999+1</annotation></semantics></math> 的每一位都产生进位，最后必须在最高位之外再输出 1。</p>
+<p>循环条件应覆盖两个操作数的全部位及剩余进位；当两个数均为 0 时规范输出一个 0。最大结果长度不超过较长操作数长度加一。</p>
+<h3 id="复杂度与例题">复杂度与例题</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf#page=8">PDF 第 8 页</a></div>
+<p>长度分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>,</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n,m</annotation></semantics></math>，时间与输出空间均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math>。<a href="https://www.luogu.com.cn/problem/P1601">P1601 A+B Problem（高精）</a> 可直接使用上述函数。练习：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0009</mn><mo>+</mo><mn>001</mn></mrow><annotation encoding="application/x-tex">0009+001</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0+0</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>999</mn><mo>+</mo><mn>999</mn></mrow><annotation encoding="application/x-tex">999+999</annotation></semantics></math>，观察规范化与最后进位。</p>
+<div class="worked-example" id="worked-example"><h3>大整数加法的进位链</h3><div class="problem"><strong>问题</strong><p>手算 999999999999+123，并设计统一处理长度不同的实现。</p></div><p><strong>解法与推导。</strong>低位从右到左对齐，缺失位按 0；第一位 9+3=12，第二位 9+2+1=12，第三位 9+1+1=11，其余 9+1=10，直到最高位外输出进位 1，结果 1000000000122。每一步 carry 仅为 0 或 1。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>使用大基数减少位数</h3><p>若以 B=10^9 为一块，十进制 1234567890123 可存成低位优先 [567890123,1234]。加法按块处理进位，输出时最高块普通输出，其余块补足九位。减少循环次数的同时，需要保证块和及进位能放进所选类型。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>999+1 的低位优先结果向量？</p><details><summary>查看解析</summary><p>[0,0,0,1]。</p></details></li><li><p>为什么结果长度最多为 max(n,m)+1？</p><details><summary>展开解析</summary><p>两数均小于 10^max(n,m)，和小于 2×10^max(n,m)。</p></details></li><li id="guided-practice"><p>用同样的方法计算 999+1001，并列出低位优先结果。</p><details><summary>给我一点提示</summary><p>四个位置分别处理，最后检查是否还有进位。</p></details><details><summary>看看答案</summary><p>结果 2000，低位数组 [0,0,0,2]。</p></details></li><li id="review-practice"><p>低位块为 7 时，非最高块应输出几位？</p><details><summary>展开解析</summary><p>九位，即 000000007。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.4.5.1-%E9%AB%98%E7%B2%BE%E5%BA%A6%E7%9A%84%E5%8A%A0%E6%B3%95.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.4.5.1，难度系数 [4]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="1.4.4.2.html">← 上一讲</a><a href="1.4.5.2.html">下一讲 →</a></nav></main></body></html>

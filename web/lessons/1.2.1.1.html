@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>标识符、关键字、常量、变量、字符串、表达式的概念 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.1.1 · 难度 1</div><h1>标识符、关键字、常量、变量、字符串、表达式的概念</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">读程序</a><a href="#chapter-2">规则</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">先看最简单的一道题：输入两个分数，把它们相加并输出。几行代码已经用到了名字、类型、值和<span class="term-first" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</span>。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。</span></span></p><p><span class="term-first" title="程序中用于命名变量、函数等实体的名字。">标识符</span>是变量、函数等实体的名字；<span class="term-first" title="语言预先保留并赋予特定语法意义的词。">关键字</span>具有预定义语法意义，例如 int、if。<span class="term-first" title="源码中直接写出的值，如 42 或 &quot;abc&quot;。">字面量</span>直接表示值，变量是具有类型的对象，<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>是一段字符序列。表达式经过求值产生值或<span class="term-first" title="求值时对程序状态或外部环境产生的变化，例如赋值。">副作用</span>。<span class="term-explanations"><span class="term-explanation"><strong>标识符：</strong>程序中用于命名变量、函数等实体的名字。</span><span class="term-explanation"><strong>关键字：</strong>语言预先保留并赋予特定语法意义的词。</span><span class="term-explanation"><strong>字面量：</strong>源码中直接写出的值，如 42 或 &quot;abc&quot;。</span><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>副作用：</strong>求值时对程序状态或外部环境产生的变化，例如赋值。</span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">读程序</h2>
+<h3 id="一个计算矩形面积的程序">一个计算矩形面积的程序</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">#include &lt;iostream&gt;
+int main() {
+    int width = 4, height = 5;
+    const int limit = 100;
+    int area = width * height;
+    std::cout &lt;&lt; &quot;area: &quot; &lt;&lt; area &lt;&lt; &#x27;\n&#x27;;
+}</code></pre></div>
+<p>输出 <code>area: 20</code>。下面逐行区分名字、类型和表达式。</p>
+<h3 id="程序中的基本单位">程序中的基本单位</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=3">PDF 第 3 页</a></div>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">类别</th>
+<th style="text-align: left;">例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">关键字</td>
+<td style="text-align: left;"><code>int, const, return</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">标识符</td>
+<td style="text-align: left;"><code>width, height, area</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">字面量</td>
+<td style="text-align: left;"><code>4, 5, 100, "area: "</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">表达式</td>
+<td style="text-align: left;"><code>width * height</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>变量是带名字的对象或引用；常量对象经定义后不能通过其 const 类型修改。</p>
+<h3 id="从表达式到变量的值">从表达式到变量的值</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>int width = 4; 声明了一个整数变量，初值为 4；int 是关键字，width 是标识符。</p></li>
+<li><p>width + 2 的值是 6，但求值本身不改变 width；width = width + 2 将 6 写回 width。</p></li>
+<li><p>"width" 是字符串字面量，和标识符 width 含义不同。</p></li>
+</ul>
+<h3 id="拆分一次赋值">拆分一次赋值</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=5">PDF 第 5 页</a></div>
+<p>在 <code>int x=3, y=4;</code> 后执行 <code>x=x+y*2;</code>，右侧先算 8，再算 11，最后写入 x。</p>
+<p>int 是关键字，x、y 是标识符，2 是字面量，右侧是表达式。y 仍为 4。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>int score = 2 + 3; 中 int 是关键字，score 是标识符，2、3 是整数字面量，2+3 是表达式。随后 score += 4 会修改对象中的值。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>读 int total=10+20;：int 确定类型，total 为对象的名字，右侧计算得 30。随后 total=total+5; 读出原值，计算 35，再写回对象。</p><p>字符串 &quot;30&quot; 表示字符序列，整数 30 则可直接参加算术运算。读代码时，不妨先确定每个词扮演什么角色。</p></div><div data-demo="1.2.1.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">规则</h2>
+<h3 id="名字与表达式">名字与表达式</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=6">PDF 第 6 页</a></div>
+<p>标识符区分大小写。入门代码通常选用英文字母、数字和下划线，且不以数字开头；关键字不能作为标识符。</p>
+<p>表达式有类型，求值可能产生值和副作用。优先级与结合性决定表达式如何分组，并不普遍决定各操作数的实际求值先后。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 阅读一段短 C++ 程序，分别标出关键字、标识符、常量、变量、字符串字面量和表达式。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p1001">洛谷例题：P1001</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=8">PDF 第 8 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P1001">P1001：A+B Problem</a></p>
+</div>
+<ul>
+<li><p>题目任务：读入两个整数并输出它们的和。</p></li>
+<li><p>知识点应用：变量、整数常量、输入输出和算术表达式共同构成最基本的程序。</p></li>
+<li><p>解题切入：逐项读取 a、b，计算 a+b 并输出。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>分析一条 C++ 声明</h3><div class="problem"><strong>问题</strong><p>对 const int limit = 3 * (2 + 4); 逐项区分标识符、关键字、字面量和表达式，并计算初始化值。</p></div><p><strong>解法与推导。</strong>const、int 是关键字，limit 是用户定义标识符，3、2、4 是整数文字；2+4 是子表达式，3*(2+4) 是初始化表达式，值为 18。分号终止声明。limit 之后不能被普通赋值。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>表达式和值类别</h3><p>int x=4; int y=x+1; 中 x 可作为赋值目标，x+1 的结果是临时值，不能写 x+1=9。变量名、运算符和字面量组成表达式，而以分号结束的表达式可构成语句。判断某表达式能否赋值、是否会改变对象，比只背语法名称更有用。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>下面哪些是合法的 C++ 标识符：total、2sum、class、sum_2？</p><details><summary>查看解析</summary><p>total 和 sum_2；2sum 以数字开头，class 是关键字。</p></details></li><li><p>在 string label = &quot;score&quot;; 中 score 是否为标识符？</p><details><summary>展开解析</summary><p>引号中的 score 是字符串内容，label 才是变量标识符。</p></details></li><li id="guided-practice"><p>int x=4; int y=x*2; x=7; 执行后 y 是多少？</p><details><summary>给我一点提示</summary><p>赋值保存当时计算出的值。</p></details><details><summary>看看答案</summary><p>8，改变 x 不会自动重新计算 y。</p></details></li><li id="review-practice"><p>x=3; y=(x=7); 后 x,y 各是多少？</p><details><summary>展开解析</summary><p>都是 7；赋值表达式还提供被赋值对象的值。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.1.1-%E6%A0%87%E8%AF%86%E7%AC%A6%E3%80%81%E5%85%B3%E9%94%AE%E5%AD%97%E3%80%81%E5%B8%B8%E9%87%8F%E3%80%81%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E7%AC%A6%E4%B8%B2%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E7%9A%84%E6%A6%82%E5%BF%B5.pdf#page=9">PDF 第 9 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.1.1，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.1.12.html">← 上一讲</a><a href="1.2.1.2.html">下一讲 →</a></nav></main></body></html>

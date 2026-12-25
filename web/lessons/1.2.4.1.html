@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>算术运算：加、减、乘、除、整除、求余 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.4.1 · 难度 1</div><h1>算术运算：加、减、乘、除、整除、求余</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">语义</a><a href="#chapter-2">程序示例</a><a href="#chapter-3">使用细节</a><a href="#chapter-4">专题推演</a><a href="#chapter-5">例题</a><a href="#practice">练习</a><a href="#chapter-6">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">分糖果、换算时间、计算页数时，常常同时需要整数商和余数。</p><p>整数加减乘除按通常优先级执行，整数除法向零截断，% 给出对应余数。对于非零 b，a=(a/b)*b+a%b。若至少一个操作数为<a class="term-first" href="1.2.2.2.html" title="通过有限位有效数字和指数近似表示实数的数值格式。">浮点数</a>，/ 执行浮点除法；除数不能为零。<span class="term-explanations"><span class="term-explanation"><strong>浮点数：</strong>通过有限位有效数字和指数近似表示实数的数值格式。 <a class="term-source" href="1.2.2.2.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">语义</h2>
+<h3 id="语法与语义">语法与语义</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=2">PDF 第 2 页</a></div>
+<ul>
+<li><p>加法 +、减法 -、乘法 *、除法 / 是基本算术运算；整数类型的 / 执行整数除法。</p></li>
+<li><p>求余 % 返回整数除法后的余数，要求操作数为整数。</p></li>
+<li><p>一元正负号改变<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>符号；括号可改变默认运算次序。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="使用场景">使用场景</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=3">PDF 第 3 页</a></div>
+<div class="block">
+<p><span>本讲问题</span> 算术运算把数值输入转化为计算结果。整数除法、求余和运算优先级会直接影响竞赛程序的正确性。</p>
+</div>
+<h3 id="使用规则">使用规则</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>乘除和求余优先级高于加减；同一优先级的多数二元算术运算按从左向右结合。</p></li>
+<li><p>整数除法向零截断，例如 7/3=2、-7/3=-2。</p></li>
+<li><p>对正整数 a、b，a=bq+r，其中 q=a/b、r=a%b 且 0<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\le</annotation></semantics></math>r&lt;b。</p></li>
+<li><p>先确认中间结果的类型和范围，再进行乘法或累加。</p></li>
+</ul>
+<div class="embedded-example"><p class="example-label">示例</p><p>7/3=2，7%3=1，−7/3=−2，−7%3=−1；7.0/3 约为 2.3333。可用括号明确运算顺序。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>137 秒等于 137/60=2 分钟，137%60=17 秒；若要小数分钟，则写 137.0/60。</p><p>整数除法向零截断，余数满足 a=(a/b)*b+a%b。循环<a class="term-first" href="1.2.7.1.html" title="用于定位数组元素的位置编号。">下标</a>中若可能出现负余数，应规范到合法范围。<span class="term-explanations"><span class="term-explanation"><strong>下标：</strong>用于定位数组元素的位置编号。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p></div><div data-demo="1.2.4.1"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">程序示例</h2>
+<h3 id="整数除法和余数">整数除法和余数</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=5">PDF 第 5 页</a></div>
+<ul>
+<li><p>7/3 为 2，7%3 为 1；C++ 整数除法向零截断。</p></li>
+<li><p>-7/3 为 -2，-7%3 为 -1；总有 a=(a/b)*b+a%b（除法有定义时）。</p></li>
+<li><p>至少一个操作数为浮点类型时，7.0/3 为近似 2.33333；除数不能为零（整数除法）。</p></li>
+</ul>
+<h3 id="用商余关系拆分时间">用商余关系拆分时间</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=6">PDF 第 6 页</a></div>
+<p>3675 秒：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3675</mn><mo>=</mo><mn>3600</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">3675=3600\times1+75</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>75</mn><mo>=</mo><mn>60</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">75=60\times1+15</annotation></semantics></math>，结果 1 时 1 分 15 秒。</p>
+<p>依次用整除求商、取余求剩余量，可推广至混合进制单位转换。</p>
+<h3 id="四种符号组合">四种符号组合</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=7">PDF 第 7 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+<th style="text-align: right;">商</th>
+<th style="text-align: right;">余数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">-1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">-1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>非零余数与被除数同号。除数为 0 或有符号最小值除以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> 且商无法表示时，整数除法与求余均为<a class="term-first" href="1.2.2.1.html" title="语言标准对程序此种行为不规定结果，例如有符号整数溢出。">未定义行为</a>。 循环下标需要非负余数时，先计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>x</mi><mi>%</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">r=x\%n</annotation></semantics></math>，仅在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r&lt;0</annotation></semantics></math> 时令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>←</mo><mi>r</mi><mo>+</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">r\gets r+n</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n&gt;0</annotation></semantics></math>）。<span class="term-explanations"><span class="term-explanation"><strong>未定义行为：</strong>语言标准对程序此种行为不规定结果，例如有符号整数溢出。 <a class="term-source" href="1.2.2.1.html">详见本术语课程</a></span></span></p>
+<h3 id="读程序与预测结果">读程序与预测结果</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>将 367 分解为小时、分钟和秒：小时为 367/3600，剩余秒数为 367%3600，再用除法和求余得到分钟与秒。</p></li>
+</ul>
+<h3 id="c-示例">C++ 示例</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=9">PDF 第 9 页</a></div>
+<div class="code-box"><pre><code class="cpp">int total=367;
+int h=total/3600;
+int rem=total%3600;
+int m=rem/60, s=rem%60;
+cout&lt;&lt;h&lt;&lt;&quot;:&quot;&lt;&lt;m&lt;&lt;&quot;:&quot;&lt;&lt;s;</code></pre></div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">使用细节</h2>
+<h3 id="容易写错的地方">容易写错的地方</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>整数除法会丢弃小数部分。</p></li>
+<li><p>除数不能为 0；最小有符号整数除以 -1 可能溢出。</p></li>
+<li><p>乘法可能在赋值前发生溢出。</p></li>
+</ul>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=11">PDF 第 11 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 输入秒数，将其转换为小时、分钟和秒；再给出负数输入时应如何定义处理规则。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">专题推演</h2>
+<h3 id="整除余数与负数">整除、余数与负数</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=12">PDF 第 12 页</a></div>
+<ul>
+<li><p>对整数除法，C++ 向零截断：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi>/</mi><mn>3</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">7/3=2</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>7</mn><mi>/</mi><mn>3</mn><mo>=</mo><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-7/3=-2</annotation></semantics></math>；余数满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>/</mi><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>b</mi><mo>+</mo><mi>a</mi><mi>%</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">a=(a/b)b+a\%b</annotation></semantics></math>。</p></li>
+<li><p>因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>7</mn><mi>%</mi><mn>3</mn><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-7\%3=-1</annotation></semantics></math>。若算法要求非负模值，应规范化：<code>r=a%m; if(r&lt;0) r+=m;</code>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m&gt;0</annotation></semantics></math>。</p></li>
+<li><p>乘法先发生再赋值；若结果可能超出 32 位范围，应先把操作数提升到 <code>long long</code>。</p></li>
+</ul>
+<div class="block">
+<p><span>计算</span> 367 秒转换为时分秒：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>367</mn><mi>/</mi><mn>3600</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h=367/3600=0</annotation></semantics></math>，余下 367 秒；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>367</mn><mi>/</mi><mn>60</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">m=367/60=6</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>367</mn><mi>%</mi><mn>60</mn><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">s=367\%60=7</annotation></semantics></math>，结果为 0:6:7。</p>
+</div>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">例题</h2>
+<h3 id="洛谷例题p5706">洛谷例题：P5706</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5706">P5706：再分肥宅水</a></p>
+</div>
+<ul>
+<li><p>题目任务：按人数平均分配饮料并计算瓶数。</p></li>
+<li><p>知识点应用：实数除法、格式化输出和数量取整相结合。</p></li>
+<li><p>解题切入：明确每人分得体积与所需瓶数的计算方式。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>正负整数除法与整除取整</h3><div class="problem"><strong>问题</strong><p>要求把 −17 分配到模 5 的标准剩余类，并计算向下取整的商。比较 C++ 整数运算结果。</p></div><p><strong>解法与推导。</strong>C++ 中 −17/5=−3、−17%5=−2。数学欧几里得除法要求余数 0..4，调整余数为 3，商减 1 为 −4，满足 −17=(−4)×5+3。对正除数，若原余数负，则执行 r+=b、q−−。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>整除与规范余数</h3><p>在循环编号 0..m−1 中，向前或向后移动 d 格可用 (x+d)%m，但 x+d 可能为负。令 r=(x+d)%m，若 r&lt;0 再加 m，即得到规范余数。要求 m&gt;0 且加法本身不溢出。这个技巧适用于时钟、循环队列与圆周位置。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>表达式 2+5/2*3 的整数结果？</p><details><summary>查看解析</summary><p>8，先算 5/2=2，再乘 3，最后加 2。</p></details></li><li><p>为什么 (a+b−1)/b 的上取整公式有时不适用？</p><details><summary>展开解析</summary><p>它通常要求 a≥0,b&gt;0 且加法不溢出；可改为 a/b+(a%b!=0)。</p></details></li><li id="guided-practice"><p>长度为 7 的循环<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>，从下标 5 向下标增加方向走 10 步，最后在哪？<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><details><summary>给我一点提示</summary><p>先加，再对长度取余。</p></details><details><summary>看看答案</summary><p>(5+10)%7=1。</p></details></li><li id="review-practice"><p>m=7，从 2 向下标减小方向走 5 步，结果？</p><details><summary>展开解析</summary><p>4，因为 −3≡4 mod7。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-6">参考</h2><div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/1.2.4.1-%E7%AE%97%E6%9C%AF%E8%BF%90%E7%AE%97%EF%BC%9A%E5%8A%A0%E3%80%81%E5%87%8F%E3%80%81%E4%B9%98%E3%80%81%E9%99%A4%E3%80%81%E6%95%B4%E9%99%A4%E3%80%81%E6%B1%82%E4%BD%99.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.4.1，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.3.4.html">← 上一讲</a><a href="1.2.4.2.html">下一讲 →</a></nav></main></body></html>

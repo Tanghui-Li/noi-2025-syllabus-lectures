@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>常量与变量的命名、定义及作用 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/1.2.1.2-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E5%91%BD%E5%90%8D%E3%80%81%E5%AE%9A%E4%B9%89%E5%8F%8A%E4%BD%9C%E7%94%A8.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">入门级 · 1.2.1.2 · 难度 1</div><h1>常量与变量的命名、定义及作用</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">对象与值</a><a href="#chapter-2">声明与初始化</a><a href="#practice">练习</a><a href="#chapter-3">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">计算圆周长时，圆周率始终相同，而每次读入的半径可能不同。常量和变量让这一区别直接体现在代码中。</p><p>变量定义同时给出类型和名字，可带初始化值。const 修饰的对象不能通过该名字修改；constexpr 要求可用于常量<a class="term-first" href="1.2.1.1.html" title="由操作数、运算符等组成、可以求值的代码结构。">表达式</a>的初始化。命名区分大小写，<a class="term-first" href="1.2.9.3.html" title="名字在程序文本中可以被使用的范围。">作用域</a>决定名字可见范围。<span class="term-explanations"><span class="term-explanation"><strong>表达式：</strong>由操作数、运算符等组成、可以求值的代码结构。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>作用域：</strong>名字在程序文本中可以被使用的范围。 <a class="term-source" href="1.2.9.3.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">对象与值</h2>
+<h3 id="计算三天的降雨量">计算三天的降雨量</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/1.2.1.2-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E5%91%BD%E5%90%8D%E3%80%81%E5%AE%9A%E4%B9%89%E5%8F%8A%E4%BD%9C%E7%94%A8.pdf#page=2">PDF 第 2 页</a></div>
+<div class="code-box"><pre><code class="cpp">#include &lt;iostream&gt;
+int main(){
+    const int days=3;
+    int total=0;
+    for(int i=0;i&lt;days;++i){
+        int rain; std::cin&gt;&gt;rain;
+        total+=rain;
+    }
+    std::cout&lt;&lt;total&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div>
+<p>输入 4、0、7，输出 11。</p>
+<h3 id="一个对象可以多次改变值">一个对象可以多次改变值</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/1.2.1.2-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E5%91%BD%E5%90%8D%E3%80%81%E5%AE%9A%E4%B9%89%E5%8F%8A%E4%BD%9C%E7%94%A8.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th style="text-align: right;">初始</th>
+<th style="text-align: right;">第一天</th>
+<th style="text-align: right;">第二天</th>
+<th style="text-align: right;">第三天</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">total</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">days</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><code>int total=0;</code> 是定义并初始化；<code>total+=rain;</code> 修改已有对象。<code>const int days=3;</code> 表示初始化后不可修改的对象。</p>
+<h3 id="保存旧状态">保存旧状态</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/1.2.1.2-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E5%91%BD%E5%90%8D%E3%80%81%E5%AE%9A%E4%B9%89%E5%8F%8A%E4%BD%9C%E7%94%A8.pdf#page=4">PDF 第 4 页</a></div>
+<p>设 <code>int x=5; int old=x;</code>，再执行 <code>x=x+2;</code>。x 为 7，old 为 5。</p>
+<p>若 old 定义为 const int，仍可初始化和读取，但不能再次赋值。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>int count=0; const int limit=100; constexpr int N=1024;。累加 count 时其值变化，limit 可以用于比较，N 可作为常量<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>长度。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>const double PI=3.141592653589793; 保存圆周率的近似值，double r; 表示待赋值的半径。读入 r 后计算 2*PI*r。</p><p>声明建立名字与类型，初始化给对象第一个值，赋值改变现有对象。int count=0; 让读者清楚地知道计数从哪里开始。</p></div><div data-demo="1.2.1.2"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">声明与初始化</h2>
+<h3 id="运行期常量与编译期常量">运行期常量与编译期常量</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/1.2.1.2-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E5%91%BD%E5%90%8D%E3%80%81%E5%AE%9A%E4%B9%89%E5%8F%8A%E4%BD%9C%E7%94%A8.pdf#page=5">PDF 第 5 页</a></div>
+<div class="code-box"><pre><code class="cpp">int n; cin&gt;&gt;n;
+const int limit=n;
+constexpr int N=100;
+int a[N]{};
+vector&lt;int&gt; b(limit);</code></pre></div>
+<p>假定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n\ge0</annotation></semantics></math>。普通数组长度需要编译期常量，运行期长度可用 vector；const 允许在运行期初始化。</p>
+<h3 id="名称与有效范围">名称与有效范围</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/1.2.1.2-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E5%91%BD%E5%90%8D%E3%80%81%E5%AE%9A%E4%B9%89%E5%8F%8A%E4%BD%9C%E7%94%A8.pdf#page=6">PDF 第 6 页</a></div>
+<p><a class="term-first" href="1.2.1.1.html" title="程序中用于命名变量、函数等实体的名字。">标识符</a>区分大小写，不能使用<a class="term-first" href="1.2.1.1.html" title="语言预先保留并赋予特定语法意义的词。">关键字</a>。局部变量通常从声明处到所在块结束可见。<span class="term-explanations"><span class="term-explanation"><strong>标识符：</strong>程序中用于命名变量、函数等实体的名字。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>关键字：</strong>语言预先保留并赋予特定语法意义的词。 <a class="term-source" href="1.2.1.1.html">详见本术语课程</a></span></span></p>
+<p>在累加程序中，rain 每轮重新创建，total 跨轮保留。未初始化的局部整数应先赋值再读取；变量名可表达它的用途。</p>
+<h3 id="课堂练习">课堂练习</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/1.2.1.2-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E5%91%BD%E5%90%8D%E3%80%81%E5%AE%9A%E4%B9%89%E5%8F%8A%E4%BD%9C%E7%94%A8.pdf#page=7">PDF 第 7 页</a></div>
+<div class="block">
+<p><span>思考与练习</span> 将一个求矩形面积的程序改写为使用有意义的变量名，并把固定的单位换算系数定义为 const。</p>
+</div>
+<div class="worked-example" id="worked-example"><h3>初始化与常量表达式</h3><div class="problem"><strong>问题</strong><p>程序要保存 100000 个元素，并维护当前实际个数 n。比较 int n、const int N=100000、constexpr int M=100000 的用途。</p></div><p><strong>解法与推导。</strong>n 是可变对象，应在读取成功后使用；N 与 M 均可在此例中作为编译期整数常量。constexpr 明确要求常量表达式初始化。全局或 static 对象有静态存储期并会零初始化，局部自动 int 未初始化时不可直接读取。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>编译期常量与运行期常量</h3><p>const int n=read(); 若 read 在运行时才返回，n 仍不可通过该名字重新赋值，却未必能作为标准 C++ 原生数组长度。constexpr int K=100; 则要求常量表达式初始化，适合固定大小。运行期长度使用 vector&lt;int&gt; a(n)，同时使分配规模与输入一致。</p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>int x; 声明在函数内部后直接读取 x，有何问题？</p><details><summary>查看解析</summary><p>未初始化的自动存储期 int 不具备可依赖的值；应先初始化或赋值。</p></details></li><li><p>const int x=read(); 能否一般作为原生数组长度？</p><details><summary>展开解析</summary><p>不能保证，read() 的运行时返回值不一定是常量表达式；可用 vector&lt;int&gt; a(x)。</p></details></li><li id="guided-practice"><p>统计输入中的正数个数，计数器应如何定义？</p><details><summary>给我一点提示</summary><p>每遇一个正数就需要修改。</p></details><details><summary>看看答案</summary><p>定义变量 int count=0;，满足条件时递增。</p></details></li><li id="review-practice"><p>const int k=3; 能否执行 ++k？</p><details><summary>展开解析</summary><p>不能；k 是 const 对象。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">参考</h2><div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/1.2.1.2-%E5%B8%B8%E9%87%8F%E4%B8%8E%E5%8F%98%E9%87%8F%E7%9A%84%E5%91%BD%E5%90%8D%E3%80%81%E5%AE%9A%E4%B9%89%E5%8F%8A%E4%BD%9C%E7%94%A8.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>大纲对应：2.1.2.1.2，难度系数 [1]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：<a href="https://en.cppreference.com/" class="uri">https://en.cppreference.com/</a>。</p></li>
+</ul>
+</section></article></div><nav><a href="1.2.1.1.html">← 上一讲</a><a href="1.2.1.3.html">下一讲 →</a></nav></main></body></html>

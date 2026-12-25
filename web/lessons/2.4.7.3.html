@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>单源次短路 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">提高级 · 2.4.7.3 · 难度 7</div><h1>单源次短路</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">距离模型</a><a href="#chapter-2">堆扩展</a><a href="#chapter-3">例题</a><a href="#practice">练习</a><a href="#chapter-4">参考</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">次短路中的“次”究竟指第二条不同路线，还是第二种不同距离？不同题目有不同定义，本节研究严格大于最短距离的最小<a class="term-first" href="1.3.4.1.html" title="相邻顶点由边连接的序列，允许重复顶点及边。">游走</a>长度。<span class="term-explanations"><span class="term-explanation"><strong>游走：</strong>相邻顶点由边连接的序列，允许重复顶点及边。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p><p><span class="term-first" title="可达游走长度中严格大于最短距离的最小值。">严格次短路</span>要求长度严格大于最短路的最小路径（具体题目可能采用不同定义）。非负权图可维护 d1[v] 与 d2[v] 两个不同距离，通过<a class="term-first" href="2.2.2.4.html" title="按元素优先级而非加入先后取出元素的结构。">优先队列</a><a class="term-first" href="2.4.7.2.html" title="利用经一条边得到的候选距离尝试改善当前距离标签。">松弛</a>候选。路径是否允许重复顶点需由题意确定。<span class="term-explanations"><span class="term-explanation"><strong>严格次短路：</strong>可达游走长度中严格大于最短距离的最小值。</span><span class="term-explanation"><strong>优先队列：</strong>按元素优先级而非加入先后取出元素的结构。 <a class="term-source" href="2.2.2.4.html">详见本术语课程</a></span><span class="term-explanation"><strong>松弛：</strong>利用经一条边得到的候选距离尝试改善当前距离标签。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">距离模型</h2>
+<h3 id="什么叫严格次短路">什么叫严格次短路</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=2">PDF 第 2 页</a></div>
+<p>设从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 的三条游走长度分别为 3、3、5。最短距离为 3，严格次短距离为 5。</p>
+<p>本讲允许重复经过顶点和边，<a class="term-first" href="1.3.4.1.html" title="赋给边的数值，如距离、费用或容量。">边权</a>非负。目标是不同长度中的第二小值；若要求<a class="term-first" href="1.3.4.1.html" title="不重复经过顶点的路径。">简单路径</a>或第二条不同边序列，需要另设模型。<span class="term-explanations"><span class="term-explanation"><strong>边权：</strong>赋给边的数值，如距离、费用或容量。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>简单路径：</strong>不重复经过顶点的路径。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p>
+<h3 id="两个不同长度的标签">两个不同长度的标签</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=3">PDF 第 3 页</a></div>
+<div class="center">
+
+</div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 的最短距离为 3，次短距离为 5。若先发现直接边，更新最短距离时须将旧值 5 保留为候选。</p>
+<figure class="lecture-figure"><img src="../figures/2.4.7.3-003.png" alt="两个不同长度的标签" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<h3 id="为什么只保留两个标签">为什么只保留两个标签</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=4">PDF 第 4 页</a></div>
+<ul>
+<li><p>若一条从 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的游走长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 已大于两个不同的可达长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>L</mi><mn>2</mn></msub><mo>&lt;</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">L_1&lt;L_2&lt;L</annotation></semantics></math>，则对任意后缀游走长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>，都有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>1</mn></msub><mo>+</mo><mi>w</mi><mo>&lt;</mo><msub><mi>L</mi><mn>2</mn></msub><mo>+</mo><mi>w</mi><mo>&lt;</mo><mi>L</mi><mo>+</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">L_1+w&lt;L_2+w&lt;L+w</annotation></semantics></math>。</p></li>
+<li><p>所以以该游走为前缀的路径长度，不可能是终点的前两个不同长度。只保留每个顶点两个最小不同标签足够。</p></li>
+<li><p>非负边权使按标签长度出队的 <a class="term-first" href="2.4.7.2.html" title="通过依次确定最小候选距离求非负权图单源最短路的算法。">Dijkstra</a> 式扩展成立；每个顶点至多两个确定标签，堆实现时间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O((n+m)\log(n+m))</annotation></semantics></math>。<span class="term-explanations"><span class="term-explanation"><strong>Dijkstra：</strong>通过依次确定最小候选距离求非负权图单源最短路的算法。 <a class="term-source" href="2.4.7.2.html">详见本术语课程</a></span></span></p></li>
+</ul>
+<h3 id="相同长度的两条路不一定构成次短">相同长度的两条路不一定构成次短</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=5">PDF 第 5 页</a></div>
+<p>路径 s-a-t 与 s-b-t 的权和都为 4，另一路 s-c-t 权和为 7。若定义严格次短距离，则答案为 7。</p>
+<p>双标签算法应保持 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>d</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">d_1&lt;d_2</annotation></semantics></math>，遇到等于最短的候选时不替换次短标签。若题目按不同路径而非不同长度定义，需要不同模型。</p>
+<div class="embedded-example"><p class="example-label">示例</p><p>s→a→t 长度 3，s→b→t 长度 5，直接 s→t 长度 7，则最短 3、严格次短 5。两条长度 3 的路径不会改变严格次短定义。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>设有向边 s→a=2、a→t=2、s→b=3、b→t=4、a→b=2。到 t 的候选长度依次包括 4（经 a）、7（经 b）、8（经 a、b），严格次短为 7。若再加入 s→t=4，最短路线数量增加，但严格次短仍是 7。游走允许重复经过顶点；简单路径则禁止重复顶点。</p><p>非负权游走模型可为每个点维护 d1[v]、d2[v]，分别为两种最小不同距离。新候选 x 小于 d1 时先交换 x 与 d1，把旧最短作为潜在次短；随后仅在 d1&lt;x&lt;d2 时更新 d2。两个有效距离都要作为后续松弛的来源。使用优先队列的实现可在 O((n+m)log(n+m)) 时间内处理，忽略已过期的候选记录。</p></div><div data-demo="2.4.7.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">堆扩展</h2>
+<h3 id="两个距离标签">两个距离标签</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=6">PDF 第 6 页</a></div>
+<ul>
+<li><p>对每点维护 d1&lt;d2，分别为最短与严格次短路长度；用优先队列处理两个标签。</p></li>
+<li><p>新候选 nd&lt;d1 时交换，让旧 d1 继续参与次短比较；若 d1&lt;nd&lt;d2，则更新 d2。</p></li>
+<li><p>仅适用于该题定义允许的路径模型（常见非负权、允许重复经过顶点）；若要求简单路径或允许同长度第二方案，模型不同。</p></li>
+</ul>
+<h3 id="双标签松弛">双标签松弛</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">// Nonnegative weights; walks may repeat vertices.
+// d1,d2 initially INF; pq is a min-heap of (d,u).
+d1[s]=0; pq.push({0,s});
+while(!pq.empty()){
+  auto [du,u]=pq.top();pq.pop();
+  if(du!=d1[u] &amp;&amp; du!=d2[u]) continue;
+  for(auto [v,w]:g[u]){
+    long long x=du+w;
+    if(x&lt;d1[v]){swap(x,d1[v]);pq.push({d1[v],v});}
+    if(d1[v]&lt;x &amp;&amp; x&lt;d2[v]){
+      d2[v]=x;pq.push({x,v});
+    }
+  }
+}</code></pre></div>
+<h3 id="实现细节">实现细节</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=8">PDF 第 8 页</a></div>
+<ul>
+<li><p>严格次短与第二条路径不一定相同；</p></li>
+<li><p>相同长度路径、零权边和题目对路径重复的定义需要特别处理。</p></li>
+</ul>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">例题</h2>
+<h3 id="洛谷例题p2865">洛谷例题：P2865</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=9">PDF 第 9 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P2865">P2865：Roadblocks</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>求起点到终点的严格次短路径长度。</p></li>
+<li><p><strong>知识点应用：</strong>每个顶点维护最短距离和严格次短距离，分别进行松弛。</p></li>
+<li><p><strong>解题切入：</strong>优先队列扩展候选距离，严格区分相等与大于最短值。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>严格次短与等长路径</h3><div class="problem"><strong>问题</strong><p><a class="term-first" href="1.3.4.1.html" title="边具有从起点到终点方向的图。">有向图</a>中 s→a→t 和 s→b→t 均长 4，另有 s→t 长 7。分别给出第二条最短路径与严格次短长度。<span class="term-explanations"><span class="term-explanation"><strong>有向图：</strong>边具有从起点到终点方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div><p><strong>解法与推导。</strong>若按不同路径计数并允许等长，第二条路径长度可为 4；严格次短要求大于最短距离，因此为 7。双距离 Dijkstra 适用于非负权下的严格次短 walk 模型，更新时保持 d1&lt;d2。若要求简单路径，必须明确相应算法。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>允许重复顶点时的次短距离</h3><p><a class="term-first" href="1.3.4.1.html" title="边不区分方向的图。">无向图</a>只有一条权为 2 的边 s–t。最短距离为 2；允许重复顶点的游走还可以 s→t→s→t，长度为 6，因此严格次短距离为 6。若要求简单路径，图中只有一条 s 到 t 的路径，便没有次短简单路径。这一例子说明双距离算法的建模前提不能从题目中的“路径”二字直接推断。<span class="term-explanations"><span class="term-explanation"><strong>无向图：</strong>边不区分方向的图。 <a class="term-source" href="1.3.4.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>候选长度等于 d1[v] 时，是否更新严格 d2[v]？</p><details><summary>查看解析</summary><p>不更新，因为 d2 必须严格大于 d1。</p></details></li><li><p>为什么不能直接用 d2 记录任意第二次到达？</p><details><summary>展开解析</summary><p>它可能与 d1 等长，或者不是全局第二小的有效距离。</p></details></li><li id="guided-practice"><p>若到 t 的所有有限游走长度均为 5，严格次短应如何返回？</p><details><summary>给我一点提示</summary><p>必须严格大于最短距离。</p></details><details><summary>看看答案</summary><p>不存在严格次短；按题目规定输出无解标记。</p></details></li><li id="review-practice"><p>上述边权改成 3，严格次短游走长度是多少？</p><details><summary>展开解析</summary><p>9；三次经过该边。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">参考</h2><div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/2.4.7.3-%E5%8D%95%E6%BA%90%E6%AC%A1%E7%9F%AD%E8%B7%AF.pdf#page=10">PDF 第 10 页</a></div>
+<ul>
+<li><p>大纲对应：2.2.4.7.3，难度系数 [7]。</p></li>
+<li><p>CCF NOI 科学委员会审定，《全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版）》，中国计算机学会。<a href="https://www.noi.cn/" class="uri">https://www.noi.cn/</a></p></li>
+<li><p>延伸阅读：OI Wiki（<a href="https://oi-wiki.org/" class="uri">https://oi-wiki.org/</a>）。</p></li>
+</ul>
+</section></article></div><nav><a href="2.4.7.2.html">← 上一讲</a><a href="2.4.7.4.html">下一讲 →</a></nav></main></body></html>

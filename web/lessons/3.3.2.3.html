@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AC自动机 | NOI大纲（2025版）</title><link rel="stylesheet" href="../course.css"><script src="../course.js" defer></script><script src="../advanced.js" defer></script><script src="../labs.js" defer></script><script src="../math-labs.js" defer></script></head><body><header><a href="../../index.html">NOI大纲（2025版） · 课程目录</a><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf">PDF 讲稿</a></header><main class="lesson-main"><div class="eyebrow">NOI 级 · 3.3.2.3 · 难度 8</div><h1>AC自动机</h1><div class="lesson-layout"><nav class="article-toc" aria-label="本讲目录"><strong>本讲目录</strong><a href="#chapter-1">多模式匹配</a><a href="#chapter-2">失败链接与转移</a><a href="#chapter-3">计数与应用</a><a href="#chapter-4">例题</a><a href="#practice">练习</a><a href="#chapter-5">参考</a><a href="#related">相关知识点</a></nav><article class="reading textbook"><div class="lead"><p class="opening-question" id="guided-intro">同时查找成百上千个关键词，如果每个关键词分别跑一遍 <a class="term-first" href="2.4.5.1.html" title="利用已匹配部分的前后缀关系避免重复比较的字符串匹配算法。">KMP</a>，会重复扫描同一篇文本。<span class="term-first" title="在字典树上加入失败转移以同时匹配多个模式串的自动机。">AC 自动机</span>将这些模式共享到一棵 <a class="term-first" href="2.3.3.4.html" title="沿字符或位序列共享公共前缀路径的树形结构。">Trie</a> 中，并一次扫描文本。<span class="term-explanations"><span class="term-explanation"><strong>KMP：</strong>利用已匹配部分的前后缀关系避免重复比较的字符串匹配算法。 <a class="term-source" href="2.4.5.1.html">详见本术语课程</a></span><span class="term-explanation"><strong>AC 自动机：</strong>在字典树上加入失败转移以同时匹配多个模式串的自动机。</span><span class="term-explanation"><strong>Trie：</strong>沿字符或位序列共享公共前缀路径的树形结构。 <a class="term-source" href="2.3.3.4.html">详见本术语课程</a></span></span></p><p>AC 自动机在 Trie 上构造 <span class="term-first" title="失配时跳到仍可能匹配的最长真后缀状态的指针或链。">fail 链</span>，将当前节点指向其最长、存在于 Trie 中的真后缀状态。<a class="term-first" href="1.4.7.2.html" title="按距离或搜索层次由近到远扩展状态的方法。">BFS</a> 建立失败转移，扫描文本时沿确定转移移动；模式输出可沿 fail 链或通过计数传播获得。<span class="term-explanations"><span class="term-explanation"><strong>fail 链：</strong>失配时跳到仍可能匹配的最长真后缀状态的指针或链。</span><span class="term-explanation"><strong>BFS：</strong>按距离或搜索层次由近到远扩展状态的方法。 <a class="term-source" href="1.4.7.2.html">详见本术语课程</a></span></span></p></div><section class="lesson-chapter"><h2 class="chapter" id="chapter-1">多模式匹配</h2>
+<h3 id="一个文本多个模式">一个文本，多个模式</h3>
+<div class="source-frame" id="pdf-frame-2" data-pdf-frame="2"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=2">PDF 第 2 页</a></div>
+<p>给定模式 he、she、his、hers，文本 ushers。分别运行 KMP 可以求出所有出现位置，但每个模式都扫描一遍文本。Trie 共享模式的前缀；AC 自动机再共享失配后仍可利用的后缀。</p>
+<h3 id="trie-结点与终止标记">Trie 结点与终止标记</h3>
+<div class="source-frame" id="pdf-frame-3" data-pdf-frame="3"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=3">PDF 第 3 页</a></div>
+<p>每个 Trie 结点代表一个模式串前缀；从根到结点的边标签拼接得到该前缀。结点维护字符转移 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>c</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">next[u][c]</annotation></semantics></math>，以及哪些模式串在此结点结束。若多个模式串相同，终止结点应保存多个编号或频次。若字符集较大，可用映射或稀疏边表，避免为每个结点分配完整字符<a class="term-first" href="1.2.7.1.html" title="按编号访问的一组同类型元素。">数组</a>。<span class="term-explanations"><span class="term-explanation"><strong>数组：</strong>按编号访问的一组同类型元素。 <a class="term-source" href="1.2.7.1.html">详见本术语课程</a></span></span></p>
+<h3 id="一棵-trie-与两条失败链接">一棵 Trie 与两条失败链接</h3>
+<div class="source-frame" id="pdf-frame-4" data-pdf-frame="4"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=4">PDF 第 4 页</a></div>
+<div class="center">
+
+</div>
+<p>蓝色为终止结点，虚线为部分 fail 指针。she 的最长真后缀前缀是 he。</p>
+<figure class="lecture-figure"><img src="../figures/3.3.2.3-004.png" alt="一棵 Trie 与两条失败链接" loading="lazy"><figcaption>原讲稿中的图示</figcaption></figure>
+<div class="embedded-example"><p class="example-label">示例</p><p>模式 he、she、hers，扫描 ushers 时到达 she 终止状态，其 fail 后缀包含 he；继续读取 rs 又可匹配 hers。若需全部出现次数，可在 fail 树上逆序汇总访问计数。</p><div class="guided-example" id="guided-example"><p class="example-label">再试着推演一次</p><p>模式 he、she、hers，文本 ushers。读到 she 的终止节点时，失败链上还有 he，因此两者都出现；继续读 r、s 可识别 hers。</p><p>若只统计次数，无需每个字符都逐条遍历失败链。扫描时给当前状态计数，再按失败树从深到浅汇总即可；相同模式可以共享终止节点。</p></div><div data-demo="3.3.2.3"></div></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-2">失败链接与转移</h2>
+<h3 id="状态的不变量">状态的不变量</h3>
+<div class="source-frame" id="pdf-frame-5" data-pdf-frame="5"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=5">PDF 第 5 页</a></div>
+<p>处理文本前缀 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mi>.</mi><mi>.</mi><mi>i</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">T[0..i]</annotation></semantics></math> 后，状态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 表示该前缀的最长后缀，且该后缀是某个模式的前缀。若读入字符 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>，先尝试扩展当前状态；若失败，则按 fail 链尝试更短的候选前缀。所有模式的前缀均在 Trie 中。</p>
+<h3 id="按-bfs-构建">按 BFS 构建</h3>
+<div class="source-frame" id="pdf-frame-6" data-pdf-frame="6"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=6">PDF 第 6 页</a></div>
+<p>根的孩子的 fail 为根。对于边 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mover><mo>→</mo><mi>c</mi></mover><mi>v</mi></mrow><annotation encoding="application/x-tex">u\xrightarrow{c}v</annotation></semantics></math>，若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 不是根，则 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>a</mi><mi>i</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>v</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>g</mi><mi>o</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mi>a</mi><mi>i</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">fail[v]=go(fail[u],c).</annotation></semantics></math> 任何更短的可行后缀来自 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的真后缀加上 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>；BFS 保证较浅的状态已经建好。缺失的转移直接设为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>o</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mi>a</mi><mi>i</mi><mi>l</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">go(fail[u],c)</annotation></semantics></math>。</p>
+<h3 id="建立失败指针与完整转移">建立失败指针与完整转移</h3>
+<div class="source-frame" id="pdf-frame-7" data-pdf-frame="7"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=7">PDF 第 7 页</a></div>
+<div class="code-box"><pre><code class="cpp">// tr[u][c]: 0 means absent, root=0; fail[]=0
+// order is an initially empty vector&lt;int&gt;
+queue&lt;int&gt; q;
+for(int c=0;c&lt;26;++c) if(tr[0][c]) q.push(tr[0][c]);
+while(!q.empty()){
+  int u=q.front(); q.pop(); order.push_back(u);
+  for(int c=0;c&lt;26;++c){
+    int v=tr[u][c];
+    if(v){ fail[v]=tr[fail[u]][c]; q.push(v); }
+    else tr[u][c]=tr[fail[u]][c];
+  }
+}</code></pre></div>
+<p>先完成模式串插入再建自动机。根的缺失转移仍指向根，根的直接孩子失败指针为根。</p>
+<h3 id="扫描-ushers-的状态变化">扫描 ushers 的状态变化</h3>
+<div class="source-frame" id="pdf-frame-8" data-pdf-frame="8"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=8">PDF 第 8 页</a></div>
+<div class="center">
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;">字符</th>
+<th style="text-align: center;">u</th>
+<th style="text-align: center;">s</th>
+<th style="text-align: center;">h</th>
+<th style="text-align: center;">e</th>
+<th style="text-align: center;">r</th>
+<th style="text-align: center;">s</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">状态</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></td>
+<td style="text-align: center;">s</td>
+<td style="text-align: center;">sh</td>
+<td style="text-align: center;">she</td>
+<td style="text-align: center;">her</td>
+<td style="text-align: center;">hers</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">输出</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">she,he</td>
+<td style="text-align: center;">–</td>
+<td style="text-align: center;">hers</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>在 she 处沿 fail 链还可匹配 he。继续读取 r 时转移到 her，因而不会错过跨越失配的 hers。</p>
+<div class="extension"><h3 id="extension">失败树与模式之间的后缀关系</h3><p>AC 自动机每个非根节点 v 的 fail[v] 是最长存在于 Trie 中的真后缀。将 fail 边反向构成树，则模式 p 是某状态 v 所代表<a class="term-first" href="1.2.8.2.html" title="按顺序排列的字符序列。">字符串</a>的后缀，当且仅当 p 的终止节点位于 v 的失败<a class="term-first" href="1.3.2.1.html" title="有根树中位于某节点到根路径上的节点，通常包含自身。">祖先</a>链上。<span class="term-explanations"><span class="term-explanation"><strong>字符串：</strong>按顺序排列的字符序列。 <a class="term-source" href="1.2.8.2.html">详见本术语课程</a></span><span class="term-explanation"><strong>祖先：</strong>有根树中位于某节点到根路径上的节点，通常包含自身。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p><p>因此扫描文本只需给当前状态增加一次计数，再在失败树上按深度从大到小合并 cnt[fail[v]]+=cnt[v]。每个节点的最终计数等于文本中以该模式结束的次数，无需逐次输出所有匹配。若查询指定模式在文本前缀某一时刻的次数，则可进一步把失败树 <a class="term-first" href="2.4.7.10.html" title="按深度优先遍历的首次访问顺序分配的编号。">DFS 序</a>与<a class="term-first" href="2.3.3.2.html" title="利用二进制分块维护前缀统计和点修改的数据结构。">树状数组</a>结合。<span class="term-explanations"><span class="term-explanation"><strong>DFS 序：</strong>按深度优先遍历的首次访问顺序分配的编号。 <a class="term-source" href="2.4.7.10.html">详见本术语课程</a></span><span class="term-explanation"><strong>树状数组：</strong>利用二进制分块维护前缀统计和点修改的数据结构。 <a class="term-source" href="2.3.3.2.html">详见本术语课程</a></span></span></p><p>当字符集大小为 σ 且使用完整转移表，构建需 O(σ·节点数)，扫描及计数汇总分别 O(文本长) 与 O(节点数)。若要求实际<a class="term-first" href="1.4.2.1.html" title="逐一考察候选对象或方案并检查条件的方法。">枚举</a>全部匹配位置，输出数量本身可能是二次级别，无法仅凭自动机消除这部分成本。<span class="term-explanations"><span class="term-explanation"><strong>枚举：</strong>逐一考察候选对象或方案并检查条件的方法。 <a class="term-source" href="1.4.2.1.html">详见本术语课程</a></span></span></p></div></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-3">计数与应用</h2>
+<h3 id="为什么沿-fail-树汇总次数">为什么沿 fail 树汇总次数</h3>
+<div class="source-frame" id="pdf-frame-9" data-pdf-frame="9"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=9">PDF 第 9 页</a></div>
+<p>扫描每个文本位置只给当前状态加 1。一个模式在该位置结尾，当且仅当它的终止结点位于当前状态的 fail 链上（包含自身）。因此终止结点的出现次数恰为其 fail 树<a class="term-first" href="1.3.2.1.html" title="有根树中由某节点及其所有后代组成的树。">子树</a>中所有访问计数之和。<span class="term-explanations"><span class="term-explanation"><strong>子树：</strong>有根树中由某节点及其所有后代组成的树。 <a class="term-source" href="1.3.2.1.html">详见本术语课程</a></span></span></p>
+<h3 id="模式串是其他模式后缀时的计数">模式串是其他模式后缀时的计数</h3>
+<div class="source-frame" id="pdf-frame-10" data-pdf-frame="10"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=10">PDF 第 10 页</a></div>
+<p>模式 a、ba、aba，文本 aba。扫描结束时状态为 aba，失败链接会沿 aba 到 ba 再到 a；三个模式都在该位置结束。</p>
+<p>统计状态访问次数后沿 fail 树从深到浅累加，就能把长模式的终止位置贡献给所有后缀模式，得到 a 出现 2 次、ba 和 aba 各 1 次。</p>
+<h3 id="统计每个模式出现次数">统计每个模式出现次数</h3>
+<div class="source-frame" id="pdf-frame-11" data-pdf-frame="11"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=11">PDF 第 11 页</a></div>
+<div class="code-box"><pre><code class="cpp">// order: BFS order of non-root nodes from build
+int u=0;
+for(char c:text){u=tr[u][c-&#x27;a&#x27;]; ++occ[u];}
+for(int i=(int)order.size()-1;i&gt;=0;--i){
+  int v=order[i]; occ[fail[v]]+=occ[v];
+}
+// end[j] is the terminal node of pattern j
+for(int j=0;j&lt;m;++j) cout&lt;&lt;occ[end[j]]&lt;&lt;&#x27;\n&#x27;;</code></pre></div>
+<p>按 BFS 逆序传播，较长后缀的出现次数先累加给较短后缀。</p>
+<h3 id="时间与空间">时间与空间</h3>
+<div class="source-frame" id="pdf-frame-12" data-pdf-frame="12"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=12">PDF 第 12 页</a></div>
+<p>设 Trie 有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> 个结点、字符集大小 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>、文本长度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>。稠密转移表构造为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mi>σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(M\sigma)</annotation></semantics></math>，扫描与逆序计数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>M</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(n+M)</annotation></semantics></math>，空间 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mi>σ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(M\sigma)</annotation></semantics></math>。若需要报告每次匹配的位置，可用输出链接避免扫描无终止结点的整条 fail 链，耗时另加输出数量。</p>
+</section><section class="lesson-chapter"><h2 class="chapter" id="chapter-4">例题</h2>
+<h3 id="洛谷例题p5357">洛谷例题：P5357</h3>
+<div class="source-frame" id="pdf-frame-13" data-pdf-frame="13"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=13">PDF 第 13 页</a></div>
+<div class="block">
+<p><span>题目</span> <a href="https://www.luogu.com.cn/problem/P5357">P5357：AC 自动机</a></p>
+</div>
+<ul>
+<li><p><strong>题目任务：</strong>给定一个文本串和多个模式串，分别统计每个模式串在文本中出现的次数。</p></li>
+<li><p><strong>知识点应用：</strong>Trie 保存模式串前缀，失配<a class="term-first" href="1.2.11.1.html" title="保存对象或函数地址（或空值等）的类型及其值。">指针</a>提供最长可复用后缀；沿文本扫描后，在 fail 树上汇总访问次数。<span class="term-explanations"><span class="term-explanation"><strong>指针：</strong>保存对象或函数地址（或空值等）的类型及其值。 <a class="term-source" href="1.2.11.1.html">详见本术语课程</a></span></span></p></li>
+<li><p><strong>解题切入：</strong>构造 fail 指针，扫描文本记录状态访问次数，按 fail 树自底向上累加，再读取每个模式串终止结点的计数。</p></li>
+</ul>
+<div class="worked-example" id="worked-example"><h3>AC 自动机统计模式出现次数</h3><div class="problem"><strong>问题</strong><p>模式为 a、aa、aaa，文本 aaaa，求各模式出现次数，允许重叠。</p></div><p><strong>解法与推导。</strong>扫描文本时，自动机依次到达表示 a、aa、aaa、aaa 的状态（最后一次沿失败转移保持最长后缀）。直接访问计数为 1,1,2。fail 链 aaa→aa→a，按 BFS 建树顺序逆序汇总：aaa 的 2 加给 aa 得 3，再将 aa 的 3 加给 a 得 4。最终次数分别 4,3,2。这样避免每次文本字符都遍历整条 fail 链。</p></div><div class="extension" id="review-example"><p class="example-label">进一步思考</p><h3>在线启用或禁用模式串</h3><p>构建 AC 自动机后，将 fail 指针反向连接为失败树并编号。一个模式在当前文本位置结束，当且仅当其终止状态是当前状态的失败树祖先。若需在线启用或禁用模式，可在该模式终止状态的整棵失败子树上加一或减一，用树状数组维护区间加、单点查。扫描时查询当前状态的值，即得此刻匹配的启用模式数量。</p></div><div id="complete-program" class="program-example"><h3>AC 自动机：模式出现次数：完整实现</h3><h4>输入与约束</h4><p>输入 n（n≥1，所有模式总长度≤200000），n 个非空小写字母模式，再输入一个非空小写文本（长度≤10⁶）。</p><h4>输出</h4><p>按模式输入顺序逐行输出出现次数，包含重叠匹配。</p><h4>样例 1</h4><div class="sample-grid"><div><strong>输入</strong><pre>3
+a
+aa
+aaa
+aaaa</pre></div><div><strong>输出</strong><pre>4
+3
+2</pre></div></div><h4>样例 2</h4><div class="sample-grid"><div><strong>输入</strong><pre>2
+ab
+ab
+abab</pre></div><div><strong>输出</strong><pre>2
+2</pre></div></div><h4>C++17 完整实现</h4><div class="code-box"><pre><code class="cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+struct Node{array&lt;int,26&gt;go{};int fail=0;long long cnt=0;};
+int main(){
+    ios::sync_with_stdio(false);cin.tie(nullptr);
+    int n;cin&gt;&gt;n;vector&lt;Node&gt;t(1);vector&lt;int&gt;end(n),ord;
+    for(int i=0;i&lt;n;i++){
+        string p;cin&gt;&gt;p;int u=0;
+        for(char c:p){int x=c-&#x27;a&#x27;;if(!t[u].go[x]){t[u].go[x]=t.size();t.emplace_back();}u=t[u].go[x];}
+        end[i]=u;
+    }
+    queue&lt;int&gt;q;
+    for(int x=0;x&lt;26;x++)if(t[0].go[x])q.push(t[0].go[x]);
+    while(!q.empty()){
+        int u=q.front();q.pop();ord.push_back(u);
+        for(int x=0;x&lt;26;x++){
+            int v=t[u].go[x];
+            if(v){t[v].fail=t[t[u].fail].go[x];q.push(v);}
+            else t[u].go[x]=t[t[u].fail].go[x];
+        }
+    }
+    string s;cin&gt;&gt;s;int u=0;
+    for(char c:s){u=t[u].go[c-&#x27;a&#x27;];++t[u].cnt;}
+    reverse(ord.begin(),ord.end());
+    for(int v:ord)t[t[v].fail].cnt+=t[v].cnt;
+    for(int v:end)cout&lt;&lt;t[v].cnt&lt;&lt;&#x27;\n&#x27;;
+}</code></pre></div><p><a href="../programs/3.3.2.3.cpp" download>下载 C++ 源文件</a></p></div></section><section class="lesson-chapter practice" aria-labelledby="practice"><h2 class="chapter" id="practice">练习</h2><ol class="exercise-list"><li><p>只检查当前节点的终止标记会遗漏什么？</p><details><summary>查看解析</summary><p>当前匹配串的其他后缀模式，例如 she 末尾的 he。</p></details></li><li><p>如果多个输入模式完全相同，如何输出各自次数？</p><details><summary>展开解析</summary><p>它们可共享同一个终止节点，记录每个模式对应节点，查询时返回相同累计值。</p></details></li><li id="guided-practice"><p>模式 a、aa，文本 aaa，两个出现次数分别是多少？</p><details><summary>给我一点提示</summary><p>允许重叠匹配。</p></details><details><summary>看看答案</summary><p>3 和 2。</p></details></li><li id="review-practice"><p>同一模式有两份独立记录且都启用，终止节点权值应计多少？</p><details><summary>展开解析</summary><p>2；若题意要求按不同字符串去重，则改为 1。</p></details></li></ol></section><section class="lesson-chapter"><h2 class="chapter" id="chapter-5">参考</h2>
+<h3 id="大纲对应与参考资料">大纲对应与参考资料</h3>
+<div class="source-frame" id="pdf-frame-14" data-pdf-frame="14"><a href="../../pdf/3.3.2.3-AC%E8%87%AA%E5%8A%A8%E6%9C%BA.pdf#page=14">PDF 第 14 页</a></div>
+<ul>
+<li><p>对应条目：全国青少年信息学奥林匹克系列竞赛大纲（2025年修订版），2.3.3.2.3，难度系数 8。</p></li>
+<li><p>大纲审定：CCF NOI科学委员会；发布机构：中国计算机学会（CCF）。</p></li>
+<li><p>Aho and Corasick, Efficient string matching: an aid to bibliographic search, Communications of the ACM, 1975.</p></li>
+<li><p>OI Wiki：AC 自动机。</p></li>
+</ul>
+</section><section class="lesson-chapter related"><h2 class="chapter" id="related">相关知识点</h2><div class="related-links"><a href="2.3.3.4.html">2.3.3.4 字典树（Trie）</a><a href="2.4.5.1.html">2.4.5.1 字符串匹配：KMP算法</a><a href="3.3.2.2.html">3.3.2.2 有穷自动机的概念</a></div></section></article></div><nav><a href="3.3.2.2.html">← 上一讲</a><a href="3.3.2.4.html">下一讲 →</a></nav></main></body></html>
